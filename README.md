@@ -1,0 +1,67 @@
+# alejoDots
+
+[Español](README.es.md)
+
+A **Hyprland 0.57+ desktop (Lua configuration)** made for modest computers. It is used every day on a laptop with an Intel Celeron N4020.
+
+It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots). See [CREDITS.md](CREDITS.md).
+
+## Screenshots
+
+| Desktop | Panel (`SUPER + X`) |
+| :---: | :---: |
+| ![Desktop](assets/laptop_preview.png) | ![Panel](assets/panel_preview.png) |
+
+| Wallpapers (`SUPER + W`) | Vertical screen |
+| :---: | :---: |
+| ![Wallpapers](assets/wallpapers_preview.png) | <img src="assets/monitor_preview.png" alt="Vertical screen" width="180"> |
+
+## What you get
+
+- **Colors from your wallpaper:** bar, borders, menus, notifications, panel and lock screen.
+- **Panel** with clock, weather, music, calendar and system status. It closes completely when hidden.
+- **Heat alert:** logs the temperature and tells you which program uses the most CPU. Report: `heat-report`.
+- **Heavy work mode:** turns effects off. If you use herdr, it also limits its agents to one core.
+- **Lock screen** that matches the desktop.
+- Workspace overview, clipboard with images, dropdown terminal, notes, Pomodoro and screen recorder.
+- Main messages in English and Spanish.
+
+## Install
+
+For Arch, CachyOS and similar:
+
+```bash
+git clone https://github.com/Alejandro11R/alejoDots.git ~/alejoDots
+cd ~/alejoDots
+./install.sh --dry-run    # shows what it would do, changes nothing
+./install.sh              # installs everything
+```
+
+- It saves what it replaces in `~/.config/_alejodots_backup_DATE`. To go back, copy those folders to `~/.config`.
+- It adapts to your graphics, battery, backlight and charger. Arrange your screens with `nwg-displays`.
+- You can run it again. It keeps your current screens and colors.
+- Language: `./install.sh --lang en` or `--lang es`.
+- Weather is optional: write your city in `~/.config/alejodots/weather.json`.
+
+Tested by simulating Intel and AMD machines. Not tested on NVIDIA.
+
+## Shortcuts
+
+| Shortcut | Action |
+| :--- | :--- |
+| `SUPER + Enter` | Terminal |
+| `SUPER + Space` | Launcher |
+| `SUPER + W` / `CTRL + ALT + W` | Pick wallpaper / random wallpaper |
+| `SUPER + X` | Panel |
+| `SUPER + A` | Workspace overview |
+| `SUPER + Y` | File preview |
+| `SUPER + ALT + V` | Clipboard |
+| `SUPER + SHIFT + Enter` | Dropdown terminal |
+| `SUPER + F2` | Power profile |
+| `SUPER + F3` | Heavy work mode |
+| `CTRL + ALT + L` | Lock |
+| `SUPER + H` | All shortcuts |
+
+## License
+
+[GPL v3](LICENSE). Some included files have other licenses: see [CREDITS.md](CREDITS.md).

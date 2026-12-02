@@ -1,0 +1,1 @@
+-- Pantallas automáticas. Para acomodarlas: nwg-displays

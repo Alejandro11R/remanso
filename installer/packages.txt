@@ -1,0 +1,11 @@
+# Necesarios. Los que no estén en los repos oficiales se bajan de AUR.
+hyprland hypridle hyprlock hyprsunset xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
+waybar rofi swaync wlogout awww quickshell kitty thunar
+python python-pillow python-requests jq bc rsync git curl imagemagick ffmpeg lua
+grim slurp swappy wl-clipboard cliphist wf-recorder tesseract tesseract-data-spa tesseract-data-eng
+pipewire-audio pipewire-pulse wireplumber pamixer pavucontrol playerctl mpv
+networkmanager network-manager-applet nm-connection-editor bluez bluez-utils blueman
+brightnessctl power-profiles-daemon lm_sensors libnotify polkit hyprpolkitagent libqalculate
+qt6ct qt6-5compat qt6-svg kvantum nwg-displays nwg-look xdg-user-dirs xdg-utils socat yad
+ttf-jetbrains-mono-nerd ttf-fantasque-nerd noto-fonts noto-fonts-emoji cantarell-fonts
+btop fastfetch bat libcanberra

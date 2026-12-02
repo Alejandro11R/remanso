@@ -1,0 +1,12 @@
+[Unit]
+Description=Vigía de calor: registra temperatura y programas, y avisa
+
+[Service]
+ExecStart=/usr/bin/python3 -I %h/.config/hypr/UserScripts/heat-monitor.py
+Restart=on-failure
+RestartSec=30
+Nice=10
+MemoryMax=60M
+
+[Install]
+WantedBy=default.target

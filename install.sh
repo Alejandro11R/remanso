@@ -1,0 +1,175 @@
+#!/usr/bin/env bash
+# ==================================================
+#  alejoDots: installs the whole desktop (Hyprland 0.57+)
+#  For Arch, CachyOS and similar. Safe to run again.
+#
+#    ./install.sh                  install everything
+#    ./install.sh --no-packages    configuration only
+#    ./install.sh --dry-run        show what would happen, change nothing
+#    ./install.sh --lang es|en     language (default: the system's)
+# ==================================================
+set -euo pipefail
+AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+: "${HOME:?}"; CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+PAQ=1; SIM=0; AVISOS=()
+IDI="$(cat "$CFG/alejodots/language" 2>/dev/null || true)"; IDI="${IDI:-${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}}"
+t() { if [[ "$IDI" == es* ]]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+while (( $# )); do case "$1" in
+  --no-packages|--sin-paquetes) PAQ=0 ;; --dry-run|--simular) SIM=1 ;;
+  --lang) IDI="${2:-}"; [[ "$IDI" == es || "$IDI" == en ]] || { echo "--lang es|en"; exit 2; }; shift ;;
+  -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+  *) echo "$(t "Opción desconocida" "Unknown option"): $1"; exit 2 ;; esac; shift; done
+paso() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
+ojo()  { printf '\033[1;33m  ! %s\033[0m\n' "$*"; AVISOS+=("$*"); }
+pregunta() { local r=""; [[ -t 0 ]] && read -rp "$1 [$(t s y)/N] " r; [[ "$r" == [sSyY]* ]]; }
+[[ $EUID -ne 0 ]] || { echo "$(t "No lo corras con sudo: el script lo pide cuando haga falta." "Do not run it with sudo: it asks when needed.")"; exit 1; }
+command -v pacman >/dev/null || { echo "$(t "Este instalador es para Arch, CachyOS y parecidos." "This installer is for Arch, CachyOS and similar.")"; exit 1; }
+
+perfil="${PERFIL:-}"
+if [[ -z "$perfil" ]]; then
+  # .personal guarda el modelo del equipo del autor; no existe en la versión pública
+  if [[ -f "$AQUI/installer/.personal" && "$(cat /sys/class/dmi/id/product_name 2>/dev/null)" == "$(cat "$AQUI/installer/.personal")" ]]; then perfil=propio; else perfil=generico; fi
+fi
+if [[ $perfil == propio ]]; then echo "$(t "Equipo: el del autor (se conservan sus pantallas)" "Machine: the author's (keeps its screens)")"; else echo "$(t "Equipo: otro PC (se adapta solo)" "Machine: another PC (adapts itself)")"; fi
+
+# ---------- 1. Programas ----------
+mapfile -t lista < <(grep -v '^#' "$AQUI/installer/packages.txt" | tr ' ' '\n' | grep .)
+if grep -qs 0x8086 /sys/class/drm/card*/device/vendor; then lista+=(intel-media-driver); fi
+# Temas: solo si no están ya copiados en la carpeta personal
+hay() { [[ -d "$HOME/.icons/$1" || -d "$HOME/.themes/$1" || -d "/usr/share/icons/$1" || -d "/usr/share/themes/$1" ]]; }
+hay Bibata-Modern-Ice || lista+=(bibata-cursor-theme-bin)
+hay Flat-Remix-Blue-Dark || lista+=(flat-remix)
+hay Flat-Remix-GTK-Blue-Dark || lista+=(flat-remix-gtk)
+falta=(); for p in "${lista[@]}"; do pacman -T "$p" >/dev/null 2>&1 || falta+=("$p"); done
+if (( PAQ )); then
+  paso "$(t "Programas que faltan: ${#falta[@]}" "Missing programs: ${#falta[@]}")"
+  (( ${#falta[@]} == 0 )) || echo "  ${falta[*]}"
+  if (( ! SIM && ${#falta[@]} )); then
+    sudo pacman -Syu      # en Arch, instalar sin actualizar todo puede dañar programas
+    ofi=(); aur=()
+    for p in "${falta[@]}"; do if pacman -Si "$p" >/dev/null 2>&1; then ofi+=("$p"); else aur+=("$p"); fi; done
+    (( ${#ofi[@]} == 0 )) || sudo pacman -S --needed "${ofi[@]}"
+    if (( ${#aur[@]} )); then
+      ay=""; for x in paru yay; do if command -v $x >/dev/null; then ay=$x; break; fi; done
+      if [[ -z "$ay" ]] && pregunta "$(t "Faltan programas de AUR (${aur[*]}). ¿Instalo yay para bajarlos?" "Some programs are only in AUR (${aur[*]}). Install yay to get them?")"; then
+        sudo pacman -S --needed base-devel git; t="$(mktemp -d)"
+        if git clone -q https://aur.archlinux.org/yay-bin.git "$t/yay" && (cd "$t/yay" && makepkg -si); then ay=yay; fi
+      fi
+      if [[ -n "$ay" ]]; then "$ay" -S --needed "${aur[@]}" || ojo "$(t "No se instaló todo lo de AUR: ${aur[*]}" "Not everything from AUR was installed: ${aur[*]}")"
+      else ojo "$(t "Quedaron sin instalar (AUR): ${aur[*]}" "Not installed (AUR): ${aur[*]}")"; fi
+    fi
+  fi
+fi
+if command -v Hyprland >/dev/null; then
+  v="$(Hyprland --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true)"
+  if [[ -n "$v" && "$(printf '%s\n0.57.0\n' "$v" | sort -V | head -1)" != 0.57.0 ]]; then
+    echo "$(t "Tienes Hyprland $v y hace falta 0.57 o más nuevo. Actualiza con: sudo pacman -Syu" "You have Hyprland $v and 0.57 or newer is needed. Update with: sudo pacman -Syu")"; exit 1
+  fi
+fi
+for c in python3 rsync; do command -v $c >/dev/null || { echo "$(t "Falta $c. Corre el instalador sin --no-packages." "$c is missing. Run the installer without --no-packages.")"; exit 1; }; done
+
+# ---------- 2. Copia adaptada a este PC ----------
+T="$(mktemp -d)"; trap 'rm -rf "${T:?}"' EXIT
+carpetas=(hypr waybar rofi swaync wlogout quickshell kitty fastfetch)
+if git -C "$AQUI" rev-parse --git-dir >/dev/null 2>&1; then   # solo lo guardado en git, no archivos sueltos
+  mkdir "$T/r"; git -C "$AQUI" ls-files -z config bin | rsync -a --from0 --files-from=- "$AQUI/" "$T/r/"
+  for d in "${carpetas[@]}" alejodots systemd; do mv "$T/r/config/$d" "$T/"; done
+  mv "$T/r/bin" "$T/bin"; rm -rf "${T:?}/r"
+else
+  for d in "${carpetas[@]}" alejodots systemd; do cp -a "$AQUI/config/$d" "$T/"; done
+  cp -a "$AQUI/bin" "$T/bin"
+fi
+python3 "$AQUI/installer/adapt.py" "$T" "$HOME" "$perfil" "$IDI"
+
+# ---------- 3. Respaldo y copia ----------
+R="$CFG/_alejodots_backup_$(date +%Y%m%d-%H%M%S)"
+if (( SIM )); then
+  paso "$(t "Configuración: archivos que cambiarían" "Configuration: files that would change")"
+  for d in "${carpetas[@]}"; do printf '  %-11s %s\n' "$d" "$(rsync -rlinc --out-format=%n "$T/$d/" "$CFG/$d/" 2>/dev/null | grep -vc '/$' || true)"; done
+  paso "$(t "Simulación terminada: no se cambió nada" "Dry run finished: nothing was changed")"; exit 0
+fi
+paso "$(t "Configuración (respaldo en $R)" "Configuration (backup in $R)")"
+mkdir -p "$R/bin" "$R/systemd-user" "$HOME/.local/bin"
+for d in "${carpetas[@]}" alejodots; do
+  if [[ -L "$CFG/$d" ]]; then mv "$CFG/$d" "$R/$d"        # enlace del instalador viejo: se aparta
+  elif [[ -e "$CFG/$d" ]]; then cp -a "$CFG/$d" "$R/"; fi
+done
+# Nada se borra: se copia encima. Las pantallas y los colores que ya tengas se respetan.
+for d in "${carpetas[@]}"; do
+  ex=()
+  if [[ $d == hypr && -e "$CFG/hypr/monitors.lua" ]]; then ex+=(--exclude=/monitors.lua --exclude=/monitors.conf); fi
+  if [[ $d == waybar || $d == rofi ]]; then ex+=(--exclude=/wallust); fi
+  mkdir -p "$CFG/$d"; rsync -a "${ex[@]}" "$T/$d/" "$CFG/$d/"
+done
+for d in waybar/wallust rofi/wallust alejodots; do mkdir -p "$CFG/$d"; rsync -a --ignore-existing "$T/$d/" "$CFG/$d/"; done
+mkdir -p "$CFG/systemd/user"
+for f in "$T"/systemd/user/*.service; do n="$(basename "$f")"
+  if [[ -e "$CFG/systemd/user/$n" ]]; then cp -a "$CFG/systemd/user/$n" "$R/systemd-user/"; fi
+  install -m644 "$f" "$CFG/systemd/user/$n"; done
+for b in "$T"/bin/*; do n="$(basename "$b")"
+  if [[ -e "$HOME/.local/bin/$n" ]]; then cp -a "$HOME/.local/bin/$n" "$R/bin/"; fi
+  install -m755 "$b" "$HOME/.local/bin/$n"; done
+ln -sfn "$CFG/waybar/configs/Catppuccin-Pills.jsonc" "$CFG/waybar/config"
+ln -sfn "$CFG/waybar/style/Catppuccin-Pills.css" "$CFG/waybar/style.css"
+find "$CFG/hypr/scripts" "$CFG/hypr/UserScripts" -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +
+touch "$CFG/hypr/.initial_startup_done"
+[[ -e "$CFG/alejodots/weather.json" ]] || echo '{"city": ""}' > "$CFG/alejodots/weather.json"
+if [[ "$IDI" == es* ]]; then echo es; else echo en; fi > "$CFG/alejodots/language"
+
+# ---------- 4. Fondo inicial ----------
+IMG="$(xdg-user-dir PICTURES 2>/dev/null || true)"; if [[ -z "$IMG" || "$IMG" == "$HOME" ]]; then IMG="$HOME/Pictures"; fi
+W="$IMG/wallpapers"; mkdir -p "$W" "$CFG/hypr/wallpaper_effects"
+if [[ -z "$(find -L "$W" -type f -print -quit)" ]]; then
+  paso "$(t "No hay fondos en $W: copio los de alejoDots" "No wallpapers in $W: copying the ones from alejoDots")"
+  cp "$AQUI"/assets/wallpapers/*.jpg "$W/" || ojo "$(t "Pon una imagen en $W" "Put an image in $W")"
+fi
+if [[ ! -e "$CFG/rofi/.current_wallpaper" ]]; then
+  f="$(find -L "$W" -type f \( -iname '*.jpg' -o -iname '*.png' -o -iname '*.webp' \) | sort | head -1)"
+  if [[ -n "$f" ]]; then
+    ln -sfn "$f" "$CFG/rofi/.current_wallpaper"; cp -f "$f" "$CFG/hypr/wallpaper_effects/.wallpaper_current"
+    "$CFG/hypr/UserScripts/wallpaper-theme.py" "$f" --no-apply >/dev/null || ojo "$(t "No se pudieron sacar los colores del fondo" "Could not get colors from the wallpaper")"
+  fi
+fi
+
+# ---------- 5. Servicios ----------
+if [[ -z "${SIN_SERVICIOS:-}" ]]; then
+  paso "$(t "Servicios y tema" "Services and theme")"
+  gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
+  if hay Flat-Remix-GTK-Blue-Dark; then gsettings set org.gnome.desktop.interface gtk-theme Flat-Remix-GTK-Blue-Dark 2>/dev/null || true; fi
+  if hay Flat-Remix-Blue-Dark; then gsettings set org.gnome.desktop.interface icon-theme Flat-Remix-Blue-Dark 2>/dev/null || true; fi
+  systemctl --user daemon-reload 2>/dev/null || true
+  systemctl --user enable heat-monitor.service hypr-auto-power.service >/dev/null 2>&1 || ojo "$(t "Activa luego: systemctl --user enable --now heat-monitor hypr-auto-power" "Enable later: systemctl --user enable --now heat-monitor hypr-auto-power")"
+  for s in bluetooth power-profiles-daemon; do
+    systemctl is-enabled -q $s 2>/dev/null || sudo systemctl enable --now $s || ojo "$(t "No se activó $s" "Could not enable $s")"
+  done
+  red=0; for s in NetworkManager systemd-networkd iwd dhcpcd; do if systemctl is-active -q $s 2>/dev/null; then red=1; fi; done
+  if (( ! red )); then sudo systemctl enable NetworkManager || ojo "$(t "No se activó NetworkManager" "Could not enable NetworkManager")"; fi
+  if ! systemctl is-enabled -q display-manager 2>/dev/null && pregunta "$(t "No hay pantalla de inicio de sesión. ¿Instalo SDDM?" "There is no login screen. Install SDDM?")"; then
+    if ! { sudo pacman -S --needed sddm && sudo systemctl enable sddm; }; then ojo "$(t "SDDM no quedó activo" "SDDM was not enabled")"; fi
+  fi
+fi
+
+# ---------- 6. Revisión ----------
+paso "$(t "Revisión" "Checks")"
+mal=0
+if command -v Hyprland >/dev/null; then
+  if Hyprland --verify-config --config "$CFG/hypr/hyprland.lua" >"$T/v.log" 2>&1; then echo "$(t "  Hyprland: configuración correcta" "  Hyprland: configuration is valid")"
+  else tail -15 "$T/v.log"; ojo "$(t "Hyprland encontró errores en la configuración" "Hyprland found errors in the configuration")"; mal=1; fi
+fi
+for c in Hyprland waybar rofi swaync awww qs kitty jq playerctl wlogout hyprlock; do command -v $c >/dev/null || { ojo "$(t "Falta el programa: $c" "Missing program: $c")"; mal=1; }; done
+printf '\n'
+if (( ${#AVISOS[@]} )); then echo "$(t "Pendientes:" "To do:")"; printf '  - %s\n' "${AVISOS[@]}"; fi
+if (( mal )); then echo "$(t "Instalación incompleta. Respaldo: $R" "Installation incomplete. Backup: $R")"; exit 1; fi
+if [[ "$IDI" == es* ]]; then cat <<FIN
+Listo. Cierra sesión y entra eligiendo Hyprland.
+  SUPER+W fondos · SUPER+X panel · SUPER+F3 trabajo pesado · SUPER+H ayuda
+  Pantallas: nwg-displays     Clima: $CFG/alejodots/weather.json
+  Respaldo de lo anterior: $R
+FIN
+else cat <<FIN
+Done. Log out and choose Hyprland.
+  SUPER+W wallpapers · SUPER+X panel · SUPER+F3 heavy work · SUPER+H help
+  Screens: nwg-displays     Weather: $CFG/alejodots/weather.json
+  Backup of what you had: $R
+FIN
+fi

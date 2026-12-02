@@ -1,0 +1,18 @@
+/* Selector de fondos: una fila de miniaturas grandes */
+@import "~/.config/rofi/0-shared-fonts.rasi"
+@import "~/.config/rofi/wallust/colors-rofi.rasi"
+configuration {
+  show-icons: true;
+  hover-select: false;
+  me-select-entry: "MouseSecondary";
+  me-accept-entry: "MousePrimary";
+}
+* { background-color: transparent; text-color: @foreground; }
+window { width: 100%; location: center; anchor: center; padding: 14px 18px; background-color: @fondo; border: 0; }
+mainbox { children: [ inputbar, listview ]; spacing: 14px; }
+inputbar { children: [ entry ]; margin: 0px 34%; padding: 8px 14px; border-radius: 12px; background-color: @fondo2; }
+entry { placeholder: "Buscar fondo…"; placeholder-color: @texto2; horizontal-align: 0.5; }
+listview { layout: horizontal; lines: 20; spacing: 10px; cycle: true; border: 0; scrollbar: false; fixed-height: false; }
+element { orientation: vertical; padding: 4px; border-radius: 16px; spacing: 0; cursor: pointer; children: [ element-icon ]; }
+element selected.normal { background-color: @acento; }
+element-icon { size: 230px; border-radius: 13px; cursor: inherit; }

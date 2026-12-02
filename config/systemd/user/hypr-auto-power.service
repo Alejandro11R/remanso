@@ -1,0 +1,13 @@
+[Unit]
+Description=Smart Power Profile Daemon for Hyprland
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=@HOME@/.config/hypr/scripts/AutoPowerProfile.sh --daemon
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

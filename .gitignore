@@ -1,0 +1,24 @@
+# Temporary & editor files
+*~
+*.swp
+*.swo
+.DS_Store
+
+# Backups
+*.bak*
+LegacyConfigs/
+*backup*
+
+# Socket & runtime files
+*.sock
+*.log
+.cache/
+
+# Estado local y datos personales
+_archive/
+wallpaper_effects/
+.current_wallpaper*
+.initial_startup_done
+__pycache__/
+config/alejodots/weather.json
+config/alejodots/language

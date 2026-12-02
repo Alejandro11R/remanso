@@ -1,0 +1,91 @@
+@import '../alejodots/colors.css';
+/* ----------- 💫 https://github.com/LinuxBeginnings 💫 -------- */
+/* alejoDots - Modern Catppuccin Glass wlogout */
+
+* {
+    font-family: "JetBrainsMono Nerd Font", "FantasqueSansM Nerd Font", sans-serif;
+    background-image: none;
+    transition: all 0.2s ease-in-out;
+}
+
+window {
+    background-color: alpha(@fondo, 0.75);
+}
+
+button {
+    color: @texto;
+    background-color: alpha(@fondo2, 0.70);
+    border: 2px solid alpha(@acento, 0.20);
+    border-radius: 20px;
+    margin: 15px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 28%;
+    outline: none;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+}
+
+button:focus, button:active {
+    background-color: alpha(@fondo2, 0.85);
+    border-color: alpha(@acento, 0.80);
+}
+
+button:hover {
+    background-color: alpha(@fondo2, 0.90);
+    border-color: alpha(@acento, 0.85);
+    box-shadow: 0 6px 20px alpha(@acento, 0.30);
+    color: @acento;
+}
+
+button span {
+    font-size: 1.1em;
+    font-weight: 600;
+}
+
+#lock {
+    background-image: image(url("./icons/lock.png"));
+}
+#lock:hover {
+    background-image: image(url("./icons/lock-hover.png"));
+    border-color: @acento;
+}
+
+#logout {
+    background-image: image(url("./icons/logout.png"));
+}
+#logout:hover {
+    background-image: image(url("./icons/logout-hover.png"));
+    border-color: #fab387;
+}
+
+#suspend {
+    background-image: image(url("./icons/sleep.png"));
+}
+#suspend:hover {
+    background-image: image(url("./icons/sleep-hover.png"));
+    border-color: #a6e3a1;
+}
+
+#shutdown {
+    background-image: image(url("./icons/power.png"));
+}
+#shutdown:hover {
+    background-image: image(url("./icons/power-hover.png"));
+    border-color: #f38ba8;
+}
+
+#reboot {
+    background-image: image(url("./icons/restart.png"));
+}
+#reboot:hover {
+    background-image: image(url("./icons/restart-hover.png"));
+    border-color: #f9e2af;
+}
+
+#hibernate {
+    background-image: image(url("./icons/hibernate.png"));
+}
+#hibernate:hover {
+    background-image: image(url("./icons/hibernate-hover.png"));
+    border-color: #89dceb;
+}

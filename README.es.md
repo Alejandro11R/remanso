@@ -1,0 +1,66 @@
+# alejoDots
+
+[English](README.md)
+
+Escritorio para **Hyprland 0.57+ (configuración en Lua)** pensado para equipos modestos. Se usa a diario en una laptop con Intel Celeron N4020.
+
+Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots). Ver [CREDITS.md](CREDITS.md).
+
+## Capturas
+
+| Escritorio | Panel (`SUPER + X`) |
+| :---: | :---: |
+| ![Escritorio](assets/laptop_preview.png) | ![Panel](assets/panel_preview.png) |
+
+| Fondos (`SUPER + W`) | Pantalla vertical |
+| :---: | :---: |
+| ![Fondos](assets/wallpapers_preview.png) | <img src="assets/monitor_preview.png" alt="Pantalla vertical" width="180"> |
+
+## Qué trae
+
+- **Colores según el fondo:** barra, bordes, menús, notificaciones, panel y bloqueo.
+- **Panel** con reloj, clima, música, calendario y estado del PC. Se cierra del todo al ocultarlo.
+- **Aviso de calor:** registra la temperatura y avisa qué programa gasta más. Reporte: `heat-report`.
+- **Modo de trabajo pesado:** quita los efectos. Si usas herdr, también limita sus agentes a un núcleo.
+- **Pantalla de bloqueo** con el fondo y los colores del escritorio.
+- Vista de espacios, portapapeles con miniaturas, terminal desplegable, notas, Pomodoro y grabador.
+
+## Instalar
+
+Para Arch, CachyOS y parecidos:
+
+```bash
+git clone https://github.com/Alejandro11R/alejoDots.git ~/alejoDots
+cd ~/alejoDots
+./install.sh --dry-run    # muestra qué haría, sin cambiar nada
+./install.sh              # instala todo
+```
+
+- Respalda la configuración que reemplaza en `~/.config/_alejodots_backup_FECHA`. Para volver atrás, copia esas carpetas a `~/.config`.
+- Se adapta a la gráfica, la batería, el brillo y el cargador. Las pantallas se acomodan con `nwg-displays`.
+- Idioma: `./install.sh --lang es` o `--lang en`.
+- Se puede repetir. Respeta las pantallas y los colores que ya tengas.
+- El clima es opcional: escribe tu ciudad en `~/.config/alejodots/weather.json`.
+
+Probado en simulaciones de equipos Intel y AMD. Con NVIDIA no se ha probado.
+
+## Atajos
+
+| Atajo | Acción |
+| :--- | :--- |
+| `SUPER + Enter` | Terminal |
+| `SUPER + Espacio` | Buscador |
+| `SUPER + W` / `CTRL + ALT + W` | Elegir fondo / fondo al azar |
+| `SUPER + X` | Panel |
+| `SUPER + A` | Vista de espacios |
+| `SUPER + Y` | Vista previa de archivos |
+| `SUPER + ALT + V` | Portapapeles |
+| `SUPER + SHIFT + Enter` | Terminal desplegable |
+| `SUPER + F2` | Modo de energía |
+| `SUPER + F3` | Modo de trabajo pesado |
+| `CTRL + ALT + L` | Bloquear |
+| `SUPER + H` | Ver todos los atajos |
+
+## Licencia
+
+[GPL v3](LICENSE). Algunos archivos tienen otra licencia: ver [CREDITS.md](CREDITS.md).

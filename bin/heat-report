@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""heat-report [horas]  -> resumen de temperatura y programas que más gastan (por defecto, 24 horas)."""
+import json, os, sys, time
+from pathlib import Path
+def _es():
+    try: l = (Path.home() / ".config/alejodots/language").read_text().strip()
+    except OSError: l = ""
+    return (l or os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or "en").startswith("es")
+ES = _es()
+tr = lambda es, en: es if ES else en
+h = float(sys.argv[1]) if len(sys.argv) > 1 else 24
+d = []
+for f in sorted((Path.home() / ".local/state/heat-monitor").glob("*.jsonl")):
+    for l in f.read_text().splitlines():
+        try: x = json.loads(l)
+        except ValueError: continue
+        if x["t"] > time.time() - h * 3600: d.append(x)
+if not d: sys.exit(tr("Todavía no hay datos. Espera un minuto.", "No data yet. Wait a minute."))
+n, T = len(d), [x["temp"] for x in d]
+med = lambda k: sum(x[k] for x in d) / n
+print(tr(f"\n  Últimas {h:g} h  ({n} lecturas, {n*30/60:.0f} min medidos)\n", f"\n  Last {h:g} h  ({n} readings, {n*30/60:.0f} min measured)\n"))
+print(tr(f"  Temperatura   promedio {sum(T)/n:.0f} °C, máxima {max(T)} °C", f"  Temperature   average {sum(T)/n:.0f} °C, max {max(T)} °C"))
+alto = 100*sum(x >= 90 for x in T)/n
+print(tr(f"  A 90 °C o más {alto:.0f} % del tiempo", f"  90 °C or more {alto:.0f} % of the time"))
+nu = os.cpu_count()
+print(tr(f"  Procesador    ocupado {med('uso'):.0f} %, con {med('carga'):.1f} tareas para {nu} núcleos", f"  CPU           {med('uso'):.0f} % busy, {med('carga'):.1f} tasks for {nu} cores"))
+fr = sum(x['freno_ms'] for x in d)/1000
+print(tr(f"  Frenado       {fr:.1f} segundos en total", f"  Throttled     {fr:.1f} seconds in total"))
+print(tr(f"  Agentes       {med('agentes'):.0f} % del procesador\n\n  Lo que más gastó (% de todo el procesador):", f"  Agents        {med('agentes'):.0f} % of the CPU\n\n  Top programs (% of the whole CPU):"))
+s, c = {}, {}
+for x in d:
+    for a, b in x["top"].items(): s[a] = s.get(a, 0) + b / n
+for a, b in sorted(s.items(), key=lambda z: -z[1])[:10]: print(f"  {b:5.1f} %  {'█'*max(1, round(b/2.5))} {a}")
+print()

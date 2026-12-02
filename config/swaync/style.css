@@ -1,0 +1,256 @@
+/* ----------- Catppuccin Cyber-Glass (swaync) ----------- */
+@import '../../.config/waybar/wallust/colors-waybar.css';
+@import '../alejodots/colors.css';
+
+@define-color noti-border-color alpha(@acento, 0.45);
+@define-color noti-bg alpha(@fondo, 0.72);
+@define-color noti-bg-alt alpha(@fondo2, 0.55);
+@define-color noti-bg-hover alpha(@fondo2, 0.65);
+@define-color text-color @texto;
+
+* {
+    font-family: "JetBrains Mono Nerd Font";
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+.control-center .notification-row:focus,
+.control-center .notification-row:hover {
+    opacity: 1;
+    background: @noti-bg-hover;
+    border-radius: 12px;
+}
+
+.notification-row { outline: none; }
+
+.notification {
+    background: @noti-bg;
+    padding: 8px 14px;
+    border-radius: 16px;
+    border: 1px solid alpha(@acento, 0.40);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.40), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+
+/* ==================================================
+ *  DYNAMIC ISLAND CAPSULE (OSDs & Center Popups)
+ * ================================================== */
+.floating-notifications.background .notification-row .notification {
+    background: alpha(@fondo, 0.94);
+    border: 1px solid alpha(@acento, 0.45);
+    border-radius: 26px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    padding: 7px 18px;
+    margin: 4px auto;
+    transition: all 0.25s ease;
+}
+
+.floating-notifications.background .notification-row .notification:hover {
+    border-color: alpha(@acento, 0.70);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.floating-notifications.background .notification-row .notification .image,
+.floating-notifications.background .notification-row .notification .body-image {
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Dynamic Island Progress Bar (Volume & Brightness OSD) */
+progressbar {
+    background-color: transparent;
+    border-radius: 10px;
+    margin-top: 4px;
+}
+
+progressbar trough {
+    background-color: alpha(@fondo2, 0.70);
+    border-radius: 8px;
+    min-height: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+progressbar progress {
+    background: linear-gradient(90deg, @acento2, @acento);
+    border-radius: 8px;
+    min-height: 8px;
+    box-shadow: 0 0 10px alpha(@acento, 0.50);
+}
+
+
+.notification-default-action { margin: 0; padding: 0; border-radius: 14px; }
+
+.close-button {
+    background: @alerta;
+    color: @sobre_acento;
+    text-shadow: none;
+    padding: 2px 6px;
+    border-radius: 10px;
+    margin: 4px 6px;
+}
+.close-button:hover {
+    background: @aviso;
+    transition: all .15s ease-in-out;
+}
+
+.notification-action {
+    border: 1px solid @noti-border-color;
+    border-top: none;
+    border-radius: 12px;
+    background: @noti-bg-alt;
+}
+
+.notification-default-action:hover,
+.notification-action:hover {
+    color: @text-color;
+    background: @noti-bg-hover;
+}
+
+.notification-default-action { border-radius: 12px; margin: 4px; }
+.notification-default-action:not(:only-child) {
+    border-bottom-left-radius: 9px;
+    border-bottom-right-radius: 9px;
+}
+.notification-action:first-child { border-bottom-left-radius: 12px; background: @noti-bg-alt; }
+.notification-action:last-child  { border-bottom-right-radius: 12px; background: @noti-bg; }
+
+.inline-reply { margin-top: 8px; }
+.inline-reply-entry {
+    background: @noti-bg;
+    color: @text-color;
+    caret-color: @text-color;
+    border: 1px solid @noti-border-color;
+    border-radius: 10px;
+}
+.inline-reply-button {
+    font-size: 0.5rem;
+    margin-left: 4px;
+    background: @noti-bg;
+    border: 1px solid @noti-border-color;
+    border-radius: 10px;
+    color: @text-color;
+}
+.inline-reply-button:disabled { background: initial; color: @text-color; border: 1px solid transparent; }
+.inline-reply-button:hover { background: @noti-bg-hover; }
+
+.body-image { margin-top: 6px; color: @text-color; border-radius: 10px; }
+.summary { font-size: 1rem; font-weight: bold; background: transparent; color: @text-color; text-shadow: none; }
+.time { font-size: 1rem; font-weight: bold; background: transparent; color: @text-color; text-shadow: none; margin-right: 18px; }
+.body { font-size: 1rem; font-weight: bold; background: transparent; color: @text-color; text-shadow: none; }
+
+.control-center {
+    background: alpha(@fondo, 0.88);
+    border: 1.5px solid alpha(@acento, 0.40);
+    color: @text-color;
+    border-radius: 22px;
+    box-shadow: 0 16px 45px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    padding: 6px;
+}
+.control-center-list { background: transparent; }
+.control-center-list-placeholder { opacity: 0.5; }
+.floating-notifications { background: transparent; }
+.blank-window { background: alpha(black, 0.12); }
+
+.widget-title {
+    color: @text-color;
+    background: @noti-bg-alt;
+    padding: 6px 10px;
+    margin: 8px;
+    font-size: 1rem;
+    border-radius: 12px;
+}
+.widget-title > button {
+    font-size: 0.75rem;
+    color: @text-color;
+    border-radius: 10px;
+    background: transparent;
+    border: 0.5px solid @noti-border-color;
+}
+.widget-title > button:hover { background: @text-color; color: @alerta; }
+
+.widget-dnd {
+    background: @noti-bg-alt;
+    padding: 6px 10px;
+    margin: 8px;
+    border-radius: 12px;
+    font-size: 0.5rem;
+    color: @noti-border-color;
+}
+.widget-dnd > switch {
+    border-radius: 10px;
+    border: 1px solid @acento;
+    background: @noti-border-color;
+}
+.widget-dnd > switch:checked { background: @alerta; border: 1px solid @alerta; }
+.widget-dnd > switch slider { background: @noti-bg; border-radius: 10px; }
+.widget-dnd > switch:checked slider { background: @noti-bg; border-radius: 10px; }
+
+.widget-label { margin: 8px; }
+.widget-label > label { font-size: 1rem; color: @text-color; }
+
+.widget-mpris {
+    color: @text-color;
+    background: @noti-bg;
+    padding: 6px 10px;
+    margin: 8px;
+    border-radius: 12px;
+}
+.widget-mpris > box > button { border-radius: 10px; }
+.widget-mpris-player { padding: 6px 10px; margin: 8px; }
+.widget-mpris-title { font-weight: 100; font-size: 1rem; }
+.widget-mpris-subtitle { font-size: 0.75rem; }
+
+.widget-buttons-grid {
+    background: alpha(@fondo2, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 8px;
+    margin: 6px 10px;
+    border-radius: 16px;
+}
+.widget-buttons-grid > flowbox > flowboxchild > button {
+    margin: 4px;
+    padding: 8px 12px;
+    background: alpha(@fondo, 0.80);
+    border: 1px solid alpha(@acento, 0.25);
+    border-radius: 12px;
+    color: @acento;
+    transition: all 0.2s ease;
+}
+.widget-buttons-grid > flowbox > flowboxchild > button:hover {
+    background: alpha(@acento, 0.35);
+    border-color: alpha(@acento, 0.70);
+    color: #ffffff;
+    box-shadow: 0 0 12px alpha(@acento, 0.45);
+}
+
+.widget-menubar > box > .menu-button-bar > button { border: none; background: transparent; }
+.topbar-buttons > button { border: none; background: transparent; }
+
+.widget-volume, .widget-backlight {
+    background: alpha(@fondo2, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 8px 14px;
+    margin: 6px 10px;
+    border-radius: 16px;
+    font-size: 1.1rem;
+    color: @text-color;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+.widget-volume > box > button { background: transparent; border: none; color: @acento; }
+.widget-volume scale trough, .widget-backlight scale trough {
+    background-color: alpha(@fondo, 0.80);
+    border-radius: 10px;
+    min-height: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.widget-volume scale highlight, .widget-backlight scale highlight {
+    background: linear-gradient(90deg, @acento2, @acento);
+    border-radius: 10px;
+    min-height: 12px;
+}
+.per-app-volume {
+    background-color: @noti-bg;
+    padding: 6px 10px;
+    margin: 0 8px 8px;
+    border-radius: 12px;
+    color: @text-color;
+}

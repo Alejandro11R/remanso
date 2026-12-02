@@ -1,0 +1,199 @@
+/* Catppuccin Cyber-Glass - Obsidian Neon (Rofi) */
+@import "~/.config/rofi/0-shared-fonts.rasi"
+@import "~/.config/rofi/00-terminal.rasi"
+
+configuration {
+    modi:                       "drun,run,filebrowser";
+    show-icons:                 true;
+    display-drun:               " apps";
+    display-run:                " term";
+    display-filebrowser:        " files";
+    drun-display-format:        "{name}";
+    hover-select:               true;
+    me-select-entry:            "MouseSecondary";
+    me-accept-entry:            "MousePrimary";
+}
+
+/* wallust colors */
+@theme "~/.config/rofi/wallust/colors-rofi.rasi"
+
+* {
+    background-alt:             rgba(30, 30, 46, 0.60);
+    selected:                   #89b4fa;
+    active:                     #cba6f7;
+    urgent:                     #f38ba8;
+
+    border-color:               rgba(137, 180, 250, 0.40);
+    handle-color:               #89dceb;
+    background-color:           rgba(17, 17, 27, 0.70);
+    foreground-color:          #cdd6f4;
+    alternate-background:      rgba(30, 30, 46, 0.45);
+    normal-background:         transparent;
+    normal-foreground:         #cdd6f4;
+    urgent-background:         #f38ba8;
+    urgent-foreground:         #11111b;
+    active-background:         #cba6f7;
+    active-foreground:         #11111b;
+    selected-normal-background: rgba(137, 180, 250, 0.35);
+    selected-normal-foreground: #cdd6f4;
+    selected-urgent-background: #f38ba8;
+    selected-urgent-foreground: #11111b;
+    selected-active-background: #cba6f7;
+    selected-active-foreground: #11111b;
+    alternate-normal-background: transparent;
+    alternate-normal-foreground: #cdd6f4;
+    alternate-urgent-background: #f38ba8;
+    alternate-urgent-foreground: #11111b;
+    alternate-active-background: #cba6f7;
+    alternate-active-foreground: #11111b;
+}
+
+window {
+    transparency:               "real";
+    location:                   center;
+    anchor:                     center;
+    fullscreen:                 false;
+    width:                      38%;
+    x-offset:                   0px;
+    y-offset:                   0px;
+    enabled:                    true;
+    margin:                     0px;
+    padding:                    0px;
+    border:                     1px solid;
+    border-radius:              16px;
+    border-color:               rgba(137, 220, 235, 0.45);
+    cursor:                     "default";
+    background-color:           rgba(17, 17, 27, 0.70);
+}
+
+mainbox {
+    enabled:                    true;
+    spacing:                    10px;
+    margin:                     0px;
+    padding:                    18px;
+    border:                     0px solid;
+    border-radius:              16px;
+    background-color:           transparent;
+    children:                   [ "inputbar", "message", "listview" ];
+}
+
+inputbar {
+    enabled:                    true;
+    spacing:                    10px;
+    margin:                     0px 0px 8px 0px;
+    padding:                    10px 14px;
+    border:                     1px solid;
+    border-radius:              12px;
+    border-color:              rgba(137, 180, 250, 0.30);
+    background-color:           rgba(30, 30, 46, 0.55);
+    text-color:                #cdd6f4;
+    children:                   [ "prompt", "entry" ];
+}
+
+prompt {
+    enabled:                    true;
+    background-color:           transparent;
+    text-color:                #89dceb;
+    font-weight:               bold;
+}
+
+entry {
+    enabled:                    true;
+    background-color:           transparent;
+    text-color:                #cdd6f4;
+    placeholder:               "Search...";
+    placeholder-color:          #585b70;
+    cursor:                    text;
+}
+
+listview {
+    enabled:                    true;
+    columns:                    1;
+    lines:                      10;
+    cycle:                      true;
+    dynamic:                    true;
+    scrollbar:                  true;
+    layout:                     vertical;
+    reverse:                    false;
+    fixed-height:               true;
+    fixed-columns:              true;
+    spacing:                    4px;
+    background-color:           transparent;
+    text-color:                #cdd6f4;
+    border:                     0px solid;
+}
+
+element {
+    enabled:                    true;
+    spacing:                    10px;
+    margin:                     2px 0px;
+    padding:                    8px 12px;
+    border:                     0px solid;
+    border-radius:              10px;
+    background-color:           transparent;
+    text-color:                #cdd6f4;
+    cursor:                     pointer;
+}
+
+element selected.normal {
+    background-color:           rgba(137, 180, 250, 0.30);
+    text-color:                #cdd6f4;
+    border:                     1px solid rgba(137, 220, 235, 0.45);
+}
+
+element selected.urgent {
+    background-color:           #f38ba8;
+    text-color:                #11111b;
+}
+
+element selected.active {
+    background-color:           #cba6f7;
+    text-color:                #11111b;
+}
+
+element alternate.normal {
+    background-color:           transparent;
+    text-color:                #cdd6f4;
+}
+
+element-icon {
+    background-color:           transparent;
+    text-color:                inherit;
+    size:                       24px;
+    cursor:                     inherit;
+}
+
+element-text {
+    background-color:           transparent;
+    text-color:                inherit;
+    cursor:                     inherit;
+    vertical-align:             0.5;
+}
+
+scrollbar {
+    width:                      4px;
+    border:                     0px solid;
+    handle-color:              #89b4fa;
+    handle-width:              4px;
+    padding:                    0px;
+    background-color:           rgba(30, 30, 46, 0.30);
+}
+
+mode-switcher {
+    spacing:                    8px;
+    background-color:           transparent;
+}
+
+button {
+    padding:                    6px 12px;
+    border:                     0px solid;
+    border-radius:              8px;
+    background-color:           rgba(30, 30, 46, 0.50);
+    text-color:                #cdd6f4;
+    cursor:                     pointer;
+}
+
+button selected {
+    background-color:           rgba(137, 180, 250, 0.40);
+    text-color:                #cdd6f4;
+}
