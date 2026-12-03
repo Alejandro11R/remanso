@@ -186,3 +186,28 @@ footer { padding: 90px 0 50px; } .gran { font-size: clamp(2.65rem, 14vw, 12rem);
 .plano .dib, .plano .tips > div:hover .dib { transform: none; }
 @media (prefers-reduced-motion: reduce) { .dib, .tips > div:hover .dib { transform: none; } }
 .tips dt { width: 100%; }
+
+/* Título con el color del fondo, luz en el escritorio y botón Instalar */
+h1 em { font-style: normal; color: var(--acento); }
+.pantalla { box-shadow: 0 1.6em 2.6em rgb(0 0 0 / .42), 0 0 0 .12em var(--acento), 0 0 4.5em color-mix(in srgb, var(--acento) 42%, transparent); }
+.carrusel .on { box-shadow: 0 24px 50px rgb(0 0 0 / .45), 0 0 46px color-mix(in srgb, var(--acento) 30%, transparent); }
+.ajustes .inst { padding: 0 4px 0 6px; } .inst span { padding: 5px 14px; border-radius: 10px; background: var(--acento); color: var(--sobre); font-weight: 700; transition: filter .18s; } .inst:hover span { filter: brightness(1.1); }
+@media (min-width: 901px) { .enlaces .inst-movil { display: none; } }
+@media (max-width: 900px) { .ajustes .inst { display: none; } }
+
+/* Qué incluye */
+.tarjetas { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 18px; margin-top: 36px; }
+.tarjeta { display: flex; flex-direction: column; align-items: flex-start; padding: 24px; border: 1px solid var(--fondo3); border-radius: 18px; background: var(--fondo2); transition: border-color .2s; }
+.tarjeta:hover { border-color: var(--acento); } .tarjeta.grande { grid-row: span 2; }
+.tarjeta h3 { font-size: 1.3rem; line-height: 1.25; } .tarjeta p { margin-top: 6px; color: var(--texto2); }
+.tarjeta .dib { max-width: none; margin-bottom: 20px; transform: none; } .tarjeta.grande .dib { margin-bottom: 24px; }
+.tarjeta .dib .sombra { fill: var(--fondo); } .dib .borde { fill: var(--fondo); stroke: var(--acento); stroke-width: 2.5; } .dib .c-sobre { fill: var(--sobre); }
+.dib .c-car { fill: color-mix(in srgb, var(--acento) 78%, #000); } .dib .c-car2 { fill: color-mix(in srgb, var(--acento) 55%, #000); }
+.tarjeta .ks { display: flex; gap: 6px; margin-top: auto; padding-top: 14px; }
+.tarjeta .muestras { flex-wrap: wrap; margin-top: auto; padding-top: 18px; } .tarjeta .muestras button { width: 60px; height: 44px; }
+.tarjeta .muestras [aria-pressed=true] { box-shadow: 0 0 0 2px var(--fondo2), 0 0 0 5px var(--acento); }
+.extras { list-style: none; padding: 0; margin-top: 30px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 24px; }
+.extras li { display: flex; align-items: center; gap: 12px; } .ico { flex: none; width: 26px; height: 26px; fill: none; stroke: var(--acento); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 900px) { .tarjetas { grid-template-columns: minmax(0, 1fr); } .extras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .tarjeta { padding: 18px; } .extras { gap: 14px; } .tarjeta .muestras button { width: 52px; } }
+@media (min-width: 901px) and (max-width: 1080px) { .ajustes .repo, .selector kbd, .selector > span { display: none; } .selector .muestras button { width: 68px; } }

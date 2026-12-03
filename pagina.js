@@ -4,7 +4,9 @@
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- Textos en inglés (el español está en la página) ----------
-  const EN = { skip: 'Skip to content', menu: 'Sections', n1: 'Screenshots', n2: 'Shortcuts', n3: 'Performance', n4: 'Install', t3d: 'Turn 3D on or off', h1: 'A Hyprland desktop that changes with your wallpaper',
+  const EN = { skip: 'Skip to content', menu: 'Sections', n1: 'Screenshots', n2: 'Shortcuts', n3: 'Performance', n4: 'Install', t3d: 'Turn 3D on or off', h1: 'A Hyprland desktop that', h1b: 'changes with your wallpaper', nInc: 'Features',
+    incT: 'What the desktop includes', incA: 'One color for everything', incAb: 'The bar, menus, terminal, folders, panel and lock screen follow your wallpaper. Try it here:', incB: 'Clipboard with images', incBb: 'Get back text and images you copied before.', incC: 'Window overview', incCb: 'See all your workspaces at once and jump to any of them.',
+    inc1: 'Dropdown terminal', inc2: 'Quick notes', inc3: 'Pomodoro', inc4: 'Screen recorder', inc5: 'Copy text from the screen', inc6: 'Lock screen',
     sub: 'A setup for modest computers, with a panel and heat alerts. Used every day on a laptop with a Celeron N4020.', cta1: 'Install alejo dots', cta2: 'View the code', m1: 'CPU', m2: 'Memory', m3: 'Heat', pick: 'Pick a wallpaper',
     h2a: 'Screenshots of the real desktop', p2a: 'Taken on that same laptop. Press one to bring it forward.', a1: 'Desktop with terminals and the city wallpaper', a2: 'Panel with clock, weather and calendar', a3: 'Wallpaper picker', a4: 'Desktop on a vertical screen',
     zoom: 'Enlarge screenshot', previousShot: 'Previous screenshot', nextShot: 'Next screenshot', closeViewer: 'Close screenshot viewer',
@@ -200,9 +202,9 @@
   });
 
   // ---------- Instalación ----------
-  const CMD = { i: [['git clone https://github.com/Alejandro11R/alejodots.git ~/alejoDots'], ['cd ~/alejoDots'], ['./install.sh --dry-run', 'muestra qué haría, sin cambiar nada', 'shows what it would do, changes nothing'], ['./install.sh']], u: [['cd ~/alejoDots'], ['./update.sh --dry-run', 'muestra qué hay de nuevo', 'shows what is new'], ['./update.sh']], d: [['cd ~/alejoDots'], ['./uninstall.sh --dry-run', 'muestra qué haría', 'shows what it would do'], ['./uninstall.sh']] };
+  const CMD = { i: [['git clone https://github.com/Alejandro11R/alejodots.git ~/alejoDots &&'], ['cd ~/alejoDots &&'], ['./install.sh --dry-run', 'muestra qué haría, sin cambiar nada', 'shows what it would do, changes nothing'], ['./install.sh']], u: [['cd ~/alejoDots &&'], ['./update.sh --dry-run', 'muestra qué hay de nuevo', 'shows what is new'], ['./update.sh']], d: [['cd ~/alejoDots &&'], ['./uninstall.sh --dry-run', 'muestra qué haría', 'shows what it would do'], ['./uninstall.sh']] };
   let pest = 'i'; const tabs = $$('[role=tab]');
-  function ponCmd(k) { pest = k; tabs.forEach(t => { const s = t.dataset.cmd === k; t.setAttribute('aria-selected', s); t.tabIndex = s ? 0 : -1; if (s) $('#cmd').setAttribute('aria-labelledby', t.id); }); $('#cmd').innerHTML = CMD[k].map(([c, es, en]) => `<b>❯</b> ${c}` + (es ? `  <i># ${L(es, en)}</i>` : '')).join('\n'); }
+  function ponCmd(k) { pest = k; tabs.forEach(t => { const s = t.dataset.cmd === k; t.setAttribute('aria-selected', s); t.tabIndex = s ? 0 : -1; if (s) $('#cmd').setAttribute('aria-labelledby', t.id); }); $('#cmd').innerHTML = CMD[k].map(([c, es, en]) => `<b>❯</b> ${c.replace(/&/g, '&amp;')}` + (es ? `  <i># ${L(es, en)}</i>` : '')).join('\n'); }
   tabs.forEach((t, i) => { t.onclick = () => ponCmd(t.dataset.cmd); t.onkeydown = e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { const o = tabs[(i + n + tabs.length) % tabs.length]; o.focus(); ponCmd(o.dataset.cmd); } }; });
   $('#copiar').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(CMD[pest].map(c => c[0]).slice(0, -1).join('\n')); } catch (e) { ok = false; } const m = ok ? L('Simulación copiada', 'Dry run copied') : L('No se pudo copiar', 'Could not copy'); $('#copiar').textContent = m; $('#aviso').textContent = m; setTimeout(() => $('#copiar').textContent = di('copy'), 1800); };
 
