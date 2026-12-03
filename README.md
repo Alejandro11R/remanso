@@ -1,6 +1,6 @@
 # alejoDots
 
-[Español](README.es.md)
+[Español](README.es.md) · [See the web page](https://alejandro11r.github.io/alejoDots/)
 
 A **Hyprland 0.57+ desktop (Lua configuration)** made for modest computers. It is used every day on a laptop with an Intel Celeron N4020.
 
