@@ -4,16 +4,33 @@
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- Textos en inglés (el español está en la página) ----------
-  const EN = { skip: 'Skip to content', n1: 'Screenshots', n2: 'Shortcuts', n3: 'Performance', n4: 'Install', t3d: 'Turn 3D on or off', h1: 'A Linux desktop that changes with your wallpaper',
-    sub: 'Hyprland 0.57 with a panel, heat alert and installer. Used every day on a laptop with a Celeron N4020.', cta1: 'Install alejoDots', cta2: 'View the code', m1: 'CPU', m2: 'Memory', m3: 'Heat', pick: 'Pick a wallpaper',
+  const EN = { skip: 'Skip to content', menu: 'Sections', n1: 'Screenshots', n2: 'Shortcuts', n3: 'Performance', n4: 'Install', t3d: 'Turn 3D on or off', h1: 'A Hyprland desktop that changes with your wallpaper',
+    sub: 'A setup for modest computers, with a panel and heat alerts. Used every day on a laptop with a Celeron N4020.', cta1: 'Install alejoDots', cta2: 'View the code', m1: 'CPU', m2: 'Memory', m3: 'Heat', pick: 'Pick a wallpaper',
     h2a: 'Screenshots of the real desktop', p2a: 'Taken on that same laptop. Press one to bring it forward.', a1: 'Desktop with the bar', a2: 'Panel with clock, weather and calendar', a3: 'Wallpaper picker', a4: 'Desktop on a vertical screen',
     h2b: 'Keyboard shortcuts', p2b: 'Pick one to see its keys. You can also press its letter on your keyboard.', cores: '2 cores', h2c: 'Made for modest computers',
     f1t: 'A panel that really closes', f1: 'When you hide it, its program ends and frees the memory.', f2t: 'Heat alert', f2: 'Logs the temperature and tells you which program uses the most CPU.', f3t: 'Heavy work mode', f3: 'Turns effects off with SUPER + F3. Try it: here it turns off the 3D on this page.', heavy: 'Try heavy work mode',
-    h2d: 'Install on Arch and CachyOS', p2d: 'It backs up your configuration before changing it. The uninstaller brings it back and deletes nothing.', tab1: 'Install', tab2: 'Update', tab3: 'Uninstall', copy: 'Copy',
+    h2d: 'Install on Arch and CachyOS', requirement: 'Requires Hyprland 0.57 or later with Lua configuration. The automatic installer uses pacman and is designed for Arch Linux, CachyOS, and other Arch-based distributions.', p2d: 'The installer backs up your configuration, and the uninstaller restores that backup.', tab1: 'Install', tab2: 'Update', tab3: 'Uninstall', copy: 'Copy dry run',
+    otherTitle: 'Debian, Ubuntu, and other distributions', otherDistros: 'If your distribution has Hyprland 0.57 or later, you can use these dotfiles as a starting point for a manual setup. Dependencies and system integrations need adapting. alejoDots compatibility on these distributions still needs testing.',
     d1: '54 automatic tests for install, update and uninstall', d2: 'Adapts to your graphics, battery and screens', d3: 'Not tested on NVIDIA yet', l1: 'Report a problem', l2: 'Contribute', l3: 'Changelog', leg: 'GPL v3 license. Modified version of', cred: 'See the credits', fon: 'Fonts: JetBrains Mono and Cantarell (OFL).' };
   const ES = {}; $$('[data-t]').forEach(e => ES[e.dataset.t] = e.textContent); $$('[data-t-alt]').forEach(e => ES[e.dataset.tAlt] = e.alt); $$('[data-t-title]').forEach(e => ES[e.dataset.tTitle] = e.title);
   let idi = lee('idioma') || (/^es/i.test(navigator.language || '') ? 'es' : 'en');
   const L = (es, en) => idi === 'es' ? es : en, di = k => (idi === 'es' ? ES : EN)[k];
+
+  // ---------- Navegación en pantallas pequeñas ----------
+  const menu = $('#menu-secciones'), secciones = $('#secciones');
+  const menuAbierto = () => menu.getAttribute('aria-expanded') === 'true';
+  const ponMenu = abierto => menu.setAttribute('aria-expanded', abierto);
+  menu.hidden = false;
+  menu.addEventListener('click', () => ponMenu(!menuAbierto()));
+  document.addEventListener('click', e => {
+    if (menuAbierto() && !menu.contains(e.target) && (!secciones.contains(e.target) || e.target.closest('a'))) ponMenu(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && menuAbierto() && menu.offsetWidth) {
+      ponMenu(false);
+      menu.focus();
+    }
+  });
 
   // ---------- Fondos ----------
   let tema = TEMAS[lee('tema')] ? lee('tema') : 'sunset', escena = null;
@@ -66,7 +83,7 @@
   let pest = 'i'; const tabs = $$('[role=tab]');
   function ponCmd(k) { pest = k; tabs.forEach(t => { const s = t.dataset.cmd === k; t.setAttribute('aria-selected', s); t.tabIndex = s ? 0 : -1; if (s) $('#cmd').setAttribute('aria-labelledby', t.id); }); $('#cmd').innerHTML = CMD[k].map(([c, es, en]) => `<b>❯</b> ${c}` + (es ? `  <i># ${L(es, en)}</i>` : '')).join('\n'); }
   tabs.forEach((t, i) => { t.onclick = () => ponCmd(t.dataset.cmd); t.onkeydown = e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { const o = tabs[(i + n + tabs.length) % tabs.length]; o.focus(); ponCmd(o.dataset.cmd); } }; });
-  $('#copiar').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(CMD[pest].map(c => c[0]).slice(0, -1).join('\n')); } catch (e) { ok = false; } const m = ok ? L('Copiado', 'Copied') : L('No se pudo copiar', 'Could not copy'); $('#copiar').textContent = m; $('#aviso').textContent = m; setTimeout(() => $('#copiar').textContent = di('copy'), 1800); };
+  $('#copiar').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(CMD[pest].map(c => c[0]).slice(0, -1).join('\n')); } catch (e) { ok = false; } const m = ok ? L('Simulación copiada', 'Dry run copied') : L('No se pudo copiar', 'Could not copy'); $('#copiar').textContent = m; $('#aviso').textContent = m; setTimeout(() => $('#copiar').textContent = di('copy'), 1800); };
 
   // ---------- Hora e idioma ----------
   function hora() { const d = new Date(), l = idi === 'es' ? 'es-CO' : 'en-US'; const h = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); $('#hora').textContent = h.replace(/ .*/, ''); $('#hora2').textContent = h; $('#fecha').textContent = d.toLocaleDateString(l, { weekday: 'long', day: 'numeric', month: 'long' }); }
