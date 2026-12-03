@@ -91,9 +91,23 @@ fi
 paso "$(t "Configuración (respaldo en $R)" "Configuration (backup in $R)")"
 mkdir -p "$R/bin" "$R/systemd-user" "$HOME/.local/bin"
 for d in "${carpetas[@]}" alejodots; do
-  if [[ -L "$CFG/$d" ]]; then mv "$CFG/$d" "$R/$d"        # enlace del instalador viejo: se aparta
-  elif [[ -e "$CFG/$d" ]]; then cp -a "$CFG/$d" "$R/"; fi
+  if [[ -e "$CFG/$d" || -L "$CFG/$d" ]]; then cp -a "$CFG/$d" "$R/"; fi
 done
+for f in "$T"/systemd/user/*.service; do n="$(basename "$f")"; if [[ -e "$CFG/systemd/user/$n" ]]; then cp -a "$CFG/systemd/user/$n" "$R/systemd-user/"; fi; done
+for b in "$T"/bin/*; do n="$(basename "$b")"; if [[ -e "$HOME/.local/bin/$n" ]]; then cp -a "$HOME/.local/bin/$n" "$R/bin/"; fi; done
+# Registro para uninstall.sh: cuál respaldo es el de antes de alejoDots y qué se instaló
+EST="${XDG_STATE_HOME:-$HOME/.local/state}/alejodots"; mkdir -p "$EST"
+if [[ ! -s "$EST/original" ]]; then
+  o="$R"
+  if [[ -d "$CFG/alejodots" ]]; then for b in "$CFG"/_alejodots_backup_*/; do o="${b%/}"; break; done; fi   # ya estaba instalado: el respaldo más viejo
+  if [[ -z "${SIN_SERVICIOS:-}" ]]; then
+    for k in color-scheme gtk-theme icon-theme; do printf '%s %s\n' "$k" "$(gsettings get org.gnome.desktop.interface $k 2>/dev/null || true)"; done > "$EST/gsettings"
+  fi
+  echo "$o" > "$EST/original"
+fi
+for f in "$T"/bin/*; do basename "$f"; done | sort -u - <(cat "$EST/bin" 2>/dev/null) > "$T/l"; cp "$T/l" "$EST/bin"
+for f in "$T"/systemd/user/*.service; do basename "$f"; done | sort -u - <(cat "$EST/units" 2>/dev/null) > "$T/l"; cp "$T/l" "$EST/units"
+for d in "${carpetas[@]}" alejodots; do if [[ -L "$CFG/$d" ]]; then rm "$CFG/$d"; fi; done    # solo el enlace; ya está en el respaldo
 # Nada se borra: se copia encima. Las pantallas y los colores que ya tengas se respetan.
 for d in "${carpetas[@]}"; do
   ex=()
@@ -104,10 +118,8 @@ done
 for d in waybar/wallust rofi/wallust alejodots; do mkdir -p "$CFG/$d"; rsync -a --ignore-existing "$T/$d/" "$CFG/$d/"; done
 mkdir -p "$CFG/systemd/user"
 for f in "$T"/systemd/user/*.service; do n="$(basename "$f")"
-  if [[ -e "$CFG/systemd/user/$n" ]]; then cp -a "$CFG/systemd/user/$n" "$R/systemd-user/"; fi
   install -m644 "$f" "$CFG/systemd/user/$n"; done
 for b in "$T"/bin/*; do n="$(basename "$b")"
-  if [[ -e "$HOME/.local/bin/$n" ]]; then cp -a "$HOME/.local/bin/$n" "$R/bin/"; fi
   install -m755 "$b" "$HOME/.local/bin/$n"; done
 ln -sfn "$CFG/waybar/configs/Catppuccin-Pills.jsonc" "$CFG/waybar/config"
 ln -sfn "$CFG/waybar/style/Catppuccin-Pills.css" "$CFG/waybar/style.css"

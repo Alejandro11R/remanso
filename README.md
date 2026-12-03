@@ -37,7 +37,7 @@ cd ~/alejoDots
 ./install.sh              # installs everything
 ```
 
-- It saves what it replaces in `~/.config/_alejodots_backup_DATE`. To go back, copy those folders to `~/.config`.
+- It saves what it replaces in `~/.config/_alejodots_backup_DATE`. To go back: `./uninstall.sh`. It deletes nothing.
 - It adapts to your graphics, battery, backlight and charger. Arrange your screens with `nwg-displays`.
 - You can run it again. It keeps your current screens and colors.
 - Language: `./install.sh --lang en` or `--lang es`.
@@ -61,6 +61,19 @@ Tested by simulating Intel and AMD machines. Not tested on NVIDIA.
 | `SUPER + F3` | Heavy work mode |
 | `CTRL + ALT + L` | Lock |
 | `SUPER + H` | All shortcuts |
+
+## Uninstall
+
+```bash
+./uninstall.sh --dry-run    # shows what it would do
+./uninstall.sh
+```
+
+It brings back what you had before and keeps alejoDots in `~/.config/_alejodots_removed_DATE`. It does not remove programs, wallpapers or system services.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

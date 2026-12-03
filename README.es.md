@@ -36,7 +36,7 @@ cd ~/alejoDots
 ./install.sh              # instala todo
 ```
 
-- Respalda la configuración que reemplaza en `~/.config/_alejodots_backup_FECHA`. Para volver atrás, copia esas carpetas a `~/.config`.
+- Respalda la configuración que reemplaza en `~/.config/_alejodots_backup_FECHA`. Para volver atrás: `./uninstall.sh`. No borra nada.
 - Se adapta a la gráfica, la batería, el brillo y el cargador. Las pantallas se acomodan con `nwg-displays`.
 - Idioma: `./install.sh --lang es` o `--lang en`.
 - Se puede repetir. Respeta las pantallas y los colores que ya tengas.
@@ -60,6 +60,19 @@ Probado en simulaciones de equipos Intel y AMD. Con NVIDIA no se ha probado.
 | `SUPER + F3` | Modo de trabajo pesado |
 | `CTRL + ALT + L` | Bloquear |
 | `SUPER + H` | Ver todos los atajos |
+
+## Desinstalar
+
+```bash
+./uninstall.sh --dry-run    # muestra qué haría
+./uninstall.sh
+```
+
+Devuelve lo que tenías antes y guarda alejoDots en `~/.config/_alejodots_removed_FECHA`. No quita programas, fondos ni servicios del sistema.
+
+## Colaborar
+
+Mira [CONTRIBUTING.es.md](CONTRIBUTING.es.md).
 
 ## Licencia
 

@@ -1,0 +1,32 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 9 * * 1"   # every Monday: Arch changes often
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    if: ${{ !endsWith(github.repository, '-private') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: archlinux:latest
+    steps:
+      - name: Programs
+        run: |
+          pacman -Syu --noconfirm --needed git rsync python python-pillow lua shellcheck curl hyprland xdg-user-dirs
+          useradd -m tester
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Copy for a normal user
+        run: |
+          cp -r . /home/tester/repo
+          chown -R tester:tester /home/tester/repo
+      - name: Syntax
+        run: runuser -u tester -- bash /home/tester/repo/tests/lint.sh
+      - name: Install and uninstall
+        run: runuser -u tester -- bash /home/tester/repo/tests/test_install.sh
+      - name: Programs in packages.txt exist
+        run: runuser -u tester -- bash /home/tester/repo/tests/packages.sh
