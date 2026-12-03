@@ -15,6 +15,8 @@
     tipHeat: 'Find out why your laptop gets hot', tipHeatBody: 'Turn off effects with SUPER + F3. Check temperature and CPU history with',
     tipUpdate: 'Update and keep your changes', tipUpdatePreview: 'Preview the changes with', tipUpdateBody: 'If a file you edited also changed in alejo dots, the new version is saved beside it with the suffix',
     h2d: 'Install on Arch and CachyOS', requirement: 'Requires Hyprland 0.57 or later with Lua configuration. The automatic installer uses pacman and is designed for Arch Linux, CachyOS, and other Arch-based distributions.', p2d: 'The installer backs up your configuration, and the uninstaller restores that backup.', tab1: 'Install', tab2: 'Update', tab3: 'Uninstall', copy: 'Copy dry run',
+    compatTitle: 'Is my system compatible?', compatDistro: 'Distribution', compatSelect: 'Choose your distribution', compatArch: 'Arch, CachyOS, and derivatives', compatDebian: 'Debian or Ubuntu', compatOther: 'Another distribution',
+    compatVersion: 'Hyprland version', compatPaste: 'You can paste the output of', compatOptional: 'Leave this blank if Hyprland is not installed yet.', compatSubmit: 'Check compatibility', compatMore: 'Requirements for other distributions',
     otherTitle: 'Debian, Ubuntu, and other distributions', otherDistros: 'If your distribution has Hyprland 0.57 or later, you can use these dotfiles as a starting point for a manual setup. Dependencies and system integrations need adapting. alejo dots compatibility on these distributions still needs testing.',
     d1: '54 automatic tests for install, update and uninstall', d2: 'Adapts to your graphics, battery and screens', d3: 'Not tested on NVIDIA yet', l1: 'Report a problem', l2: 'Contribute', l3: 'Changelog', leg: 'GPL v3 license. Modified version of', cred: 'See the credits', fon: 'Fonts: JetBrains Mono and Cantarell (OFL).' };
   const ES = {}; $$('[data-t]').forEach(e => ES[e.dataset.t] = e.textContent); $$('[data-t-alt]').forEach(e => ES[e.dataset.tAlt] = e.alt); $$('[data-t-title]').forEach(e => ES[e.dataset.tTitle] = e.title);
@@ -154,6 +156,47 @@
   probarFondos.addEventListener('click', abrePruebaFondos);
   if (location.hash === probarFondos.getAttribute('href')) abrePruebaFondos();
 
+  // ---------- Comprobación antes de instalar ----------
+  const compatForm = $('#compat-form'), compatDistro = $('#compat-distro'), compatVersion = $('#compat-version');
+  const compatResultado = $('#compat-resultado'), compatOtras = $('#compat-otras');
+  const COMPAT = {
+    arch: ['Tu versión cumple el requisito. Puedes empezar por la simulación de instalación que aparece debajo.', 'Your version meets the requirement. Start with the installation dry run below.'],
+    manual: ['Tu versión cumple el requisito. En esta distro hay que adaptar las dependencias y probar la configuración de forma manual.', 'Your version meets the requirement. On this distribution, dependencies need adapting and the configuration needs manual testing.'],
+    actualizar: ['Actualiza Hyprland a 0.57 o superior antes de aplicar los dotfiles.', 'Update Hyprland to 0.57 or later before applying the dotfiles.'],
+    preliminar: ['Es una versión preliminar. Para confirmar el requisito, comprueba una versión estable de Hyprland 0.57 o superior.', 'This is a pre-release. To confirm the requirement, check a stable release of Hyprland 0.57 or later.'],
+    sinVersionArch: ['Comprueba que tu distro ofrezca Hyprland 0.57 o superior. La simulación de abajo muestra los paquetes que instalaría.', 'Check that your distribution offers Hyprland 0.57 or later. The dry run below shows which packages would be installed.'],
+    sinVersionManual: ['Comprueba que puedas instalar Hyprland 0.57 o superior en tu distro. Consulta los requisitos para una adaptación manual.', 'Check that you can install Hyprland 0.57 or later on your distribution. See the requirements for adapting the configuration manually.'],
+    formato: ['Escribe una versión como 0.57.2 o pega la salida de Hyprland --version.', 'Enter a version such as 0.57.2 or paste the output of Hyprland --version.'],
+  };
+  let estadoCompat = '';
+  function revisaCompat(distro, texto) {
+    const salida = texto.trim();
+    const usaArch = distro === 'arch';
+    if (!salida) return usaArch ? 'sinVersionArch' : 'sinVersionManual';
+    const version = salida.match(/^(?:hyprland\s+(?:version\s+)?)?v?(\d+)\.(\d+)(?:\.\d+)?(?:-([\da-z.-]+))?(?=$|[\s+])/i);
+    if (!version) return 'formato';
+    const [, mayor, menor, sufijo = ''] = version;
+    if (Number(mayor) === 0 && Number(menor) < 57) return 'actualizar';
+    if (/^(alpha|beta|dev|nightly|pre|rc)/i.test(sufijo)) return 'preliminar';
+    return usaArch ? 'arch' : 'manual';
+  }
+  function muestraCompat() {
+    const mensaje = COMPAT[estadoCompat];
+    compatResultado.textContent = mensaje ? L(...mensaje) : '';
+    compatVersion.setAttribute('aria-invalid', estadoCompat === 'formato');
+    compatOtras.hidden = !['manual', 'sinVersionManual'].includes(estadoCompat);
+  }
+  $('#comprobar-compat').hidden = false;
+  compatForm.addEventListener('submit', e => {
+    e.preventDefault();
+    estadoCompat = revisaCompat(compatDistro.value, compatVersion.value);
+    muestraCompat();
+  });
+  compatForm.addEventListener('input', () => {
+    estadoCompat = '';
+    muestraCompat();
+  });
+
   // ---------- Instalación ----------
   const CMD = { i: [['git clone https://github.com/Alejandro11R/alejodots.git ~/alejoDots'], ['cd ~/alejoDots'], ['./install.sh --dry-run', 'muestra qué haría, sin cambiar nada', 'shows what it would do, changes nothing'], ['./install.sh']], u: [['cd ~/alejoDots'], ['./update.sh --dry-run', 'muestra qué hay de nuevo', 'shows what is new'], ['./update.sh']], d: [['cd ~/alejoDots'], ['./uninstall.sh --dry-run', 'muestra qué haría', 'shows what it would do'], ['./uninstall.sh']] };
   let pest = 'i'; const tabs = $$('[role=tab]');
@@ -168,6 +211,7 @@
     $('#bidi span').textContent = L('EN', 'ES'); $('#bidi').setAttribute('aria-label', L('Switch to English', 'Cambiar a español')); $$('button', lista).forEach((b, i) => $('span', b).textContent = L(AT[i][1], AT[i][2]));
     muestras.forEach(b => b.setAttribute('aria-label', TEMAS[b.dataset.k][idi]));
     guiaCompleta.href = L(guiaEs, guiaCompleta.dataset.hrefEn);
+    muestraCompat();
     document.title = L('alejo dots: escritorio Hyprland liviano', 'alejo dots: a lightweight Hyprland desktop'); ponCmd(pest); hora(); pon3d(tresD, false);
   }
   $('#bidi').onclick = () => { idi = L('en', 'es'); guarda('idioma', idi); ponIdioma(); };

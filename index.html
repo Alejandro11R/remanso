@@ -140,6 +140,28 @@
   <h2 data-t="h2d">Instalación en Arch y CachyOS</h2>
   <p class="baj" data-t="requirement">Requiere Hyprland 0.57 o superior, con configuración en Lua. El instalador automático usa pacman y está diseñado para Arch Linux, CachyOS y otros derivados de Arch.</p>
   <p class="baj" data-t="p2d">El instalador respalda tu configuración y el desinstalador restaura ese respaldo.</p>
+  <details class="comprobar-compat" id="comprobar-compat" hidden>
+    <summary data-t="compatTitle">¿Mi equipo es compatible?</summary>
+    <form class="compat-form" id="compat-form">
+      <div class="compat-campo">
+        <label for="compat-distro" data-t="compatDistro">Distribución</label>
+        <select id="compat-distro" required>
+          <option value="" data-t="compatSelect">Elige tu distribución</option>
+          <option value="arch" data-t="compatArch">Arch, CachyOS y derivados</option>
+          <option value="debian" data-t="compatDebian">Debian o Ubuntu</option>
+          <option value="other" data-t="compatOther">Otra distribución</option>
+        </select>
+      </div>
+      <div class="compat-campo">
+        <label for="compat-version" data-t="compatVersion">Versión de Hyprland</label>
+        <textarea id="compat-version" rows="2" maxlength="4096" placeholder="0.57.2" spellcheck="false" aria-describedby="compat-ayuda" aria-errormessage="compat-resultado"></textarea>
+        <p class="compat-ayuda" id="compat-ayuda"><span data-t="compatPaste">Puedes pegar la salida de</span> <code>Hyprland --version</code>. <span data-t="compatOptional">Si aún no lo tienes, deja el campo vacío.</span></p>
+      </div>
+      <button class="btn lleno" type="submit" data-t="compatSubmit">Comprobar</button>
+    </form>
+    <p class="compat-resultado" id="compat-resultado" role="status"></p>
+    <a class="compat-otras" id="compat-otras" href="#otras-distribuciones" data-t="compatMore" hidden>Requisitos para otras distribuciones</a>
+  </details>
   <div class="term3d"><div class="term">
     <div class="pest">
       <div class="tabs" role="tablist"><button role="tab" id="ti" aria-controls="cmd" aria-selected="true" data-cmd="i" data-t="tab1">Instalar</button><button role="tab" id="tu" aria-controls="cmd" aria-selected="false" tabindex="-1" data-cmd="u" data-t="tab2">Actualizar</button><button role="tab" id="td" aria-controls="cmd" aria-selected="false" tabindex="-1" data-cmd="d" data-t="tab3">Desinstalar</button></div>
@@ -148,7 +170,7 @@
     <pre id="cmd" role="tabpanel" aria-labelledby="ti" tabindex="0"></pre>
   </div></div>
   <ul class="datos"><li data-t="d1">54 pruebas automáticas de instalar, actualizar y desinstalar</li><li data-t="d2">Se adapta a tu gráfica, batería y pantallas</li><li data-t="d3">Todavía no se ha probado con NVIDIA</li></ul>
-  <div class="compatibilidad">
+  <div class="compatibilidad" id="otras-distribuciones" tabindex="-1">
     <h3 data-t="otherTitle">Debian, Ubuntu y otras distribuciones</h3>
     <p data-t="otherDistros">Si tu distribución tiene Hyprland 0.57 o superior, puedes usar estos dotfiles como base para una instalación manual. Hay que adaptar las dependencias y las integraciones del sistema. La compatibilidad de alejo dots en estas distribuciones está pendiente de pruebas.</p>
   </div>
