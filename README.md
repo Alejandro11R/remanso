@@ -1,6 +1,6 @@
 # alejo dots
 
-[Español](README.es.md) · [See the web page](https://alejandro11r.github.io/alejodots/)
+[Español](README.es.md) · [See the web page](https://alejandro11r.github.io/alejodots/) · [Getting started](#getting-started)
 
 A **Hyprland 0.57+ desktop (Lua configuration)** made for modest computers. It is used every day on a laptop with an Intel Celeron N4020.
 
@@ -48,6 +48,26 @@ Tested by simulating Intel and AMD machines. Not tested on NVIDIA.
 ### Debian, Ubuntu, and other distributions
 
 With Hyprland 0.57 or later, you can use these dotfiles as a starting point for a manual setup. Dependencies and system integrations need adapting. The installer still requires `pacman` with `--no-packages`, and alejo dots compatibility on these distributions still needs testing.
+
+## Getting started
+
+After installing, log out and choose **Hyprland** on the login screen.
+
+1. Press `SUPER + Space` to search for an app or `SUPER + Enter` to open the terminal.
+2. Press `SUPER + W` and choose a wallpaper. The bar, menus, and panel take their colors from the image. You can [try changing the wallpaper on the website](https://alejandro11r.github.io/alejodots/#guia-rapida).
+3. Open the panel with `SUPER + X` and see all shortcuts with `SUPER + H`.
+
+### If your laptop gets hot
+
+Press `SUPER + F3` to turn on heavy work mode and disable effects. Run `heat-report` in the terminal to see temperatures and the programs that used the most CPU. The report needs readings from the monitor.
+
+### Update or restore your configuration
+
+Start with the dry run in [Update](#update). If you see a `.new` file, compare it with your current file before merging changes. To recover your previous desktop, use the dry run in [Uninstall](#uninstall) to see what will be restored, then run the uninstaller from the repository folder.
+
+### Report a problem
+
+Explain what you did, what you expected, and what happened. Include your distribution and graphics card, plus the output of `hyprctl version` and `hyprctl configerrors` if Hyprland is running. See the [issue reporting guide](CONTRIBUTING.md#report-a-problem).
 
 ## Shortcuts
 

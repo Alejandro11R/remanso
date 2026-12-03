@@ -1,6 +1,6 @@
 # alejo dots
 
-[English](README.md) · [Ver la página web](https://alejandro11r.github.io/alejodots/)
+[English](README.md) · [Ver la página web](https://alejandro11r.github.io/alejodots/) · [Primeros pasos](#primeros-pasos)
 
 Escritorio para **Hyprland 0.57+ (configuración en Lua)** pensado para equipos modestos. Se usa a diario en una laptop con Intel Celeron N4020.
 
@@ -47,6 +47,26 @@ Probado en simulaciones de equipos Intel y AMD. Con NVIDIA no se ha probado.
 ### Debian, Ubuntu y otras distribuciones
 
 Con Hyprland 0.57 o superior, puedes usar estos dotfiles como base para una instalación manual. Hay que adaptar las dependencias y las integraciones del sistema. El instalador sigue requiriendo `pacman` con `--no-packages` y la compatibilidad de alejo dots en estas distribuciones está pendiente de pruebas.
+
+## Primeros pasos
+
+Después de instalar, cierra sesión y elige **Hyprland** en la pantalla de inicio de sesión.
+
+1. Pulsa `SUPER + Espacio` para buscar una aplicación o `SUPER + Enter` para abrir la terminal.
+2. Pulsa `SUPER + W` y elige un fondo. La barra, los menús y el panel toman sus colores de la imagen. Puedes [probar el cambio de fondo en la web](https://alejandro11r.github.io/alejodots/#guia-rapida).
+3. Abre el panel con `SUPER + X` y consulta todos los atajos con `SUPER + H`.
+
+### Si el portátil se calienta
+
+Pulsa `SUPER + F3` para activar el modo de trabajo pesado y apagar los efectos. En la terminal, ejecuta `heat-report` para ver las temperaturas y los programas que más CPU usaron. El reporte necesita que el monitor haya registrado lecturas.
+
+### Actualizar o recuperar tu configuración
+
+Empieza con la simulación de [Actualizar](#actualizar). Si aparece un archivo `.new`, compáralo con tu archivo actual antes de incorporar cambios. Si quieres recuperar el escritorio anterior, usa la simulación de [Desinstalar](#desinstalar) para ver qué se restaurará y luego ejecuta el desinstalador desde la carpeta del repositorio.
+
+### Avisar de un problema
+
+Incluye qué hiciste, qué esperabas y qué pasó. Añade tu distro, tu gráfica y la salida de `hyprctl version` y `hyprctl configerrors` si la sesión de Hyprland está abierta. Sigue la [guía para reportar problemas](CONTRIBUTING.es.md#avisar-de-un-problema).
 
 ## Atajos
 
