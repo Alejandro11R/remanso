@@ -27,7 +27,7 @@
   <a class="pill marca" href="#inicio">alejo dots</a>
   <button class="pill menu-secciones" id="menu-secciones" type="button" aria-expanded="false" aria-controls="secciones" data-t="menu" hidden>Secciones</button>
   <nav class="pill enlaces" id="secciones" aria-label="Secciones" data-t-label="menu">
-    <a href="#capturas" data-t="n1">Capturas</a><a href="#atajos" data-t="n2">Atajos</a><a href="#liviano" data-t="n3">Rendimiento</a><a href="#instalar" data-t="n4">Instalar</a>
+    <a href="#capturas" data-t="n1">Capturas</a><a href="#atajos" data-t="n2">Atajos</a><a href="#liviano" data-t="n3">Rendimiento</a><a href="#guia-rapida" data-t="navGuide">Guía</a><a href="#instalar" data-t="n4">Instalar</a>
     <a class="repo-movil" href="https://github.com/Alejandro11R/alejodots">GitHub</a>
   </nav>
   <div class="pill ajustes">
@@ -61,7 +61,7 @@
       <div class="capa v-barra"><span class="m on">1</span><span class="m">2</span><em id="hora2">5:29 PM</em><span class="m der">62°C&nbsp; 90%&nbsp; 100%</span></div>
     </div></div>
   </div>
-  <div class="selector" role="group" aria-label="Fondos"><kbd>SUPER</kbd><kbd>W</kbd><span data-t="pick">Elige un fondo</span><div id="muestras"></div></div>
+  <div class="selector" role="group" aria-label="Fondos" data-t-label="pick"><kbd>SUPER</kbd><kbd>W</kbd><span data-t="pick">Elige un fondo</span><div class="muestras" id="muestras"></div></div>
 </section>
 
 <section class="sec" id="capturas" tabindex="-1"><div class="ancho">
@@ -92,7 +92,14 @@
   <p class="baj" data-t="p2b">Elige uno y mira qué teclas usa. También puedes pulsar su letra en tu teclado.</p>
   <div class="doble">
     <div class="lista" id="lista" role="group" data-t-label="h2b"></div>
-    <div class="tecl3d" aria-hidden="true"><div class="teclado" id="teclado"></div></div>
+    <div class="demo-atajos" id="demo-atajos" tabindex="-1">
+      <div class="tecl3d" aria-hidden="true"><div class="teclado" id="teclado"></div></div>
+      <div class="prueba-fondos" id="prueba-fondos" hidden>
+        <h3 id="titulo-fondos" data-t="pick">Elige un fondo</h3>
+        <img id="fondo-prueba" src="img/sunset.webp" width="960" height="540" loading="lazy" alt="">
+        <div class="muestras" role="group" aria-labelledby="titulo-fondos"></div>
+      </div>
+    </div>
   </div>
 </div></section>
 
@@ -107,6 +114,26 @@
     </dl>
     <button class="btn lleno" id="pesado" aria-pressed="false"><kbd>SUPER</kbd><kbd>F3</kbd><span data-t="heavy">Probar el modo pesado</span></button>
   </div>
+</div></section>
+
+<section class="sec guia" id="guia-rapida" tabindex="-1"><div class="ancho">
+  <h2 data-t="guideTitle">Guía rápida</h2>
+  <dl class="tips">
+    <div>
+      <dt data-t="tipWallpaper">Personaliza tu escritorio</dt>
+      <dd data-t="tipWallpaperBody">Pulsa SUPER + W para elegir un fondo. El escritorio toma sus colores de la imagen.</dd>
+      <dd><a class="probar-fondos" id="probar-fondos" href="#demo-atajos" data-t="tryWallpaper" hidden>Probar fondos</a></dd>
+    </div>
+    <div>
+      <dt data-t="tipHeat">Revisa por qué se calienta el portátil</dt>
+      <dd><span data-t="tipHeatBody">Con SUPER + F3 puedes apagar los efectos. Consulta el historial de temperatura y uso de CPU con</span> <code>heat-report</code>.</dd>
+    </div>
+    <div>
+      <dt data-t="tipUpdate">Actualiza conservando tus cambios</dt>
+      <dd><span data-t="tipUpdatePreview">Revisa qué cambiaría con</span> <code>./update.sh --dry-run</code>. <span data-t="tipUpdateBody">Si editaste un archivo que también cambió en alejo dots, la versión nueva queda al lado con</span> <code>.new</code>.</dd>
+    </div>
+  </dl>
+  <a class="btn" id="guia-completa" href="https://github.com/Alejandro11R/alejodots/blob/main/README.es.md#primeros-pasos" data-href-en="https://github.com/Alejandro11R/alejodots/blob/main/README.md#getting-started" data-t="fullGuide">Ver guía completa</a>
 </div></section>
 
 <section class="sec tono" id="instalar" tabindex="-1"><div class="ancho">

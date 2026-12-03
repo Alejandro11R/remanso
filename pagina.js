@@ -10,6 +10,10 @@
     zoom: 'Enlarge screenshot', previousShot: 'Previous screenshot', nextShot: 'Next screenshot', closeViewer: 'Close screenshot viewer',
     h2b: 'Keyboard shortcuts', p2b: 'Pick one to see its keys. You can also press its letter on your keyboard.', cores: '2 cores', h2c: 'Made for modest computers',
     f1t: 'A panel that really closes', f1: 'When you hide it, its program ends and frees the memory.', f2t: 'Heat alert', f2: 'Logs the temperature and tells you which program uses the most CPU.', f3t: 'Heavy work mode', f3: 'Turns effects off with SUPER + F3. Try it: here it turns off the 3D on this page.', heavy: 'Try heavy work mode',
+    navGuide: 'Guide', guideTitle: 'Quick guide', fullGuide: 'Read the full guide',
+    tipWallpaper: 'Personalize your desktop', tipWallpaperBody: 'Press SUPER + W to pick a wallpaper. The desktop takes its colors from the image.', tryWallpaper: 'Try wallpapers',
+    tipHeat: 'Find out why your laptop gets hot', tipHeatBody: 'Turn off effects with SUPER + F3. Check temperature and CPU history with',
+    tipUpdate: 'Update and keep your changes', tipUpdatePreview: 'Preview the changes with', tipUpdateBody: 'If a file you edited also changed in alejo dots, the new version is saved beside it with the suffix',
     h2d: 'Install on Arch and CachyOS', requirement: 'Requires Hyprland 0.57 or later with Lua configuration. The automatic installer uses pacman and is designed for Arch Linux, CachyOS, and other Arch-based distributions.', p2d: 'The installer backs up your configuration, and the uninstaller restores that backup.', tab1: 'Install', tab2: 'Update', tab3: 'Uninstall', copy: 'Copy dry run',
     otherTitle: 'Debian, Ubuntu, and other distributions', otherDistros: 'If your distribution has Hyprland 0.57 or later, you can use these dotfiles as a starting point for a manual setup. Dependencies and system integrations need adapting. alejo dots compatibility on these distributions still needs testing.',
     d1: '54 automatic tests for install, update and uninstall', d2: 'Adapts to your graphics, battery and screens', d3: 'Not tested on NVIDIA yet', l1: 'Report a problem', l2: 'Contribute', l3: 'Changelog', leg: 'GPL v3 license. Modified version of', cred: 'See the credits', fon: 'Fonts: JetBrains Mono and Cantarell (OFL).' };
@@ -35,18 +39,31 @@
 
   // ---------- Fondos ----------
   let tema = TEMAS[lee('tema')] ? lee('tema') : 'sunset', escena = null;
-  const caja = $('#muestras');
-  for (const k in TEMAS) { const b = document.createElement('button'); b.innerHTML = `<img src="img/${k}-s.webp" alt="" width="96" height="54">`; b.dataset.k = k; b.onclick = () => ponTema(k, b); caja.append(b); }
+  const fondos = [$('.hero > .fijo'), $('#fondoMesa'), $('#fondo-prueba')];
+  const muestras = [];
+  for (const caja of $$('.muestras')) {
+    for (const k of Object.keys(TEMAS)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = `<img src="img/${k}-s.webp" alt="" width="96" height="54">`;
+      b.dataset.k = k;
+      b.onclick = () => ponTema(k, b);
+      caja.append(b);
+      muestras.push(b);
+    }
+  }
   function aplica(k) {
     tema = k; const t = TEMAS[k]; raiz.dataset.tema = k;
     for (const c of ['fondo', 'fondo2', 'fondo3', 'texto', 'texto2', 'acento', 'acento2', 'sobre']) raiz.style.setProperty('--' + c, t[c]);
-    $('meta[name=theme-color]').content = t.fondo; $('#fondoMesa').src = $('.hero > .fijo').src = `img/${k}.webp`;
-    $$('#muestras button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); $$('.v-fondos img').forEach(i => i.classList.toggle('on', i.src.includes(k + '-s')));
+    $('meta[name=theme-color]').content = t.fondo;
+    fondos.forEach(img => img.src = `img/${k}.webp`);
+    muestras.forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+    $$('.v-fondos img').forEach(i => i.classList.toggle('on', i.src.includes(k + '-s')));
     escena && escena.theme(t.sky);
   }
   function ponTema(k, b) {
     if (k === tema) return; guarda('tema', k);
-    if (document.startViewTransition && !quieto && tresD && innerWidth > 700) { const r = b.getBoundingClientRect(); raiz.style.setProperty('--x', r.left + r.width / 2 + 'px'); raiz.style.setProperty('--y', r.top + r.height / 2 + 'px'); document.startViewTransition(() => aplica(k)); }
+    if (b.closest('.hero') && document.startViewTransition && !quieto && tresD && innerWidth > 700) { const r = b.getBoundingClientRect(); raiz.style.setProperty('--x', r.left + r.width / 2 + 'px'); raiz.style.setProperty('--y', r.top + r.height / 2 + 'px'); document.startViewTransition(() => aplica(k)); }
     else aplica(k);
   }
 
@@ -126,6 +143,17 @@
   function ponAtajo(i) { atajo = i; $$('button', lista).forEach((b, j) => b.setAttribute('aria-pressed', i === j)); $$('.tecla').forEach(t => t.classList.toggle('on', AT[i][0].includes(t.dataset.k))); }
   addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey || e.key.length > 2 || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return; const r = $('#atajos').getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; const k = e.key.toLowerCase(), i = AT.findIndex(a => a[0][a[0].length - 1] === k); if (i >= 0) ponAtajo(i); });
 
+  // ---------- Guía rápida ----------
+  const probarFondos = $('#probar-fondos'), guiaCompleta = $('#guia-completa');
+  const guiaEs = guiaCompleta.getAttribute('href');
+  function abrePruebaFondos() {
+    ponAtajo(0);
+    $('#prueba-fondos').hidden = false;
+  }
+  probarFondos.hidden = false;
+  probarFondos.addEventListener('click', abrePruebaFondos);
+  if (location.hash === probarFondos.getAttribute('href')) abrePruebaFondos();
+
   // ---------- Instalación ----------
   const CMD = { i: [['git clone https://github.com/Alejandro11R/alejodots.git ~/alejoDots'], ['cd ~/alejoDots'], ['./install.sh --dry-run', 'muestra qué haría, sin cambiar nada', 'shows what it would do, changes nothing'], ['./install.sh']], u: [['cd ~/alejoDots'], ['./update.sh --dry-run', 'muestra qué hay de nuevo', 'shows what is new'], ['./update.sh']], d: [['cd ~/alejoDots'], ['./uninstall.sh --dry-run', 'muestra qué haría', 'shows what it would do'], ['./uninstall.sh']] };
   let pest = 'i'; const tabs = $$('[role=tab]');
@@ -137,7 +165,9 @@
   function hora() { const d = new Date(), l = idi === 'es' ? 'es-CO' : 'en-US'; const h = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); $('#hora').textContent = h.replace(/ .*/, ''); $('#hora2').textContent = h; $('#fecha').textContent = d.toLocaleDateString(l, { weekday: 'long', day: 'numeric', month: 'long' }); }
   function ponIdioma() {
     raiz.lang = idi; $$('[data-t]').forEach(e => e.textContent = di(e.dataset.t)); $$('[data-t-alt]').forEach(e => e.alt = di(e.dataset.tAlt)); $$('[data-t-title]').forEach(e => e.title = di(e.dataset.tTitle)); $$('[data-t-label]').forEach(e => e.setAttribute('aria-label', di(e.dataset.tLabel)));
-    $('#bidi span').textContent = L('EN', 'ES'); $('#bidi').setAttribute('aria-label', L('Switch to English', 'Cambiar a español')); $$('button', lista).forEach((b, i) => $('span', b).textContent = L(AT[i][1], AT[i][2])); $$('#muestras button').forEach(b => b.setAttribute('aria-label', TEMAS[b.dataset.k][idi]));
+    $('#bidi span').textContent = L('EN', 'ES'); $('#bidi').setAttribute('aria-label', L('Switch to English', 'Cambiar a español')); $$('button', lista).forEach((b, i) => $('span', b).textContent = L(AT[i][1], AT[i][2]));
+    muestras.forEach(b => b.setAttribute('aria-label', TEMAS[b.dataset.k][idi]));
+    guiaCompleta.href = L(guiaEs, guiaCompleta.dataset.hrefEn);
     document.title = L('alejo dots: escritorio Hyprland liviano', 'alejo dots: a lightweight Hyprland desktop'); ponCmd(pest); hora(); pon3d(tresD, false);
   }
   $('#bidi').onclick = () => { idi = L('en', 'es'); guarda('idioma', idi); ponIdioma(); };
