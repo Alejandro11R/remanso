@@ -6,7 +6,7 @@
   // ---------- Textos en inglés (el español está en la página) ----------
   const EN = { skip: 'Skip to content', menu: 'Sections', n1: 'Screenshots', n2: 'Shortcuts', n3: 'Performance', n4: 'Install', t3d: 'Turn 3D on or off', h1: 'A Hyprland desktop that changes with your wallpaper',
     sub: 'A setup for modest computers, with a panel and heat alerts. Used every day on a laptop with a Celeron N4020.', cta1: 'Install alejo dots', cta2: 'View the code', m1: 'CPU', m2: 'Memory', m3: 'Heat', pick: 'Pick a wallpaper',
-    h2a: 'Screenshots of the real desktop', p2a: 'Taken on that same laptop. Press one to bring it forward.', a1: 'Desktop with the bar', a2: 'Panel with clock, weather and calendar', a3: 'Wallpaper picker', a4: 'Desktop on a vertical screen',
+    h2a: 'Screenshots of the real desktop', p2a: 'Taken on that same laptop. Press one to bring it forward.', a1: 'Desktop with terminals and the city wallpaper', a2: 'Panel with clock, weather and calendar', a3: 'Wallpaper picker', a4: 'Desktop on a vertical screen',
     zoom: 'Enlarge screenshot', previousShot: 'Previous screenshot', nextShot: 'Next screenshot', closeViewer: 'Close screenshot viewer',
     h2b: 'Keyboard shortcuts', p2b: 'Pick one to see its keys. You can also press its letter on your keyboard.', cores: '2 cores', h2c: 'Made for modest computers',
     f1t: 'A panel that really closes', f1: 'When you hide it, its program ends and frees the memory.', f2t: 'Heat alert', f2: 'Logs the temperature and tells you which program uses the most CPU.', f3t: 'Heavy work mode', f3: 'Turns effects off with SUPER + F3. Try it: here it turns off the 3D on this page.', heavy: 'Try heavy work mode',
@@ -60,7 +60,9 @@
     $('meta[name=theme-color]').content = t.fondo;
     fondos.forEach(img => img.src = `img/${k}.webp`);
     muestras.forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
-    $$('.v-fondos img').forEach(i => i.classList.toggle('on', i.src.includes(k + '-s')));
+    muestras.filter(b => b.dataset.k === k).forEach(b => { const f = b.parentElement; if (f.scrollWidth > f.clientWidth) f.scrollLeft = b.offsetLeft - f.offsetLeft - (f.clientWidth - b.offsetWidth) / 2; });   // en celular, deja a la vista el elegido
+    const ks = Object.keys(TEMAS), ini = Math.max(0, Math.min(ks.length - 5, ks.indexOf(k) - 2));   // de 5 en 5, con el elegido a la vista
+    $$('.v-fondos img').forEach((im, j) => { const q = ks[ini + j], src = `img/${q}-s.webp`; if (im.getAttribute('src') !== src) im.src = src; im.classList.toggle('on', q === k); });
     escena && escena.theme(t.sky);
   }
   function ponTema(k, b) {

@@ -161,3 +161,9 @@ footer { padding: 90px 0 50px; } .gran { font-size: clamp(2.65rem, 14vw, 12rem);
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, ::before, ::after { animation: none !important; transition: none !important; } }
 @media (max-width: 370px) { .muestras { gap: 6px; } .muestras button { width: 46px; } .selector { padding: 8px; } }
+@media (max-width: 900px) {
+  .selector { width: max-content; max-width: calc(100% - 24px); }
+  .selector .muestras { overflow-x: auto; min-width: 0; padding: 4px; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .selector .muestras button { flex: none; scroll-snap-align: center; }
+}
+@media (max-width: 370px) { .barra { gap: 4px; } .marca { padding: 0 8px; font-size: 14px; } .menu-secciones { padding-inline: 8px; font-size: 14px; } .ajustes button { padding: 0 5px; } }
