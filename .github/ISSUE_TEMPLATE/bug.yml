@@ -1,0 +1,65 @@
+name: Problem / Problema
+description: Something does not work / Algo no funciona
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or Spanish, as you prefer. **Remove passwords and personal data** from your text and screenshots.
+        En inglés o español, como prefieras. **Quita claves y datos personales** de tu texto y tus capturas.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / ¿Qué pasó?
+      description: What you did, what you expected and what happened. / Qué hiciste, qué esperabas y qué pasó.
+    validations:
+      required: true
+  - type: dropdown
+    id: when
+    attributes:
+      label: Where? / ¿Dónde?
+      options:
+        - install.sh
+        - update.sh
+        - uninstall.sh
+        - Desktop / Escritorio
+        - Other / Otro
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution / Distribución
+      placeholder: Arch, CachyOS...
+    validations:
+      required: true
+  - type: dropdown
+    id: gpu
+    attributes:
+      label: Graphics / Gráfica
+      options:
+        - Intel
+        - AMD
+        - NVIDIA
+        - Several / Varias
+        - I don't know / No sé
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Hyprland version / Versión de Hyprland
+      description: "First line of: hyprctl version"
+  - type: textarea
+    id: log
+    attributes:
+      label: Errors / Errores
+      description: "Installer messages, or the output of: hyprctl configerrors"
+      render: text
+  - type: checkboxes
+    id: check
+    attributes:
+      label: Before sending / Antes de enviar
+      options:
+        - label: I removed passwords and personal data / Quité claves y datos personales
+          required: true

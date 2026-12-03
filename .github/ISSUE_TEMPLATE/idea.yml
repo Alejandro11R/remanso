@@ -1,0 +1,17 @@
+name: Idea
+description: Suggest an improvement / Proponer una mejora
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like? / ¿Qué te gustaría?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What for? / ¿Para qué?
+      description: alejoDots is made for modest computers, so light ideas come first. / alejoDots es para equipos modestos, así que las ideas livianas van primero.
+    validations:
+      required: true

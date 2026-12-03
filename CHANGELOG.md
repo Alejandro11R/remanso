@@ -1,0 +1,24 @@
+# Changelog
+
+[Español](CHANGELOG.es.md)
+
+## Unreleased
+
+### Added
+
+- `update.sh`: shows what is new, makes a backup and keeps the files you edited.
+- `uninstall.sh`: brings back what you had before and deletes nothing.
+- Automatic tests, contributing guide and issue forms.
+- `install.sh --reset`, to replace the files you edited too.
+
+### Changed
+
+- `install.sh` keeps the files you edited. If alejoDots also changed one, the new version is left beside it, ending in `.new`.
+- The update button opens `update.sh`. The old one looked for a file that did not exist.
+
+## First public version (2026-12-02)
+
+- Colors from the wallpaper, panel, lock screen, heat alert and heavy work mode.
+- Installer that adapts to each PC.
+- Main messages in English and Spanish.
+- Based on [Hyprland-Dots](https://github.com/LinuxBeginnings/Hyprland-Dots). See [CREDITS.md](CREDITS.md).
