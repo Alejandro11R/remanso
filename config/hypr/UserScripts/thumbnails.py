@@ -4,12 +4,12 @@ import hashlib, os, sys
 from pathlib import Path
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = 120_000_000
-dirf, cache = Path(sys.argv[1]), Path.home() / ".cache/alejodots/thumbs"
+dirf, cache = Path(sys.argv[1]), Path.home() / ".cache/alejodots/thumbs-wide"
 cache.mkdir(parents=True, exist_ok=True)
 crear = "--create" in sys.argv
 if crear:
     os.nice(19)
-W, H = 260, 260
+W, H = 384, 216
 for f in sorted(dirf.rglob("*"), key=lambda x: x.name.lower()):
     if f.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp") or not f.is_file():
         continue
