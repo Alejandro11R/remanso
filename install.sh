@@ -5,7 +5,7 @@
 #
 #    ./install.sh                  install everything
 #    ./install.sh --no-packages    configuration only
-#    ./install.sh --dry-run        show what would happen, change nothing
+#    ./install.sh --dry-run        list planned configuration changes
 #    ./install.sh --reset          replace the files you edited too (a backup is made)
 #    ./install.sh --lang es|en     language (default: the system's)
 # ==================================================
@@ -83,10 +83,89 @@ fi
 python3 "$AQUI/installer/adapt.py" "$T" "$HOME" "$perfil" "$IDI"
 
 # ---------- 3. Respaldo y copia ----------
+EST="${XDG_STATE_HOME:-$HOME/.local/state}/alejodots"
 R="$CFG/_alejodots_backup_$(date +%Y%m%d-%H%M%S)"
+(cd "$T" && find "${carpetas[@]}" -type f ! -path 'hypr/monitors.*' ! -path 'waybar/wallust/*' ! -path 'rofi/wallust/*' -print0 | sort -z | xargs -0 sha256sum) > "$T/l.files"
+plan() { printf '  %-16s %s\n' "$1" "$2"; }
+
+# Conserva las ediciones hechas desde la última instalación. En la simulación
+# solo se modifica la copia temporal para que rsync no anuncie esos archivos otra vez.
+respeta_ediciones() {
+  if [[ -s "$EST/files" && -d "$CFG" ]] && (( ! REINI )); then
+    local f
+    while IFS= read -r f; do
+      if [[ -L "$CFG/${f%%/*}" || ! -f "$T/$f" ]] || cmp -s "$T/$f" "$CFG/$f"; then continue; fi
+      if grep -qxF "$(grep -F "  $f" "$T/l.files" | awk -v f="$f" 'substr($0,67)==f')" "$EST/files"; then
+        if (( SIM )); then plan "$(t 'Conservar' 'Keep')" "$f"; fi
+      elif (( SIM )); then
+        plan "$(t 'Guardar .new' 'Save .new')" "$f.new"
+      else
+        cp -a "$T/$f" "$CFG/$f.new"
+        ojo "$(t 'Conservé tu archivo. La versión nueva está en' 'Kept your file. The new version is in') $CFG/$f.new"
+      fi
+      rm "$T/$f"
+    done < <(cd "$CFG" && LC_ALL=C sha256sum -c "$EST/files" 2>/dev/null | sed -n 's/: FAILED$//p')
+  fi
+}
+
+copia_directorio() {
+  local d="$1" solo_nuevos="$2" destino="$CFG/$1" cambio f
+  shift 2
+  if (( ! SIM )); then
+    if (( solo_nuevos )); then set -- "$@" --ignore-existing; fi
+    mkdir -p "$destino"
+    rsync -a "$@" "$T/$d/" "$destino/"
+    return
+  fi
+  if [[ -L "$CFG/${d%%/*}" ]]; then
+    # La instalación reemplaza el enlace, no escribe en el directorio al que apunta.
+    if [[ "$d" != */* ]]; then plan "$(t 'Reemplazar' 'Replace')" "$d ($(t 'enlace simbólico' 'symbolic link'))"; fi
+    destino="$T/destino-vacio"
+  elif [[ ! -d "$destino" ]]; then
+    if [[ -e "$destino" ]]; then
+      ojo "$(t 'El destino debe ser un directorio' 'The destination must be a directory'): $destino"
+      return 1
+    fi
+    destino="$T/destino-vacio"
+  fi
+  rsync -acin --out-format='%i|%n' "$@" "$T/$d/" "$destino/" > "$T/plan-copia"
+  while IFS='|' read -r cambio f; do
+    # Solo contenido y enlaces. Rsync también anuncia directorios, fechas y permisos.
+    [[ "$cambio" == '>f'* || "$cambio" == 'cL'* ]] || continue
+    if [[ -e "$destino/$f" || -L "$destino/$f" ]]; then
+      if (( solo_nuevos )); then plan "$(t 'Conservar' 'Keep')" "$d/$f"
+      else plan "$(t 'Reemplazar' 'Replace')" "$d/$f"; fi
+    else
+      plan "$(t 'Copiar' 'Copy')" "$d/$f"
+    fi
+  done < "$T/plan-copia"
+}
+
+copia_dotfiles() {
+  local d f
+  local -a ex
+  for d in "${carpetas[@]}"; do
+    ex=()
+    if [[ $d == hypr && ! -L "$CFG/$d" && -e "$CFG/$d/monitors.lua" ]]; then
+      ex+=(--exclude=/monitors.lua --exclude=/monitors.conf)
+      if (( SIM )); then
+        for f in monitors.lua monitors.conf; do
+          if [[ -e "$CFG/$d/$f" ]]; then plan "$(t 'Conservar' 'Keep')" "$d/$f"; fi
+        done
+      fi
+    fi
+    if [[ $d == waybar || $d == rofi ]]; then ex+=(--exclude=/wallust); fi
+    copia_directorio "$d" 0 "${ex[@]}"
+  done
+  if (( ! SIM )); then cp "$T/l.files" "$EST/files"; echo "$AQUI" > "$EST/repo"; fi
+  for d in waybar/wallust rofi/wallust alejodots; do copia_directorio "$d" 1; done
+}
+
 if (( SIM )); then
-  paso "$(t "Configuración: archivos que cambiarían" "Configuration: files that would change")"
-  for d in "${carpetas[@]}"; do printf '  %-11s %s\n' "$d" "$(rsync -rlinc --out-format=%n "$T/$d/" "$CFG/$d/" 2>/dev/null | grep -vc '/$' || true)"; done
+  mkdir "$T/destino-vacio"
+  paso "$(t 'Plan de archivos de configuración' 'Configuration file plan')"
+  respeta_ediciones
+  copia_dotfiles
   paso "$(t "Simulación terminada: no se cambió nada" "Dry run finished: nothing was changed")"; exit 0
 fi
 paso "$(t "Configuración (respaldo en $R)" "Configuration (backup in $R)")"
@@ -97,7 +176,7 @@ done
 for f in "$T"/systemd/user/*.service; do n="$(basename "$f")"; if [[ -e "$CFG/systemd/user/$n" ]]; then cp -a "$CFG/systemd/user/$n" "$R/systemd-user/"; fi; done
 for b in "$T"/bin/*; do n="$(basename "$b")"; if [[ -e "$HOME/.local/bin/$n" ]]; then cp -a "$HOME/.local/bin/$n" "$R/bin/"; fi; done
 # Registro para uninstall.sh: cuál respaldo es el de antes de alejo dots y qué se instaló
-EST="${XDG_STATE_HOME:-$HOME/.local/state}/alejodots"; mkdir -p "$EST"
+mkdir -p "$EST"
 if [[ ! -s "$EST/original" ]]; then
   o="$R"
   if [[ -d "$CFG/alejodots" ]]; then for b in "$CFG"/_alejodots_backup_*/; do o="${b%/}"; break; done; fi   # ya estaba instalado: el respaldo más viejo
@@ -109,27 +188,8 @@ fi
 for f in "$T"/bin/*; do basename "$f"; done | sort -u - <(cat "$EST/bin" 2>/dev/null) > "$T/l"; cp "$T/l" "$EST/bin"
 for f in "$T"/systemd/user/*.service; do basename "$f"; done | sort -u - <(cat "$EST/units" 2>/dev/null) > "$T/l"; cp "$T/l" "$EST/units"
 for d in "${carpetas[@]}" alejodots; do if [[ -L "$CFG/$d" ]]; then rm "$CFG/$d"; fi; done    # solo el enlace; ya está en el respaldo
-# Archivos que la persona cambió desde la última instalación: se respetan.
-# Si además cambiaron en alejo dots, la versión nueva queda al lado como .new
-(cd "$T" && find "${carpetas[@]}" -type f ! -path 'hypr/monitors.*' ! -path 'waybar/wallust/*' ! -path 'rofi/wallust/*' -print0 | sort -z | xargs -0 sha256sum) > "$T/l.files"
-if [[ -s "$EST/files" ]] && (( ! REINI )); then
-  while IFS= read -r f; do
-    if [[ ! -f "$T/$f" ]] || cmp -s "$T/$f" "$CFG/$f"; then continue; fi
-    if ! grep -qxF "$(grep -F "  $f" "$T/l.files" | awk -v f="$f" 'substr($0,67)==f')" "$EST/files"; then
-      cp -a "$T/$f" "$CFG/$f.new"; ojo "$(t "Conservé tu archivo. La versión nueva está en" "Kept your file. The new version is in") $CFG/$f.new"
-    fi
-    rm "$T/$f"
-  done < <(cd "$CFG" && LC_ALL=C sha256sum -c "$EST/files" 2>/dev/null | sed -n 's/: FAILED$//p')
-fi
-# Nada se borra: se copia encima. Las pantallas y los colores que ya tengas se respetan.
-for d in "${carpetas[@]}"; do
-  ex=()
-  if [[ $d == hypr && -e "$CFG/hypr/monitors.lua" ]]; then ex+=(--exclude=/monitors.lua --exclude=/monitors.conf); fi
-  if [[ $d == waybar || $d == rofi ]]; then ex+=(--exclude=/wallust); fi
-  mkdir -p "$CFG/$d"; rsync -a "${ex[@]}" "$T/$d/" "$CFG/$d/"
-done
-cp "$T/l.files" "$EST/files"; echo "$AQUI" > "$EST/repo"
-for d in waybar/wallust rofi/wallust alejodots; do mkdir -p "$CFG/$d"; rsync -a --ignore-existing "$T/$d/" "$CFG/$d/"; done
+respeta_ediciones
+copia_dotfiles
 mkdir -p "$CFG/systemd/user"
 for f in "$T"/systemd/user/*.service; do n="$(basename "$f")"
   install -m644 "$f" "$CFG/systemd/user/$n"; done

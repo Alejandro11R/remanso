@@ -33,7 +33,7 @@ The automatic installer uses `pacman` and is designed for Arch Linux, CachyOS, a
 ```bash
 git clone https://github.com/Alejandro11R/alejodots.git ~/alejoDots
 cd ~/alejoDots
-./install.sh --dry-run    # shows what it would do, changes nothing
+./install.sh --dry-run    # lists planned configuration changes
 ./install.sh              # installs everything
 ```
 

@@ -47,6 +47,7 @@ one() { compgen -G "$1" >/dev/null; }
 
 echo "Clean home"
 nhome; before="$(snap)"
+check "install dry run lists files without creating configuration" eval 'run install.sh --dry-run --no-packages --lang en && grep -Eq "^  Copy +hypr/hyprland.lua$" "$LOG" && [[ ! -e "$C" && ! -e "$H/.local/state" ]]'
 if setup; then
   ok "install finishes"
   check "the bar is installed" test -e "$C/waybar/config"
@@ -67,7 +68,8 @@ own() { mkdir -p "$C"/{hypr,kitty,nvim,systemd/user} "$H/.local/bin" "$H/dots/wa
   echo mine > "$C/hypr/hyprland.conf"; echo font > "$C/kitty/kitty.conf"; echo v > "$C/nvim/init.lua"; echo bar > "$H/dots/waybar/config"
   ln -s "$H/dots/waybar" "$C/waybar"; echo '#mine' > "$H/.local/bin/heat-report"; chmod 700 "$H/.local/bin/heat-report"
   echo unit > "$C/systemd/user/heat-monitor.service"; }
-nhome; own; before="$(snap)"
+nhome; own; printf '%s\n' '-- personal monitor configuration' > "$C/hypr/monitors.lua"; before="$(snap)"
+check "install dry run distinguishes replaced and protected paths" eval 'run install.sh --dry-run --no-packages --lang en && grep -Eq "^  Keep +hypr/monitors.lua$" "$LOG" && grep -Eq "^  Replace +kitty/kitty.conf$" "$LOG" && grep -Fq "waybar (symbolic link)" "$LOG" && ! grep -Eq "^  (Replace|Copy) +hypr/monitors.lua$" "$LOG" && [[ "$(snap)" == "$before" ]]'
 if setup; then
   check "a linked folder is not written into" test "$(cat "$H/dots/waybar/config")" = bar
   check "a dry run changes nothing" eval 's1="$(snap)"; run uninstall.sh --dry-run && [[ "$(snap)" == "$s1" ]] && ! one "$C/_alejodots_removed_*"'
@@ -139,6 +141,8 @@ b="$(backups)"; K="$C/kitty/kitty.conf"; V="$C/hypr/hypridle.conf"
 check "nothing new: says so and does nothing" eval 'up --yes --no-packages && grep -q "Nothing new" "$LOG" && [[ $(backups) == "$b" ]]'
 echo '# my own line' >> "$K"; echo '# my own line' >> "$V"
 publish config/hypr/hypridle.conf '# new upstream line'; publish config/kitty/kitty-themes/alejo-test.conf '# added upstream'
+check "install dry run lists edits, new files, and conflicts" eval 'run ../origin/install.sh --dry-run --no-packages --lang en && grep -Eq "^  Keep +kitty/kitty.conf$" "$LOG" && grep -Eq "^  Save \.new +hypr/hypridle.conf\.new$" "$LOG" && grep -Eq "^  Copy +kitty/kitty-themes/alejo-test.conf$" "$LOG" && [[ ! -e "$V.new" && ! -e "$C/kitty/kitty-themes/alejo-test.conf" && $(backups) == "$b" ]]'
+check "install dry run predicts replacement with --reset" eval 'run ../origin/install.sh --dry-run --no-packages --reset --lang en && grep -Eq "^  Replace +hypr/hypridle.conf$" "$LOG" && ! grep -Fq "Save .new" "$LOG" && grep -qx "# my own line" "$V"'
 check "dry run: shows the change and does nothing" eval 'up --dry-run && grep -q "change config" "$LOG" && [[ $(backups) == "$b" ]] && ! test -e "$C/kitty/kitty-themes/alejo-test.conf"'
 check "without a terminal it asks nothing and stops" eval 'upno && [[ $(backups) == "$b" ]]'
 sleep 1; check "update finishes" up --yes --no-packages
