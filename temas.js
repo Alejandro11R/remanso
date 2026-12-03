@@ -1,0 +1,8 @@
+// Colores que calculó wallpaper-theme.py para cada fondo, y los del paisaje tomados del propio fondo.
+window.TEMAS = {
+  sunset:   { es: 'Atardecer', en: 'Sunset',   fondo: '#180e0d', fondo2: '#281a19', fondo3: '#3e2c2b', texto: '#efe5e4', texto2: '#b8a6a4', acento: '#fcaca5', acento2: '#c69267', sobre: '#1a0e0d', sky: { top: '#27153d', hor: '#e2795c', sun: '#ffd696', far: '#bb6556', near: '#1b0e2a', stars: 0 } },
+  night:    { es: 'Noche',     en: 'Night',    fondo: '#0d1018', fondo2: '#191e29', fondo3: '#2b323f', texto: '#e4e8ef', texto2: '#a4abb9', acento: '#aac4fa', acento2: '#a594c6', sobre: '#0d111b', sky: { top: '#070c22', hor: '#284787', sun: '#dce6ff', far: '#1e3060', near: '#060817', stars: 1 } },
+  forest:   { es: 'Bosque',    en: 'Forest',   fondo: '#09130f', fondo2: '#14211b', fondo3: '#25362e', texto: '#e2eae6', texto2: '#9fafa7', acento: '#99d3b9', acento2: '#6eabae', sobre: '#08150f', sky: { top: '#091e1f', hor: '#3f8a6c', sun: '#e6f5b8', far: '#2b6451', near: '#041616', stars: .2 } },
+  lavender: { es: 'Lavanda',   en: 'Lavender', fondo: '#110f17', fondo2: '#1f1c28', fondo3: '#322f3e', texto: '#e8e6ef', texto2: '#aba8b8', acento: '#c8b8fe', acento2: '#bf8aba', sobre: '#12101a', sky: { top: '#211843', hor: '#8a6fc4', sun: '#fadbfa', far: '#7c64b0', near: '#16112f', stars: .6 } },
+  sand:     { es: 'Arena',     en: 'Sand',     fondo: '#170e09', fondo2: '#261b14', fondo3: '#3c2e25', texto: '#eee6e1', texto2: '#b6a89e', acento: '#e9b999', acento2: '#ae9d71', sobre: '#190f08', sky: { top: '#3d1f15', hor: '#c08a4a', sun: '#fff0c8', far: '#99683d', near: '#29150e', stars: 0 } },
+};

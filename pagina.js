@@ -1,0 +1,81 @@
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], raiz = document.documentElement;
+  const guarda = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, lee = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- Textos en inglés (el español está en la página) ----------
+  const EN = { skip: 'Skip to content', n1: 'Screenshots', n2: 'Shortcuts', n3: 'Performance', n4: 'Install', t3d: 'Turn 3D on or off', h1: 'A Linux desktop that changes with your wallpaper',
+    sub: 'Hyprland 0.57 with a panel, heat alert and installer. Used every day on a laptop with a Celeron N4020.', cta1: 'Install alejoDots', cta2: 'View the code', m1: 'CPU', m2: 'Memory', m3: 'Heat', pick: 'Pick a wallpaper',
+    h2a: 'Screenshots of the real desktop', p2a: 'Taken on that same laptop. Press one to bring it forward.', a1: 'Desktop with the bar', a2: 'Panel with clock, weather and calendar', a3: 'Wallpaper picker', a4: 'Desktop on a vertical screen',
+    h2b: 'Keyboard shortcuts', p2b: 'Pick one to see its keys. You can also press its letter on your keyboard.', cores: '2 cores', h2c: 'Made for modest computers',
+    f1t: 'A panel that really closes', f1: 'When you hide it, its program ends and frees the memory.', f2t: 'Heat alert', f2: 'Logs the temperature and tells you which program uses the most CPU.', f3t: 'Heavy work mode', f3: 'Turns effects off with SUPER + F3. Try it: here it turns off the 3D on this page.', heavy: 'Try heavy work mode',
+    h2d: 'Install on Arch and CachyOS', p2d: 'It backs up your configuration before changing it. The uninstaller brings it back and deletes nothing.', tab1: 'Install', tab2: 'Update', tab3: 'Uninstall', copy: 'Copy',
+    d1: '54 automatic tests for install, update and uninstall', d2: 'Adapts to your graphics, battery and screens', d3: 'Not tested on NVIDIA yet', l1: 'Report a problem', l2: 'Contribute', l3: 'Changelog', leg: 'GPL v3 license. Modified version of', cred: 'See the credits', fon: 'Fonts: JetBrains Mono and Cantarell (OFL).' };
+  const ES = {}; $$('[data-t]').forEach(e => ES[e.dataset.t] = e.textContent); $$('[data-t-alt]').forEach(e => ES[e.dataset.tAlt] = e.alt); $$('[data-t-title]').forEach(e => ES[e.dataset.tTitle] = e.title);
+  let idi = lee('idioma') || (/^es/i.test(navigator.language || '') ? 'es' : 'en');
+  const L = (es, en) => idi === 'es' ? es : en, di = k => (idi === 'es' ? ES : EN)[k];
+
+  // ---------- Fondos ----------
+  let tema = TEMAS[lee('tema')] ? lee('tema') : 'sunset', escena = null;
+  const caja = $('#muestras');
+  for (const k in TEMAS) { const b = document.createElement('button'); b.innerHTML = `<img src="img/${k}-s.webp" alt="" width="96" height="54">`; b.dataset.k = k; b.onclick = () => ponTema(k, b); caja.append(b); }
+  function aplica(k) {
+    tema = k; const t = TEMAS[k]; raiz.dataset.tema = k;
+    for (const c of ['fondo', 'fondo2', 'fondo3', 'texto', 'texto2', 'acento', 'acento2', 'sobre']) raiz.style.setProperty('--' + c, t[c]);
+    $('meta[name=theme-color]').content = t.fondo; $('#fondoMesa').src = $('.hero > .fijo').src = `img/${k}.webp`;
+    $$('#muestras button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); $$('.v-fondos img').forEach(i => i.classList.toggle('on', i.src.includes(k + '-s')));
+    escena && escena.theme(t.sky);
+  }
+  function ponTema(k, b) {
+    if (k === tema) return; guarda('tema', k);
+    if (document.startViewTransition && !quieto && tresD && innerWidth > 700) { const r = b.getBoundingClientRect(); raiz.style.setProperty('--x', r.left + r.width / 2 + 'px'); raiz.style.setProperty('--y', r.top + r.height / 2 + 'px'); document.startViewTransition(() => aplica(k)); }
+    else aplica(k);
+  }
+
+  // ---------- 3D ----------
+  let tresD = lee('3d') !== '0', aLaVista = true;
+  try { escena = new Escena($('#paisaje'), TEMAS[tema].sky); } catch (e) { $('#paisaje').hidden = true; $('#paisaje').style.display = 'none'; }
+  const anima = () => { if (!escena) return; (tresD && aLaVista && !document.hidden && !quieto) ? escena.start() : escena.stop(); };
+  function pon3d(v, g = true) { tresD = v; raiz.classList.toggle('plano', !v); $('#b3d').setAttribute('aria-pressed', v); $('#pesado').setAttribute('aria-pressed', !v); $('#pesado span').textContent = v ? di('heavy') : L('Volver a encender el 3D', 'Turn 3D back on'); if (g) guarda('3d', v ? '1' : '0'); if (v && escena) { escena.resize(); } anima(); }
+  if (escena) escena.onGiveUp = () => { $('#aviso').textContent = L('El paisaje se detuvo para no exigirle a tu equipo.', 'The landscape stopped to go easy on your computer.'); };
+  $('#b3d').onclick = () => pon3d(!tresD); $('#pesado').onclick = () => pon3d(!tresD);
+  new IntersectionObserver(e => { aLaVista = e[0].intersectionRatio > .1; anima(); }, { threshold: [0, .1, .2] }).observe($('.hero')); document.addEventListener('visibilitychange', anima);
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => escena && escena.resize(), 150); });
+
+  // Mouse: inclina las capas. Solo se actualiza una vez por cuadro y solo donde hay ratón.
+  if (matchMedia('(hover: hover)').matches && !quieto) { let p = false, x = 0, y = 0; addEventListener('pointermove', e => { x = e.clientX / innerWidth * 2 - 1; y = e.clientY / innerHeight * 2 - 1; if (p || !tresD) return; p = true; requestAnimationFrame(() => { p = false; raiz.style.setProperty('--mx', x.toFixed(2)); raiz.style.setProperty('--my', y.toFixed(2)); escena && escena.pointer(x, y); }); }, { passive: true }); }
+  // Al bajar, las capas se juntan y queda el escritorio armado
+  { let p = false; addEventListener('scroll', () => { if (p) return; p = true; requestAnimationFrame(() => { p = false; const v = Math.min(1, Math.max(0, scrollY / (innerHeight * .55))); if (tresD && !quieto && (scrollY < innerHeight || raiz.style.getPropertyValue('--sc') !== '1')) $('#mesa').style.setProperty('--sc', v.toFixed(2)); }); }, { passive: true }); }
+
+  // ---------- Capturas ----------
+  const fotos = $$('#carrusel button'); const frente = n => fotos.forEach((f, i) => { let d = i - n; if (d > 2) d -= fotos.length; if (d < -1) d += fotos.length; f.style.setProperty('--d', d); f.classList.toggle('on', d === 0); f.setAttribute('aria-pressed', d === 0); });
+  fotos.forEach((f, i) => f.onclick = () => frente(f.classList.contains('on') ? (i + 1) % fotos.length : i)); frente(1);
+
+  // ---------- Atajos ----------
+  const AT = [[['super', 'w'], 'Elegir fondo', 'Pick a wallpaper'], [['super', 'x'], 'Abrir el panel', 'Open the panel'], [['super', 'a'], 'Ver ventanas y espacios', 'Windows and workspaces'], [['super', 'space'], 'Buscar aplicaciones', 'Search apps'], [['super', 'enter'], 'Abrir la terminal', 'Open the terminal'], [['super', 'y'], 'Ver un archivo sin abrirlo', 'Preview a file'], [['super', 'alt', 'v'], 'Portapapeles con imágenes', 'Clipboard with images'], [['super', 'f3'], 'Modo de trabajo pesado', 'Heavy work mode'], [['ctrl', 'alt', 'l'], 'Bloquear la pantalla', 'Lock the screen'], [['super', 'h'], 'Ver todos los atajos', 'See all shortcuts']];
+  const FILAS = ['esc f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12', '` 1 2 3 4 5 6 7 8 9 0 - = back:2', 'tab:1.5 q w e r t y u i o p [ ] \\:1.5', 'caps:1.8 a s d f g h j k l ; \' enter:2.2', 'shift:2.3 z x c v b n m , . / shift2:2.7', 'ctrl:1.4 super:1.4 alt:1.4 space:6 alt2:1.4 fn:1.2 ctrl2:1.4'];
+  const NOM = { back: '←', super: 'SUPER', alt2: 'alt', ctrl2: 'ctrl', shift2: 'shift', space: '', enter: '↵' };
+  for (const f of FILAS) { const d = document.createElement('div'); d.className = 'fila'; for (const q of f.split(' ')) { const [k, w] = q.length > 1 ? q.split(':') : [q]; const s = document.createElement('span'); s.className = 'tecla'; s.dataset.k = k; if (w) s.style.setProperty('--w', w); s.textContent = k in NOM ? NOM[k] : k; d.append(s); } $('#teclado').append(d); }
+  let atajo = 0; const lista = $('#lista');
+  AT.forEach(([k], i) => { const b = document.createElement('button'); b.innerHTML = '<span></span><span class="ks"></span>'; $('.ks', b).innerHTML = k.map(x => `<kbd>${{ space: L('Espacio', 'Space'), enter: 'Enter', super: 'SUPER' }[x] || x.toUpperCase()}</kbd>`).join(''); b.onclick = () => ponAtajo(i); lista.append(b); });
+  function ponAtajo(i) { atajo = i; $$('button', lista).forEach((b, j) => b.setAttribute('aria-pressed', i === j)); $$('.tecla').forEach(t => t.classList.toggle('on', AT[i][0].includes(t.dataset.k))); }
+  addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey || e.key.length > 2 || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return; const r = $('#atajos').getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; const k = e.key.toLowerCase(), i = AT.findIndex(a => a[0][a[0].length - 1] === k); if (i >= 0) ponAtajo(i); });
+
+  // ---------- Instalación ----------
+  const CMD = { i: [['git clone https://github.com/Alejandro11R/alejoDots.git ~/alejoDots'], ['cd ~/alejoDots'], ['./install.sh --dry-run', 'muestra qué haría, sin cambiar nada', 'shows what it would do, changes nothing'], ['./install.sh']], u: [['cd ~/alejoDots'], ['./update.sh --dry-run', 'muestra qué hay de nuevo', 'shows what is new'], ['./update.sh']], d: [['cd ~/alejoDots'], ['./uninstall.sh --dry-run', 'muestra qué haría', 'shows what it would do'], ['./uninstall.sh']] };
+  let pest = 'i'; const tabs = $$('[role=tab]');
+  function ponCmd(k) { pest = k; tabs.forEach(t => { const s = t.dataset.cmd === k; t.setAttribute('aria-selected', s); t.tabIndex = s ? 0 : -1; if (s) $('#cmd').setAttribute('aria-labelledby', t.id); }); $('#cmd').innerHTML = CMD[k].map(([c, es, en]) => `<b>❯</b> ${c}` + (es ? `  <i># ${L(es, en)}</i>` : '')).join('\n'); }
+  tabs.forEach((t, i) => { t.onclick = () => ponCmd(t.dataset.cmd); t.onkeydown = e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { const o = tabs[(i + n + tabs.length) % tabs.length]; o.focus(); ponCmd(o.dataset.cmd); } }; });
+  $('#copiar').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(CMD[pest].map(c => c[0]).slice(0, -1).join('\n')); } catch (e) { ok = false; } const m = ok ? L('Copiado', 'Copied') : L('No se pudo copiar', 'Could not copy'); $('#copiar').textContent = m; $('#aviso').textContent = m; setTimeout(() => $('#copiar').textContent = di('copy'), 1800); };
+
+  // ---------- Hora e idioma ----------
+  function hora() { const d = new Date(), l = idi === 'es' ? 'es-CO' : 'en-US'; const h = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); $('#hora').textContent = h.replace(/ .*/, ''); $('#hora2').textContent = h; $('#fecha').textContent = d.toLocaleDateString(l, { weekday: 'long', day: 'numeric', month: 'long' }); }
+  function ponIdioma() {
+    raiz.lang = idi; $$('[data-t]').forEach(e => e.textContent = di(e.dataset.t)); $$('[data-t-alt]').forEach(e => e.alt = di(e.dataset.tAlt)); $$('[data-t-title]').forEach(e => e.title = di(e.dataset.tTitle)); $$('[data-t-label]').forEach(e => e.setAttribute('aria-label', di(e.dataset.tLabel)));
+    $('#bidi span').textContent = L('EN', 'ES'); $('#bidi').setAttribute('aria-label', L('Switch to English', 'Cambiar a español')); $$('button', lista).forEach((b, i) => $('span', b).textContent = L(AT[i][1], AT[i][2])); $$('#muestras button').forEach(b => b.setAttribute('aria-label', TEMAS[b.dataset.k][idi]));
+    document.title = L('alejoDots: escritorio Hyprland liviano', 'alejoDots: a lightweight Hyprland desktop'); ponCmd(pest); hora(); pon3d(tresD, false);
+  }
+  $('#bidi').onclick = () => { idi = L('en', 'es'); guarda('idioma', idi); ponIdioma(); };
+  aplica(tema); ponAtajo(0); ponIdioma(); setInterval(hora, 20000);
+  window.__escena = escena;
+})();

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es" data-tema="sunset">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alejoDots: escritorio Hyprland liviano</title>
+<meta name="description" content="Escritorio Hyprland para equipos modestos: colores según el fondo, panel, aviso de calor e instalador con respaldo. Código abierto.">
+<meta name="theme-color" content="#180e0d">
+<meta property="og:title" content="alejoDots: escritorio Hyprland liviano">
+<meta property="og:description" content="Colores según el fondo, panel, aviso de calor e instalador con respaldo. Código abierto.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23180e0d'/><circle cx='21' cy='11' r='5' fill='%23ffd696'/><path d='M0 22q8-9 16-1t16-2v13H0z' fill='%23bb6556'/><path d='M0 27q9-6 17 0t15-1v6H0z' fill='%23fcaca5'/></svg>">
+<link rel="preload" href="fonts/jbm-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cantarell.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="saltar" href="#capturas" data-t="skip">Ir al contenido</a>
+<header class="barra">
+  <a class="pill marca" href="#inicio">alejoDots</a>
+  <nav class="pill enlaces" aria-label="Secciones">
+    <a href="#capturas" data-t="n1">Capturas</a><a href="#atajos" data-t="n2">Atajos</a><a href="#liviano" data-t="n3">Rendimiento</a><a href="#instalar" data-t="n4">Instalar</a>
+  </nav>
+  <div class="pill ajustes">
+    <button id="b3d" aria-pressed="true" data-t-title="t3d" title="Encender o apagar el 3D"><span>3D</span></button>
+    <button id="bidi" aria-label="Switch to English"><span>EN</span></button>
+    <a href="https://github.com/Alejandro11R/alejoDots">GitHub</a>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+  <img class="fijo" src="img/sunset.webp" alt="" width="960" height="540">
+  <canvas id="paisaje" aria-hidden="true"></canvas>
+  <div class="velo"></div>
+  <div class="hero-in">
+    <div class="lema">
+      <h1 data-t="h1">Un escritorio Linux que cambia con tu fondo</h1>
+      <p data-t="sub">Hyprland 0.57 con panel, aviso de calor e instalador. Se usa a diario en un portátil con Celeron N4020.</p>
+      <div class="botones"><a class="btn lleno" href="#instalar" data-t="cta1">Instalar alejoDots</a><a class="btn" href="https://github.com/Alejandro11R/alejoDots" data-t="cta2">Ver el código</a></div>
+    </div>
+    <div class="escenario" aria-hidden="true"><div class="mesa" id="mesa">
+      <div class="capa pantalla"><img id="fondoMesa" src="img/sunset.webp" alt="" width="960" height="540"></div>
+      <div class="capa v-term"><div class="tit"><i></i><i></i><i></i></div><pre><b>❯</b> fastfetch
+<u>OS</u>      Arch Linux
+<u>WM</u>      Hyprland 0.57
+<u>CPU</u>     Celeron N4020
+<u>Dots</u>    alejoDots
+<b>❯</b> <span class="cur"></span></pre><div class="paleta"><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="capa v-panel"><div class="caja hora"><strong id="hora">5:29</strong><span id="fecha"></span></div><div class="caja aros"><div style="--p:26"><b>26%</b><span data-t="m1">CPU</span></div><div style="--p:55"><b>55%</b><span data-t="m2">Memoria</span></div><div style="--p:62"><b>62°</b><span data-t="m3">Calor</span></div></div></div>
+      <div class="capa v-fondos"><img src="img/sunset-s.webp" alt=""><img src="img/night-s.webp" alt=""><img src="img/forest-s.webp" alt=""><img src="img/lavender-s.webp" alt=""><img src="img/sand-s.webp" alt=""></div>
+      <div class="capa v-barra"><span class="m on">1</span><span class="m">2</span><em id="hora2">5:29 PM</em><span class="m der">62°C&nbsp; 90%&nbsp; 100%</span></div>
+    </div></div>
+  </div>
+  <div class="selector" role="group" aria-label="Fondos"><kbd>SUPER</kbd><kbd>W</kbd><span data-t="pick">Elige un fondo</span><div id="muestras"></div></div>
+</section>
+
+<section class="sec" id="capturas"><div class="ancho">
+  <h2 data-t="h2a">Capturas del escritorio real</h2>
+  <p class="baj" data-t="p2a">Tomadas en el mismo portátil. Toca una para traerla al frente.</p>
+  <div class="carrusel" id="carrusel">
+    <button data-i="0"><img src="img/shot-laptop.webp" width="1366" height="768" loading="lazy" data-t-alt="a1" alt="Escritorio con la barra"></button>
+    <button data-i="1"><img src="img/shot-panel.webp" width="1366" height="768" loading="lazy" data-t-alt="a2" alt="Panel con reloj, clima y calendario"></button>
+    <button data-i="2"><img src="img/shot-wallpapers.webp" width="1366" height="768" loading="lazy" data-t-alt="a3" alt="Selector de fondos"></button>
+    <button data-i="3" class="alta"><img src="img/shot-monitor.webp" width="720" height="1280" loading="lazy" data-t-alt="a4" alt="Escritorio en pantalla vertical"></button>
+  </div>
+</div></section>
+
+<section class="sec tono" id="atajos"><div class="ancho">
+  <h2 data-t="h2b">Atajos de teclado</h2>
+  <p class="baj" data-t="p2b">Elige uno y mira qué teclas usa. También puedes pulsar su letra en tu teclado.</p>
+  <div class="doble">
+    <div class="lista" id="lista" role="group" data-t-label="h2b"></div>
+    <div class="tecl3d" aria-hidden="true"><div class="teclado" id="teclado"></div></div>
+  </div>
+</div></section>
+
+<section class="sec" id="liviano"><div class="ancho doble inv">
+  <div class="chip3d" aria-hidden="true"><div class="chip"><div class="placa"></div><div class="base"></div><div class="tapa"><span>Celeron</span><b>N4020</b><small data-t="cores">2 núcleos</small></div></div></div>
+  <div>
+    <h2 data-t="h2c">Hecho para equipos modestos</h2>
+    <dl class="hechos">
+      <div><dt data-t="f1t">Panel que se cierra de verdad</dt><dd data-t="f1">Cuando lo ocultas, su programa termina y libera la memoria.</dd></div>
+      <div><dt data-t="f2t">Aviso de calor</dt><dd data-t="f2">Registra la temperatura y dice qué programa gasta más procesador.</dd></div>
+      <div><dt data-t="f3t">Modo de trabajo pesado</dt><dd data-t="f3">Apaga los efectos con SUPER + F3. Pruébalo: aquí apaga el 3D de esta página.</dd></div>
+    </dl>
+    <button class="btn lleno" id="pesado" aria-pressed="false"><kbd>SUPER</kbd><kbd>F3</kbd><span data-t="heavy">Probar el modo pesado</span></button>
+  </div>
+</div></section>
+
+<section class="sec tono" id="instalar"><div class="ancho">
+  <h2 data-t="h2d">Instalación en Arch y CachyOS</h2>
+  <p class="baj" data-t="p2d">Hace un respaldo de tu configuración antes de cambiarla. El desinstalador la devuelve y no borra nada.</p>
+  <div class="term3d"><div class="term">
+    <div class="pest" role="tablist"><button role="tab" id="ti" aria-controls="cmd" aria-selected="true" data-cmd="i" data-t="tab1">Instalar</button><button role="tab" id="tu" aria-controls="cmd" aria-selected="false" tabindex="-1" data-cmd="u" data-t="tab2">Actualizar</button><button role="tab" id="td" aria-controls="cmd" aria-selected="false" tabindex="-1" data-cmd="d" data-t="tab3">Desinstalar</button><button class="copiar" id="copiar" data-t="copy">Copiar</button></div>
+    <pre id="cmd" role="tabpanel" aria-labelledby="ti" tabindex="0"></pre>
+  </div></div>
+  <ul class="datos"><li data-t="d1">54 pruebas automáticas de instalar, actualizar y desinstalar</li><li data-t="d2">Se adapta a tu gráfica, batería y pantallas</li><li data-t="d3">Todavía no se ha probado con NVIDIA</li></ul>
+</div></section>
+</main>
+
+<footer><div class="ancho">
+  <p class="gran">alejoDots</p>
+  <nav aria-label="GitHub"><a href="https://github.com/Alejandro11R/alejoDots" data-t="cta2">Ver el código</a><a href="https://github.com/Alejandro11R/alejoDots/issues/new/choose" data-t="l1">Avisar un problema</a><a href="https://github.com/Alejandro11R/alejoDots/blob/main/CONTRIBUTING.md" data-t="l2">Colaborar</a><a href="https://github.com/Alejandro11R/alejoDots/blob/main/CHANGELOG.md" data-t="l3">Lista de cambios</a></nav>
+  <p class="leg"><span data-t="leg">Licencia GPL v3. Versión modificada de</span> <a href="https://github.com/LinuxBeginnings/Hyprland-Dots">Hyprland-Dots</a>. <a href="https://github.com/Alejandro11R/alejoDots/blob/main/CREDITS.md" data-t="cred">Ver los créditos</a>. <span data-t="fon">Letras: JetBrains Mono y Cantarell (OFL).</span></p>
+</div></footer>
+<div class="sr" aria-live="polite" id="aviso"></div>
+<script src="temas.js"></script><script src="escena.js"></script><script src="pagina.js"></script>
+</body>
+</html>
