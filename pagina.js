@@ -7,6 +7,7 @@
   const EN = { skip: 'Skip to content', menu: 'Sections', n1: 'Screenshots', n2: 'Shortcuts', n3: 'Performance', n4: 'Install', t3d: 'Turn 3D on or off', h1: 'A Hyprland desktop that changes with your wallpaper',
     sub: 'A setup for modest computers, with a panel and heat alerts. Used every day on a laptop with a Celeron N4020.', cta1: 'Install alejoDots', cta2: 'View the code', m1: 'CPU', m2: 'Memory', m3: 'Heat', pick: 'Pick a wallpaper',
     h2a: 'Screenshots of the real desktop', p2a: 'Taken on that same laptop. Press one to bring it forward.', a1: 'Desktop with the bar', a2: 'Panel with clock, weather and calendar', a3: 'Wallpaper picker', a4: 'Desktop on a vertical screen',
+    zoom: 'Enlarge screenshot', previousShot: 'Previous screenshot', nextShot: 'Next screenshot', closeViewer: 'Close screenshot viewer',
     h2b: 'Keyboard shortcuts', p2b: 'Pick one to see its keys. You can also press its letter on your keyboard.', cores: '2 cores', h2c: 'Made for modest computers',
     f1t: 'A panel that really closes', f1: 'When you hide it, its program ends and frees the memory.', f2t: 'Heat alert', f2: 'Logs the temperature and tells you which program uses the most CPU.', f3t: 'Heavy work mode', f3: 'Turns effects off with SUPER + F3. Try it: here it turns off the 3D on this page.', heavy: 'Try heavy work mode',
     h2d: 'Install on Arch and CachyOS', requirement: 'Requires Hyprland 0.57 or later with Lua configuration. The automatic installer uses pacman and is designed for Arch Linux, CachyOS, and other Arch-based distributions.', p2d: 'The installer backs up your configuration, and the uninstaller restores that backup.', tab1: 'Install', tab2: 'Update', tab3: 'Uninstall', copy: 'Copy dry run',
@@ -65,8 +66,55 @@
   { let p = false; addEventListener('scroll', () => { if (p) return; p = true; requestAnimationFrame(() => { p = false; const v = Math.min(1, Math.max(0, scrollY / (innerHeight * .55))); if (tresD && !quieto && (scrollY < innerHeight || raiz.style.getPropertyValue('--sc') !== '1')) $('#mesa').style.setProperty('--sc', v.toFixed(2)); }); }, { passive: true }); }
 
   // ---------- Capturas ----------
-  const fotos = $$('#carrusel button'); const frente = n => fotos.forEach((f, i) => { let d = i - n; if (d > 2) d -= fotos.length; if (d < -1) d += fotos.length; f.style.setProperty('--d', d); f.classList.toggle('on', d === 0); f.setAttribute('aria-pressed', d === 0); });
-  fotos.forEach((f, i) => f.onclick = () => frente(f.classList.contains('on') ? (i + 1) % fotos.length : i)); frente(1);
+  const fotos = $$('#carrusel button');
+  let fotoActiva = 1;
+  function frente(n) {
+    fotoActiva = n;
+    fotos.forEach((f, i) => {
+      let d = i - n;
+      if (d > 2) d -= fotos.length;
+      if (d < -1) d += fotos.length;
+      f.style.setProperty('--d', d);
+      f.classList.toggle('on', d === 0);
+      f.setAttribute('aria-pressed', d === 0);
+    });
+  }
+  fotos.forEach((f, i) => f.onclick = () => frente(fotoActiva === i ? (i + 1) % fotos.length : i));
+  frente(fotoActiva);
+
+  const ampliar = $('#ampliar'), visor = $('#visor'), visorImagen = $('#visor-imagen');
+  let fotoAmpliada = fotoActiva;
+  function ampliaFoto(n) {
+    fotoAmpliada = n;
+    const foto = $('img', fotos[n]);
+    visorImagen.src = foto.src;
+    visorImagen.alt = foto.alt;
+    $('#visor-titulo').textContent = foto.alt;
+  }
+  function recorreFotos(direccion) {
+    ampliaFoto((fotoAmpliada + direccion + fotos.length) % fotos.length);
+    if (tresD && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      visorImagen.getAnimations().forEach(animacion => animacion.cancel());
+      visorImagen.animate([{ opacity: .7 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
+    }
+  }
+  if (typeof visor.showModal === 'function') {
+    ampliar.hidden = false;
+    ampliar.addEventListener('click', () => { ampliaFoto(fotoActiva); visor.showModal(); });
+    $('#captura-anterior').addEventListener('click', () => recorreFotos(-1));
+    $('#captura-siguiente').addEventListener('click', () => recorreFotos(1));
+    $('#cerrar-visor').addEventListener('click', () => visor.close());
+    visor.addEventListener('keydown', e => {
+      const direccion = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!direccion) return;
+      e.preventDefault();
+      recorreFotos(direccion);
+    });
+    visor.addEventListener('close', () => {
+      frente(fotoAmpliada);
+      ampliar.focus({ preventScroll: true });
+    });
+  }
 
   // ---------- Atajos ----------
   const AT = [[['super', 'w'], 'Elegir fondo', 'Pick a wallpaper'], [['super', 'x'], 'Abrir el panel', 'Open the panel'], [['super', 'a'], 'Ver ventanas y espacios', 'Windows and workspaces'], [['super', 'space'], 'Buscar aplicaciones', 'Search apps'], [['super', 'enter'], 'Abrir la terminal', 'Open the terminal'], [['super', 'y'], 'Ver un archivo sin abrirlo', 'Preview a file'], [['super', 'alt', 'v'], 'Portapapeles con imágenes', 'Clipboard with images'], [['super', 'f3'], 'Modo de trabajo pesado', 'Heavy work mode'], [['ctrl', 'alt', 'l'], 'Bloquear la pantalla', 'Lock the screen'], [['super', 'h'], 'Ver todos los atajos', 'See all shortcuts']];
@@ -79,7 +127,7 @@
   addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey || e.key.length > 2 || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return; const r = $('#atajos').getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; const k = e.key.toLowerCase(), i = AT.findIndex(a => a[0][a[0].length - 1] === k); if (i >= 0) ponAtajo(i); });
 
   // ---------- Instalación ----------
-  const CMD = { i: [['git clone https://github.com/Alejandro11R/alejoDots.git ~/alejoDots'], ['cd ~/alejoDots'], ['./install.sh --dry-run', 'muestra qué haría, sin cambiar nada', 'shows what it would do, changes nothing'], ['./install.sh']], u: [['cd ~/alejoDots'], ['./update.sh --dry-run', 'muestra qué hay de nuevo', 'shows what is new'], ['./update.sh']], d: [['cd ~/alejoDots'], ['./uninstall.sh --dry-run', 'muestra qué haría', 'shows what it would do'], ['./uninstall.sh']] };
+  const CMD = { i: [['git clone https://github.com/Alejandro11R/alejodots.git ~/alejoDots'], ['cd ~/alejoDots'], ['./install.sh --dry-run', 'muestra qué haría, sin cambiar nada', 'shows what it would do, changes nothing'], ['./install.sh']], u: [['cd ~/alejoDots'], ['./update.sh --dry-run', 'muestra qué hay de nuevo', 'shows what is new'], ['./update.sh']], d: [['cd ~/alejoDots'], ['./uninstall.sh --dry-run', 'muestra qué haría', 'shows what it would do'], ['./uninstall.sh']] };
   let pest = 'i'; const tabs = $$('[role=tab]');
   function ponCmd(k) { pest = k; tabs.forEach(t => { const s = t.dataset.cmd === k; t.setAttribute('aria-selected', s); t.tabIndex = s ? 0 : -1; if (s) $('#cmd').setAttribute('aria-labelledby', t.id); }); $('#cmd').innerHTML = CMD[k].map(([c, es, en]) => `<b>❯</b> ${c}` + (es ? `  <i># ${L(es, en)}</i>` : '')).join('\n'); }
   tabs.forEach((t, i) => { t.onclick = () => ponCmd(t.dataset.cmd); t.onkeydown = e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { const o = tabs[(i + n + tabs.length) % tabs.length]; o.focus(); ponCmd(o.dataset.cmd); } }; });

@@ -6,12 +6,12 @@
 <title>alejoDots: escritorio Hyprland liviano</title>
 <meta name="description" content="Configuración de Hyprland 0.57+ para equipos modestos, con colores según el fondo, panel y aviso de calor. Instalador para Arch Linux, CachyOS y otros derivados de Arch.">
 <meta name="theme-color" content="#180e0d">
-<link rel="canonical" href="https://alejandro11r.github.io/alejoDots/">
+<link rel="canonical" href="https://alejandro11r.github.io/alejodots/">
 <meta property="og:title" content="alejoDots: escritorio Hyprland liviano">
 <meta property="og:description" content="Colores según el fondo, panel, aviso de calor e instalador con respaldo. Código abierto.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://alejandro11r.github.io/alejoDots/">
-<meta property="og:image" content="https://alejandro11r.github.io/alejoDots/img/panel-social.jpg">
+<meta property="og:url" content="https://alejandro11r.github.io/alejodots/">
+<meta property="og:image" content="https://alejandro11r.github.io/alejodots/img/panel-social.jpg">
 <meta property="og:image:width" content="1366">
 <meta property="og:image:height" content="768">
 <meta property="og:image:alt" content="Panel de alejoDots con reloj, clima, calendario e indicadores del sistema">
@@ -28,12 +28,12 @@
   <button class="pill menu-secciones" id="menu-secciones" type="button" aria-expanded="false" aria-controls="secciones" data-t="menu" hidden>Secciones</button>
   <nav class="pill enlaces" id="secciones" aria-label="Secciones" data-t-label="menu">
     <a href="#capturas" data-t="n1">Capturas</a><a href="#atajos" data-t="n2">Atajos</a><a href="#liviano" data-t="n3">Rendimiento</a><a href="#instalar" data-t="n4">Instalar</a>
-    <a class="repo-movil" href="https://github.com/Alejandro11R/alejoDots">GitHub</a>
+    <a class="repo-movil" href="https://github.com/Alejandro11R/alejodots">GitHub</a>
   </nav>
   <div class="pill ajustes">
     <button id="b3d" aria-pressed="true" data-t-title="t3d" title="Encender o apagar el 3D"><span>3D</span></button>
     <button id="bidi" aria-label="Switch to English"><span>EN</span></button>
-    <a class="repo" href="https://github.com/Alejandro11R/alejoDots">GitHub</a>
+    <a class="repo" href="https://github.com/Alejandro11R/alejodots">GitHub</a>
   </div>
 </header>
 
@@ -46,7 +46,7 @@
     <div class="lema">
       <h1 data-t="h1">Un escritorio Hyprland que cambia con tu fondo</h1>
       <p data-t="sub">Configuración para equipos modestos, con panel y aviso de calor. En uso diario en un portátil con Celeron N4020.</p>
-      <div class="botones"><a class="btn lleno" href="#instalar" data-t="cta1">Instalar alejoDots</a><a class="btn" href="https://github.com/Alejandro11R/alejoDots" data-t="cta2">Ver el código</a></div>
+      <div class="botones"><a class="btn lleno" href="#instalar" data-t="cta1">Instalar alejoDots</a><a class="btn" href="https://github.com/Alejandro11R/alejodots" data-t="cta2">Ver el código</a></div>
     </div>
     <div class="escenario" aria-hidden="true"><div class="mesa" id="mesa">
       <div class="capa pantalla"><img id="fondoMesa" src="img/sunset.webp" alt="" width="960" height="540"></div>
@@ -73,6 +73,18 @@
     <button data-i="2"><img src="img/shot-wallpapers.webp" width="1366" height="768" loading="lazy" data-t-alt="a3" alt="Selector de fondos"></button>
     <button data-i="3" class="alta"><img src="img/shot-monitor.webp" width="720" height="1280" loading="lazy" data-t-alt="a4" alt="Escritorio en pantalla vertical"></button>
   </div>
+  <button class="btn ampliar" id="ampliar" type="button" aria-haspopup="dialog" aria-controls="visor" data-t="zoom" hidden>Ampliar captura</button>
+  <dialog class="visor" id="visor" aria-labelledby="visor-titulo">
+    <div class="visor-barra">
+      <h3 id="visor-titulo" aria-live="polite"></h3>
+      <div class="visor-controles">
+        <button type="button" id="captura-anterior" aria-keyshortcuts="ArrowLeft"><span class="sr" data-t="previousShot">Captura anterior</span><span aria-hidden="true">‹</span></button>
+        <button type="button" id="captura-siguiente" aria-keyshortcuts="ArrowRight"><span class="sr" data-t="nextShot">Captura siguiente</span><span aria-hidden="true">›</span></button>
+        <button type="button" id="cerrar-visor" autofocus><span class="sr" data-t="closeViewer">Cerrar visor</span><span aria-hidden="true">×</span></button>
+      </div>
+    </div>
+    <img id="visor-imagen" src="img/shot-panel.webp" alt="" loading="lazy">
+  </dialog>
 </div></section>
 
 <section class="sec tono" id="atajos" tabindex="-1"><div class="ancho">
@@ -118,8 +130,8 @@
 
 <footer><div class="ancho">
   <p class="gran">alejoDots</p>
-  <nav aria-label="GitHub"><a href="https://github.com/Alejandro11R/alejoDots" data-t="cta2">Ver el código</a><a href="https://github.com/Alejandro11R/alejoDots/issues/new/choose" data-t="l1">Avisar un problema</a><a href="https://github.com/Alejandro11R/alejoDots/blob/main/CONTRIBUTING.md" data-t="l2">Colaborar</a><a href="https://github.com/Alejandro11R/alejoDots/blob/main/CHANGELOG.md" data-t="l3">Lista de cambios</a></nav>
-  <p class="leg"><span data-t="leg">Licencia GPL v3. Versión modificada de</span> <a href="https://github.com/LinuxBeginnings/Hyprland-Dots">Hyprland-Dots</a>. <a href="https://github.com/Alejandro11R/alejoDots/blob/main/CREDITS.md" data-t="cred">Ver los créditos</a>. <span data-t="fon">Letras: JetBrains Mono y Cantarell (OFL).</span></p>
+  <nav aria-label="GitHub"><a href="https://github.com/Alejandro11R/alejodots" data-t="cta2">Ver el código</a><a href="https://github.com/Alejandro11R/alejodots/issues/new/choose" data-t="l1">Avisar un problema</a><a href="https://github.com/Alejandro11R/alejodots/blob/main/CONTRIBUTING.md" data-t="l2">Colaborar</a><a href="https://github.com/Alejandro11R/alejodots/blob/main/CHANGELOG.md" data-t="l3">Lista de cambios</a></nav>
+  <p class="leg"><span data-t="leg">Licencia GPL v3. Versión modificada de</span> <a href="https://github.com/LinuxBeginnings/Hyprland-Dots">Hyprland-Dots</a>. <a href="https://github.com/Alejandro11R/alejodots/blob/main/CREDITS.md" data-t="cred">Ver los créditos</a>. <span data-t="fon">Letras: JetBrains Mono y Cantarell (OFL).</span></p>
 </div></footer>
 <div class="sr" aria-live="polite" id="aviso"></div>
 <script src="temas.js"></script><script src="escena.js"></script><script src="pagina.js"></script>
