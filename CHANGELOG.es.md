@@ -11,6 +11,7 @@
 - Pruebas automáticas, guía para colaborar y formularios para avisar de problemas.
 - `install.sh --reset`, para reemplazar también los archivos que hayas cambiado.
 - Guía de primeros pasos en los dos README.
+- La terminal y el menú de apagado toman los colores del fondo.
 
 ### Cambios
 

@@ -42,50 +42,14 @@ button span {
     font-weight: 600;
 }
 
-#lock {
-    background-image: image(url("./icons/lock.png"));
-}
-#lock:hover {
-    background-image: image(url("./icons/lock-hover.png"));
-    border-color: @acento;
-}
+/* Iconos de un solo color: toman el "color" de su botón */
+#lock { background-image: -gtk-recolor(url("./icons/lock-symbolic.svg")); }
+#logout { background-image: -gtk-recolor(url("./icons/logout-symbolic.svg")); }
+#suspend { background-image: -gtk-recolor(url("./icons/suspend-symbolic.svg")); }
+#shutdown { background-image: -gtk-recolor(url("./icons/shutdown-symbolic.svg")); }
+#reboot { background-image: -gtk-recolor(url("./icons/reboot-symbolic.svg")); }
+#hibernate { background-image: -gtk-recolor(url("./icons/hibernate-symbolic.svg")); }
 
-#logout {
-    background-image: image(url("./icons/logout.png"));
-}
-#logout:hover {
-    background-image: image(url("./icons/logout-hover.png"));
-    border-color: #fab387;
-}
-
-#suspend {
-    background-image: image(url("./icons/sleep.png"));
-}
-#suspend:hover {
-    background-image: image(url("./icons/sleep-hover.png"));
-    border-color: #a6e3a1;
-}
-
-#shutdown {
-    background-image: image(url("./icons/power.png"));
-}
-#shutdown:hover {
-    background-image: image(url("./icons/power-hover.png"));
-    border-color: #f38ba8;
-}
-
-#reboot {
-    background-image: image(url("./icons/restart.png"));
-}
-#reboot:hover {
-    background-image: image(url("./icons/restart-hover.png"));
-    border-color: #f9e2af;
-}
-
-#hibernate {
-    background-image: image(url("./icons/hibernate.png"));
-}
-#hibernate:hover {
-    background-image: image(url("./icons/hibernate-hover.png"));
-    border-color: #89dceb;
-}
+/* Apagar y reiniciar conservan su color de aviso */
+#shutdown:hover, #shutdown:focus { color: @alerta; border-color: @alerta; box-shadow: 0 6px 20px alpha(@alerta, 0.30); }
+#reboot:hover, #reboot:focus { color: @aviso; border-color: @aviso; box-shadow: 0 6px 20px alpha(@aviso, 0.30); }

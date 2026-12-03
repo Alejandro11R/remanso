@@ -11,6 +11,7 @@
 - Automatic tests, contributing guide and issue forms.
 - `install.sh --reset`, to replace the files you edited too.
 - Getting started guide in both READMEs.
+- The terminal and the power menu take their colors from the wallpaper.
 
 ### Changed
 

@@ -51,6 +51,8 @@ check "install dry run lists files without creating configuration" eval 'run ins
 if setup; then
   ok "install finishes"
   check "the bar is installed" test -e "$C/waybar/config"
+  check "the terminal has the wallpaper colors" eval 'grep -qx "background $(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"fondo\"])" "$C/alejodots/colors.json")" "$C/alejodots/kitty.conf" && grep -q "alejodots/kitty.conf" "$C/kitty/alejo.conf"'
+  check "the power menu icons exist" eval 'n=0; for f in $(grep -o "icons/[a-z-]*\.svg" "$C/wlogout/style.css"); do test -s "$C/wlogout/$f" && n=$((n+1)); done; (( n == 6 ))'
   check "the language is saved" grep -qx en "$C/alejodots/language"
   check "no password was asked" not test -e "$H/sudo.log"
   echo x > "$C/hypr/mine.txt"
@@ -145,7 +147,9 @@ check "install dry run lists edits, new files, and conflicts" eval 'run ../origi
 check "install dry run predicts replacement with --reset" eval 'run ../origin/install.sh --dry-run --no-packages --reset --lang en && grep -Eq "^  Replace +hypr/hypridle.conf$" "$LOG" && ! grep -Fq "Save .new" "$LOG" && grep -qx "# my own line" "$V"'
 check "dry run: shows the change and does nothing" eval 'up --dry-run && grep -q "change config" "$LOG" && [[ $(backups) == "$b" ]] && ! test -e "$C/kitty/kitty-themes/alejo-test.conf"'
 check "without a terminal it asks nothing and stops" eval 'upno && [[ $(backups) == "$b" ]]'
+rm "$C/alejodots/kitty.conf"; sed -i 's/"fondo": "#[0-9a-f]*"/"fondo": "#123456"/' "$C/alejodots/colors.json"
 sleep 1; check "update finishes" up --yes --no-packages
+check "an older install gets terminal colors from its own palette" grep -qx 'background #123456' "$C/alejodots/kitty.conf"
 check "the new file arrives" test -e "$C/kitty/kitty-themes/alejo-test.conf"
 check "a backup was made first" test "$(backups)" -gt "$b"
 check "a file I edited is kept" grep -qx '# my own line' "$K"

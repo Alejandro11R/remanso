@@ -216,6 +216,10 @@ if [[ ! -e "$CFG/rofi/.current_wallpaper" ]]; then
     "$CFG/hypr/UserScripts/wallpaper-theme.py" "$f" --no-apply >/dev/null || ojo "$(t "No se pudieron sacar los colores del fondo" "Could not get colors from the wallpaper")"
   fi
 fi
+# La terminal toma los colores que ya estén guardados (instalaciones anteriores no tenían este archivo)
+if [[ ! -e "$CFG/alejodots/kitty.conf" ]]; then
+  "$CFG/hypr/UserScripts/wallpaper-theme.py" --terminal 2>/dev/null || ojo "$(t "No se pudieron crear los colores de la terminal" "Could not create the terminal colors")"
+fi
 
 # ---------- 5. Servicios ----------
 if [[ -z "${SIN_SERVICIOS:-}" ]]; then
