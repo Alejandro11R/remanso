@@ -27,7 +27,7 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 
 ## Instalar
 
-Para Arch, CachyOS y parecidos:
+El instalador automático usa `pacman` y está diseñado para Arch Linux, CachyOS y otros derivados de Arch. La configuración del escritorio requiere Hyprland 0.57 o superior con soporte para Lua.
 
 ```bash
 git clone https://github.com/Alejandro11R/alejoDots.git ~/alejoDots
@@ -43,6 +43,10 @@ cd ~/alejoDots
 - El clima es opcional: escribe tu ciudad en `~/.config/alejodots/weather.json`.
 
 Probado en simulaciones de equipos Intel y AMD. Con NVIDIA no se ha probado.
+
+### Debian, Ubuntu y otras distribuciones
+
+Con Hyprland 0.57 o superior, puedes usar estos dotfiles como base para una instalación manual. Hay que adaptar las dependencias y las integraciones del sistema. El instalador sigue requiriendo `pacman` con `--no-packages` y la compatibilidad de alejoDots en estas distribuciones está pendiente de pruebas.
 
 ## Atajos
 
