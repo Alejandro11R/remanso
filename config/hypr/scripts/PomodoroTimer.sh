@@ -2,7 +2,7 @@
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 # ==================================================
 #  alejoDots (2026) - Pomodoro & Focus Timer
-#  Project: https://github.com/Alejandro11R/alejoDots
+#  Project: https://github.com/Alejandro11R/alejodots
 # ==================================================
 
 STATE_FILE="/tmp/pomodoro_timer.state"

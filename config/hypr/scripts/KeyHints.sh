@@ -2,7 +2,7 @@
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 # ==================================================
 #  alejoDots (2026) - Custom Key Hints Cheat Sheet
-#  Project: https://github.com/Alejandro11R/alejoDots
+#  Project: https://github.com/Alejandro11R/alejodots
 # ==================================================
 
 BACKEND=wayland
@@ -66,7 +66,7 @@ if [[ "$ALEJO_LANG" == es* ]]; then filas=(
   "CTRL + ALT + L" "Bloquear pantalla" "Hyprlock"
   "SUPER + H" "Abrir esta Guía de Atajos" "Cheat Sheet alejoDots"
   "" "" ""
-  "Repositorio:" "https://github.com/Alejandro11R/alejoDots" "Configuración y Documentación"
+  "Repositorio:" "https://github.com/Alejandro11R/alejodots" "Configuración y Documentación"
 )
 else filas=(
   "ESC" "Close this window" "Exit"
@@ -118,7 +118,7 @@ else filas=(
   "CTRL + ALT + L" "Lock screen" "Hyprlock"
   "SUPER + H" "Open this help" ""
   "" "" ""
-  "Repository:" "https://github.com/Alejandro11R/alejoDots" "Configuration and docs"
+  "Repository:" "https://github.com/Alejandro11R/alejodots" "Configuration and docs"
 )
 fi
 

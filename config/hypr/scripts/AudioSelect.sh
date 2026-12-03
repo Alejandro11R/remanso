@@ -2,7 +2,7 @@
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 # ==================================================
 #  alejoDots (2026) - Audio output switcher
-#  Project: https://github.com/Alejandro11R/alejoDots
+#  Project: https://github.com/Alejandro11R/alejodots
 # ==================================================
 set -uo pipefail
 mapfile -t salidas < <(pactl -f json list sinks | jq -r '.[] | "\(.description)\t\(.name)"')

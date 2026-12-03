@@ -2,7 +2,7 @@
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 # ==================================================
 #  alejoDots (2026) - Cyber-Spotlight Launcher
-#  Project: https://github.com/Alejandro11R/alejoDots
+#  Project: https://github.com/Alejandro11R/alejodots
 # ==================================================
 
 rofi_theme="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-spotlight.rasi"

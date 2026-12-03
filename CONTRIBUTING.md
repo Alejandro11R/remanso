@@ -6,7 +6,7 @@ Thanks for helping. Messages in English or Spanish are both fine.
 
 ## Report a problem
 
-Open an [issue](https://github.com/Alejandro11R/alejoDots/issues) and tell us:
+Open an [issue](https://github.com/Alejandro11R/alejodots/issues) and tell us:
 
 - What you did, what you expected and what happened.
 - Your distribution, graphics card and the output of `hyprctl version`.

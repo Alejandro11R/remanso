@@ -1,6 +1,6 @@
 # alejoDots
 
-[English](README.md) · [Ver la página web](https://alejandro11r.github.io/alejoDots/)
+[English](README.md) · [Ver la página web](https://alejandro11r.github.io/alejodots/)
 
 Escritorio para **Hyprland 0.57+ (configuración en Lua)** pensado para equipos modestos. Se usa a diario en una laptop con Intel Celeron N4020.
 
@@ -30,7 +30,7 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 El instalador automático usa `pacman` y está diseñado para Arch Linux, CachyOS y otros derivados de Arch. La configuración del escritorio requiere Hyprland 0.57 o superior con soporte para Lua.
 
 ```bash
-git clone https://github.com/Alejandro11R/alejoDots.git ~/alejoDots
+git clone https://github.com/Alejandro11R/alejodots.git ~/alejoDots
 cd ~/alejoDots
 ./install.sh --dry-run    # muestra qué haría, sin cambiar nada
 ./install.sh              # instala todo

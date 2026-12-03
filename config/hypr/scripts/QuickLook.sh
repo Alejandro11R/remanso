@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==================================================
 #  alejoDots (2026) - Mac-style Quick Look Viewer
-#  Project: https://github.com/Alejandro11R/alejoDots
+#  Project: https://github.com/Alejandro11R/alejodots
 # ==================================================
 
 target_file="${1:-}"

@@ -6,7 +6,7 @@ Gracias por ayudar. Puedes escribir en español o en inglés.
 
 ## Avisar de un problema
 
-Abre un [issue](https://github.com/Alejandro11R/alejoDots/issues) y cuenta:
+Abre un [issue](https://github.com/Alejandro11R/alejodots/issues) y cuenta:
 
 - Qué hiciste, qué esperabas y qué pasó.
 - Tu distribución, tu tarjeta gráfica y lo que muestra `hyprctl version`.

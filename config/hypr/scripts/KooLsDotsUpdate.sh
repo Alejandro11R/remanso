@@ -2,7 +2,7 @@
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 # ==================================================
 #  alejoDots (2026) - Opens update.sh in a terminal
-#  Project: https://github.com/Alejandro11R/alejoDots
+#  Project: https://github.com/Alejandro11R/alejodots
 #  SPDX-License-Identifier: GPL-3.0-or-later
 # ==================================================
 repo="$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/alejodots/repo" 2>/dev/null)"
