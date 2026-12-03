@@ -37,6 +37,8 @@ chmod +x "$W/bin"/*
 nhome() { H="$W/h$((++NH))"; mkdir -p "$H"; LOG="$H/log"; C="$H/.config"; }
 NH=0
 run() { local s="$1"; shift; env -i HOME="$H" PATH="$W/bin:$PATH" LANG="${TL:-C.UTF-8}" USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$W/repo/$s" "$@" </dev/null >"$LOG" 2>&1; }
+# Same, but with a (fake) terminal where someone types $1
+typed() { local w="$1" s="$2"; shift 2; printf '%s\n' "$w" | env -i HOME="$H" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester TERM=dumb SHELL=/bin/bash XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" script -qec "bash $W/repo/$s $*" /dev/null >"$LOG" 2>&1; }
 setup() { run install.sh --no-packages --lang en || { bad "install finishes"; return 1; }; }
 # Every file, link and content of the home, except what is meant to stay
 snap() { (cd "$H" && find . \( -path './.config/_alejodots_*' -o -path './Pictures' -o -path './.cache' -o -path './.local/state' -o -name '*.log' -o -name log -o -name 'gsettings.*' \) -prune -o \
@@ -100,7 +102,10 @@ if setup; then
   rm -rf "${C:?}"/_alejodots_backup_*; s1="$(snap)"
   check "lost backup: refuses" refuses uninstall.sh --yes
   check "lost backup: changes nothing" test "$(snap)" = "$s1"
-  check "lost backup: --no-restore works" eval 'run uninstall.sh --yes --no-restore && ! test -e "$C/alejodots" && one "$C/_alejodots_removed_*/hypr/hyprland.lua"'
+  check "lost backup: it does not suggest --no-restore" eval '! grep -q -- --no-restore "$LOG"'
+  check "--no-restore needs a terminal, even with --yes" eval 'refuses uninstall.sh --yes --no-restore && [[ "$(snap)" == "$s1" ]]'
+  check "--no-restore: a plain y is not enough" eval '! typed y uninstall.sh --no-restore && [[ "$(snap)" == "$s1" ]]'
+  check "--no-restore: the whole word works" eval 'typed REMOVE uninstall.sh --no-restore; ! test -e "$C/alejodots" && one "$C/_alejodots_removed_*/hypr/hyprland.lua"'
 fi
 
 echo "Interrupted uninstall"
@@ -119,5 +124,38 @@ fi
 
 echo "Languages"
 nhome; if TL=es_CO.UTF-8 run install.sh --no-packages; then check "Spanish from the system" grep -qx es "$C/alejodots/language"; check "Spanish uninstall" eval 'run uninstall.sh --yes && grep -q Listo "$LOG"'; else bad "Spanish install"; fi
+
+echo "Update"
+G() { git -c user.name=t -c user.email=t@t -c init.defaultBranch=main -c commit.gpgsign=false "$@" >/dev/null 2>&1; }
+up() { env -i HOME="$H" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$H/clone/update.sh" "$@" </dev/null >"$LOG" 2>&1; }
+upno() { up "$@"; local r=$?; (( r == 1 || r == 2 )); }
+backups() { find "$C" -maxdepth 1 -name '_alejodots_backup_*' | wc -l; }
+if [[ ! -e "$W/origin" ]]; then cp -a "$W/repo" "$W/origin"; (cd "$W/origin" && G init && G add -A && G commit -m one); fi
+publish() { (cd "$W/origin" && printf '%s\n' "$2" >> "$1" && G add -A && G commit -m "change $1"); }
+nhome; own; before="$(snap)"; G clone "$W/origin" "$H/clone"
+check "not installed: refuses" upno --yes
+env -i HOME="$H" PATH="$W/bin:$PATH" LANG=C.UTF-8 XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$H/clone/install.sh" --no-packages </dev/null >"$LOG" 2>&1 || bad "install from a clone"
+b="$(backups)"; K="$C/kitty/kitty.conf"; V="$C/hypr/hypridle.conf"
+check "nothing new: says so and does nothing" eval 'up --yes --no-packages && grep -q "Nothing new" "$LOG" && [[ $(backups) == "$b" ]]'
+echo '# my own line' >> "$K"; echo '# my own line' >> "$V"
+publish config/hypr/hypridle.conf '# new upstream line'; publish config/kitty/kitty-themes/alejo-test.conf '# added upstream'
+check "dry run: shows the change and does nothing" eval 'up --dry-run && grep -q "change config" "$LOG" && [[ $(backups) == "$b" ]] && ! test -e "$C/kitty/kitty-themes/alejo-test.conf"'
+check "without a terminal it asks nothing and stops" eval 'upno && [[ $(backups) == "$b" ]]'
+sleep 1; check "update finishes" up --yes --no-packages
+check "the new file arrives" test -e "$C/kitty/kitty-themes/alejo-test.conf"
+check "a backup was made first" test "$(backups)" -gt "$b"
+check "a file I edited is kept" grep -qx '# my own line' "$K"
+check "edited by both: mine is kept" eval 'grep -qx "# my own line" "$V" && ! grep -qx "# new upstream line" "$V"'
+check "edited by both: theirs is beside it" grep -qx '# new upstream line' "$V.new"
+check "edited by both: I am told" grep -q 'hypridle.conf.new' "$LOG"
+sleep 1; publish config/hypr/scripts/Volume.sh '# upstream again'
+check "a file I did not edit is updated" eval 'up --yes --no-packages && grep -qx "# upstream again" "$C/hypr/scripts/Volume.sh"'
+check "my edit survives a second update" grep -qx '# my own line' "$V"
+check "--reset puts the original files" eval 'sleep 1; env -i HOME="$H" PATH="$W/bin:$PATH" LANG=C.UTF-8 XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$H/clone/install.sh" --no-packages --reset </dev/null >"$LOG" 2>&1 && ! grep -qx "# my own line" "$K"'
+publish README.md x; echo mine >> "$H/clone/README.md"
+check "changes in the clone: refuses and keeps them" eval 'upno --yes && grep -qx mine "$H/clone/README.md"'
+(cd "$H/clone" && G commit -am mine); check "the clone went its own way: refuses" upno --yes
+mv "$W/origin" "$W/gone"; (cd "$H/clone" && G reset --hard HEAD~1); check "no connection: refuses" upno --yes; mv "$W/gone" "$W/origin"
+rm -rf "${H:?}/clone/.git"; check "not a git clone: refuses" upno --yes
 
 printf '\n%s passed, %s failed\n' "$OK" "$BAD"; (( BAD == 0 ))

@@ -6,7 +6,8 @@
 #    ./uninstall.sh                asks first
 #    ./uninstall.sh --dry-run      show what would happen, change nothing
 #    ./uninstall.sh --yes          do not ask
-#    ./uninstall.sh --no-restore   only take alejoDots out, bring nothing back
+#    ./uninstall.sh --no-restore   take alejoDots out and bring nothing back: you are left
+#                                  without a desktop configuration (asks for a word)
 #    ./uninstall.sh --lang es|en   language
 # ==================================================
 set -Eeuo pipefail
@@ -18,7 +19,7 @@ t() { if [[ "$IDI" == es* ]]; then printf '%s' "$1"; else printf '%s' "$2"; fi; 
 while (( $# )); do case "$1" in
   --yes|-y) SI=1 ;; --dry-run) SIM=1 ;; --no-restore) VOLVER=0 ;;
   --lang) IDI="${2:-}"; [[ "$IDI" == es || "$IDI" == en ]] || { echo "--lang es|en"; exit 2; }; shift ;;
-  -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
+  -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
   *) echo "$(t "Opción desconocida" "Unknown option"): $1"; exit 2 ;; esac; shift; done
 [[ $EUID -ne 0 || -n "${CI:-}" ]] || { echo "$(t "No lo corras con sudo." "Do not run it with sudo.")"; exit 1; }
 [[ -d "$CFG/alejodots" ]] || { echo "$(t "alejoDots no está instalado aquí." "alejoDots is not installed here.")"; exit 1; }
@@ -34,7 +35,7 @@ if (( VOLVER )); then
   else for b in "$CFG"/_alejodots_backup_*/; do if [[ -d "$b" ]]; then B="${b%/}"; fi; break; done; fi
   if [[ -z "$B" || ! -d "$B" ]]; then
     echo "$(t "No encuentro el respaldo de lo que tenías antes. No cambié nada." "I can't find the backup of what you had before. Nothing was changed.")"
-    echo "$(t "Para solo sacar alejoDots: ./uninstall.sh --no-restore" "To only take alejoDots out: ./uninstall.sh --no-restore")"; exit 1
+    exit 1
   fi
 fi
 X="$CFG/_alejodots_removed_$(date +%Y%m%d-%H%M%S)"
@@ -43,7 +44,12 @@ echo "$(t "Se aparta a" "Moved to"): $X"
 for d in "${carpetas[@]}"; do if [[ -e "$CFG/$d" || -L "$CFG/$d" ]]; then echo "  $CFG/$d"; fi; done
 if [[ -n "$B" ]]; then echo "$(t "Vuelve desde" "Brought back from"): $B"; for d in "${carpetas[@]}"; do if [[ -e "$B/$d" || -L "$B/$d" ]]; then echo "  $d"; fi; done; fi
 if (( SIM )); then echo "$(t "Simulación: no se cambió nada." "Dry run: nothing was changed.")"; exit 0; fi
-if (( ! SI )); then
+if (( ! VOLVER )); then
+  palabra="$(t QUITAR REMOVE)"; r=""
+  echo "$(t "OJO: no volverá nada. Te quedas sin configuración de escritorio." "WARNING: nothing will be brought back. You are left without a desktop configuration.")"
+  if [[ -t 0 ]]; then read -rp "$(t "Para seguir escribe" "To continue type") $palabra: " r; fi
+  [[ "$r" == "$palabra" ]] || { echo "$(t "Cancelado: no se cambió nada." "Cancelled: nothing was changed.")"; exit 1; }
+elif (( ! SI )); then
   r=""; if [[ -t 0 ]]; then read -rp "$(t "¿Sigo? [s/N] " "Continue? [y/N] ")" r; fi
   [[ "$r" == [sSyY]* ]] || { echo "$(t "Cancelado: no se cambió nada." "Cancelled: nothing was changed.")"; exit 1; }
 fi

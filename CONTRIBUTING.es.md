@@ -22,7 +22,7 @@ Revisa que tu texto y tus capturas no muestren claves ni datos personales.
 
    ```bash
    tests/lint.sh           # errores de escritura
-   tests/test_install.sh   # instalar y desinstalar (unos 4 minutos)
+   tests/test_install.sh   # instalar, actualizar y desinstalar (unos 6 minutos)
    ```
 
 4. Abre un pull request y explica qué cambiaste y cómo lo probaste. Si cambia cómo se ve, agrega una captura.

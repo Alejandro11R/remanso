@@ -61,6 +61,16 @@ Probado en simulaciones de equipos Intel y AMD. Con NVIDIA no se ha probado.
 | `CTRL + ALT + L` | Bloquear |
 | `SUPER + H` | Ver todos los atajos |
 
+## Actualizar
+
+```bash
+cd ~/alejoDots
+./update.sh --dry-run    # muestra qué hay nuevo
+./update.sh
+```
+
+Hace un respaldo primero y conserva los archivos que hayas cambiado. Si alejoDots también cambió alguno, la versión nueva queda al lado, con `.new` al final.
+
 ## Desinstalar
 
 ```bash

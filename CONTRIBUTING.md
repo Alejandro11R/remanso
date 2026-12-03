@@ -22,7 +22,7 @@ Check that your text and screenshots don't show passwords or personal data.
 
    ```bash
    tests/lint.sh           # syntax
-   tests/test_install.sh   # install and uninstall (about 4 minutes)
+   tests/test_install.sh   # install, update and uninstall (about 6 minutes)
    ```
 
 4. Open a pull request and say what you changed and how you tested it. Add a screenshot if it looks different.

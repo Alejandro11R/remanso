@@ -6,18 +6,19 @@
 #    ./install.sh                  install everything
 #    ./install.sh --no-packages    configuration only
 #    ./install.sh --dry-run        show what would happen, change nothing
+#    ./install.sh --reset          replace the files you edited too (a backup is made)
 #    ./install.sh --lang es|en     language (default: the system's)
 # ==================================================
 set -euo pipefail
 AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 : "${HOME:?}"; CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
-PAQ=1; SIM=0; AVISOS=()
+PAQ=1; SIM=0; REINI=0; AVISOS=()
 IDI="$(cat "$CFG/alejodots/language" 2>/dev/null || true)"; IDI="${IDI:-${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}}"
 t() { if [[ "$IDI" == es* ]]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
 while (( $# )); do case "$1" in
-  --no-packages|--sin-paquetes) PAQ=0 ;; --dry-run|--simular) SIM=1 ;;
+  --no-packages|--sin-paquetes) PAQ=0 ;; --dry-run|--simular) SIM=1 ;; --reset) REINI=1 ;;
   --lang) IDI="${2:-}"; [[ "$IDI" == es || "$IDI" == en ]] || { echo "--lang es|en"; exit 2; }; shift ;;
-  -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+  -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
   *) echo "$(t "Opción desconocida" "Unknown option"): $1"; exit 2 ;; esac; shift; done
 paso() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 ojo()  { printf '\033[1;33m  ! %s\033[0m\n' "$*"; AVISOS+=("$*"); }
@@ -108,6 +109,18 @@ fi
 for f in "$T"/bin/*; do basename "$f"; done | sort -u - <(cat "$EST/bin" 2>/dev/null) > "$T/l"; cp "$T/l" "$EST/bin"
 for f in "$T"/systemd/user/*.service; do basename "$f"; done | sort -u - <(cat "$EST/units" 2>/dev/null) > "$T/l"; cp "$T/l" "$EST/units"
 for d in "${carpetas[@]}" alejodots; do if [[ -L "$CFG/$d" ]]; then rm "$CFG/$d"; fi; done    # solo el enlace; ya está en el respaldo
+# Archivos que la persona cambió desde la última instalación: se respetan.
+# Si además cambiaron en alejoDots, la versión nueva queda al lado como .new
+(cd "$T" && find "${carpetas[@]}" -type f ! -path 'hypr/monitors.*' ! -path 'waybar/wallust/*' ! -path 'rofi/wallust/*' -print0 | sort -z | xargs -0 sha256sum) > "$T/l.files"
+if [[ -s "$EST/files" ]] && (( ! REINI )); then
+  while IFS= read -r f; do
+    if [[ ! -f "$T/$f" ]] || cmp -s "$T/$f" "$CFG/$f"; then continue; fi
+    if ! grep -qxF "$(grep -F "  $f" "$T/l.files" | awk -v f="$f" 'substr($0,67)==f')" "$EST/files"; then
+      cp -a "$T/$f" "$CFG/$f.new"; ojo "$(t "Conservé tu archivo. La versión nueva está en" "Kept your file. The new version is in") $CFG/$f.new"
+    fi
+    rm "$T/$f"
+  done < <(cd "$CFG" && LC_ALL=C sha256sum -c "$EST/files" 2>/dev/null | sed -n 's/: FAILED$//p')
+fi
 # Nada se borra: se copia encima. Las pantallas y los colores que ya tengas se respetan.
 for d in "${carpetas[@]}"; do
   ex=()
@@ -115,6 +128,7 @@ for d in "${carpetas[@]}"; do
   if [[ $d == waybar || $d == rofi ]]; then ex+=(--exclude=/wallust); fi
   mkdir -p "$CFG/$d"; rsync -a "${ex[@]}" "$T/$d/" "$CFG/$d/"
 done
+cp "$T/l.files" "$EST/files"; echo "$AQUI" > "$EST/repo"
 for d in waybar/wallust rofi/wallust alejodots; do mkdir -p "$CFG/$d"; rsync -a --ignore-existing "$T/$d/" "$CFG/$d/"; done
 mkdir -p "$CFG/systemd/user"
 for f in "$T"/systemd/user/*.service; do n="$(basename "$f")"
@@ -172,6 +186,7 @@ for c in Hyprland waybar rofi swaync awww qs kitty jq playerctl wlogout hyprlock
 printf '\n'
 if (( ${#AVISOS[@]} )); then echo "$(t "Pendientes:" "To do:")"; printf '  - %s\n' "${AVISOS[@]}"; fi
 if (( mal )); then echo "$(t "Instalación incompleta. Respaldo: $R" "Installation incomplete. Backup: $R")"; exit 1; fi
+git -C "$AQUI" rev-parse HEAD > "$EST/commit" 2>/dev/null || rm -f "$EST/commit"
 if [[ "$IDI" == es* ]]; then cat <<FIN
 Listo. Cierra sesión y entra eligiendo Hyprland.
   SUPER+W fondos · SUPER+X panel · SUPER+F3 trabajo pesado · SUPER+H ayuda

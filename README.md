@@ -62,6 +62,16 @@ Tested by simulating Intel and AMD machines. Not tested on NVIDIA.
 | `CTRL + ALT + L` | Lock |
 | `SUPER + H` | All shortcuts |
 
+## Update
+
+```bash
+cd ~/alejoDots
+./update.sh --dry-run    # shows what is new
+./update.sh
+```
+
+It makes a backup first and keeps the files you edited. If alejoDots also changed one of them, the new version is left beside it, ending in `.new`.
+
 ## Uninstall
 
 ```bash
