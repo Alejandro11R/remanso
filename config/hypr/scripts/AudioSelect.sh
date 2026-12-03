@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 # ==================================================
-#  alejoDots (2026) - Audio output switcher
+#  alejo dots (2026) - Audio output switcher
 #  Project: https://github.com/Alejandro11R/alejodots
 # ==================================================
 set -uo pipefail

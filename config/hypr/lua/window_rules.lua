@@ -90,7 +90,7 @@ apply_window_rule({
 apply_window_rule({
   name = "tag-kool-cheat-sheet",
   match = {
-    title = "^(alejoDots - Shortcuts)$",
+    title = "^(alejo ?[dD]ots - Shortcuts)$",
   },
   tag = "+alejoDots_Cheat",
 })
@@ -98,7 +98,7 @@ apply_window_rule({
 apply_window_rule({
   name = "tag-kool-hyprland-settings",
   match = {
-    title = "^(alejoDots Settings)$",
+    title = "^(alejo ?[dD]ots Settings)$",
   },
   tag = "+alejoDots_Settings",
 })

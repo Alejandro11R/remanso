@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 # ==================================================
-#  alejoDots (2026) - Custom Key Hints Cheat Sheet
+#  alejo dots (2026) - Custom Key Hints Cheat Sheet
 #  Project: https://github.com/Alejandro11R/alejodots
 # ==================================================
 
@@ -64,7 +64,7 @@ if [[ "$ALEJO_LANG" == es* ]]; then filas=(
   "SUPER + ALT + N" "QuickNotes (Bloc Rápido)" "Guardar o copiar notas rápidas en Rofi"
   "CTRL + ALT + P" "Menú de Apagado / Salida" "Wlogout (o botón ⏻ en Waybar)"
   "CTRL + ALT + L" "Bloquear pantalla" "Hyprlock"
-  "SUPER + H" "Abrir esta Guía de Atajos" "Cheat Sheet alejoDots"
+  "SUPER + H" "Abrir esta Guía de Atajos" "Cheat Sheet alejo dots"
   "" "" ""
   "Repositorio:" "https://github.com/Alejandro11R/alejodots" "Configuración y Documentación"
 )
@@ -125,7 +125,7 @@ fi
 # Launch yad with calculated width and height
 GDK_BACKEND=$BACKEND yad \
   --center \
-  --title="alejoDots - Shortcuts" \
+  --title="alejo dots - Shortcuts" \
   --width=720 \
   --height=620 \
   --no-buttons \

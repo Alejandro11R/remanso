@@ -12,6 +12,6 @@ body:
     id: why
     attributes:
       label: What for? / ¿Para qué?
-      description: alejoDots is made for modest computers, so light ideas come first. / alejoDots es para equipos modestos, así que las ideas livianas van primero.
+      description: alejo dots is made for modest computers, so light ideas come first. / alejo dots es para equipos modestos, así que las ideas livianas van primero.
     validations:
       required: true

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==================================================
-#  alejoDots: installs the whole desktop (Hyprland 0.57+)
+#  alejo dots: installs the whole desktop (Hyprland 0.57+)
 #  For Arch, CachyOS and similar. Safe to run again.
 #
 #    ./install.sh                  install everything
@@ -96,7 +96,7 @@ for d in "${carpetas[@]}" alejodots; do
 done
 for f in "$T"/systemd/user/*.service; do n="$(basename "$f")"; if [[ -e "$CFG/systemd/user/$n" ]]; then cp -a "$CFG/systemd/user/$n" "$R/systemd-user/"; fi; done
 for b in "$T"/bin/*; do n="$(basename "$b")"; if [[ -e "$HOME/.local/bin/$n" ]]; then cp -a "$HOME/.local/bin/$n" "$R/bin/"; fi; done
-# Registro para uninstall.sh: cuál respaldo es el de antes de alejoDots y qué se instaló
+# Registro para uninstall.sh: cuál respaldo es el de antes de alejo dots y qué se instaló
 EST="${XDG_STATE_HOME:-$HOME/.local/state}/alejodots"; mkdir -p "$EST"
 if [[ ! -s "$EST/original" ]]; then
   o="$R"
@@ -110,7 +110,7 @@ for f in "$T"/bin/*; do basename "$f"; done | sort -u - <(cat "$EST/bin" 2>/dev/
 for f in "$T"/systemd/user/*.service; do basename "$f"; done | sort -u - <(cat "$EST/units" 2>/dev/null) > "$T/l"; cp "$T/l" "$EST/units"
 for d in "${carpetas[@]}" alejodots; do if [[ -L "$CFG/$d" ]]; then rm "$CFG/$d"; fi; done    # solo el enlace; ya está en el respaldo
 # Archivos que la persona cambió desde la última instalación: se respetan.
-# Si además cambiaron en alejoDots, la versión nueva queda al lado como .new
+# Si además cambiaron en alejo dots, la versión nueva queda al lado como .new
 (cd "$T" && find "${carpetas[@]}" -type f ! -path 'hypr/monitors.*' ! -path 'waybar/wallust/*' ! -path 'rofi/wallust/*' -print0 | sort -z | xargs -0 sha256sum) > "$T/l.files"
 if [[ -s "$EST/files" ]] && (( ! REINI )); then
   while IFS= read -r f; do
@@ -146,7 +146,7 @@ if [[ "$IDI" == es* ]]; then echo es; else echo en; fi > "$CFG/alejodots/languag
 IMG="$(xdg-user-dir PICTURES 2>/dev/null || true)"; if [[ -z "$IMG" || "$IMG" == "$HOME" ]]; then IMG="$HOME/Pictures"; fi
 W="$IMG/wallpapers"; mkdir -p "$W" "$CFG/hypr/wallpaper_effects"
 if [[ -z "$(find -L "$W" -type f -print -quit)" ]]; then
-  paso "$(t "No hay fondos en $W: copio los de alejoDots" "No wallpapers in $W: copying the ones from alejoDots")"
+  paso "$(t "No hay fondos en $W: copio los de alejo dots" "No wallpapers in $W: copying the ones from alejo dots")"
   cp "$AQUI"/assets/wallpapers/*.jpg "$W/" || ojo "$(t "Pon una imagen en $W" "Put an image in $W")"
 fi
 if [[ ! -e "$CFG/rofi/.current_wallpaper" ]]; then

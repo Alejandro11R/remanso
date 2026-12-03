@@ -1,4 +1,4 @@
-# alejoDots
+# alejo dots
 
 [English](README.md) · [Ver la página web](https://alejandro11r.github.io/alejodots/)
 
@@ -46,7 +46,7 @@ Probado en simulaciones de equipos Intel y AMD. Con NVIDIA no se ha probado.
 
 ### Debian, Ubuntu y otras distribuciones
 
-Con Hyprland 0.57 o superior, puedes usar estos dotfiles como base para una instalación manual. Hay que adaptar las dependencias y las integraciones del sistema. El instalador sigue requiriendo `pacman` con `--no-packages` y la compatibilidad de alejoDots en estas distribuciones está pendiente de pruebas.
+Con Hyprland 0.57 o superior, puedes usar estos dotfiles como base para una instalación manual. Hay que adaptar las dependencias y las integraciones del sistema. El instalador sigue requiriendo `pacman` con `--no-packages` y la compatibilidad de alejo dots en estas distribuciones está pendiente de pruebas.
 
 ## Atajos
 
@@ -73,7 +73,7 @@ cd ~/alejoDots
 ./update.sh
 ```
 
-Hace un respaldo primero y conserva los archivos que hayas cambiado. Si alejoDots también cambió alguno, la versión nueva queda al lado, con `.new` al final.
+Hace un respaldo primero y conserva los archivos que hayas cambiado. Si alejo dots también cambió alguno, la versión nueva queda al lado, con `.new` al final.
 
 ## Desinstalar
 
@@ -82,7 +82,7 @@ Hace un respaldo primero y conserva los archivos que hayas cambiado. Si alejoDot
 ./uninstall.sh
 ```
 
-Devuelve lo que tenías antes y guarda alejoDots en `~/.config/_alejodots_removed_FECHA`. No quita programas, fondos ni servicios del sistema.
+Devuelve lo que tenías antes y guarda alejo dots en `~/.config/_alejodots_removed_FECHA`. No quita programas, fondos ni servicios del sistema.
 
 ## Colaborar
 

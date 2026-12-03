@@ -5,7 +5,7 @@
 #  SPDX-License-Identifier: GPL-3.0-or-later
 # ==================================================
 
-alejoDots
+alejo dots
 
 1.) Suggest not to rename any files in this directory. As this is connected and being sourced from hyprland.conf in ~/.config/hypr
 

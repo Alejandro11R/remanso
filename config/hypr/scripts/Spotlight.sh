@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 # ==================================================
-#  alejoDots (2026) - Cyber-Spotlight Launcher
+#  alejo dots (2026) - Cyber-Spotlight Launcher
 #  Project: https://github.com/Alejandro11R/alejodots
 # ==================================================
 

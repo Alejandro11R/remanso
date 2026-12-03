@@ -42,7 +42,7 @@ Tus cambios se publican con [GPL v3](LICENSE).
 | Carpeta | Qué tiene |
 | :--- | :--- |
 | `config/hypr/UserConfigs` | Atajos y ajustes |
-| `config/hypr/UserScripts` | Scripts hechos para alejoDots |
+| `config/hypr/UserScripts` | Scripts hechos para alejo dots |
 | `config/hypr/scripts` | Scripts, la mayoría de Hyprland-Dots |
 | `config/quickshell/panel` | Panel |
 | `config/waybar` | Barra |

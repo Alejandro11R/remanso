@@ -6,7 +6,7 @@
 #  SPDX-License-Identifier: GPL-3.0-or-later
 # ==================================================
 # WaybarCava.sh — safer single-instance handling, cleanup, and robustness
-# Adaptado para alejoDots; this variant focuses on lifecycle hardening.
+# Adaptado para alejo dots; this variant focuses on lifecycle hardening.
 
 set -euo pipefail
 

@@ -42,7 +42,7 @@ Your changes are published under [GPL v3](LICENSE).
 | Folder | What it has |
 | :--- | :--- |
 | `config/hypr/UserConfigs` | Shortcuts and settings |
-| `config/hypr/UserScripts` | Scripts made for alejoDots |
+| `config/hypr/UserScripts` | Scripts made for alejo dots |
 | `config/hypr/scripts` | Scripts, mostly from Hyprland-Dots |
 | `config/quickshell/panel` | Panel |
 | `config/waybar` | Bar |

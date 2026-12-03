@@ -13,7 +13,7 @@
 
 ### Cambios
 
-- `install.sh` conserva los archivos que hayas cambiado. Si alejoDots también cambió alguno, la versión nueva queda al lado, con `.new` al final.
+- `install.sh` conserva los archivos que hayas cambiado. Si alejo dots también cambió alguno, la versión nueva queda al lado, con `.new` al final.
 - El botón de actualizar abre `update.sh`. El anterior buscaba un archivo que no existía.
 
 ## Primera versión pública (2026-12-02)

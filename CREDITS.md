@@ -1,6 +1,6 @@
 # Credits
 
-alejoDots is a modified version of **[Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots)**
+alejo dots is a modified version of **[Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots)**
 by LinuxBeginnings and contributors, released under GPL v3. Most scripts and the base configuration come from that
 project, and those files keep their credits.
 

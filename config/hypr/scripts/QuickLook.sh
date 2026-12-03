@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==================================================
-#  alejoDots (2026) - Mac-style Quick Look Viewer
+#  alejo dots (2026) - Mac-style Quick Look Viewer
 #  Project: https://github.com/Alejandro11R/alejodots
 # ==================================================
 

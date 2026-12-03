@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==================================================
-#  alejoDots: downloads the newest version and installs it
+#  alejo dots: downloads the newest version and installs it
 #  It makes a backup first and keeps the files you edited.
 #
 #    ./update.sh                  shows what is new and asks
@@ -27,7 +27,7 @@ main() {      # everything in a function: git replaces this file while it runs
   if [[ -z "${PERFIL:-}" && -f "$AQUI/installer/.personal" && "$(cat /sys/class/dmi/id/product_name 2>/dev/null)" == "$(cat "$AQUI/installer/.personal")" ]]; then
     no "Este es el equipo del autor: aquí se usa ./sync.sh." "This is the author's machine: use ./sync.sh here."
   fi
-  [[ -d "$CFG/alejodots" ]] || no "alejoDots no está instalado. Usa ./install.sh" "alejoDots is not installed. Use ./install.sh"
+  [[ -d "$CFG/alejodots" ]] || no "alejo dots no está instalado. Usa ./install.sh" "alejo dots is not installed. Use ./install.sh"
   cd "$AQUI"
   command -v git >/dev/null || no "Falta git." "git is missing."
   [[ "$(git rev-parse --show-toplevel 2>/dev/null)" == "$AQUI" ]] || no "Esta carpeta no se descargó con git clone: no se puede actualizar." "This folder was not downloaded with git clone: it can't be updated."

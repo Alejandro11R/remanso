@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ==================================================
-#  alejoDots: brings back the configuration you had before
+#  alejo dots: brings back the configuration you had before
 #  It deletes nothing: what it takes out goes to ~/.config/_alejodots_removed_DATE
 #
 #    ./uninstall.sh                asks first
 #    ./uninstall.sh --dry-run      show what would happen, change nothing
 #    ./uninstall.sh --yes          do not ask
-#    ./uninstall.sh --no-restore   take alejoDots out and bring nothing back: you are left
+#    ./uninstall.sh --no-restore   take alejo dots out and bring nothing back: you are left
 #                                  without a desktop configuration (asks for a word)
 #    ./uninstall.sh --lang es|en   language
 # ==================================================
@@ -22,7 +22,7 @@ while (( $# )); do case "$1" in
   -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
   *) echo "$(t "Opción desconocida" "Unknown option"): $1"; exit 2 ;; esac; shift; done
 [[ $EUID -ne 0 || -n "${CI:-}" ]] || { echo "$(t "No lo corras con sudo." "Do not run it with sudo.")"; exit 1; }
-[[ -d "$CFG/alejodots" ]] || { echo "$(t "alejoDots no está instalado aquí." "alejoDots is not installed here.")"; exit 1; }
+[[ -d "$CFG/alejodots" ]] || { echo "$(t "alejo dots no está instalado aquí." "alejo dots is not installed here.")"; exit 1; }
 
 carpetas=(hypr waybar rofi swaync wlogout quickshell kitty fastfetch alejodots)
 if [[ -s "$EST/bin" ]]; then mapfile -t bins < "$EST/bin"; else bins=(); for f in "$AQUI"/bin/*; do bins+=("$(basename "$f")"); done; fi
@@ -73,7 +73,7 @@ for d in "${carpetas[@]}"; do aparta "$CFG/$d" "$X/$d"; vuelve "$P/$d" "$CFG/$d"
 aparta "${XDG_CACHE_HOME:-$HOME/.cache}/alejodots" "$X/cache"
 aparta "${XDG_STATE_HOME:-$HOME/.local/state}/heat-monitor" "$X/heat-monitor"
 if [[ -s "$EST/gsettings" ]] && command -v gsettings >/dev/null; then
-  while read -r k v; do      # solo si el tema sigue siendo el que puso alejoDots
+  while read -r k v; do      # solo si el tema sigue siendo el que puso alejo dots
     case "$(gsettings get org.gnome.desktop.interface "$k" 2>/dev/null || true)" in
       *prefer-dark*|*Flat-Remix-GTK-Blue-Dark*|*Flat-Remix-Blue-Dark*) if [[ -n "$v" ]]; then gsettings set org.gnome.desktop.interface "$k" "$v" 2>/dev/null || true; fi ;;
     esac
