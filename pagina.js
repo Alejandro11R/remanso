@@ -5,13 +5,13 @@
 
   // ---------- Textos en inglés (el español está en la página) ----------
   const EN = { skip: 'Skip to content', menu: 'Sections', n1: 'Screenshots', n2: 'Shortcuts', n3: 'Performance', n4: 'Install', t3d: 'Turn 3D on or off', h1: 'A Hyprland desktop that changes with your wallpaper',
-    sub: 'A setup for modest computers, with a panel and heat alerts. Used every day on a laptop with a Celeron N4020.', cta1: 'Install alejoDots', cta2: 'View the code', m1: 'CPU', m2: 'Memory', m3: 'Heat', pick: 'Pick a wallpaper',
+    sub: 'A setup for modest computers, with a panel and heat alerts. Used every day on a laptop with a Celeron N4020.', cta1: 'Install alejo dots', cta2: 'View the code', m1: 'CPU', m2: 'Memory', m3: 'Heat', pick: 'Pick a wallpaper',
     h2a: 'Screenshots of the real desktop', p2a: 'Taken on that same laptop. Press one to bring it forward.', a1: 'Desktop with the bar', a2: 'Panel with clock, weather and calendar', a3: 'Wallpaper picker', a4: 'Desktop on a vertical screen',
     zoom: 'Enlarge screenshot', previousShot: 'Previous screenshot', nextShot: 'Next screenshot', closeViewer: 'Close screenshot viewer',
     h2b: 'Keyboard shortcuts', p2b: 'Pick one to see its keys. You can also press its letter on your keyboard.', cores: '2 cores', h2c: 'Made for modest computers',
     f1t: 'A panel that really closes', f1: 'When you hide it, its program ends and frees the memory.', f2t: 'Heat alert', f2: 'Logs the temperature and tells you which program uses the most CPU.', f3t: 'Heavy work mode', f3: 'Turns effects off with SUPER + F3. Try it: here it turns off the 3D on this page.', heavy: 'Try heavy work mode',
     h2d: 'Install on Arch and CachyOS', requirement: 'Requires Hyprland 0.57 or later with Lua configuration. The automatic installer uses pacman and is designed for Arch Linux, CachyOS, and other Arch-based distributions.', p2d: 'The installer backs up your configuration, and the uninstaller restores that backup.', tab1: 'Install', tab2: 'Update', tab3: 'Uninstall', copy: 'Copy dry run',
-    otherTitle: 'Debian, Ubuntu, and other distributions', otherDistros: 'If your distribution has Hyprland 0.57 or later, you can use these dotfiles as a starting point for a manual setup. Dependencies and system integrations need adapting. alejoDots compatibility on these distributions still needs testing.',
+    otherTitle: 'Debian, Ubuntu, and other distributions', otherDistros: 'If your distribution has Hyprland 0.57 or later, you can use these dotfiles as a starting point for a manual setup. Dependencies and system integrations need adapting. alejo dots compatibility on these distributions still needs testing.',
     d1: '54 automatic tests for install, update and uninstall', d2: 'Adapts to your graphics, battery and screens', d3: 'Not tested on NVIDIA yet', l1: 'Report a problem', l2: 'Contribute', l3: 'Changelog', leg: 'GPL v3 license. Modified version of', cred: 'See the credits', fon: 'Fonts: JetBrains Mono and Cantarell (OFL).' };
   const ES = {}; $$('[data-t]').forEach(e => ES[e.dataset.t] = e.textContent); $$('[data-t-alt]').forEach(e => ES[e.dataset.tAlt] = e.alt); $$('[data-t-title]').forEach(e => ES[e.dataset.tTitle] = e.title);
   let idi = lee('idioma') || (/^es/i.test(navigator.language || '') ? 'es' : 'en');
@@ -138,7 +138,7 @@
   function ponIdioma() {
     raiz.lang = idi; $$('[data-t]').forEach(e => e.textContent = di(e.dataset.t)); $$('[data-t-alt]').forEach(e => e.alt = di(e.dataset.tAlt)); $$('[data-t-title]').forEach(e => e.title = di(e.dataset.tTitle)); $$('[data-t-label]').forEach(e => e.setAttribute('aria-label', di(e.dataset.tLabel)));
     $('#bidi span').textContent = L('EN', 'ES'); $('#bidi').setAttribute('aria-label', L('Switch to English', 'Cambiar a español')); $$('button', lista).forEach((b, i) => $('span', b).textContent = L(AT[i][1], AT[i][2])); $$('#muestras button').forEach(b => b.setAttribute('aria-label', TEMAS[b.dataset.k][idi]));
-    document.title = L('alejoDots: escritorio Hyprland liviano', 'alejoDots: a lightweight Hyprland desktop'); ponCmd(pest); hora(); pon3d(tresD, false);
+    document.title = L('alejo dots: escritorio Hyprland liviano', 'alejo dots: a lightweight Hyprland desktop'); ponCmd(pest); hora(); pon3d(tresD, false);
   }
   $('#bidi').onclick = () => { idi = L('en', 'es'); guarda('idioma', idi); ponIdioma(); };
   aplica(tema); ponAtajo(0); ponIdioma(); setInterval(hora, 20000);
