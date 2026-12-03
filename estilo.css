@@ -167,3 +167,22 @@ footer { padding: 90px 0 50px; } .gran { font-size: clamp(2.65rem, 14vw, 12rem);
   .selector .muestras button { flex: none; scroll-snap-align: center; }
 }
 @media (max-width: 370px) { .barra { gap: 4px; } .marca { padding: 0 8px; font-size: 14px; } .menu-secciones { padding-inline: 8px; font-size: 14px; } .ajustes button { padding: 0 5px; } }
+
+/* Dibujos de la guía: toman los colores del fondo elegido y se dibujan una sola vez al aparecer */
+.tips > div { display: flex; flex-direction: column; align-items: flex-start; }
+.dib { display: block; width: 100%; max-width: 340px; height: auto; margin-bottom: 16px; overflow: visible; transform: perspective(700px) rotateX(8deg) rotateY(calc(-9deg + var(--mx, 0) * 5deg)); transform-origin: 50% 100%; transition: transform .25s; }
+.tips > div:hover .dib { transform: perspective(700px); }
+.dib .sombra { fill: var(--fondo2); stroke: var(--fondo3); stroke-width: 2; } .dib .lleno { fill: color-mix(in srgb, var(--fondo2) 70%, var(--fondo3)); }
+.dib .c-f { fill: var(--fondo); } .dib .c-f3 { fill: var(--fondo3); } .dib .c-a { fill: var(--acento); } .dib .c-a2 { fill: var(--acento2); } .dib .c-t { fill: var(--texto); } .dib .c-t2 { fill: var(--texto2); } .dib .c-al { fill: #f38ba8; } .dib .c-bi { fill: #a6d9a0; }
+.dib .op4 { opacity: .45; } .dib .op6 { opacity: .6; } .dib .t-s { fill: var(--sobre); font: 800 16px JBM, monospace; }
+.dib .l-a, .dib .linea, .dib .hilos path, .dib .visto { fill: none; stroke: var(--acento); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.dib .linea { stroke-width: 4; } .dib .visto { stroke: #12210f; stroke-width: 4; } .dib .area { fill: var(--acento); opacity: .14; } .dib .rejilla { stroke: var(--fondo3); stroke-width: 2; } .dib .corte { stroke: var(--texto2); stroke-width: 2; stroke-dasharray: 4 6; opacity: .6; }
+.dib .mercurio { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.45); }
+.anima-dib .dib .linea, .anima-dib .dib .hilos path, .anima-dib .dib .visto { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s .2s ease-out; }
+.anima-dib .dib .visto { transition-delay: .7s; transition-duration: .5s; }
+.anima-dib .dib .sale { opacity: 0; transform: translateX(-12px); transition: opacity .4s .7s, transform .4s .7s; } .anima-dib .dib .s2 { transition-delay: .85s; } .anima-dib .dib .s3 { transition-delay: 1s; }
+.anima-dib .dib .h2 { transform: translateX(-90px); transition: transform .7s .2s cubic-bezier(.2,.8,.2,1); } .anima-dib .dib .mercurio { transform: scaleY(1); transition: transform 1s .7s; } .anima-dib .dib .tecla { transform: translateY(-5px); transition: transform .25s .7s; }
+.anima-dib.se-ve .dib .linea, .anima-dib.se-ve .dib .hilos path, .anima-dib.se-ve .dib .visto { stroke-dashoffset: 0; } .anima-dib.se-ve .dib .sale { opacity: 1; transform: none; } .anima-dib.se-ve .dib .h2, .anima-dib.se-ve .dib .tecla { transform: none; } .anima-dib.se-ve .dib .mercurio { transform: scaleY(.45); }
+.plano .dib, .plano .tips > div:hover .dib { transform: none; }
+@media (prefers-reduced-motion: reduce) { .dib, .tips > div:hover .dib { transform: none; } }
+.tips dt { width: 100%; }

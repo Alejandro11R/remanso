@@ -206,6 +206,10 @@
   tabs.forEach((t, i) => { t.onclick = () => ponCmd(t.dataset.cmd); t.onkeydown = e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { const o = tabs[(i + n + tabs.length) % tabs.length]; o.focus(); ponCmd(o.dataset.cmd); } }; });
   $('#copiar').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(CMD[pest].map(c => c[0]).slice(0, -1).join('\n')); } catch (e) { ok = false; } const m = ok ? L('Simulación copiada', 'Dry run copied') : L('No se pudo copiar', 'Could not copy'); $('#copiar').textContent = m; $('#aviso').textContent = m; setTimeout(() => $('#copiar').textContent = di('copy'), 1800); };
 
+  // ---------- Dibujos de la guía ----------
+  // Sin movimiento o sin 3D quedan terminados desde el principio.
+  { const tips = $('.tips'); if (tips && !quieto && tresD && 'IntersectionObserver' in window) { tips.classList.add('anima-dib'); const o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { tips.classList.add('se-ve'); o.disconnect(); } }, { threshold: .25 }); o.observe(tips); } }
+
   // ---------- Hora e idioma ----------
   function hora() { const d = new Date(), l = idi === 'es' ? 'es-CO' : 'en-US'; const h = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); $('#hora').textContent = h.replace(/ .*/, ''); $('#hora2').textContent = h; $('#fecha').textContent = d.toLocaleDateString(l, { weekday: 'long', day: 'numeric', month: 'long' }); }
   function ponIdioma() {
