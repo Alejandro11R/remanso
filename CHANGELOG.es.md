@@ -16,6 +16,8 @@
 
 ### Cambios
 
+- La ayuda de atajos (`SUPER + H`) ya muestra las teclas correctas del grabador, Pomodoro, espacios, intercambio de ventanas y pistas.
+- Los pasos de instalación se detienen si falla la descarga.
 - Actualizar ya no cambia los iconos que hayas elegido.
 - El selector de fondos es una cuadrícula de miniaturas anchas que se adapta a cada pantalla.
 - El proyecto ahora se llama **alejo dots**. El repositorio es `Alejandro11R/alejodots` y la página está en https://alejandro11r.github.io/alejodots/.

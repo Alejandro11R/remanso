@@ -16,6 +16,8 @@
 
 ### Changed
 
+- The shortcut help (`SUPER + H`) now shows the right keys for the recorder, Pomodoro, workspaces, window swap and tracks.
+- The install steps stop if the download fails.
 - Updating no longer replaces the icons you chose.
 - The wallpaper picker is a grid of wide thumbnails that adapts to each screen.
 - The project is now called **alejo dots**. The repository is `Alejandro11R/alejodots`, and the web page is at https://alejandro11r.github.io/alejodots/.

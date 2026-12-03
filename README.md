@@ -18,7 +18,7 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 
 ## What you get
 
-- **Colors from your wallpaper:** bar, borders, menus, notifications, panel and lock screen.
+- **Colors from your wallpaper:** bar, borders, menus, terminal, folders, notifications, panel, power menu and lock screen.
 - **Panel** with clock, weather, music, calendar and system status. It closes completely when hidden.
 - **Heat alert:** logs the temperature and tells you which program uses the most CPU. Report: `heat-report`.
 - **Heavy work mode:** turns effects off. If you use herdr, it also limits its agents to one core.
@@ -31,10 +31,15 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 The automatic installer uses `pacman` and is designed for Arch Linux, CachyOS, and other Arch-based distributions. The desktop configuration requires Hyprland 0.57 or later with Lua support.
 
 ```bash
-git clone https://github.com/Alejandro11R/alejodots.git ~/alejoDots
-cd ~/alejoDots
+git clone https://github.com/Alejandro11R/alejodots.git ~/alejoDots &&
+cd ~/alejoDots &&
 ./install.sh --dry-run    # lists planned configuration changes
-./install.sh              # installs everything
+```
+
+If it looks right, install everything:
+
+```bash
+./install.sh
 ```
 
 - It saves what it replaces in `~/.config/_alejodots_backup_DATE`. To go back: `./uninstall.sh`. It deletes nothing.
@@ -89,8 +94,13 @@ Explain what you did, what you expected, and what happened. Include your distrib
 ## Update
 
 ```bash
-cd ~/alejoDots
+cd ~/alejoDots &&
 ./update.sh --dry-run    # shows what is new
+```
+
+If it looks right, update:
+
+```bash
 ./update.sh
 ```
 

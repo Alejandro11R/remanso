@@ -18,7 +18,7 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 
 ## Qué trae
 
-- **Colores según el fondo:** barra, bordes, menús, notificaciones, panel y bloqueo.
+- **Colores según el fondo:** barra, bordes, menús, terminal, carpetas, notificaciones, panel, menú de apagado y bloqueo.
 - **Panel** con reloj, clima, música, calendario y estado del PC. Se cierra del todo al ocultarlo.
 - **Aviso de calor:** registra la temperatura y avisa qué programa gasta más. Reporte: `heat-report`.
 - **Modo de trabajo pesado:** quita los efectos. Si usas herdr, también limita sus agentes a un núcleo.
@@ -30,10 +30,15 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 El instalador automático usa `pacman` y está diseñado para Arch Linux, CachyOS y otros derivados de Arch. La configuración del escritorio requiere Hyprland 0.57 o superior con soporte para Lua.
 
 ```bash
-git clone https://github.com/Alejandro11R/alejodots.git ~/alejoDots
-cd ~/alejoDots
+git clone https://github.com/Alejandro11R/alejodots.git ~/alejoDots &&
+cd ~/alejoDots &&
 ./install.sh --dry-run    # lista los cambios previstos en la configuración
-./install.sh              # instala todo
+```
+
+Si todo se ve bien, instala:
+
+```bash
+./install.sh
 ```
 
 - Respalda la configuración que reemplaza en `~/.config/_alejodots_backup_FECHA`. Para volver atrás: `./uninstall.sh`. No borra nada.
@@ -88,8 +93,13 @@ Incluye qué hiciste, qué esperabas y qué pasó. Añade tu distro, tu gráfica
 ## Actualizar
 
 ```bash
-cd ~/alejoDots
+cd ~/alejoDots &&
 ./update.sh --dry-run    # muestra qué hay nuevo
+```
+
+Si todo se ve bien, actualiza:
+
+```bash
 ./update.sh
 ```
 
