@@ -10,9 +10,12 @@
 - `uninstall.sh`: brings back what you had before and deletes nothing.
 - Automatic tests, contributing guide and issue forms.
 - `install.sh --reset`, to replace the files you edited too.
+- Getting started guide in both READMEs.
 
 ### Changed
 
+- The project is now called **alejo dots**. The repository is `Alejandro11R/alejodots`, and the web page is at https://alejandro11r.github.io/alejodots/.
+- `install.sh --dry-run` lists each configuration file it would copy, replace or keep.
 - `install.sh` keeps the files you edited. If alejo dots also changed one, the new version is left beside it, ending in `.new`.
 - The update button opens `update.sh`. The old one looked for a file that did not exist.
 
