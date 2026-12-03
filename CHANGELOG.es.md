@@ -11,11 +11,12 @@
 - Pruebas automáticas, guía para colaborar y formularios para avisar de problemas.
 - `install.sh --reset`, para reemplazar también los archivos que hayas cambiado.
 - Guía de primeros pasos en los dos README.
-- La terminal y el menú de apagado toman los colores del fondo.
+- La terminal, el menú de apagado y las carpetas toman los colores del fondo.
 - Cuatro fondos nuevos: ciudad, mar, pinos y montañas. Si ya tenías alejo dots, cópialos de `assets/wallpapers`.
 
 ### Cambios
 
+- Actualizar ya no cambia los iconos que hayas elegido.
 - El selector de fondos es una cuadrícula de miniaturas anchas que se adapta a cada pantalla.
 - El proyecto ahora se llama **alejo dots**. El repositorio es `Alejandro11R/alejodots` y la página está en https://alejandro11r.github.io/alejodots/.
 - `install.sh --dry-run` muestra cada archivo de configuración que copiaría, reemplazaría o conservaría.

@@ -11,11 +11,12 @@
 - Automatic tests, contributing guide and issue forms.
 - `install.sh --reset`, to replace the files you edited too.
 - Getting started guide in both READMEs.
-- The terminal and the power menu take their colors from the wallpaper.
+- The terminal, the power menu and the folders take their colors from the wallpaper.
 - Four new wallpapers: city, sea, pines and mountains. If you already had alejo dots, copy them from `assets/wallpapers`.
 
 ### Changed
 
+- Updating no longer replaces the icons you chose.
 - The wallpaper picker is a grid of wide thumbnails that adapts to each screen.
 - The project is now called **alejo dots**. The repository is `Alejandro11R/alejodots`, and the web page is at https://alejandro11r.github.io/alejodots/.
 - `install.sh --dry-run` lists each configuration file it would copy, replace or keep.

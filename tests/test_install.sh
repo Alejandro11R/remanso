@@ -65,6 +65,21 @@ if setup; then
   check "a second uninstall refuses" refuses uninstall.sh --yes
 fi
 
+echo "Folder icons"
+nhome; FI="$H/.icons/Flat-Remix-Blue-Dark/places/scalable"; mkdir -p "$FI"; FN="$H/.local/share/icons/alejo-dots/places/scalable"
+echo '<svg fill="#367bf0" stroke="#2b62c0"/>' > "$FI/folder.svg"; cp "$FI/folder.svg" "$FI/folder-red.svg"; before="$(snap)"
+if setup; then
+  check "the folders take the wallpaper color" eval 'test -s "$FN/folder.svg" && ! grep -qE "367bf0|2b62c0" "$FN/folder.svg"'
+  check "folders of a fixed color are left alone" not test -e "$FN/folder-red.svg"
+  check "the original icons are not changed" grep -q '367bf0' "$FI/folder.svg"
+  check "the folder icons are in use" test "$(cat "$H/gsettings.icon-theme")" = "'alejo-dots'"
+  echo "'Papirus'" > "$H/gsettings.icon-theme"
+  check "icons the user chose survive an update" eval 'sleep 1; run install.sh --no-packages --lang en && [[ "$(cat "$H/gsettings.icon-theme")" == *Papirus* ]]'
+  echo "'alejo-dots'" > "$H/gsettings.icon-theme"
+  check "uninstall removes the folder icons" eval 'run uninstall.sh --yes && [[ "$(snap)" == "$before" ]] && one "$C/_alejodots_removed_*/folder-icons/index.theme"'
+  check "the icon theme from before is back" test "$(cat "$H/gsettings.icon-theme")" = "'default'"
+fi
+
 echo "Home with its own configuration"
 own() { mkdir -p "$C"/{hypr,kitty,nvim,systemd/user} "$H/.local/bin" "$H/dots/waybar"
   echo mine > "$C/hypr/hyprland.conf"; echo font > "$C/kitty/kitty.conf"; echo v > "$C/nvim/init.lua"; echo bar > "$H/dots/waybar/config"

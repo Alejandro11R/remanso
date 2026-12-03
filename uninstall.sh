@@ -75,10 +75,13 @@ aparta "${XDG_STATE_HOME:-$HOME/.local/state}/heat-monitor" "$X/heat-monitor"
 if [[ -s "$EST/gsettings" ]] && command -v gsettings >/dev/null; then
   while read -r k v; do      # solo si el tema sigue siendo el que puso alejo dots
     case "$(gsettings get org.gnome.desktop.interface "$k" 2>/dev/null || true)" in
-      *prefer-dark*|*Flat-Remix-GTK-Blue-Dark*|*Flat-Remix-Blue-Dark*) if [[ -n "$v" ]]; then gsettings set org.gnome.desktop.interface "$k" "$v" 2>/dev/null || true; fi ;;
+      *prefer-dark*|*Flat-Remix-GTK-Blue-Dark*|*Flat-Remix-Blue-Dark*|*alejo-dots*) if [[ -n "$v" ]]; then gsettings set org.gnome.desktop.interface "$k" "$v" 2>/dev/null || true; fi ;;
     esac
   done < "$EST/gsettings"
 fi
+# Las carpetas de color: si el tema sigue puesto (no había registro), queda el original
+if command -v gsettings >/dev/null && [[ "$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null || true)" == *alejo-dots* ]]; then gsettings set org.gnome.desktop.interface icon-theme Flat-Remix-Blue-Dark 2>/dev/null || true; fi
+aparta "${XDG_DATA_HOME:-$HOME/.local/share}/icons/alejo-dots" "$X/folder-icons"
 systemctl --user daemon-reload >/dev/null 2>&1 || true
 aparta "$EST" "$X/record"
 trap - ERR
