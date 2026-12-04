@@ -384,7 +384,7 @@ def leer_amb():
 def entrar(nombre):
     c = {}
     if nombre == "estudio":
-        corre("hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "3" })')
+        corre("hyprctl", "dispatch", 'hl.dsp.focus({ workspace = 3 })')
         if not zen() and corre(str(HYPR / "scripts/ZenMode.sh"), "--on", limite=15) is not None:
             c["zen"] = True
         subprocess.Popen([str(HYPR / "scripts/PomodoroTimer.sh")], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
