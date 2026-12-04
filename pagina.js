@@ -12,6 +12,9 @@
     zoom: 'Enlarge screenshot', previousShot: 'Previous screenshot', nextShot: 'Next screenshot', closeViewer: 'Close screenshot viewer',
     h2b: 'Keyboard shortcuts', p2b: 'Pick one to see its keys. You can also press its letter on your keyboard.', cores: '2 cores', h2c: 'Made for modest computers',
     f1t: 'A panel that really closes', f1: 'When you hide it, its program ends and frees the memory.', f2t: 'Heat alert', f2: 'Logs the temperature and tells you which program uses the most CPU.', f3t: 'Heavy work mode', f3: 'Turns effects off with SUPER + F3. Try it: here it turns off the 3D on this page.', heavy: 'Try heavy work mode',
+    f4t: 'Takes care of the heat', f4: 'At 88 °C for 2 minutes it turns off blur and shadows. They come back on their own when the PC cools down.', f5t: 'Takes care of the battery', f5: 'Unplugged, it uses Eco mode. At 20 % it switches to Light, and plugging in the charger brings everything back.',
+    ambT: 'A desktop that adapts to what you do', ambP: 'Pick a mode in the panel (SUPER + X) or with the alejo command. Normal brings everything back as it was.', ambN: 'Normal', ambE: 'Study', ambNo: 'Night', ambL: 'Light', ambCmd: 'Example command',
+    cmdCheckC: 'alejo check', cmdCheck: 'Says if something is wrong and how to fix it. The first thing to try.', cmdKeysC: 'alejo keys', cmdKeys: 'Shows the shortcuts you really have loaded.', cmdUpdateC: 'alejo update', cmdUpdate: 'Looks for a new version and asks before installing it.',
     navGuide: 'Guide', guideTitle: 'Quick guide', fullGuide: 'Read the full guide',
     tipWallpaper: 'Personalize your desktop', tipWallpaperBody: 'Press SUPER + W to pick a wallpaper. The desktop takes its colors from the image.', tryWallpaper: 'Try wallpapers',
     tipHeat: 'Find out why your laptop gets hot', tipHeatBody: 'Turn off effects with SUPER + F3. Check temperature and CPU history with',
@@ -212,6 +215,22 @@
   // Sin movimiento o sin 3D quedan terminados desde el principio.
   { const tips = $('.tips'); if (tips && !quieto && tresD && 'IntersectionObserver' in window) { tips.classList.add('anima-dib'); const o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { tips.classList.add('se-ve'); o.disconnect(); } }, { threshold: .25 }); o.observe(tips); } }
 
+  // ---------- Ambientes: lo mismo que hace «alejo ambiente» en el escritorio ----------
+  const AMB = {
+    normal: ['Normal', 'Normal', 'Todo como siempre: efectos, brillo y perfil de energía.', 'Everything as usual: effects, brightness and power profile.', 'normal', 'normal'],
+    estudio: ['Estudio', 'Study', 'Abre el espacio 3, esconde la barra, silencia los avisos, pone luz cálida y la ventana a pantalla completa, y arranca un Pomodoro.', 'Opens workspace 3, hides the bar, silences notifications, turns on warm light, makes the window fullscreen and starts a Pomodoro.', 'estudio', 'study'],
+    noche: ['Noche', 'Night', 'Enciende la luz cálida y baja el brillo al 40 %. Al volver a Normal, el brillo regresa como estaba.', 'Turns on warm light and lowers the brightness to 40 %. Back in Normal, the brightness returns to where it was.', 'noche', 'night'],
+    ligero: ['Ligero', 'Light', 'Quita el desenfoque, las sombras y las animaciones, y pone el modo Eco. Ideal con poca batería o mucho calor.', 'Turns off blur, shadows and animations, and switches to Eco mode. Good for low battery or a hot PC.', 'ligero', 'light'] };
+  let amb = 'normal';
+  const escenaAmb = $('#amb-escena'), botonesAmb = $$('.amb-botones button');
+  function ponAmb(k) {
+    amb = k; const a = AMB[k]; escenaAmb.dataset.amb = k;
+    botonesAmb.forEach(b => b.setAttribute('aria-pressed', b.dataset.amb === k));
+    $('#amb-nombre').textContent = L(a[0], a[1]); $('#amb-texto').textContent = L(a[2], a[3]);
+    $('#amb-cmd').textContent = L('alejo ambiente ', 'alejo mode ') + L(a[4], a[5]); $('#amb-sale').textContent = L('Ambiente: ', 'Mode: ') + L(a[0], a[1]);
+  }
+  botonesAmb.forEach(b => b.addEventListener('click', () => ponAmb(b.dataset.amb)));
+
   // ---------- Hora e idioma ----------
   function hora() { const d = new Date(), l = idi === 'es' ? 'es-CO' : 'en-US'; const h = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); $('#hora').textContent = h.replace(/ .*/, ''); $('#hora2').textContent = h; $('#fecha').textContent = d.toLocaleDateString(l, { weekday: 'long', day: 'numeric', month: 'long' }); }
   function ponIdioma() {
@@ -220,7 +239,7 @@
     muestras.forEach(b => b.setAttribute('aria-label', TEMAS[b.dataset.k][idi]));
     guiaCompleta.href = L(guiaEs, guiaCompleta.dataset.hrefEn);
     muestraCompat();
-    document.title = L('alejo dots: escritorio Hyprland liviano', 'alejo dots: a lightweight Hyprland desktop'); ponCmd(pest); hora(); pon3d(tresD, false);
+    document.title = L('alejo dots: escritorio Hyprland liviano', 'alejo dots: a lightweight Hyprland desktop'); ponCmd(pest); ponAmb(amb); hora(); pon3d(tresD, false);
   }
   $('#bidi').onclick = () => { idi = L('en', 'es'); guarda('idioma', idi); ponIdioma(); };
   aplica(tema); ponAtajo(0); ponIdioma(); setInterval(hora, 20000);

@@ -211,3 +211,31 @@ h1 em { font-style: normal; color: var(--acento); }
 @media (max-width: 900px) { .tarjetas { grid-template-columns: minmax(0, 1fr); } .extras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .tarjeta { padding: 18px; } .extras { gap: 14px; } .tarjeta .muestras button { width: 52px; } }
 @media (min-width: 901px) and (max-width: 1080px) { .ajustes .repo, .selector kbd, .selector > span { display: none; } .selector .muestras button { width: 68px; } }
+
+/* Ambientes: botones como los del panel y un escritorio en miniatura que cambia */
+.amb-botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+.amb-botones button { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 20px; border: 1px solid var(--fondo3); border-radius: 12px; background: var(--fondo); font-weight: 700; transition: background .2s, color .2s, transform .15s; }
+.amb-botones button:hover { transform: translateY(-2px); color: var(--acento); } .amb-botones button:active { transform: translateY(1px); }
+.amb-botones .ico { width: 20px; height: 20px; }
+.amb-botones [aria-pressed=true] { background: var(--acento); border-color: var(--acento); color: var(--sobre); } .amb-botones [aria-pressed=true] .ico { stroke: var(--sobre); } .amb-botones [aria-pressed=true]:hover { color: var(--sobre); }
+.doble.amb { grid-template-columns: minmax(0, 6fr) minmax(0, 4fr); margin-top: 34px; }
+.amb-escena .dib { max-width: none; margin: 0; filter: drop-shadow(0 24px 40px rgb(0 0 0 / .4)); }
+.amb-escena .dib > g > *, .amb-escena .dib g { transition: opacity .45s, filter .45s; }
+.dib .v-vidrio { fill: var(--fondo2); opacity: .86; } .dib .v-zen .v-vidrio { opacity: 1; } .dib .v-sombra { fill: #000; opacity: .35; } .dib .l-t { fill: none; stroke: var(--texto); stroke-width: 2.2; stroke-linecap: round; }
+.dib .t-eco { fill: var(--sobre); font: 800 9px JBM, monospace; } .dib .t-reloj { fill: var(--texto); font: 800 19px JBM, monospace; }
+.dib .v-anillo, .dib .v-anillo-a { fill: none; stroke-width: 7; } .dib .v-anillo { stroke: var(--fondo3); }
+.dib .v-anillo-a { stroke: var(--acento); stroke-linecap: round; stroke-dasharray: .7 1; transform: rotate(-90deg); transform-origin: 316px 160px; }
+.dib .v-calida { fill: #ff8a2a; opacity: 0; mix-blend-mode: multiply; } .dib .v-oscura { fill: #000; opacity: 0; }
+.dib .v-eco, .dib .v-zen { opacity: 0; }
+[data-amb=estudio] .v-zen { opacity: 1; } [data-amb=estudio] .v-ventanas, [data-amb=estudio] .v-barra { opacity: 0; } [data-amb=estudio] .v-calida { opacity: .22; }
+[data-amb=noche] .v-calida { opacity: .42; } [data-amb=noche] .v-oscura { opacity: .38; }
+[data-amb=ligero] .v-sombra { opacity: 0; } [data-amb=ligero] .v-vidrio { opacity: 1; } [data-amb=ligero] .v-eco { opacity: 1; }
+.amb-info h3 { font: 800 1.6rem JBM, monospace; letter-spacing: -.03em; color: var(--acento); }
+.amb-info p { margin-top: 10px; min-height: 3.1em; color: var(--texto2); font-size: 1.1rem; }
+.amb-term { margin-top: 22px; padding: 18px 20px; border-radius: 14px; background: var(--fondo); overflow-x: auto; font: 400 15px/1.8 JBM, monospace; white-space: pre; }
+.amb-term b { color: var(--acento); } .amb-term i { color: var(--texto2); font-style: normal; }
+.comandos { list-style: none; padding: 0; margin: 34px 0 30px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 28px; }
+.comandos li { display: grid; gap: 6px; padding-left: 16px; border-left: 3px solid var(--acento); color: var(--texto2); }
+.comandos code { font: 800 15px JBM, monospace; color: var(--texto); }
+@media (max-width: 900px) { .doble.amb, .comandos { grid-template-columns: minmax(0, 1fr); } .amb-info p { min-height: 0; } }
+@media (max-width: 480px) { .amb-botones button { flex: 1 1 calc(50% - 10px); justify-content: center; padding: 0 12px; } }

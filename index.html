@@ -150,9 +150,54 @@
     <dl class="hechos">
       <div><dt data-t="f1t">Panel que se cierra de verdad</dt><dd data-t="f1">Cuando lo ocultas, su programa termina y libera la memoria.</dd></div>
       <div><dt data-t="f2t">Aviso de calor</dt><dd data-t="f2">Registra la temperatura y dice qué programa gasta más procesador.</dd></div>
+      <div><dt data-t="f4t">Cuida el calor</dt><dd data-t="f4">Con 88 °C durante 2 minutos quita el desenfoque y las sombras. Vuelven solos cuando el PC se enfría.</dd></div>
+      <div><dt data-t="f5t">Cuida la batería</dt><dd data-t="f5">Sin cargador usa el modo Eco. Con 20 % pasa a Ligero, y al conectar el cargador vuelve todo.</dd></div>
       <div><dt data-t="f3t">Modo de trabajo pesado</dt><dd data-t="f3">Apaga los efectos con SUPER + F3. Pruébalo: aquí apaga el 3D de esta página.</dd></div>
     </dl>
     <button class="btn lleno" id="pesado" aria-pressed="false"><kbd>SUPER</kbd><kbd>F3</kbd><span data-t="heavy">Probar el modo pesado</span></button>
+  </div>
+</div></section>
+
+<section class="sec tono" id="ambientes" tabindex="-1"><div class="ancho">
+  <h2 data-t="ambT">Un escritorio que se adapta a lo que haces</h2>
+  <p class="baj" data-t="ambP">Elige un ambiente en el panel (SUPER + X) o con el comando alejo. Normal lo devuelve todo como estaba.</p>
+  <div class="amb-botones" role="group" data-t-label="ambT" aria-label="Un escritorio que se adapta a lo que haces">
+    <button type="button" data-amb="normal" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V20h11V9.5"/></svg><span data-t="ambN">Normal</span></button>
+    <button type="button" data-amb="estudio" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.5C9.5 4.8 6.5 4.5 3.5 5v13c3-.5 6-.2 8.5 1.5 2.5-1.7 5.5-2 8.5-1.5V5c-3-.5-6-.2-8.5 1.5zM12 6.5v13"/></svg><span data-t="ambE">Estudio</span></button>
+    <button type="button" data-amb="noche" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg><span data-t="ambNo">Noche</span></button>
+    <button type="button" data-amb="ligero" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15M5 19l7-7"/></svg><span data-t="ambL">Ligero</span></button>
+  </div>
+  <div class="doble amb">
+    <div class="amb-escena" id="amb-escena" data-amb="normal">
+      <svg class="dib" viewBox="0 0 400 250" aria-hidden="true" focusable="false">
+        <defs><clipPath id="dib-amb"><rect x="0" y="0" width="400" height="250" rx="16"/></clipPath></defs>
+        <g clip-path="url(#dib-amb)">
+          <rect class="c-f" width="400" height="250"/><circle class="c-a" cx="312" cy="78" r="22"/>
+          <path class="c-a2 op4" d="M0 176q76-58 160-18t240-30v122H0z"/><path class="c-a op4" d="M0 214q96-46 190-12t210-22v70H0z"/>
+          <g class="v-barra"><rect class="c-f3" x="10" y="9" width="380" height="20" rx="10"/><rect class="c-a" x="18" y="13" width="24" height="12" rx="6"/><circle class="c-t2" cx="54" cy="19" r="4"/><circle class="c-t2" cx="66" cy="19" r="4"/><rect class="c-t" x="178" y="16" width="44" height="6" rx="3"/>
+            <g class="v-eco"><rect class="c-a2" x="304" y="13" width="40" height="12" rx="6"/><text class="t-eco" x="324" y="22.5" text-anchor="middle">Eco</text></g><rect class="c-t2" x="352" y="16" width="30" height="6" rx="3"/></g>
+          <g class="v-ventanas">
+            <rect class="v-sombra" x="40" y="58" width="176" height="130" rx="12"/><rect class="v-vidrio" x="34" y="50" width="176" height="130" rx="12"/>
+            <circle class="c-a" cx="50" cy="65" r="4"/><circle class="c-f3" cx="63" cy="65" r="4"/><path class="l-a" d="M48 86l6 5-6 5"/><rect class="c-t" x="62" y="88" width="70" height="6" rx="3"/><rect class="c-a2" x="48" y="108" width="34" height="6" rx="3"/><rect class="c-t2" x="90" y="108" width="80" height="6" rx="3"/><rect class="c-a2" x="48" y="126" width="28" height="6" rx="3"/><rect class="c-t2" x="90" y="126" width="56" height="6" rx="3"/>
+            <rect class="v-sombra" x="234" y="104" width="140" height="108" rx="12"/><rect class="v-vidrio" x="228" y="96" width="140" height="108" rx="12"/>
+            <rect class="c-f3" x="240" y="108" width="116" height="12" rx="6"/><rect class="c-a op6" x="240" y="130" width="52" height="36" rx="6"/><rect class="c-a2 op6" x="300" y="130" width="56" height="36" rx="6"/><rect class="c-t2" x="240" y="176" width="80" height="6" rx="3"/>
+          </g>
+          <g class="v-zen">
+            <rect class="v-vidrio" x="10" y="10" width="380" height="230" rx="12"/>
+            <rect class="c-t" x="32" y="38" width="150" height="8" rx="4"/><rect class="c-t2" x="32" y="60" width="190" height="6" rx="3"/><rect class="c-t2" x="32" y="76" width="170" height="6" rx="3"/><rect class="c-t2" x="32" y="92" width="184" height="6" rx="3"/><rect class="c-t2" x="32" y="108" width="120" height="6" rx="3"/>
+            <circle class="v-anillo" cx="316" cy="160" r="40"/><circle class="v-anillo-a" cx="316" cy="160" r="40" pathLength="1"/><text class="t-reloj" x="316" y="167" text-anchor="middle">25:00</text>
+            <g class="v-dnd"><rect class="c-f3" x="334" y="22" width="40" height="22" rx="11"/><path class="l-t" d="M349 37h10M354 26a5 5 0 0 1 5 5v4h-10v-4a5 5 0 0 1 5-5M346 26l16 13"/></g>
+          </g>
+          <rect class="v-calida" width="400" height="250"/><rect class="v-oscura" width="400" height="250"/>
+        </g>
+      </svg>
+    </div>
+    <div class="amb-info">
+      <h3 id="amb-nombre">Normal</h3>
+      <p id="amb-texto" aria-live="polite">Todo como siempre: efectos, brillo y perfil de energía.</p>
+      <pre class="amb-term" data-t-label="ambCmd" aria-label="Comando de ejemplo"><b>❯</b> <span id="amb-cmd">alejo ambiente normal</span>
+<i id="amb-sale">Ambiente: Normal</i></pre>
+    </div>
   </div>
 </div></section>
 
@@ -197,6 +242,11 @@
       <dd><span data-t="tipUpdatePreview">Revisa qué cambiaría con</span> <code>./update.sh --dry-run</code>. <span data-t="tipUpdateBody">Si editaste un archivo que también cambió en alejo dots, la versión nueva queda al lado con</span> <code>.new</code>.</dd>
     </div>
   </dl>
+  <ul class="comandos">
+    <li><code data-t="cmdCheckC">alejo revisar</code><span data-t="cmdCheck">Dice si algo está mal y cómo arreglarlo. Es lo primero que conviene probar.</span></li>
+    <li><code data-t="cmdKeysC">alejo atajos</code><span data-t="cmdKeys">Muestra los atajos que de verdad tienes cargados.</span></li>
+    <li><code data-t="cmdUpdateC">alejo actualizar</code><span data-t="cmdUpdate">Busca una versión nueva y pregunta antes de instalarla.</span></li>
+  </ul>
   <a class="btn" id="guia-completa" href="https://github.com/Alejandro11R/alejodots/blob/main/README.es.md#primeros-pasos" data-href-en="https://github.com/Alejandro11R/alejodots/blob/main/README.md#getting-started" data-t="fullGuide">Ver guía completa</a>
 </div></section>
 
