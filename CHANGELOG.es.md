@@ -35,6 +35,9 @@
 - Se quitó `SUPER + T`, que necesitaba `wallust` y no funcionaba: los colores ya siguen al fondo (`SUPER + W`). También se quitaron tres scripts que nada usaba.
 - El menú de ajustes (`SUPER + SHIFT + E`) trae 18 opciones que funcionan, en español e inglés. Se quitaron 14 que estaban rotas, no hacían nada o editaban los archivos que se reemplazan al actualizar (tus cambios van en `hypr/custom`), y se juntaron dos que abrían el mismo programa.
 - Cuidado de la batería: sin cargador y con 20 % o menos, el escritorio pasa a Ligero, y al conectar el cargador vuelve todo (`alejo bateria apagar` lo desactiva). Antes, cada cambio en el porcentaje de batería volvía a poner el perfil de energía y deshacía el modo Ligero y el cuidado del calor.
+- Al entrar a la sesión ya no corre el viejo script de claro/oscuro: reiniciaba la barra, las notificaciones y los menús, probaba temas de ventanas e iconos al azar y abría un segundo programa de fondos. Los colores ya salen del fondo.
+- Se quitó lo que nada usaba: 8 scripts (Starship, Ghostty, fondo de SDDM y del bloqueo, unidades del clima, reloj 12/24 h, claro/oscuro), el atajo `SUPER + CTRL + G` de temas de Ghostty, las plantillas de `hypr/lua` y los archivos de módulos de la barra que ningún diseño carga.
+- El menú de diseños de la barra (`SUPER + ALT + B`) ya no ofrece el archivo de módulos, que dejaba la barra vacía.
 
 ## Primera versión pública (2026-12-02)
 

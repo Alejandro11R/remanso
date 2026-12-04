@@ -29,7 +29,7 @@ main() {
 
     # Build sorted list of available layouts
     mapfile -t options < <(
-        find -L "$waybar_layouts" -maxdepth 1 -type f -printf '%f\n' | sort
+        find -L "$waybar_layouts" -maxdepth 1 -type f ! -name '*.modules.jsonc' -printf '%f\n' | sort   # el archivo de módulos no es una barra
     )
 
     # Mark and locate the active layout

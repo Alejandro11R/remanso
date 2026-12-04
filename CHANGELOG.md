@@ -35,6 +35,9 @@
 - Removed `SUPER + T`, which needed `wallust` and did not work: the colors already follow the wallpaper (`SUPER + W`). Also removed three scripts nothing used.
 - The settings menu (`SUPER + SHIFT + E`) has 18 options that work, in Spanish and English. Removed 14 that were broken, did nothing or edited the files that updating replaces (your changes go in `hypr/custom`), and joined two that opened the same program.
 - Battery care: unplugged at 20 % or less, the desktop switches to Light, and plugging in brings everything back (`alejo battery off` turns this off). Before, every change in the battery percent reset the power profile and undid the Light mode and the heat care.
+- Logging in no longer runs the old dark/light script: it restarted the bar, notifications and menus, tried random window and icon themes, and started a second wallpaper program. The colors already come from the wallpaper.
+- Removed what nothing used: 8 scripts (Starship, Ghostty, SDDM and lock wallpaper, weather units, 12/24 h clock, dark/light), the `SUPER + CTRL + G` shortcut for Ghostty themes, the `hypr/lua` templates and the bar module files no layout loads.
+- The bar layout menu (`SUPER + ALT + B`) no longer offers the modules file, which left the bar empty.
 
 ## First public version (2026-12-02)
 

@@ -411,6 +411,12 @@ check "an edit option opens that file in custom" eval 'PICK=1 QS && grep -qx "$Q
 check "the menu shows every option" test "$(wc -l < "$QH/menu")" -eq "$n"
 check "closing the menu does nothing" eval 'rm -f "$QH/opened"; PICK= QS && test ! -e "$QH/opened"'
 
+echo "Bar layouts"
+mkdir -p "$QH/.config/waybar/configs"; cp "$W/repo/config/waybar/configs/"*.jsonc "$QH/.config/waybar/configs/"
+ln -sfn "$QH/.config/waybar/configs/Catppuccin-Pills.jsonc" "$QH/.config/waybar/config"; LOG="$QH/log"
+printf '#!/bin/bash\nexit 1\n' > "$QH/bin/pgrep"; chmod +x "$QH/bin/pgrep"   # never touch a real rofi
+check "the layout menu only offers real bars" eval 'PICK= env -i HOME="$QH" PATH="$QH/bin:$W/bin:$PATH" bash "$W/repo/config/hypr/scripts/WaybarLayout.sh" </dev/null >"$LOG" 2>&1; grep -q "Catppuccin-Pills.jsonc" "$QH/menu" && ! grep -q "modules" "$QH/menu"'
+
 echo "Battery"
 BH="$W/bat"; LOG="$BH/log"; P="$BH/sys/class/power_supply"
 mkdir -p "$BH/bin" "$BH/run" "$BH/cfg/hypr/UserScripts" "$BH/cfg/alejodots" "$BH/.local/bin" "$P/AC" "$P/BAT1" "$P/hidpp_battery_0"

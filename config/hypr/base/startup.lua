@@ -34,7 +34,6 @@ local startup_commands = {
   "nm-applet",
   "swaync",
   "@HOME@/.config/hypr/scripts/PortalHyprland.sh",
-  "sh @HOME@/.config/hypr/scripts/ApplyThemeMode.sh",
   "sh @HOME@/.config/hypr/scripts/WaybarStartup.sh",
   "sh -c 'sleep 0.3; hyprctl setcursor \"${HYPRCURSOR_THEME:-Bibata-Modern-Ice}\" \"${HYPRCURSOR_SIZE:-24}\"'",
   -- "qs -c overview", -- Desactivado para liberar CPU y RAM
