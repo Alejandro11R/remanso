@@ -21,6 +21,7 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 - **Colores según el fondo:** barra, bordes, menús, terminal, carpetas, ventanas, notificaciones, panel, menú de apagado y bloqueo.
 - **Panel** con reloj, clima, música, calendario y estado del PC. Se cierra del todo al ocultarlo.
 - **Aviso de calor:** registra la temperatura y avisa qué programa gasta más. Reporte: `heat-report`.
+- **Efectos que siguen el calor:** con 88 °C durante 2 minutos se quitan el desenfoque y las sombras; con 92 °C, también las animaciones. Vuelven cuando el PC se enfría.
 - **Modo de trabajo pesado:** quita los efectos. Si usas herdr, también limita sus agentes a un núcleo.
 - **Pantalla de bloqueo** con el fondo y los colores del escritorio.
 - Vista de espacios, portapapeles con miniaturas, terminal desplegable, notas, Pomodoro y grabador.
@@ -80,6 +81,7 @@ Incluye qué hiciste, qué esperabas y qué pasó. Añade tu distro, tu gráfica
 | `alejo revisar` | Dice si algo está mal y cómo arreglarlo |
 | `alejo atajos` | Muestra tus atajos reales |
 | `alejo fondo` | Abre el selector de fondos |
+| `alejo calor [apagar\|encender]` | Muestra la temperatura; apaga o enciende el cuidado del calor |
 | `alejo actualizar` | Busca una versión nueva y pregunta antes de instalarla |
 
 Tus cambios van en `~/.config/hypr/custom`. Actualizar no toca esa carpeta.

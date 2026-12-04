@@ -239,6 +239,8 @@ S
   echo 'alejo.bind("SUPER", "F8", alejo.exec_cmd("$HOME/.config/hypr/scripts/nope.sh"))' >> "$C/hypr/custom/keybinds.lua"
   check "check finds a shortcut whose script is missing" eval 'A check; grep -q "scripts/nope.sh does not exist (custom/keybinds.lua" "$LOG"'
   printf 'broken' > "$C/alejodots/colors.json"; check "check finds damaged colors and fails" eval '! A check && grep -q "colors are damaged" "$LOG"'
+  check "heat shows the temperature rules" eval 'A heat && grep -q "At 88 °C for 2 minutes" "$LOG"'
+  check "heat off is saved and check warns about it" eval 'A heat off && grep -qx off "$C/alejodots/heat-effects" && A check; grep -q "Heat care is off" "$LOG"'
   check "update without the downloaded folder says so" eval 'rm "$H/.local/state/alejodots/repo"; ! A update && grep -q "git clone" "$LOG"'
   if command -v lua >/dev/null; then
     cat > "$H/stub.lua" <<'S'
@@ -252,6 +254,36 @@ S
     rm -f "$W/run/alejodots-errors"
   fi
 fi
+
+echo "Effects that follow the heat"
+HM() { env -i HOME="$W/hm" PATH="$PATH" XDG_CONFIG_HOME="$W/hm/cfg" XDG_RUNTIME_DIR="$W/hm/run" python3 - "$W/repo/config/hypr/UserScripts/heat-monitor.py" "$@" >"$LOG" 2>&1 <<'S'
+import importlib.machinery, os, sys
+from pathlib import Path
+m = importlib.machinery.SourceFileLoader("hm", sys.argv[1]).load_module()
+on = {"blur": True, "shadow": True, "animations": True}; rounding = [12]
+m.opcion = lambda o, k="bool": rounding[0] if k == "int" else on[next(e for e, x in m.OPCION.items() if x == o)]
+def poner(e, si): on[e] = si; return True
+m.poner, m.avisa = poner, lambda *a: print("notice:", *a)
+est = {"nivel": 0, "quitados": []}
+paso = lambda temps: (m.cuidar(temps, est), print(sys.argv[2], sorted(e for e, v in on.items() if not v)))
+if sys.argv[2] == "steps":
+    paso([87] * 6); paso([88] * 4); paso([93] * 2); on["blur"] = True; paso([93] * 2); paso([84] * 6); paso([79] * 6)
+elif sys.argv[2] == "manual":
+    paso([93] * 2); Path(os.environ["XDG_RUNTIME_DIR"], "heavy-work-mode").touch(); paso([70] * 6)
+elif sys.argv[2] == "off":
+    paso([93] * 2); Path(os.environ["XDG_CONFIG_HOME"], "alejodots").mkdir(parents=True); Path(os.environ["XDG_CONFIG_HOME"], "alejodots/heat-effects").write_text("off\n"); paso([93] * 2)
+S
+}
+mkdir -p "$W/hm/run"
+check "effects stay while the PC is only warm" eval 'HM steps && grep -qx "steps \[\]" <(head -1 "$LOG")'
+check "hot: blur and shadows go, then animations" eval 'grep -qx "steps \[.blur., .shadow.\]" "$LOG" && grep -qx "steps \[.animations., .blur., .shadow.\]" "$LOG"'
+check "they come back only when it cools down" eval '[[ "$(tail -1 "$LOG")" == "steps []" ]] && [[ "$(grep -c "^steps \[.animations" "$LOG")" == 3 ]]'
+check "it tells you once each way" eval '[[ "$(grep -c "^notice:" "$LOG")" == 3 ]]'
+rm -rf "$W/hm"; mkdir -p "$W/hm/run"
+check "what you set by hand (SUPER+F3) is respected" eval 'HM manual && tail -1 "$LOG" | grep -qx "manual \[.animations., .blur., .shadow.\]"'
+rm -rf "$W/hm"; mkdir -p "$W/hm/run"
+check "alejo heat off brings everything back" eval 'HM off && [[ "$(tail -1 "$LOG")" == "off []" ]]'
+rm -rf "$W/hm"
 
 echo "Languages"
 nhome; if TL=es_CO.UTF-8 run install.sh --no-packages; then check "Spanish from the system" grep -qx es "$C/alejodots/language"; check "Spanish uninstall" eval 'run uninstall.sh --yes && grep -q Listo "$LOG"'; else bad "Spanish install"; fi

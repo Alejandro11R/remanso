@@ -16,6 +16,7 @@
 
 ### Changed
 
+- When the PC stays hot, the desktop turns off blur, shadows and then animations, and brings them back when it cools down. `alejo heat off` turns this off.
 - New `alejo` command: check the desktop, see your real shortcuts, change the wallpaper and update.
 - SUPER + SHIFT + K shows the shortcuts that are really loaded. Before, the list was wrong.
 - The settings are now in three folders: `hypr/base`, `hypr/alejo` and `hypr/custom`. Yours go in `custom`, and updating never touches it. Changes you made before are moved there.

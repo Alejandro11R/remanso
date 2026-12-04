@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Anota cada 30 s la temperatura y los programas que más gastan, y avisa si el calor dura.
-   Datos: ~/.local/state/heat-monitor/AAAA-MM-DD.jsonl (se borran a los 14 días). Reporte: comando `heat-report`."""
-import glob, json, os, subprocess, time
+   Datos: ~/.local/state/heat-monitor/AAAA-MM-DD.jsonl (se borran a los 14 días). Reporte: comando `heat-report`.
+   Si el calor sigue, quita efectos del escritorio y los devuelve cuando se enfría (ver «Efectos según el calor»)."""
+import glob, json, os, shutil, subprocess, time
 from pathlib import Path
 
 CADA, LIMITE, SEGUIDAS = 30, 90, 6          # aviso: 6 lecturas (3 min) con 90 °C o más
@@ -61,8 +62,87 @@ def avisar(prom, quien):
                    stderr=subprocess.DEVNULL, timeout=10, check=False)
 
 
+# ---------- Efectos según el calor ----------
+# (°C, lecturas seguidas de 30 s): 88 °C 2 minutos quita desenfoque y sombras; 92 °C 1 minuto, también las animaciones.
+# Vuelven con 80 °C o menos durante 3 minutos. «alejo calor apagar» lo desactiva.
+SUBE1, SUBE2, BAJA = (88, 4), (92, 2), (80, 6)
+CFG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+RUN = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
+APAGADO, ESTADO = CFG / "alejodots/heat-effects", RUN / "alejodots-heat.json"
+QUITA = {1: ("blur", "shadow"), 2: ("blur", "shadow", "animations")}
+OPCION = {"blur": "decoration:blur:enabled", "shadow": "decoration:shadow:enabled", "animations": "animations:enabled"}
+LUA = {"blur": "decoration = { blur = { enabled = %s } }", "shadow": "decoration = { shadow = { enabled = %s } }", "animations": "animations = { enabled = %s }"}
+NOMBRE = {"blur": tr("el desenfoque", "blur"), "shadow": tr("las sombras", "shadows"), "animations": tr("las animaciones", "animations")}
+
+
+def nivel(temps, antes):
+    """0 normal, 1 caliente, 2 muy caliente. temps: últimas lecturas, la más nueva al final."""
+    def seguidas(lim, n, arriba=True):
+        return len(temps) >= n and all(t >= lim if arriba else t <= lim for t in temps[-n:])
+    if seguidas(*SUBE2): return 2
+    if seguidas(*SUBE1): return max(antes, 1)
+    if antes and seguidas(*BAJA, arriba=False): return 0
+    return antes
+
+
+def hypr(*a):
+    """hyprctl en la sesión abierta más nueva (el servicio puede venir de una sesión anterior)."""
+    env = dict(os.environ)
+    socks = sorted(RUN.glob("hypr/*/.socket.sock"), key=lambda p: p.stat().st_mtime)
+    if socks: env["HYPRLAND_INSTANCE_SIGNATURE"] = socks[-1].parent.name
+    try:
+        r = subprocess.run(["hyprctl", *a], capture_output=True, text=True, timeout=10, env=env)
+    except (OSError, subprocess.TimeoutExpired): return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def opcion(nombre, clave="bool"):
+    try: return json.loads(hypr("getoption", nombre, "-j") or "")[clave]
+    except (ValueError, KeyError, TypeError): return None
+
+
+def poner(e, si):
+    return (hypr("eval", "hl.config({ %s })" % (LUA[e] % ("true" if si else "false"))) or "").strip() == "ok"
+
+
+def avisa(titulo, texto):
+    try: subprocess.run(["notify-send", "-u", "low", "-a", tr("Vigía de calor", "Heat monitor"), "-i", "temperature-high" if "calor" in titulo.lower() or "hot" in titulo.lower() else "temperature-normal",
+                        titulo, texto], stderr=subprocess.DEVNULL, timeout=10, check=False)
+    except (OSError, subprocess.TimeoutExpired): pass
+
+
+def lista(xs):
+    xs = [NOMBRE[x] for x in xs]
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + tr(" y ", " and ") + xs[-1]
+
+
+def cuidar(temps, est):
+    """Quita o devuelve efectos. est = {"nivel": n, "quitados": [...]}; solo devuelve lo que quitó él mismo."""
+    n = nivel(temps, est["nivel"]) if leer(APAGADO) != "off" else 0
+    if n:
+        # Cada vuelta: si una recarga de la configuración los devolvió, se quitan otra vez (sin aviso)
+        nuevos = [e for e in QUITA[n] if opcion(OPCION[e]) and poner(e, False)]
+        est["quitados"] += [e for e in nuevos if e not in est["quitados"]]
+        if n > est["nivel"] and nuevos:
+            avisa(tr("Hace calor", "It is hot"), tr(f"Quité {lista(nuevos)} para que el PC trabaje menos. Vuelven solos cuando se enfríe.",
+                                                    f"I turned off {lista(nuevos)} so the PC works less. They come back when it cools down."))
+    elif est["quitados"]:
+        # Lo que se puso a mano manda: modo trabajo pesado (SUPER+F3), modo juego (sin bordes redondos) y Eco (sin desenfoque)
+        pesado, juego = (RUN / "heavy-work-mode").exists(), opcion("decoration:rounding", "int") == 0
+        eco = (subprocess.run(["powerprofilesctl", "get"], capture_output=True, text=True).stdout.strip() if shutil.which("powerprofilesctl") else "") == "power-saver"
+        vuelven = [e for e in est["quitados"] if not (pesado or juego or (e == "blur" and eco)) and poner(e, True)]
+        if vuelven:
+            avisa(tr("Ya se enfrió", "Cooled down"), tr(f"Volvieron {lista(vuelven)}.", f"{lista(vuelven).capitalize()} came back."))
+        est["quitados"] = []
+    est["nivel"] = n
+    ESTADO.write_text(json.dumps(est))
+
+
 def main():
     DIR.mkdir(parents=True, exist_ok=True)
+    try: est = json.loads(ESTADO.read_text()); est["nivel"], est["quitados"]
+    except (OSError, ValueError, KeyError, TypeError): est = {"nivel": 0, "quitados": []}
+    temps = []
     t_in = sensor()
     fren = "/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_total_time_ms"
     antes, (tot0, lib0), f0 = foto(), total(), int(leer(fren, "0") or 0)
@@ -93,6 +173,9 @@ def main():
         if nuevo:
             for v in DIR.glob("*.jsonl"):
                 if time.time() - v.stat().st_mtime > 14 * 86400: v.unlink(missing_ok=True)
+        temps = (temps + [linea["temp"]])[-10:]
+        try: cuidar(temps, est)
+        except Exception as e: print("efectos:", e, flush=True)   # nunca detiene el vigía
         ult = (ult + [linea])[-SEGUIDAS:]
         if temp < REARMAR: armado = True
         if len(ult) == SEGUIDAS and all(x["temp"] >= LIMITE for x in ult) and (armado or time.time() - ultimo_aviso > REPETIR):

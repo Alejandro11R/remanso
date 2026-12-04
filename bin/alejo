@@ -261,6 +261,11 @@ def c_revisar(_):
             else:
                 i.bien(s)
             break
+    _, quitados = estado_calor()
+    if quitados:
+        i.aviso(t("Por el calor quité: ", "Turned off because of heat: ") + ", ".join(quitados), t("Vuelven solos cuando el PC se enfríe", "They come back when the PC cools down"))
+    if leer(CALOR) == "off":
+        i.aviso(t("Cuidar el calor está apagado", "Heat care is off"), "alejo " + t("calor encender", "heat on"))
     nuevos = [p for d in ("hypr", "waybar", "rofi", "swaync", "wlogout", "quickshell", "kitty", "fastfetch") for p in (CFG / d).rglob("*.new")]
     if nuevos:
         i.aviso(t(f"Hay {len(nuevos)} archivos .new de una actualización, por ejemplo: ", f"There are {len(nuevos)} .new files from an update, for example: ") + str(nuevos[0].relative_to(CFG)), t("Compáralos con los tuyos y borra el .new cuando termines", "Compare them with yours and delete the .new when done"))
@@ -274,6 +279,54 @@ def c_revisar(_):
         print(pinta("1;32", t("Todo bien.", "All good.")))
     print(t("No se cambió nada: solo revisé.", "Nothing was changed: this only checks."))
     return 1 if i.mal else 0
+
+
+# ---------- calor ----------
+CALOR = CFG / "alejodots/heat-effects"
+NOMBRES = {"blur": t("desenfoque", "blur"), "shadow": t("sombras", "shadows"), "animations": t("animaciones", "animations")}
+
+
+def estado_calor():
+    try:
+        e = json.loads(leer(Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "alejodots-heat.json"))
+        return int(e["nivel"]), [NOMBRES.get(x, x) for x in e["quitados"]]
+    except (ValueError, KeyError, TypeError):
+        return 0, []
+
+
+def temperatura():
+    for h in Path("/sys/class/hwmon").glob("hwmon*"):
+        if leer(h / "name") in ("coretemp", "k10temp") and leer(h / "temp1_input").isdigit():
+            return int(leer(h / "temp1_input")) // 1000
+    return None
+
+
+def c_calor(args):
+    if args in (["apagar"], ["off"], ["encender"], ["on"]):
+        si = args[0] in ("encender", "on")
+        CALOR.parent.mkdir(parents=True, exist_ok=True)
+        CALOR.write_text("on\n" if si else "off\n")
+        print(t("Listo: el escritorio vuelve a cuidar el calor." if si else "Listo: el escritorio ya no quita efectos por calor. Si había quitado alguno, vuelve.",
+                "Done: the desktop takes care of the heat again." if si else "Done: the desktop no longer turns effects off for heat. If it had, they come back.")
+              + t(" Tarda hasta 30 segundos.", " It takes up to 30 seconds."))
+        return 0
+    if args:
+        print(t("Uso: alejo calor [apagar|encender]", "Usage: alejo heat [off|on]"))
+        return 2
+    g, (n, quitados) = temperatura(), estado_calor()
+    print(t("Temperatura: ", "Temperature: ") + (f"{g} °C" if g is not None else t("no se puede leer", "cannot be read")))
+    if leer(CALOR) == "off":
+        print(t("Cuidar el calor: apagado. Para encenderlo: alejo calor encender", "Heat care: off. To turn it on: alejo heat on"))
+    else:
+        print(t("Cuidar el calor: encendido", "Heat care: on"))
+        print("  " + t("Con 88 °C durante 2 minutos quita el desenfoque y las sombras.", "At 88 °C for 2 minutes it turns off blur and shadows."))
+        print("  " + t("Con 92 °C durante 1 minuto quita también las animaciones.", "At 92 °C for 1 minute it also turns off animations."))
+        print("  " + t("Con 80 °C o menos durante 3 minutos los devuelve.", "At 80 °C or less for 3 minutes it brings them back."))
+    print((t("Ahora quitado: ", "Off right now: ") + ", ".join(quitados)) if quitados else t("Ahora: todos los efectos están como siempre.", "Right now: all effects are as usual."))
+    if (corre("systemctl", "--user", "is-active", "heat-monitor") or "").strip() != "active":
+        print(t("El vigía de calor no está en marcha. Enciéndelo con: systemctl --user enable --now heat-monitor",
+                "The heat monitor is not running. Start it with: systemctl --user enable --now heat-monitor"))
+    return 0
 
 
 # ---------- lo demás ----------
@@ -303,13 +356,14 @@ def c_ayuda(_=None):
     for es, en, des, den in (("alejo revisar", "alejo check", "dice si algo está mal y cómo arreglarlo", "says if something is wrong and how to fix it"),
                              ("alejo atajos [palabra]", "alejo keys [word]", "muestra tus atajos reales", "shows your real shortcuts"),
                              ("alejo fondo [azar]", "alejo wallpaper [random]", "abre el selector de fondos, o pone uno al azar", "opens the wallpaper picker, or sets a random one"),
+                             ("alejo calor [apagar|encender]", "alejo heat [off|on]", "quita efectos si el PC se calienta", "turns effects off when the PC gets hot"),
                              ("alejo actualizar", "alejo update", "busca una versión nueva y pregunta antes de instalarla", "looks for a new version and asks before installing it")):
-        print(f"  {pinta('1', f'{t(es, en):<26}')} {t(des, den)}")
+        print(f"  {pinta('1', f'{t(es, en):<31}')} {t(des, den)}")
     return 0
 
 
 ORDENES = {"revisar": c_revisar, "check": c_revisar, "atajos": c_atajos, "keys": c_atajos, "fondo": c_fondo, "wallpaper": c_fondo,
-           "actualizar": c_actualizar, "update": c_actualizar, "ayuda": c_ayuda, "help": c_ayuda, "-h": c_ayuda, "--help": c_ayuda}
+           "calor": c_calor, "heat": c_calor, "actualizar": c_actualizar, "update": c_actualizar, "ayuda": c_ayuda, "help": c_ayuda, "-h": c_ayuda, "--help": c_ayuda}
 
 if __name__ == "__main__":
     orden = sys.argv[1] if len(sys.argv) > 1 else "ayuda"
