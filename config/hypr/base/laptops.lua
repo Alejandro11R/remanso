@@ -23,7 +23,6 @@
 -- bind = , xf86Launch4, exec, asusctl profile -n  # FN+F5 change of fan profiles (Quite, Balance, Performance)
 -- binde = , xf86MonBrightnessDown, exec, $scriptsDir/Brightness.sh --dec # decrease monitor brightness
 -- binde = , xf86MonBrightnessUp, exec, $scriptsDir/Brightness.sh --inc # increase monitor brightness
--- bind = , xf86TouchpadToggle, exec, $scriptsDir/TouchPad.sh # disable touchpad
 -- bind = $mainMod, F6, exec, $scriptsDir/ScreenShot.sh --now # screenshot
 -- bind = $mainMod SHIFT, F6, exec, $scriptsDir/ScreenShot.sh --area # screenshot (area)
 -- bind = $mainMod CTRL, F6, exec, $scriptsDir/ScreenShot.sh --in5 # # screenshot (5 secs delay)

@@ -6,6 +6,13 @@
 #  SPDX-License-Identifier: GPL-3.0-or-later
 # ==================================================
 # This script starts the first available Polkit agent from a list of possible locations
+# Si el sistema trae el servicio del agente, que lo arranque él: así nunca hay dos copias.
+# Al entrar, este script corre antes que el servicio; dos agentes se pelean al registrarse y el que pierde se cierra con error.
+if systemctl --user is-enabled --quiet hyprpolkitagent.service 2>/dev/null &&
+   systemctl --user start hyprpolkitagent.service 2>/dev/null; then
+  exit 0
+fi
+
 # Avoid duplicate agents (common with UWSM/session autostart)
 if pgrep -u "$UID" -f 'xfce-polkit|polkit-gnome-authentication-agent-1|polkit-kde-authentication-agent-1|polkit-mate-authentication-agent-1|mate-polkit|hyprpolkitagent' >/dev/null 2>&1; then
   echo "Polkit agent already running. Skipping start."

@@ -372,4 +372,18 @@ check "changes in the clone: refuses and keeps them" eval 'upno --yes && grep -q
 mv "$W/origin" "$W/gone"; (cd "$H/clone" && G reset --hard HEAD~1); check "no connection: refuses" upno --yes; mv "$W/gone" "$W/origin"
 rm -rf "${H:?}/clone/.git"; check "not a git clone: refuses" upno --yes
 
+echo "Password window"
+# Two agents at login fight over the registration and the loser crashes: with the system service there must be only one
+mkdir -p "$W/pk/bin"; LOG="$W/pk/log"
+cat > "$W/pk/bin/systemctl" <<'S'
+#!/bin/bash
+echo "$*" >> "$HOME/systemctl.log"
+[[ $* != *is-enabled* || -e "$HOME/enabled" ]]
+S
+printf '#!/bin/bash\nexit 1\n' > "$W/pk/bin/pgrep"; chmod +x "$W/pk/bin"/*   # no agent running yet, as at login
+PK() { env -i HOME="$W/pk" PATH="$W/pk/bin:$W/bin:$PATH" timeout 5 bash "$W/repo/config/hypr/scripts/Polkit.sh" </dev/null >"$LOG" 2>&1; }
+touch "$W/pk/enabled"
+check "with the system service, the system starts it" eval 'PK && grep -qxF -- "--user start hyprpolkitagent.service" "$W/pk/systemctl.log"'
+check "with the system service, no second copy" not grep -q "Found:" "$LOG"
+
 printf '\n%s passed, %s failed\n' "$OK" "$BAD"; (( BAD == 0 ))

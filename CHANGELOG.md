@@ -31,6 +31,8 @@
 - `install.sh --dry-run` lists each configuration file it would copy, replace or keep.
 - `install.sh` keeps the files you edited. If alejo dots also changed one, the new version is left beside it, ending in `.new`.
 - The update button opens `update.sh`. The old one looked for a file that did not exist.
+- The password window no longer crashes at login. Two copies were started and one of them closed with an error.
+- Removed `SUPER + T`, which needed `wallust` and did not work: the colors already follow the wallpaper (`SUPER + W`). Also removed three scripts nothing used.
 
 ## First public version (2026-12-02)
 

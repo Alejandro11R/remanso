@@ -31,6 +31,8 @@
 - `install.sh --dry-run` muestra cada archivo de configuración que copiaría, reemplazaría o conservaría.
 - `install.sh` conserva los archivos que hayas cambiado. Si alejo dots también cambió alguno, la versión nueva queda al lado, con `.new` al final.
 - El botón de actualizar abre `update.sh`. El anterior buscaba un archivo que no existía.
+- La ventana de contraseña ya no se cierra con error al entrar. Se abrían dos copias y una se cerraba.
+- Se quitó `SUPER + T`, que necesitaba `wallust` y no funcionaba: los colores ya siguen al fondo (`SUPER + W`). También se quitaron tres scripts que nada usaba.
 
 ## Primera versión pública (2026-12-02)
 
