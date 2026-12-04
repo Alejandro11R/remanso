@@ -225,10 +225,11 @@ fi
 if [[ -z "${SIN_SERVICIOS:-}" ]]; then
   paso "$(t "Servicios y tema" "Services and theme")"
   gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
-  if hay Flat-Remix-GTK-Blue-Dark; then gsettings set org.gnome.desktop.interface gtk-theme Flat-Remix-GTK-Blue-Dark 2>/dev/null || true; fi
-  # Al actualizar no se tocan los iconos que la persona haya elegido
+  if (( PRIMERA )) && hay Flat-Remix-GTK-Blue-Dark; then gsettings set org.gnome.desktop.interface gtk-theme Flat-Remix-GTK-Blue-Dark 2>/dev/null || true; fi
+  # Al actualizar no se tocan los iconos ni el tema de ventanas que la persona haya elegido
   if (( PRIMERA )) && hay Flat-Remix-Blue-Dark; then gsettings set org.gnome.desktop.interface icon-theme Flat-Remix-Blue-Dark 2>/dev/null || true; fi
   "$CFG/hypr/UserScripts/wallpaper-theme.py" --folders >/dev/null 2>&1 || ojo "$(t "No se pudieron pintar las carpetas" "Could not color the folders")"
+  "$CFG/hypr/UserScripts/wallpaper-theme.py" --windows >/dev/null 2>&1 || ojo "$(t "No se pudieron pintar las ventanas" "Could not color the windows")"
   systemctl --user daemon-reload 2>/dev/null || true
   systemctl --user enable heat-monitor.service hypr-auto-power.service >/dev/null 2>&1 || ojo "$(t "Activa luego: systemctl --user enable --now heat-monitor hypr-auto-power" "Enable later: systemctl --user enable --now heat-monitor hypr-auto-power")"
   for s in bluetooth power-profiles-daemon; do

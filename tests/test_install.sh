@@ -80,6 +80,21 @@ if setup; then
   check "the icon theme from before is back" test "$(cat "$H/gsettings.icon-theme")" = "'default'"
 fi
 
+echo "Window theme"
+nhome; GB="$H/.themes/Flat-Remix-GTK-Blue-Dark/gtk-3.0"; mkdir -p "$GB/assets"; GN="$H/.local/share/themes/alejo-dots"
+echo 'a { color: #2777ff; background: rgba(39, 119, 255, 0.5); border-color: #bf1717; }' > "$GB/gtk.css"; before="$(snap)"
+if setup; then
+  check "the windows take the wallpaper color" eval 'test -s "$GN/gtk-3.0/gtk.css" && ! grep -qE "2777ff|39, 119, 255" "$GN/gtk-3.0/gtk.css" && grep -qE "rgba\([0-9, ]+, 0.5\)" "$GN/gtk-3.0/gtk.css"'
+  check "warning colors stay the same" grep -q 'bf1717' "$GN/gtk-3.0/gtk.css"
+  check "the original window theme is not changed" grep -q '2777ff' "$GB/gtk.css"
+  check "the window theme is in use" test "$(cat "$H/gsettings.gtk-theme")" = "'alejo-dots'"
+  echo "'Adwaita'" > "$H/gsettings.gtk-theme"
+  check "a window theme the user chose survives an update" eval 'sleep 1; run install.sh --no-packages --lang en && [[ "$(cat "$H/gsettings.gtk-theme")" == *Adwaita* ]]'
+  echo "'alejo-dots'" > "$H/gsettings.gtk-theme"
+  check "uninstall removes the window theme" eval 'run uninstall.sh --yes && [[ "$(snap)" == "$before" ]] && one "$C/_alejodots_removed_*/window-theme/index.theme"'
+  check "the window theme from before is back" test "$(cat "$H/gsettings.gtk-theme")" = "'default'"
+fi
+
 echo "Home with its own configuration"
 own() { mkdir -p "$C"/{hypr,kitty,nvim,systemd/user} "$H/.local/bin" "$H/dots/waybar"
   echo mine > "$C/hypr/hyprland.conf"; echo font > "$C/kitty/kitty.conf"; echo v > "$C/nvim/init.lua"; echo bar > "$H/dots/waybar/config"

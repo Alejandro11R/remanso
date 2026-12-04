@@ -81,7 +81,9 @@ if [[ -s "$EST/gsettings" ]] && command -v gsettings >/dev/null; then
 fi
 # Las carpetas de color: si el tema sigue puesto (no había registro), queda el original
 if command -v gsettings >/dev/null && [[ "$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null || true)" == *alejo-dots* ]]; then gsettings set org.gnome.desktop.interface icon-theme Flat-Remix-Blue-Dark 2>/dev/null || true; fi
+if command -v gsettings >/dev/null && [[ "$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null || true)" == *alejo-dots* ]]; then gsettings set org.gnome.desktop.interface gtk-theme Flat-Remix-GTK-Blue-Dark 2>/dev/null || true; fi
 aparta "${XDG_DATA_HOME:-$HOME/.local/share}/icons/alejo-dots" "$X/folder-icons"
+aparta "${XDG_DATA_HOME:-$HOME/.local/share}/themes/alejo-dots" "$X/window-theme"
 systemctl --user daemon-reload >/dev/null 2>&1 || true
 aparta "$EST" "$X/record"
 trap - ERR

@@ -105,10 +105,9 @@ bind("SUPER SHIFT", "C", exec_cmd("$HOME/.config/hypr/scripts/SystemClean.sh"), 
 unbind("SUPER ALT", "V")
 bind("SUPER ALT", "V", exec_cmd("$HOME/.config/hypr/scripts/ClipManager.sh"), { description = "Clipboard manager" })
 
--- SUPER + CTRL + K: mover al grupo (pareja de SUPER + CTRL + L). Temas de Kitty -> SUPER + CTRL + T
+-- SUPER + CTRL + K: mover al grupo (pareja de SUPER + CTRL + L).
 unbind("SUPER CTRL", "K")
 bind("SUPER CTRL", "K", dispatch("moveintogroup", "l"), { description = "Move left into group" })
-bind("SUPER CTRL", "T", exec_cmd("$HOME/.config/hypr/scripts/Kitty_themes.sh"), { description = "Kitty theme selector" })
 
 -- Tecla Play: estaba registrada dos veces (Play y PlayPause) y pausaba+reanudaba a la vez
 unbind("", "XF86AudioPlay")

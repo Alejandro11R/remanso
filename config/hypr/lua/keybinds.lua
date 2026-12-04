@@ -97,7 +97,6 @@ local app_binds = {
     "pkill rofi || true && $HOME/.config/hypr/scripts/RofiThemeSelector-modified.sh",
     "rofi theme selector (modified)",
   },
-  { "SUPER CTRL", "K", "$HOME/.config/hypr/scripts/Kitty_themes.sh", "Kitty theme selector" },
   { "SUPER CTRL", "G", "$HOME/.config/hypr/scripts/Ghostty_themes.sh", "Ghostty theme selector" },
   {
     "SUPER SHIFT",

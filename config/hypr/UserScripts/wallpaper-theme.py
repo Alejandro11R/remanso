@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Saca una paleta del fondo y la aplica a Waybar, Rofi, SwayNC, wlogout, kitty, carpetas, bordes, panel y bloqueo.
+"""Saca una paleta del fondo y la aplica a Waybar, Rofi, SwayNC, wlogout, kitty, carpetas, ventanas GTK, bordes, panel y bloqueo.
 
 Uso: wallpaper-theme.py IMAGE [--no-apply] [--monitor=NAME]
-     wallpaper-theme.py --terminal | --folders
+     wallpaper-theme.py --terminal | --folders | --windows
 Solo trabaja al cambiar de fondo; no deja ningún proceso abierto.
 """
 import colorsys, json, math, os, re, signal, subprocess, sys
@@ -237,24 +237,78 @@ def carpetas(p):
     return True
 
 
-def aplicar_carpetas():
-    """Solo si la persona usa el tema de alejo dots: si eligió otros iconos, se respetan."""
-    k = ("org.gnome.desktop.interface", "icon-theme")
+def aplicar_tema(clave, nuestro, base):
+    """Solo si la persona usa el tema de alejo dots: si eligió otro, se respeta."""
+    k = ("org.gnome.desktop.interface", clave)
     try:
         hoy = subprocess.run(["gsettings", "get", *k], capture_output=True, text=True, timeout=5).stdout.strip().strip("'")
     except (OSError, subprocess.TimeoutExpired):
         return
-    if hoy == ICONOS:                     # las ventanas abiertas solo releen los iconos si el nombre cambia
-        correr("gsettings", "set", *k, BASE)
-    if hoy in (ICONOS, BASE):
-        correr("gsettings", "set", *k, ICONOS)
+    if hoy == nuestro:                    # las ventanas abiertas solo releen el tema si el nombre cambia
+        correr("gsettings", "set", *k, base)
+    if hoy in (nuestro, base):
+        correr("gsettings", "set", *k, nuestro)
+
+
+GTK, GTK_BASE = "alejo-dots", "Flat-Remix-GTK-Blue-Dark"
+COLOR = re.compile(r"#([0-9a-fA-F]{6})\b|rgba?\((\d+), (\d+), (\d+)(, [\d.]+)?\)")
+
+
+def ventanas(p):
+    """Tema de ventanas GTK: copia del original con su azul y sus grises pasados al color del fondo. El original no se toca."""
+    datos = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
+    base = next((b / GTK_BASE for b in (Path.home() / ".themes", datos / "themes", Path("/usr/share/themes"))
+                 if (b / GTK_BASE / "gtk-3.0/gtk.css").is_file()), None)
+    if base is None:
+        return False
+    d = datos / "themes" / GTK
+    sello = d / ".color"
+    if sello.is_file() and sello.read_text() == p["acento"] and (d / "gtk-3.0/gtk.css").is_file():
+        return True
+    _, c, h = oklch([int(p["acento"][i:i+2], 16) for i in (1, 3, 5)])
+    memoria = {}
+
+    def cambia(v):
+        if v in memoria:
+            return memoria[v]
+        L, C, H = oklch(v) if any(v) else (0, 0, 0)
+        if C > .06 and 235 < H < 280:        # los azules del tema: mismo contraste, con el tono del fondo
+            x = rgb(max(.05, L - .05 if L < .72 else L), min(.17, c * 1.15) * min(1, C / .2), h)
+        elif .003 < C <= .06 and 235 < H < 300:    # los grises azulados
+            x = rgb(L, min(C, .014), h)
+        else:                                # rojos, verdes y naranjas de aviso, blanco y negro
+            x = "#%02x%02x%02x" % v
+        memoria[v] = x
+        return x
+
+    def pon(m):
+        if m[1]:
+            return cambia(tuple(int(m[1][i:i+2], 16) for i in (0, 2, 4)))
+        x = cambia((int(m[2]), int(m[3]), int(m[4])))
+        n = ", ".join(str(int(x[i:i+2], 16)) for i in (1, 3, 5))
+        return f"rgba({n}{m[5]})" if m[5] else f"rgb({n})"
+
+    for f in ("gtk-3.0/gtk.css", "gtk-3.0/gtk-dark.css", "gtk-4.0/gtk.css", "gtk-4.0/gtk-dark.css"):
+        if (base / f).is_file():
+            escribir(d / f, COLOR.sub(pon, (base / f).read_text(errors="replace")))
+    for n in ("gtk-2.0", "gtk-3.0/assets", "gtk-4.0/assets"):      # lo que no cambia se usa desde el original
+        if (base / n).is_dir() and not (d / n).exists():
+            (d / n).parent.mkdir(parents=True, exist_ok=True)
+            if (d / n).is_symlink():
+                (d / n).unlink()
+            (d / n).symlink_to(base / n)
+    escribir(d / "index.theme", f"[Desktop Entry]\nType=X-GNOME-Metatheme\nName=alejo dots\nEncoding=UTF-8\n\n[X-GNOME-Metatheme]\nGtkTheme={GTK}\nIconTheme={ICONOS}\n")
+    escribir(sello, p["acento"])
+    return True
 
 
 def main():
     if sys.argv[1:] == ["--terminal"]:
         return solo_terminal()
     if sys.argv[1:] == ["--folders"]:
-        return carpetas(json.loads((TEMA / "colors.json").read_text())) and aplicar_carpetas()
+        return carpetas(json.loads((TEMA / "colors.json").read_text())) and aplicar_tema("icon-theme", ICONOS, BASE)
+    if sys.argv[1:] == ["--windows"]:
+        return ventanas(json.loads((TEMA / "colors.json").read_text())) and aplicar_tema("gtk-theme", GTK, GTK_BASE)
     args = [x for x in sys.argv[1:] if not x.startswith("--")]
     if len(args) != 1 or not os.path.isfile(args[0]):
         sys.exit("usage: wallpaper-theme.py IMAGE [--no-apply]")
@@ -267,10 +321,13 @@ def main():
         correr("swaync-client", "-rs")               # SwayNC relee su estilo
         recargar_kitty()
     try:
-        if carpetas(p) and "--no-apply" not in sys.argv:
-            aplicar_carpetas()
+        listos = carpetas(p), ventanas(p)
+        if listos[0] and "--no-apply" not in sys.argv:
+            aplicar_tema("icon-theme", ICONOS, BASE)
+        if listos[1] and "--no-apply" not in sys.argv:
+            aplicar_tema("gtk-theme", GTK, GTK_BASE)
     except OSError:
-        pass                              # sin permiso o sin espacio: las carpetas quedan como estaban
+        pass                              # sin permiso o sin espacio: carpetas y ventanas quedan como estaban
     bloqueo(p, args[0], "".join(x for x in monitor if x.isalnum() or x in "-_"))
     print(json.dumps(p))
 

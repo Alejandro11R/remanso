@@ -18,7 +18,7 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 
 ## Qué trae
 
-- **Colores según el fondo:** barra, bordes, menús, terminal, carpetas, notificaciones, panel, menú de apagado y bloqueo.
+- **Colores según el fondo:** barra, bordes, menús, terminal, carpetas, ventanas, notificaciones, panel, menú de apagado y bloqueo.
 - **Panel** con reloj, clima, música, calendario y estado del PC. Se cierra del todo al ocultarlo.
 - **Aviso de calor:** registra la temperatura y avisa qué programa gasta más. Reporte: `heat-report`.
 - **Modo de trabajo pesado:** quita los efectos. Si usas herdr, también limita sus agentes a un núcleo.

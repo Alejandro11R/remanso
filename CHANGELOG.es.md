@@ -11,14 +11,15 @@
 - Pruebas automáticas, guía para colaborar y formularios para avisar de problemas.
 - `install.sh --reset`, para reemplazar también los archivos que hayas cambiado.
 - Guía de primeros pasos en los dos README.
-- La terminal, el menú de apagado y las carpetas toman los colores del fondo.
+- La terminal, el menú de apagado, las carpetas y las ventanas GTK, como Thunar, toman los colores del fondo.
 - Cuatro fondos nuevos: ciudad, mar, pinos y montañas. Si ya tenías alejo dots, cópialos de `assets/wallpapers`.
 
 ### Cambios
 
+- Se quitaron 246 archivos sin uso, entre ellos el menú de temas de la terminal: la terminal sigue al fondo. Al actualizar no se borran de tu equipo.
 - La ayuda de atajos (`SUPER + H`) ya muestra las teclas correctas del grabador, Pomodoro, espacios, intercambio de ventanas y pistas.
 - Los pasos de instalación se detienen si falla la descarga.
-- Actualizar ya no cambia los iconos que hayas elegido.
+- Actualizar ya no cambia los iconos ni el tema de ventanas que hayas elegido.
 - El selector de fondos es una cuadrícula de miniaturas anchas que se adapta a cada pantalla.
 - El proyecto ahora se llama **alejo dots**. El repositorio es `Alejandro11R/alejodots` y la página está en https://alejandro11r.github.io/alejodots/.
 - `install.sh --dry-run` muestra cada archivo de configuración que copiaría, reemplazaría o conservaría.

@@ -18,7 +18,7 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 
 ## What you get
 
-- **Colors from your wallpaper:** bar, borders, menus, terminal, folders, notifications, panel, power menu and lock screen.
+- **Colors from your wallpaper:** bar, borders, menus, terminal, folders, windows, notifications, panel, power menu and lock screen.
 - **Panel** with clock, weather, music, calendar and system status. It closes completely when hidden.
 - **Heat alert:** logs the temperature and tells you which program uses the most CPU. Report: `heat-report`.
 - **Heavy work mode:** turns effects off. If you use herdr, it also limits its agents to one core.

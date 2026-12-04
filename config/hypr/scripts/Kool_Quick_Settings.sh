@@ -325,7 +325,6 @@ Edit System Default Settings
 Change Starship Prompt
 --- UTILITIES ---
 Set SDDM Wallpaper
-Choose Kitty Terminal Theme
 Choose Ghostty Terminal Theme
 Configure Monitors (nwg-displays)
 Configure Workspace Rules (nwg-displays)
@@ -391,7 +390,6 @@ main() {
                 "$scriptsDir/sddm_wallpaper.sh" --normal
             fi
             ;;
-        "Choose Kitty Terminal Theme") $scriptsDir/Kitty_themes.sh ;;
         "Choose Ghostty Terminal Theme") $scriptsDir/Ghostty_themes.sh ;;
         "Configure Monitors (nwg-displays)") 
             if ! command -v nwg-displays &>/dev/null; then
