@@ -417,6 +417,12 @@ ln -sfn "$QH/.config/waybar/configs/Catppuccin-Pills.jsonc" "$QH/.config/waybar/
 printf '#!/bin/bash\nexit 1\n' > "$QH/bin/pgrep"; chmod +x "$QH/bin/pgrep"   # never touch a real rofi
 check "the layout menu only offers real bars" eval 'PICK= env -i HOME="$QH" PATH="$QH/bin:$W/bin:$PATH" bash "$W/repo/config/hypr/scripts/WaybarLayout.sh" </dev/null >"$LOG" 2>&1; grep -q "Catppuccin-Pills.jsonc" "$QH/menu" && ! grep -q "modules" "$QH/menu"'
 
+echo "Pomodoro"
+printf '#!/bin/bash\nprintf "%%s\\n" "$@" > "$HOME/rofi-args"; cat > /dev/null\n' > "$QH/bin/rofi"; chmod +x "$QH/bin/rofi"   # records what the menu shows, picks nothing
+POMO() { echo "$1" > "$QH/.config/alejodots/language"; rm -f "$QH/rofi-args"; env -i HOME="$QH" PATH="$QH/bin:$W/bin:$PATH" bash "$W/repo/config/hypr/scripts/PomodoroTimer.sh" </dev/null >"$LOG" 2>&1; }
+check "the Pomodoro menu says what it is (not the clipboard)" eval 'POMO es && grep -q "placeholder: \"🍅 " "$QH/rofi-args"'
+check "and in English" eval 'POMO en && grep -q "placeholder: \"🍅 Pick\|placeholder: \"🍅 Pomodoro running" "$QH/rofi-args"'
+
 echo "Battery"
 BH="$W/bat"; LOG="$BH/log"; P="$BH/sys/class/power_supply"
 mkdir -p "$BH/bin" "$BH/run" "$BH/cfg/hypr/UserScripts" "$BH/cfg/alejodots" "$BH/.local/bin" "$P/AC" "$P/BAT1" "$P/hidpp_battery_0"

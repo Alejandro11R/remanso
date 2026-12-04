@@ -38,6 +38,7 @@
 - Al entrar a la sesión ya no corre el viejo script de claro/oscuro: reiniciaba la barra, las notificaciones y los menús, probaba temas de ventanas e iconos al azar y abría un segundo programa de fondos. Los colores ya salen del fondo.
 - Se quitó lo que nada usaba: 8 scripts (Starship, Ghostty, fondo de SDDM y del bloqueo, unidades del clima, reloj 12/24 h, claro/oscuro), el atajo `SUPER + CTRL + G` de temas de Ghostty, las plantillas de `hypr/lua` y los archivos de módulos de la barra que ningún diseño carga.
 - El menú de diseños de la barra (`SUPER + ALT + B`) ya no ofrece el archivo de módulos, que dejaba la barra vacía.
+- El menú del Pomodoro ya no dice "Search Clipboard" arriba: ahora dice para qué es.
 
 ## Primera versión pública (2026-12-02)
 

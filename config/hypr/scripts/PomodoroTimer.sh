@@ -107,7 +107,8 @@ show_status() {
 # Interactive Rofi menu
 if is_running; then
   choice=$(printf "%b" "$(t "⏱️ Ver tiempo restante\\n🛑 Detener temporizador\\n🔄 Reiniciar Sprint (25 min)" "⏱️ Time left\\n🛑 Stop timer\\n🔄 Restart sprint (25 min)")" | \
-    rofi -dmenu -i -p "$(t " 🍅 Pomodoro Activo " " 🍅 Pomodoro running ")" -config "$rofi_theme")
+    rofi -dmenu -i -p "$(t " 🍅 Pomodoro Activo " " 🍅 Pomodoro running ")" -config "$rofi_theme" \
+      -theme-str "entry { placeholder: \"$(t "🍅 Pomodoro en curso…" "🍅 Pomodoro running…")\"; }")
 
   case "$choice" in
     ⏱*)
@@ -122,7 +123,8 @@ if is_running; then
   esac
 else
   choice=$(printf "%b" "$(t "🍅 Sprint de Estudio (25 min)\\n⚡ Sprint Corto (15 min)\\n☕ Descanso Corto (5 min)\\n🌴 Descanso Largo (15 min)" "🍅 Study sprint (25 min)\\n⚡ Short sprint (15 min)\\n☕ Short break (5 min)\\n🌴 Long break (15 min)")" | \
-    rofi -dmenu -i -p "$(t " 🍅 Iniciar Pomodoro " " 🍅 Start Pomodoro ")" -config "$rofi_theme")
+    rofi -dmenu -i -p "$(t " 🍅 Iniciar Pomodoro " " 🍅 Start Pomodoro ")" -config "$rofi_theme" \
+      -theme-str "entry { placeholder: \"$(t "🍅 Elige cuánto tiempo…" "🍅 Pick how long…")\"; }")
 
   case "$choice" in
     🍅*)
