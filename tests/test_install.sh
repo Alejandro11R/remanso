@@ -241,6 +241,8 @@ S
   printf 'broken' > "$C/alejodots/colors.json"; check "check finds damaged colors and fails" eval '! A check && grep -q "colors are damaged" "$LOG"'
   check "heat shows the temperature rules" eval 'A heat && grep -q "At 88 °C for 2 minutes" "$LOG"'
   check "heat off is saved and check warns about it" eval 'A heat off && grep -qx off "$C/alejodots/heat-effects" && A check; grep -q "Heat care is off" "$LOG"'
+  check "battery off and on are saved" eval 'A battery off && grep -qx off "$C/alejodots/battery-care" && A battery on && grep -qx on "$C/alejodots/battery-care"'
+  check "battery with a wrong word shows how to use it" eval 'A battery nope; [[ $? == 2 ]] && grep -q "alejo battery \[off|on\]" "$LOG"'
   check "update without the downloaded folder says so" eval 'rm "$H/.local/state/alejodots/repo"; ! A update && grep -q "git clone" "$LOG"'
   if command -v lua >/dev/null; then
     cat > "$H/stub.lua" <<'S'
@@ -256,7 +258,9 @@ S
 fi
 
 echo "Effects that follow the heat"
-HM() { env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/hm" PATH="$PATH" XDG_CONFIG_HOME="$W/hm/cfg" XDG_RUNTIME_DIR="$W/hm/run" python3 - "$W/repo/config/hypr/UserScripts/heat-monitor.py" "$@" >"$LOG" 2>&1 <<'S'
+# The power profile is faked too: the real one (Eco on this machine right now) must not change the result
+mkdir -p "$W/hmbin"; printf '#!/bin/bash\necho balanced\n' > "$W/hmbin/powerprofilesctl"; chmod +x "$W/hmbin/powerprofilesctl"
+HM() { env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/hm" PATH="$W/hmbin:$PATH" XDG_CONFIG_HOME="$W/hm/cfg" XDG_RUNTIME_DIR="$W/hm/run" python3 - "$W/repo/config/hypr/UserScripts/heat-monitor.py" "$@" >"$LOG" 2>&1 <<'S'
 import importlib.machinery, os, sys
 from pathlib import Path
 m = importlib.machinery.SourceFileLoader("hm", sys.argv[1]).load_module()
@@ -406,5 +410,44 @@ n=$(wc -l < "$LOG")
 check "an edit option opens that file in custom" eval 'PICK=1 QS && grep -qx "$QH/.config/hypr/custom/keybinds.lua" "$QH/opened"'
 check "the menu shows every option" test "$(wc -l < "$QH/menu")" -eq "$n"
 check "closing the menu does nothing" eval 'rm -f "$QH/opened"; PICK= QS && test ! -e "$QH/opened"'
+
+echo "Battery"
+BH="$W/bat"; LOG="$BH/log"; P="$BH/sys/class/power_supply"
+mkdir -p "$BH/bin" "$BH/run" "$BH/cfg/hypr/UserScripts" "$BH/cfg/alejodots" "$BH/.local/bin" "$P/AC" "$P/BAT1" "$P/hidpp_battery_0"
+cp "$W/repo/config/hypr/UserScripts/lang.sh" "$BH/cfg/hypr/UserScripts/"
+echo Mains > "$P/AC/type"; echo Battery > "$P/BAT1/type"; echo System > "$P/BAT1/scope"
+echo Battery > "$P/hidpp_battery_0/type"; echo Device > "$P/hidpp_battery_0/scope"; echo 5 > "$P/hidpp_battery_0/capacity"   # a mouse: it does not count
+cat > "$BH/bin/powerprofilesctl" <<'S'
+#!/bin/bash
+f="$HOME/profile"; [[ $1 == get ]] && { cat "$f" 2>/dev/null || echo balanced; exit; }; echo "$2" > "$f"; echo "profile $2" >> "$HOME/calls"
+S
+cat > "$BH/bin/hyprctl" <<'S'
+#!/bin/bash
+echo "hypr $*" >> "$HOME/calls"; echo ok
+S
+printf '#!/bin/bash\necho "notify $*" >> "$HOME/calls"\n' > "$BH/bin/notify-send"
+cat > "$BH/.local/bin/alejo" <<'S'
+#!/bin/bash
+echo "alejo $*" >> "$HOME/calls"; printf '{"ambiente": "%s", "cambios": {}}' "$2" > "$XDG_RUNTIME_DIR/alejodots-ambiente.json"
+S
+chmod +x "$BH/bin"/* "$BH/.local/bin/alejo"
+BA() { echo "$1" > "$P/AC/online"; echo "$2" > "$P/BAT1/capacity"; : > "$BH/calls"
+  env -i HOME="$BH" PATH="$BH/bin:$PATH" XDG_RUNTIME_DIR="$BH/run" XDG_CONFIG_HOME="$BH/cfg" SYSFS="$BH/sys" LANG=C.UTF-8 \
+    bash "$W/repo/config/hypr/scripts/AutoPowerProfile.sh" --check </dev/null >"$LOG" 2>&1; }
+calls() { grep -c "$1" "$BH/calls"; }
+check "plugged in at login: balanced" eval 'BA 1 80 && grep -qx "profile balanced" "$BH/calls"'
+check "the battery percent changes: nothing is touched" eval 'BA 1 81 && test ! -s "$BH/calls"'
+check "unplugged: eco" eval 'BA 0 60 && grep -qx "profile power-saver" "$BH/calls" && test "$(calls alejo)" = 0'
+check "the battery goes down but not low yet: nothing" eval 'BA 0 21 && test ! -s "$BH/calls"'
+check "low battery: light mode and a notice" eval 'BA 0 20 && grep -qx "alejo ambiente ligero" "$BH/calls" && grep -q "notify.*20 %" "$BH/calls"'
+check "lower still: only once" eval 'BA 0 19 && test ! -s "$BH/calls"'
+check "plugged in: light mode ends and balanced returns" eval 'BA 1 19 && grep -qx "alejo ambiente normal" "$BH/calls" && grep -qx "profile balanced" "$BH/calls"'
+echo '{"ambiente": "ligero", "cambios": {}}' > "$BH/run/alejodots-ambiente.json"
+check "light chosen by hand: unplugging leaves it alone" eval 'BA 0 50 && test ! -s "$BH/calls"'
+check "light chosen by hand: plugging in leaves it alone" eval 'BA 1 50 && test ! -s "$BH/calls"'
+rm "$BH/run/alejodots-ambiente.json"; echo off > "$BH/cfg/alejodots/battery-care"
+check "battery care off: low battery only goes eco" eval 'BA 0 10 && test "$(calls alejo)" = 0 && grep -qx "profile power-saver" "$BH/calls"'
+rm "$BH/cfg/alejodots/battery-care"; echo '{"nivel": 1, "quitados": ["blur", "shadow"]}' > "$BH/run/alejodots-heat.json"
+check "blur turned off for heat stays off when plugging in" eval 'BA 1 10 && grep -q "blur = { enabled = false }" "$BH/calls"'
 
 printf '\n%s passed, %s failed\n' "$OK" "$BAD"; (( BAD == 0 ))

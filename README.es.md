@@ -23,6 +23,7 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 - **Ambientes** en el panel: Estudio, Noche (luz cálida y menos brillo) y Ligero (sin efectos, modo Eco). Normal lo devuelve todo.
 - **Aviso de calor:** registra la temperatura y avisa qué programa gasta más. Reporte: `heat-report`.
 - **Efectos que siguen el calor:** con 88 °C durante 2 minutos se quitan el desenfoque y las sombras; con 92 °C, también las animaciones. Vuelven cuando el PC se enfría.
+- **Cuidado de la batería:** sin cargador usa el modo Eco; con 20 % pasa a Ligero. Al conectar el cargador vuelve todo.
 - **Modo de trabajo pesado:** quita los efectos. Si usas herdr, también limita sus agentes a un núcleo.
 - **Pantalla de bloqueo** con el fondo y los colores del escritorio.
 - Vista de espacios, portapapeles con miniaturas, terminal desplegable, notas, Pomodoro y grabador.
@@ -84,6 +85,7 @@ Incluye qué hiciste, qué esperabas y qué pasó. Añade tu distro, tu gráfica
 | `alejo fondo` | Abre el selector de fondos |
 | `alejo ambiente [nombre]` | Cambia el ambiente: normal, estudio, noche o ligero |
 | `alejo calor [apagar\|encender]` | Muestra la temperatura; apaga o enciende el cuidado del calor |
+| `alejo bateria [apagar\|encender]` | Muestra la batería; apaga o enciende el paso a Ligero con 20 % |
 | `alejo actualizar` | Busca una versión nueva y pregunta antes de instalarla |
 
 Tus cambios van en `~/.config/hypr/custom`. Actualizar no toca esa carpeta.

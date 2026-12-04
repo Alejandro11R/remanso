@@ -23,6 +23,7 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 - **Modes** in the panel: Study, Night (warm light, lower brightness) and Light (no effects, Eco). Normal brings everything back.
 - **Heat alert:** logs the temperature and tells you which program uses the most CPU. Report: `heat-report`.
 - **Effects that follow the heat:** at 88 °C for 2 minutes, blur and shadows turn off; at 92 °C, animations too. They come back when the PC cools down.
+- **Battery care:** unplugged, it uses Eco mode; at 20 % it switches to Light. Plugging in the charger brings everything back.
 - **Heavy work mode:** turns effects off. If you use herdr, it also limits its agents to one core.
 - **Lock screen** that matches the desktop.
 - Workspace overview, clipboard with images, dropdown terminal, notes, Pomodoro and screen recorder.
@@ -85,6 +86,7 @@ Explain what you did, what you expected, and what happened. Include your distrib
 | `alejo wallpaper` | Opens the wallpaper picker |
 | `alejo mode [name]` | Changes the mode: normal, study, night or light |
 | `alejo heat [off\|on]` | Shows the temperature; turns heat care off or on |
+| `alejo battery [off\|on]` | Shows the battery; turns the switch to Light at 20 % off or on |
 | `alejo update` | Looks for a new version and asks before installing it |
 
 Your own changes go in `~/.config/hypr/custom`. Updating never touches that folder.

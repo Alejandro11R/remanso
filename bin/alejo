@@ -266,6 +266,8 @@ def c_revisar(_):
         i.aviso(t("Por el calor quité: ", "Turned off because of heat: ") + ", ".join(quitados), t("Vuelven solos cuando el PC se enfríe", "They come back when the PC cools down"))
     if leer(CALOR) == "off":
         i.aviso(t("Cuidar el calor está apagado", "Heat care is off"), "alejo " + t("calor encender", "heat on"))
+    if leer(BATERIA) == "off" and fuentes()[0] is not None:
+        i.aviso(t("Pasar a Ligero con batería baja está apagado", "Switching to Light with low battery is off"), "alejo " + t("bateria encender", "battery on"))
     nuevos = [p for d in ("hypr", "waybar", "rofi", "swaync", "wlogout", "quickshell", "kitty", "fastfetch") for p in (CFG / d).rglob("*.new")]
     if nuevos:
         i.aviso(t(f"Hay {len(nuevos)} archivos .new de una actualización, por ejemplo: ", f"There are {len(nuevos)} .new files from an update, for example: ") + str(nuevos[0].relative_to(CFG)), t("Compáralos con los tuyos y borra el .new cuando termines", "Compare them with yours and delete the .new when done"))
@@ -326,6 +328,53 @@ def c_calor(args):
     if (corre("systemctl", "--user", "is-active", "heat-monitor") or "").strip() != "active":
         print(t("El vigía de calor no está en marcha. Enciéndelo con: systemctl --user enable --now heat-monitor",
                 "The heat monitor is not running. Start it with: systemctl --user enable --now heat-monitor"))
+    return 0
+
+
+# ---------- batería ----------
+BATERIA = CFG / "alejodots/battery-care"
+
+
+def fuentes():
+    """(% de batería o None, cargador conectado o None). Las baterías de ratón o teclado no cuentan."""
+    pct = ac = None
+    for d in sorted(Path("/sys/class/power_supply").glob("*")):
+        if leer(d / "scope") == "Device":
+            continue
+        if leer(d / "type") == "Battery" and pct is None and leer(d / "capacity").isdigit():
+            pct = int(leer(d / "capacity"))
+        elif leer(d / "type") == "Mains" and ac is None:
+            ac = leer(d / "online") == "1"
+    return pct, ac
+
+
+def c_bateria(args):
+    if args in (["apagar"], ["off"], ["encender"], ["on"]):
+        si = args[0] in ("encender", "on")
+        BATERIA.parent.mkdir(parents=True, exist_ok=True)
+        BATERIA.write_text("on\n" if si else "off\n")
+        print(t("Listo: con batería baja vuelve a pasar a Ligero." if si else "Listo: con batería baja ya no pasa a Ligero. Al desconectar el cargador sigue el modo Eco.",
+                "Done: with low battery it switches to Light again." if si else "Done: low battery no longer switches to Light. Unplugging still turns on Eco mode."))
+        return 0
+    if args:
+        print(t("Uso: alejo bateria [apagar|encender]", "Usage: alejo battery [off|on]"))
+        return 2
+    pct, ac = fuentes()
+    if pct is None:
+        print(t("Este equipo no tiene batería: aquí no hace nada.", "This computer has no battery: nothing to do here."))
+        return 0
+    print(t("Batería: ", "Battery: ") + f"{pct} %" + (t(", cargando", ", plugged in") if ac else t(", sin cargador", ", unplugged")))
+    print("  " + t("Sin cargador: modo Eco. Con cargador: equilibrado.", "Unplugged: Eco mode. Plugged in: balanced."))
+    if leer(BATERIA) == "off":
+        print(t("Pasar a Ligero con batería baja: apagado. Para encenderlo: alejo bateria encender", "Switch to Light with low battery: off. To turn it on: alejo battery on"))
+    else:
+        print("  " + t("Sin cargador y con 20 % o menos: pasa a Ligero. Al conectar el cargador vuelve todo.",
+                       "Unplugged at 20 % or less: switches to Light. Everything comes back when you plug in the charger."))
+    if leer(RUN / "alejodots-battery").endswith(" 1"):
+        print(t("Ahora: en Ligero por batería baja.", "Right now: in Light because of low battery."))
+    if (corre("systemctl", "--user", "is-active", "hypr-auto-power") or "").strip() != "active":
+        print(t("El servicio de energía no está en marcha. Enciéndelo con: systemctl --user enable --now hypr-auto-power",
+                "The power service is not running. Start it with: systemctl --user enable --now hypr-auto-power"))
     return 0
 
 
@@ -483,13 +532,14 @@ def c_ayuda(_=None):
                              ("alejo fondo [azar]", "alejo wallpaper [random]", "abre el selector de fondos, o pone uno al azar", "opens the wallpaper picker, or sets a random one"),
                              ("alejo ambiente [nombre]", "alejo mode [name]", "normal, estudio, noche o ligero", "normal, study, night or light"),
                              ("alejo calor [apagar|encender]", "alejo heat [off|on]", "quita efectos si el PC se calienta", "turns effects off when the PC gets hot"),
+                             ("alejo bateria [apagar|encender]", "alejo battery [off|on]", "pasa a Ligero con batería baja", "switches to Light with low battery"),
                              ("alejo actualizar", "alejo update", "busca una versión nueva y pregunta antes de instalarla", "looks for a new version and asks before installing it")):
         print(f"  {pinta('1', f'{t(es, en):<31}')} {t(des, den)}")
     return 0
 
 
 ORDENES = {"revisar": c_revisar, "check": c_revisar, "atajos": c_atajos, "keys": c_atajos, "fondo": c_fondo, "wallpaper": c_fondo,
-           "calor": c_calor, "heat": c_calor, "ambiente": c_ambiente, "mode": c_ambiente, "actualizar": c_actualizar, "update": c_actualizar, "ayuda": c_ayuda, "help": c_ayuda, "-h": c_ayuda, "--help": c_ayuda}
+           "calor": c_calor, "heat": c_calor, "bateria": c_bateria, "batería": c_bateria, "battery": c_bateria, "ambiente": c_ambiente, "mode": c_ambiente, "actualizar": c_actualizar, "update": c_actualizar, "ayuda": c_ayuda, "help": c_ayuda, "-h": c_ayuda, "--help": c_ayuda}
 
 if __name__ == "__main__":
     orden = sys.argv[1] if len(sys.argv) > 1 else "ayuda"
