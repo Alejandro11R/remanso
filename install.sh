@@ -78,7 +78,7 @@ if git -C "$AQUI" rev-parse --git-dir >/dev/null 2>&1; then   # solo lo guardado
   mv "$T/r/bin" "$T/bin"; rm -rf "${T:?}/r"
 else
   for d in "${carpetas[@]}" alejodots systemd; do cp -a "$AQUI/config/$d" "$T/"; done
-  cp -a "$AQUI/bin" "$T/bin"
+  mkdir -p "$T/bin"; find "$AQUI/bin" -maxdepth 1 -type f -exec cp -a {} "$T/bin/" \;   # solo archivos: una carpeta como __pycache__ no se instala
 fi
 python3 "$AQUI/installer/adapt.py" "$T" "$HOME" "$perfil" "$IDI"
 

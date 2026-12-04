@@ -27,6 +27,17 @@ ShellRoot {
     property var cpuPrev: null
     property var clima: null
     property bool es: true
+    // Ambiente y ajustes rápidos: los lee y cambia el comando alejo
+    property var estado: ({ ambiente: "normal", luz: false, dnd: false, calor: true })
+    readonly property string alejo: casa + "/.local/bin/alejo"
+    Process {
+        id: leerEstado
+        running: !raiz.soloMusica
+        command: [raiz.alejo, "ambiente", "--json"]
+        stdout: StdioCollector { onStreamFinished: { try { raiz.estado = JSON.parse(text); } catch (e) {} } }
+    }
+    Process { id: orden; onExited: leerEstado.running = true }
+    function hacer(cmd) { if (!orden.running) { orden.command = cmd; orden.running = true; } }
     function t(a, b) { return es ? a : b; }
     FileView {
         path: raiz.casa + "/.config/alejodots/language"; blockLoading: true; printErrors: false
@@ -86,6 +97,43 @@ ShellRoot {
         color: principal ? raiz.c.acento : (ma.containsMouse ? raiz.c.fondo3 : "transparent")
         Ico { id: ic; anchors.centerIn: parent; color: b.principal ? raiz.c.sobre_acento : raiz.c.texto }
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; enabled: b.activo; cursorShape: Qt.PointingHandCursor; onClicked: b.pulsado() }
+    }
+    component Chip: Rectangle {
+        id: ch
+        property string icono: ""
+        property string texto: ""
+        property bool encendido: false
+        signal pulsado()
+        Layout.fillWidth: true; implicitHeight: 34; radius: 12
+        color: encendido ? raiz.c.acento : (mc.containsMouse ? raiz.c.fondo3 : "transparent")
+        border.width: encendido ? 0 : 1; border.color: raiz.c.fondo3
+        RowLayout {
+            anchors.centerIn: parent; spacing: 7
+            Ico { text: ch.icono; font.pixelSize: 13; color: ch.encendido ? raiz.c.sobre_acento : raiz.c.texto2 }
+            Txt { text: ch.texto; font.bold: ch.encendido; color: ch.encendido ? raiz.c.sobre_acento : raiz.c.texto }
+        }
+        MouseArea { id: mc; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ch.pulsado() }
+    }
+    component Ajustes: Caja {
+        implicitHeight: 100
+        GridLayout {
+            anchors.fill: parent; anchors.margins: 12; columns: 5; rowSpacing: 8; columnSpacing: 8
+            Txt { text: raiz.t("Ambiente", "Mode"); color: raiz.c.texto2; Layout.preferredWidth: 78 }
+            Repeater {
+                model: [["normal", "\uf015", raiz.t("Normal", "Normal")], ["estudio", "\uf02d", raiz.t("Estudio", "Study")],
+                        ["noche", "\uf186", raiz.t("Noche", "Night")], ["ligero", "\uf06c", raiz.t("Ligero", "Light")]]
+                Chip { required property var modelData; icono: modelData[1]; texto: modelData[2]
+                       encendido: raiz.estado.ambiente === modelData[0]; onPulsado: raiz.hacer([raiz.alejo, "ambiente", modelData[0]]) }
+            }
+            Txt { text: raiz.t("Rápido", "Quick"); color: raiz.c.texto2; Layout.preferredWidth: 78 }
+            Chip { icono: "\uf0eb"; texto: raiz.t("Luz cálida", "Warm light"); encendido: raiz.estado.luz
+                   onPulsado: raiz.hacer([raiz.casa + "/.config/hypr/scripts/Hyprsunset.sh", "toggle"]) }
+            Chip { icono: "\uf1f6"; texto: raiz.t("No molestar", "Do not disturb"); encendido: raiz.estado.dnd
+                   onPulsado: raiz.hacer(["swaync-client", "--toggle-dnd"]) }
+            Chip { icono: "\uf2c9"; texto: raiz.t("Cuidar calor", "Heat care"); encendido: raiz.estado.calor
+                   onPulsado: raiz.hacer([raiz.alejo, "calor", raiz.estado.calor ? "apagar" : "encender"]) }
+            Item { Layout.fillWidth: true }
+        }
     }
     component Anillo: ColumnLayout {
         id: an
@@ -215,7 +263,7 @@ ShellRoot {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 47
             width: raiz.soloMusica ? 440 : 700
-            height: raiz.soloMusica ? 172 : raiz.player ? 432 : 272
+            height: raiz.soloMusica ? 172 : raiz.player ? 544 : 384
             radius: 24; color: raiz.c.fondo
             border.width: 1; border.color: raiz.c.fondo3
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }   // dentro no cierra
@@ -269,6 +317,7 @@ ShellRoot {
                     Calendario { Layout.fillWidth: true; Layout.preferredWidth: 8; Layout.fillHeight: true }
                 }
                 Musica { Layout.fillWidth: true; visible: !!raiz.player }
+                Ajustes { Layout.fillWidth: true }
             }
         }
     }

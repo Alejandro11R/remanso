@@ -329,6 +329,131 @@ def c_calor(args):
     return 0
 
 
+# ---------- ambientes ----------
+RUN = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
+AMB = RUN / "alejodots-ambiente.json"
+AMBIENTES = {"normal": ("Normal", "Normal"), "estudio": ("Estudio", "Study"), "noche": ("Noche", "Night"), "ligero": ("Ligero", "Light")}
+EN = {"study": "estudio", "night": "noche", "light": "ligero"}
+EFECTOS = {"blur": "decoration:blur:enabled", "shadow": "decoration:shadow:enabled", "animations": "animations:enabled"}
+LUA = {"blur": "decoration = { blur = { enabled = %s } }", "shadow": "decoration = { shadow = { enabled = %s } }", "animations": "animations = { enabled = %s }"}
+SUNSET = HOME / ".cache/.hyprsunset_state"
+BRILLO_NOCHE = 0.4
+
+
+def opcion(o):
+    try:
+        return json.loads(corre("hyprctl", "getoption", o, "-j") or "")["bool"]
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+def efecto(e, si):
+    return (corre("hyprctl", "eval", "hl.config({ %s })" % (LUA[e] % ("true" if si else "false"))) or "").strip() == "ok"
+
+
+def luz():
+    return leer(SUNSET) == "on"
+
+
+def cambia_luz():
+    corre(str(HYPR / "scripts/Hyprsunset.sh"), "toggle", limite=10)
+
+
+def brillo():
+    """(actual, máximo) de la pantalla del portátil, o None si no hay."""
+    try:
+        _, _, actual, _, maximo = (corre("brightnessctl", "-m", "-c", "backlight") or "").splitlines()[0].split(",")
+        return int(actual), int(maximo)
+    except (ValueError, IndexError):
+        return None
+
+
+def zen():
+    sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", "")
+    return bool(sig) and (RUN / "hypr" / sig / "zen-mode.state").exists()
+
+
+def leer_amb():
+    try:
+        a = json.loads(leer(AMB))
+        return a["ambiente"], a["cambios"]
+    except (ValueError, KeyError, TypeError):
+        return "normal", {}
+
+
+def entrar(nombre):
+    c = {}
+    if nombre == "estudio":
+        corre("hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "3" })')
+        if not zen() and corre(str(HYPR / "scripts/ZenMode.sh"), "--on", limite=15) is not None:
+            c["zen"] = True
+        subprocess.Popen([str(HYPR / "scripts/PomodoroTimer.sh")], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    elif nombre == "noche":
+        if not luz():
+            cambia_luz()
+            c["luz"] = luz()
+        b = brillo()
+        if b and b[0] > b[1] * BRILLO_NOCHE and corre("brightnessctl", "-q", "-c", "backlight", "set", str(int(b[1] * BRILLO_NOCHE))) is not None:
+            c["brillo"] = [b[0], (brillo() or b)[0]]
+    elif nombre == "ligero":
+        c["efectos"] = [e for e, o in EFECTOS.items() if opcion(o) and efecto(e, False)]
+        p = (corre("powerprofilesctl", "get") or "").strip()
+        if p and p != "power-saver" and corre("powerprofilesctl", "set", "power-saver") is not None:
+            c["perfil"] = p
+    return c
+
+
+def salir(nombre, c):
+    """Deshace solo lo que el ambiente cambió y nadie volvió a tocar."""
+    if c.get("zen") and zen():
+        corre(str(HYPR / "scripts/ZenMode.sh"), "--off", limite=15)
+    if c.get("luz") and luz():
+        cambia_luz()
+    b = brillo()
+    if "brillo" in c and b and b[0] == c["brillo"][1]:
+        corre("brightnessctl", "-q", "-c", "backlight", "set", str(c["brillo"][0]))
+    if "perfil" in c and (corre("powerprofilesctl", "get") or "").strip() == "power-saver":
+        corre("powerprofilesctl", "set", c["perfil"])
+    if not (RUN / "heavy-work-mode").exists():         # SUPER+F3 encendido: sus efectos siguen apagados
+        for e in c.get("efectos", []):
+            if opcion(EFECTOS[e]) is False:
+                efecto(e, True)
+
+
+def estado_json():
+    a, _ = leer_amb()
+    dnd = (corre("swaync-client", "--get-dnd") or "").strip() == "true"
+    return json.dumps({"ambiente": a, "luz": luz(), "dnd": dnd, "calor": leer(CALOR) != "off"})
+
+
+def c_ambiente(args):
+    if args == ["--json"]:
+        print(estado_json())
+        return 0
+    actual, cambios = leer_amb()
+    if not args:
+        print(t("Ambiente: ", "Mode: ") + t(*AMBIENTES[actual]))
+        for n, (es, en) in AMBIENTES.items():
+            print(f"  alejo {t('ambiente', 'mode')} {t(n, en.lower())}")
+        return 0
+    nuevo = EN.get(args[0], args[0])
+    if len(args) != 1 or nuevo not in AMBIENTES:
+        print(t("Uso: alejo ambiente normal|estudio|noche|ligero", "Usage: alejo mode normal|study|night|light"))
+        return 2
+    if nuevo == actual and nuevo != "estudio":
+        print(t("Ya estás en ese ambiente.", "You are already in that mode."))
+        return 0
+    if actual != nuevo:
+        salir(actual, cambios)
+        cambios = {}
+    cambios = {**cambios, **entrar(nuevo)} if nuevo != "normal" else {}
+    AMB.write_text(json.dumps({"ambiente": nuevo, "cambios": cambios}))
+    m = t("Ambiente: ", "Mode: ") + t(*AMBIENTES[nuevo])
+    corre("notify-send", "-u", "low", "-a", "alejo dots", m)
+    print(m)
+    return 0
+
+
 # ---------- lo demás ----------
 def c_fondo(args):
     p = HYPR / "UserScripts/wallpaper-picker.sh"
@@ -356,6 +481,7 @@ def c_ayuda(_=None):
     for es, en, des, den in (("alejo revisar", "alejo check", "dice si algo está mal y cómo arreglarlo", "says if something is wrong and how to fix it"),
                              ("alejo atajos [palabra]", "alejo keys [word]", "muestra tus atajos reales", "shows your real shortcuts"),
                              ("alejo fondo [azar]", "alejo wallpaper [random]", "abre el selector de fondos, o pone uno al azar", "opens the wallpaper picker, or sets a random one"),
+                             ("alejo ambiente [nombre]", "alejo mode [name]", "normal, estudio, noche o ligero", "normal, study, night or light"),
                              ("alejo calor [apagar|encender]", "alejo heat [off|on]", "quita efectos si el PC se calienta", "turns effects off when the PC gets hot"),
                              ("alejo actualizar", "alejo update", "busca una versión nueva y pregunta antes de instalarla", "looks for a new version and asks before installing it")):
         print(f"  {pinta('1', f'{t(es, en):<31}')} {t(des, den)}")
@@ -363,7 +489,7 @@ def c_ayuda(_=None):
 
 
 ORDENES = {"revisar": c_revisar, "check": c_revisar, "atajos": c_atajos, "keys": c_atajos, "fondo": c_fondo, "wallpaper": c_fondo,
-           "calor": c_calor, "heat": c_calor, "actualizar": c_actualizar, "update": c_actualizar, "ayuda": c_ayuda, "help": c_ayuda, "-h": c_ayuda, "--help": c_ayuda}
+           "calor": c_calor, "heat": c_calor, "ambiente": c_ambiente, "mode": c_ambiente, "actualizar": c_actualizar, "update": c_actualizar, "ayuda": c_ayuda, "help": c_ayuda, "-h": c_ayuda, "--help": c_ayuda}
 
 if __name__ == "__main__":
     orden = sys.argv[1] if len(sys.argv) > 1 else "ayuda"

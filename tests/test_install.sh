@@ -256,7 +256,7 @@ S
 fi
 
 echo "Effects that follow the heat"
-HM() { env -i HOME="$W/hm" PATH="$PATH" XDG_CONFIG_HOME="$W/hm/cfg" XDG_RUNTIME_DIR="$W/hm/run" python3 - "$W/repo/config/hypr/UserScripts/heat-monitor.py" "$@" >"$LOG" 2>&1 <<'S'
+HM() { env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/hm" PATH="$PATH" XDG_CONFIG_HOME="$W/hm/cfg" XDG_RUNTIME_DIR="$W/hm/run" python3 - "$W/repo/config/hypr/UserScripts/heat-monitor.py" "$@" >"$LOG" 2>&1 <<'S'
 import importlib.machinery, os, sys
 from pathlib import Path
 m = importlib.machinery.SourceFileLoader("hm", sys.argv[1]).load_module()
@@ -270,6 +270,9 @@ if sys.argv[2] == "steps":
     paso([87] * 6); paso([88] * 4); paso([93] * 2); on["blur"] = True; paso([93] * 2); paso([84] * 6); paso([79] * 6)
 elif sys.argv[2] == "manual":
     paso([93] * 2); Path(os.environ["XDG_RUNTIME_DIR"], "heavy-work-mode").touch(); paso([70] * 6)
+elif sys.argv[2] == "light":
+    paso([93] * 2); Path(os.environ["XDG_RUNTIME_DIR"], "alejodots-ambiente.json").write_text('{"ambiente": "ligero", "cambios": {}}'); paso([70] * 6)
+    Path(os.environ["XDG_RUNTIME_DIR"], "alejodots-ambiente.json").write_text('{"ambiente": "normal", "cambios": {}}'); paso([70] * 6)
 elif sys.argv[2] == "off":
     paso([93] * 2); Path(os.environ["XDG_CONFIG_HOME"], "alejodots").mkdir(parents=True); Path(os.environ["XDG_CONFIG_HOME"], "alejodots/heat-effects").write_text("off\n"); paso([93] * 2)
 S
@@ -282,8 +285,52 @@ check "it tells you once each way" eval '[[ "$(grep -c "^notice:" "$LOG")" == 3 
 rm -rf "$W/hm"; mkdir -p "$W/hm/run"
 check "what you set by hand (SUPER+F3) is respected" eval 'HM manual && tail -1 "$LOG" | grep -qx "manual \[.animations., .blur., .shadow.\]"'
 rm -rf "$W/hm"; mkdir -p "$W/hm/run"
+check "in Light mode they wait until you leave it" eval 'HM light && [[ "$(grep -c "^light \[.animations" "$LOG")" == 2 && "$(tail -1 "$LOG")" == "light []" ]]'
+rm -rf "$W/hm"; mkdir -p "$W/hm/run"
 check "alejo heat off brings everything back" eval 'HM off && [[ "$(tail -1 "$LOG")" == "off []" ]]'
 rm -rf "$W/hm"
+
+echo "Modes"
+AM() { env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/am" PATH="$PATH" XDG_CONFIG_HOME="$W/am/cfg" XDG_RUNTIME_DIR="$W/am/run" LANG=C.UTF-8 python3 - "$W/repo/bin/alejo" "$@" >"$LOG" 2>&1 <<'S'
+import importlib.machinery, json, os, sys
+from pathlib import Path
+m = importlib.machinery.SourceFileLoader("alejo", sys.argv[1]).load_module()
+on = {o: True for o in m.EFECTOS.values()}; pc = {"perfil": "balanced", "brillo": 1000}
+def corre(*a, limite=8):
+    if a[:2] == ("hyprctl", "getoption"): return json.dumps({"bool": on[a[2]]})
+    if a[:2] == ("hyprctl", "eval"):
+        e = next(e for e in m.LUA if m.LUA[e].split(" = {")[0] in a[2] and (e != "blur" or "blur" in a[2]) and (e != "shadow" or "shadow" in a[2]))
+        on[m.EFECTOS[e]] = "true" in a[2]; return "ok"
+    if a[0] == "powerprofilesctl":
+        if a[1] == "set": pc["perfil"] = a[2]
+        return pc["perfil"] + "\n"
+    if a[0] == "brightnessctl":
+        if "set" in a: pc["brillo"] = int(a[-1])
+        return f"intel,backlight,{pc['brillo']},{pc['brillo'] // 10}%,1000\n"
+    if a[0].endswith("Hyprsunset.sh"):
+        m.SUNSET.parent.mkdir(parents=True, exist_ok=True); m.SUNSET.write_text("off" if m.luz() else "on"); return ""
+    return ""
+m.corre = corre
+def ver(): print(sys.argv[2], "effects", sum(on.values()), pc["perfil"], pc["brillo"], "light" if m.luz() else "dark")
+paso = lambda *a: (m.c_ambiente(list(a)), ver())
+if sys.argv[2] == "cycle":
+    paso("ligero"); paso("noche"); paso("normal")
+elif sys.argv[2] == "manual":
+    paso("ligero"); pc["perfil"] = "performance"; paso("noche"); pc["brillo"] = 700; paso("normal")
+elif sys.argv[2] == "heavy":
+    paso("ligero"); Path(os.environ["XDG_RUNTIME_DIR"], "heavy-work-mode").touch(); paso("normal")
+elif sys.argv[2] == "json":
+    paso("noche"); print(m.estado_json())
+S
+}
+mk() { rm -rf "$W/am"; mkdir -p "$W/am/run" "$W/am/cfg"; }
+mk; check "Light turns effects off and Eco on; Night dims and warms" eval 'AM cycle && grep -qx "cycle effects 0 power-saver 1000 dark" "$LOG" && grep -qx "cycle effects 3 balanced 400 light" "$LOG"'
+check "Normal brings everything back" eval '[[ "$(tail -1 "$LOG")" == "cycle effects 3 balanced 1000 dark" ]]'
+mk; check "what you change by hand is left alone" eval 'AM manual && [[ "$(tail -1 "$LOG")" == "manual effects 3 performance 700 dark" ]]'
+mk; check "with SUPER+F3 on, effects stay off" eval 'AM heavy && [[ "$(tail -1 "$LOG")" == "heavy effects 0 balanced 1000 dark" ]]'
+mk; check "the panel reads the mode" eval 'AM json && tail -1 "$LOG" | python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(not (d[\"ambiente\"] == \"noche\" and d[\"luz\"] is True))"'
+mk; check "an unknown mode is refused" eval '! env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/am" PATH="$PATH" XDG_RUNTIME_DIR="$W/am/run" LANG=C.UTF-8 "$W/repo/bin/alejo" mode beach >"$LOG" 2>&1 && grep -q "Usage: alejo mode" "$LOG"'
+rm -rf "$W/am"
 
 echo "Languages"
 nhome; if TL=es_CO.UTF-8 run install.sh --no-packages; then check "Spanish from the system" grep -qx es "$C/alejodots/language"; check "Spanish uninstall" eval 'run uninstall.sh --yes && grep -q Listo "$LOG"'; else bad "Spanish install"; fi

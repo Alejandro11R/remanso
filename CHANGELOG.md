@@ -16,6 +16,7 @@
 
 ### Changed
 
+- Modes: Study, Night and Light, from the panel (`SUPER + X`) or with `alejo mode`. The panel also has warm light, do not disturb and heat care.
 - When the PC stays hot, the desktop turns off blur, shadows and then animations, and brings them back when it cools down. `alejo heat off` turns this off.
 - New `alejo` command: check the desktop, see your real shortcuts, change the wallpaper and update.
 - SUPER + SHIFT + K shows the shortcuts that are really loaded. Before, the list was wrong.

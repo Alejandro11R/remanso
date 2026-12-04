@@ -16,6 +16,7 @@
 
 ### Cambios
 
+- Ambientes: Estudio, Noche y Ligero, desde el panel (`SUPER + X`) o con `alejo ambiente`. El panel también trae luz cálida, no molestar y cuidar el calor.
 - Si el PC sigue caliente, el escritorio quita el desenfoque, las sombras y luego las animaciones, y los devuelve al enfriarse. `alejo calor apagar` lo desactiva.
 - Nuevo comando `alejo`: revisa el escritorio, muestra tus atajos reales, cambia el fondo y actualiza.
 - SUPER + SHIFT + K muestra los atajos que de verdad están cargados. Antes la lista estaba mal.

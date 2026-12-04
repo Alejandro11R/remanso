@@ -17,10 +17,7 @@ bind("SUPER", "V", dispatch("layoutmsg", "togglesplit"), { description = "Toggle
 -- Zen Coding Mode (SUPER + Z)
 bind("SUPER", "Z", exec_cmd("$HOME/.config/hypr/scripts/ZenMode.sh"), { description = "Toggle Zen Focus Mode" })
 
-bind("SUPER SHIFT", "Z", function()
-  hl.dispatch(hl.dsp.focus({ workspace = "3" }))
-  hl.dispatch(exec_cmd('"$HOME/.config/hypr/scripts/ZenMode.sh" --on && "$HOME/.config/hypr/scripts/PomodoroTimer.sh"'))
-end, { description = "Study: workspace 3, Zen mode and Pomodoro" })
+bind("SUPER SHIFT", "Z", exec_cmd("$HOME/.local/bin/alejo ambiente estudio"), { description = "Study: workspace 3, Zen mode and Pomodoro" })
 
 -- Screen Text Grabber (OCR) (SUPER + ALT + T)
 bind("SUPER ALT", "T", exec_cmd("$HOME/.config/hypr/scripts/ScreenOCR.sh"), { description = "Screen Text Grabber (OCR)" })

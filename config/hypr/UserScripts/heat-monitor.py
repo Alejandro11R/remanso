@@ -126,6 +126,8 @@ def cuidar(temps, est):
         if n > est["nivel"] and nuevos:
             avisa(tr("Hace calor", "It is hot"), tr(f"Quité {lista(nuevos)} para que el PC trabaje menos. Vuelven solos cuando se enfríe.",
                                                     f"I turned off {lista(nuevos)} so the PC works less. They come back when it cools down."))
+    elif est["quitados"] and "ligero" in leer(RUN / "alejodots-ambiente.json"):
+        pass                                     # en el ambiente Ligero los efectos siguen apagados; vuelven al salir de él
     elif est["quitados"]:
         # Lo que se puso a mano manda: modo trabajo pesado (SUPER+F3), modo juego (sin bordes redondos) y Eco (sin desenfoque)
         pesado, juego = (RUN / "heavy-work-mode").exists(), opcion("decoration:rounding", "int") == 0
