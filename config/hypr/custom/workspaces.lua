@@ -1,0 +1,5 @@
+-- ==================================================
+--  Which workspace goes on which screen
+--  Updating alejo dots does not touch this file.
+-- ==================================================
+-- hl.workspace_rule({ workspace = "1", monitor = "eDP-1" })

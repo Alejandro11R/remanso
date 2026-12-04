@@ -1,44 +1,7 @@
--- User keybind overrides (auto-generated).
--- Add keybinds with bind("MODS", "KEY", fn, opts).
--- Example:
--- bind("SUPER", "Z", exec_cmd("ghostty"), { description = "Launch ghostty" })
--- Helper functions live in ~/.config/hypr/lua/user_keybinds_helper.lua so they can be updated separately.
-local user_keybinds_helper = nil
-do
-  local source = (debug.getinfo(1, "S") or {}).source or ""
-  local source_path = source:match("^@(.+)$")
-  local source_dir = source_path and source_path:match("^(.*)/[^/]+$") or nil
-  local home = os.getenv("HOME") or ""
-  local candidate_paths = {
-    source_dir and (source_dir .. "/../lua/user_keybinds_helper.lua") or nil,
-    home ~= "" and (home .. "/.config/hypr/lua/user_keybinds_helper.lua") or nil,
-    home ~= "" and (home .. "/.config/hypr/user_keybinds_helper.lua") or nil,
-  }
-
-  local tried_paths = {}
-  for _, helper_path in ipairs(candidate_paths) do
-    if helper_path then
-      table.insert(tried_paths, helper_path)
-      local f = io.open(helper_path, "r")
-      if f then
-        f:close()
-        local loaded_ok, loaded_helpers = pcall(dofile, helper_path)
-        if loaded_ok and type(loaded_helpers) == "table" and loaded_helpers.bind then
-          user_keybinds_helper = loaded_helpers
-          break
-        end
-      end
-    end
-  end
-
-  if not user_keybinds_helper then
-    error("Failed to load user_keybinds_helper.lua from: " .. table.concat(tried_paths, ", "))
-  end
-end
-local exec_cmd = user_keybinds_helper.exec_cmd
-local bind = user_keybinds_helper.bind
-local dispatch = user_keybinds_helper.dispatch
-local unbind = user_keybinds_helper.unbind
+-- ==================================================
+--  Atajos de alejo dots. Los tuyos van en custom/keybinds.lua
+-- ==================================================
+local bind, unbind, exec_cmd, dispatch = alejo.bind, alejo.unbind, alejo.exec_cmd, alejo.dispatch
 
 -- Cyber-Spotlight (SUPER + Espacio) estilo macOS
 unbind("SUPER", "SPACE")
@@ -62,7 +25,7 @@ end, { description = "Study: workspace 3, Zen mode and Pomodoro" })
 -- Screen Text Grabber (OCR) (SUPER + ALT + T)
 bind("SUPER ALT", "T", exec_cmd("$HOME/.config/hypr/scripts/ScreenOCR.sh"), { description = "Screen Text Grabber (OCR)" })
 
--- SUPER + H (cheat sheet) ya viene definido en system_keybinds.lua
+-- SUPER + H (cheat sheet) ya viene definido en base/keybinds.lua
 
 -- Modo Rendimiento Extremo / Game Mode (SUPER + F1)
 bind("SUPER", "F1", exec_cmd("$HOME/.config/hypr/scripts/GameMode.sh"), { description = "Toggle Game / Performance Mode" })
@@ -97,7 +60,7 @@ bind("SUPER SHIFT", "R", exec_cmd("$HOME/.config/hypr/scripts/ScreenRecord.sh"),
 bind("SUPER SHIFT", "C", exec_cmd("$HOME/.config/hypr/scripts/SystemClean.sh"), { description = "Clean Cache and Optimize System" })
 
 -- --------------------------------------------------
---  Conflictos internos de system_keybinds.lua resueltos aquí
+--  Conflictos internos de base/keybinds.lua resueltos aquí
 --  (así sobreviven a las actualizaciones de los dots)
 -- --------------------------------------------------
 

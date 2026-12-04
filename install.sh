@@ -85,7 +85,7 @@ python3 "$AQUI/installer/adapt.py" "$T" "$HOME" "$perfil" "$IDI"
 # ---------- 3. Respaldo y copia ----------
 EST="${XDG_STATE_HOME:-$HOME/.local/state}/alejodots"
 R="$CFG/_alejodots_backup_$(date +%Y%m%d-%H%M%S)"
-(cd "$T" && find "${carpetas[@]}" -type f ! -path 'hypr/monitors.*' ! -path 'waybar/wallust/*' ! -path 'rofi/wallust/*' -print0 | sort -z | xargs -0 sha256sum) > "$T/l.files"
+(cd "$T" && find "${carpetas[@]}" -type f ! -path 'hypr/monitors.*' ! -path 'hypr/custom/*' ! -path 'waybar/wallust/*' ! -path 'rofi/wallust/*' -print0 | sort -z | xargs -0 sha256sum) > "$T/l.files"
 plan() { printf '  %-16s %s\n' "$1" "$2"; }
 
 # Conserva las ediciones hechas desde la última instalación. En la simulación
@@ -106,6 +106,19 @@ respeta_ediciones() {
       rm "$T/$f"
     done < <(cd "$CFG" && LC_ALL=C sha256sum -c "$EST/files" 2>/dev/null | sed -n 's/: FAILED$//p')
   fi
+}
+
+# Pasa a hypr/custom lo que la persona editó en las carpetas de versiones anteriores
+traslada() {
+  local que f g
+  while IFS='|' read -r que f g; do
+    case "$que:$f" in
+      mover:*) plan "$(t 'Mover' 'Move')" "$f" ;;
+      aviso:hyprland) ojo "$(t 'Tu hyprland.lua quedó guardado en' 'Your hyprland.lua was saved in') $CFG/hypr/$g. $(t 'No se carga: pasa tus líneas a hypr/custom' 'It is not loaded: move your lines to hypr/custom')" ;;
+      aviso:sin_lugar) ojo "$(t 'Este archivo ya no se usa. Tu versión está en el respaldo:' 'This file is no longer used. Your version is in the backup:') hypr/$g" ;;
+      aviso:quedan) ojo "$(t 'Dejé hypr/UserConfigs y hypr/configs porque tienen archivos tuyos. Los ajustes nuevos van en hypr/custom' 'Left hypr/UserConfigs and hypr/configs because they have files of yours. New settings go in hypr/custom')" ;;
+    esac
+  done < <(python3 "$AQUI/installer/migrate.py" "$CFG" "$T" "$EST/files" "$R" "$SIM" "$REINI")
 }
 
 copia_directorio() {
@@ -155,15 +168,17 @@ copia_dotfiles() {
       fi
     fi
     if [[ $d == waybar || $d == rofi ]]; then ex+=(--exclude=/wallust); fi
+    if [[ $d == hypr ]]; then ex+=(--exclude=/custom); fi      # lo de cada persona: solo se agrega lo que falte
     copia_directorio "$d" 0 "${ex[@]}"
   done
   if (( ! SIM )); then cp "$T/l.files" "$EST/files"; echo "$AQUI" > "$EST/repo"; fi
-  for d in waybar/wallust rofi/wallust alejodots; do copia_directorio "$d" 1; done
+  for d in hypr/custom waybar/wallust rofi/wallust alejodots; do copia_directorio "$d" 1; done
 }
 
 if (( SIM )); then
   mkdir "$T/destino-vacio"
   paso "$(t 'Plan de archivos de configuración' 'Configuration file plan')"
+  traslada
   respeta_ediciones
   copia_dotfiles
   paso "$(t "Simulación terminada: no se cambió nada" "Dry run finished: nothing was changed")"; exit 0
@@ -188,6 +203,7 @@ fi
 for f in "$T"/bin/*; do basename "$f"; done | sort -u - <(cat "$EST/bin" 2>/dev/null) > "$T/l"; cp "$T/l" "$EST/bin"
 for f in "$T"/systemd/user/*.service; do basename "$f"; done | sort -u - <(cat "$EST/units" 2>/dev/null) > "$T/l"; cp "$T/l" "$EST/units"
 for d in "${carpetas[@]}" alejodots; do if [[ -L "$CFG/$d" ]]; then rm "$CFG/$d"; fi; done    # solo el enlace; ya está en el respaldo
+traslada
 respeta_ediciones
 copia_dotfiles
 mkdir -p "$CFG/systemd/user"

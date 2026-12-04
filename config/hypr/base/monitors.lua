@@ -15,12 +15,12 @@ hl.monitor({
 })
 
 -- Cargar automáticamente la configuración generada por nwg-displays (~/.config/hypr/monitors.lua)
--- y cualquier perfil de usuario (~/.config/hypr/UserConfigs/monitors.lua).
+-- y cualquier perfil de usuario (~/.config/hypr/custom/monitors.lua).
 do
   local configHome = os.getenv("XDG_CONFIG_HOME") or ((os.getenv("HOME") or "") .. "/.config")
   local files = {
     configHome .. "/hypr/monitors.lua",
-    configHome .. "/hypr/UserConfigs/monitors.lua",
+    configHome .. "/hypr/custom/monitors.lua",
   }
   for _, path in ipairs(files) do
     local ok, err = pcall(dofile, path)

@@ -5,7 +5,7 @@
 
 hl.config({
   general = {
-    -- gaps y border_size viven en user_decorations.lua (antes estaban duplicados aquí y se ignoraban)
+    -- gaps y border_size viven en decorations.lua (antes estaban duplicados aquí y se ignoraban)
     layout = "dwindle",
     resize_on_border = true,
   },
@@ -13,7 +13,6 @@ hl.config({
 
 hl.config({
   input = {
-    kb_layout = "latam",
     follow_mouse = 1,
     sensitivity = 0,
     repeat_rate = 50,

@@ -1,0 +1,5 @@
+-- ==================================================
+--  Your borders, shadows and transparency
+--  Updating alejo dots does not touch this file.
+-- ==================================================
+-- hl.config({ decoration = { rounding = 4 } })

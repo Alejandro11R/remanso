@@ -23,16 +23,41 @@ for f in copia.rglob("*"):                        # rutas de mi usuario -> las d
 if perfil == "propio":
     sys.exit()
 
-# Pantallas: Hyprland las detecta solo (regla automática en lua/monitors.lua)
+# Pantallas: Hyprland las detecta solo (regla automática en base/monitors.lua)
 (copia/"hypr/monitors.lua").write_text("-- Pantallas automáticas. Para acomodarlas: nwg-displays\n")
 for n in ("monitors.conf", "workspaces.conf"):
     (copia/"hypr"/n).unlink(missing_ok=True)
-cambia(copia/"hypr/lua/workspaces.lua", r'hl\.workspace_rule\(\{[^}]*monitor = [^}]*\}\)\n*', '')
-cambia(copia/"hypr/UserConfigs/user_opencode.lua", r'size = "1032 1800"', 'size = "1000 650"')
-cambia(copia/"hypr/UserConfigs/user_opencode.lua", r'size = "900 1200"', 'size = "900 600"')
+p = copia/"hypr/custom/workspaces.lua"
+p.write_text(re.sub(r'(?m)^hl\.workspace_rule\(\{[^}]*monitor = [^}]*\}\)\n*', '', p.read_text()))
+
+# Teclado: el que la persona ya usa
+def corre(*a):
+    try: return subprocess.run(a, capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.TimeoutExpired): return ""
+def teclado():
+    limpio = lambda x: x if re.fullmatch(r"[A-Za-z0-9_,()-]*", x or "") else ""
+    estado = Path(os.environ.get("XDG_STATE_HOME") or f"{home}/.local/state")/"alejodots/files"
+    if not estado.exists():                       # si ya estaba alejo dots, el de la sesión es el que él puso
+        r = {}
+        for k in ("layout", "variant"):
+            try: r[k] = limpio(json.loads(corre("hyprctl", "getoption", f"input:kb_{k}", "-j")).get("str", ""))
+            except (ValueError, AttributeError): r[k] = ""
+        if r["layout"] and r["layout"] != "us" or r["variant"]: return r["layout"], r["variant"]
+    s = corre("localectl", "status")
+    v = {k: limpio((re.search(rf"X11 {k}: *(\S+)", s) or ["", ""])[1]) for k in ("Layout", "Variant")}
+    if v["Layout"]: return v["Layout"], v["Variant"]
+    mapa = {"la-latin1": "latam", "uk": "gb", "br-abnt2": "br", "jp106": "jp", "de-latin1": "de", "sv-latin1": "se", "pl2": "pl", "ruwin_alt_sh-UTF-8": "ru"}
+    m = re.search(r'^KEYMAP="?([\w-]+)', leer(os.environ.get("VCONSOLE", "/etc/vconsole.conf")), re.M)
+    m = m[1] if m else "us"
+    return mapa.get(m) or (m[:2] if re.match(r"(us|es|fr|de|it|pt|br|pl|ru|dk|no|fi|se|cz|hu|tr|ch|be|nl|gr)\b", m) else "us"), ""
+p, (disp, var) = copia/"hypr/custom/keyboard.lua", teclado()
+cambia(p, r'kb_layout = "[^"]*"', f'kb_layout = "{disp}"'); cambia(p, r'kb_variant = "[^"]*"', f'kb_variant = "{var}"')
+
+cambia(copia/"hypr/alejo/opencode.lua", r'size = "1032 1800"', 'size = "1000 650"')
+cambia(copia/"hypr/alejo/opencode.lua", r'size = "900 1200"', 'size = "900 600"')
 
 # Gráfica: los drivers de Intel y AMD se detectan solos
-p = copia/"hypr/UserConfigs/user_env.lua"
+p = copia/"hypr/custom/env.lua"
 cambia(p, r'\n-- -{20,}\n--  GPU Intel.*', '\n')
 if {leer(x) for x in glob.glob(SYS + "/class/drm/card*/device/vendor")} == {"0x10de"} and os.path.exists("/proc/driver/nvidia"):
     p.write_text(p.read_text() + 'hl.env("LIBVA_DRIVER_NAME", "nvidia")\nhl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")\nhl.env("NVD_BACKEND", "direct")\n')

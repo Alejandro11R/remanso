@@ -1,0 +1,5 @@
+-- ==================================================
+--  Your rules for bar, menus and notifications
+--  Updating alejo dots does not touch this file.
+-- ==================================================
+-- alejo.layer_rule({ name = "No blur on rofi", match = { namespace = "rofi" }, blur = false })

@@ -17,7 +17,7 @@ hl.env("LANGUAGE", "en_US:en")
 
 -- --------------------------------------------------
 --  GPU Intel UHD 600 (Gemini Lake): corrige variables de NVIDIA
---  que trae system_env.lua. Con "nvidia" VA-API fallaba y el video
+--  que trae base/env.lua. Con "nvidia" VA-API fallaba y el video
 --  se decodificaba por CPU (más calor y batería).
 -- --------------------------------------------------
 hl.env("LIBVA_DRIVER_NAME", "iHD")

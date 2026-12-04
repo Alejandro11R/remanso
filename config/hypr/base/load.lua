@@ -1,0 +1,53 @@
+-- ==================================================
+--  alejo dots: carga la configuración en este orden
+--    1. base    lo que viene del proyecto original
+--    2. alejo   lo propio de alejo dots
+--    3. custom  lo de cada persona (actualizar no lo toca)
+--  Si algo se repite, gana lo último. Para cambiar un archivo entero de
+--  base o alejo, pon tu versión en custom/replace/base o custom/replace/alejo.
+-- ==================================================
+local config = os.getenv("XDG_CONFIG_HOME") or ((os.getenv("HOME") or "") .. "/.config")
+local hypr = config .. "/hypr"
+
+local function exists(path)
+  local f = io.open(path, "r")
+  if f then f:close() end
+  return f ~= nil
+end
+
+-- Un archivo con un error se salta, para que el resto del escritorio cargue igual.
+local function load(dir, name)
+  local path = hypr .. "/" .. dir .. "/" .. name .. ".lua"
+  local own = hypr .. "/custom/replace/" .. dir .. "/" .. name .. ".lua"
+  if dir ~= "custom" and exists(own) then path = own end
+  if not exists(path) then return end
+  local ok, err = pcall(dofile, path)
+  if not ok then print("[WARN] " .. path .. ": " .. tostring(err)) end
+end
+
+-- Lo que pueden usar los archivos de alejo y custom
+local function helper(name) return dofile(hypr .. "/base/helpers/" .. name .. ".lua") end
+local keys = helper("keybinds")
+alejo = {
+  bind = keys.bind,
+  unbind = keys.unbind,
+  exec_cmd = keys.exec_cmd,
+  dispatch = keys.dispatch,
+  exec_once = helper("startup").exec_once,
+  window_rule = helper("window_rules").apply_window_rule,
+  layer_rule = helper("layer_rules").apply_layer_rule,
+}
+
+load("base", "defaults")
+load("custom", "defaults")
+for _, name in ipairs({ "env", "startup", "window_rules", "layer_rules", "keybinds", "settings", "laptops" }) do
+  load("base", name)
+end
+for _, name in ipairs({ "window_rules", "layer_rules", "keybinds", "settings", "decorations", "opencode", "workspaces" }) do
+  load("alejo", name)
+end
+for _, name in ipairs({ "env", "startup", "window_rules", "layer_rules", "keybinds", "settings", "keyboard", "decorations", "animations", "laptops" }) do
+  load("custom", name)
+end
+load("base", "monitors")        -- lee también monitors.lua (nwg-displays) y custom/monitors.lua
+load("custom", "workspaces")

@@ -16,6 +16,8 @@
 
 ### Changed
 
+- The settings are now in three folders: `hypr/base`, `hypr/alejo` and `hypr/custom`. Yours go in `custom`, and updating never touches it. Changes you made before are moved there.
+- Installing keeps your keyboard layout. Before, it set the Latin American one for everyone.
 - Removed 246 files that were not used, including the terminal theme menu: the terminal follows the wallpaper. Updating does not delete them from your computer.
 - The shortcut help (`SUPER + H`) now shows the right keys for the recorder, Pomodoro, workspaces, window swap and tracks.
 - The install steps stop if the download fails.

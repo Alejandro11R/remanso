@@ -1,0 +1,5 @@
+-- ==================================================
+--  Programs that open at login
+--  Updating alejo dots does not touch this file.
+-- ==================================================
+-- alejo.exec_once("telegram-desktop")

@@ -291,7 +291,7 @@ apply_hypr_border_fallback() {
 }
 
 apply_hypr_gap_fallback() {
-  local decorations_lua="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserConfigs/user_decorations.lua"
+  local decorations_lua="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/alejo/decorations.lua"
   [ -s "$decorations_lua" ] || return 0
   local gaps_in gaps_out border_size
   gaps_in="$(sed -n 's/^[[:space:]]*gaps_in[[:space:]]*=[[:space:]]*\([0-9]\+\).*/\1/p' "$decorations_lua" | head -n1)"

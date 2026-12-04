@@ -1,0 +1,5 @@
+-- ==================================================
+--  Your laptop settings
+--  Updating alejo dots does not touch this file.
+-- ==================================================
+-- hl.config({ input = { touchpad = { natural_scroll = false } } })

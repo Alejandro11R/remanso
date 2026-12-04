@@ -41,7 +41,9 @@ Your changes are published under [GPL v3](LICENSE).
 
 | Folder | What it has |
 | :--- | :--- |
-| `config/hypr/UserConfigs` | Shortcuts and settings |
+| `config/hypr/base` | From Hyprland-Dots |
+| `config/hypr/alejo` | Shortcuts and settings made for alejo dots |
+| `config/hypr/custom` | Each person's changes: updating never touches it |
 | `config/hypr/UserScripts` | Scripts made for alejo dots |
 | `config/hypr/scripts` | Scripts, mostly from Hyprland-Dots |
 | `config/quickshell/panel` | Panel |

@@ -22,12 +22,4 @@ ALEJODOTS_DEFAULTS.term = "kitty"
 ALEJODOTS_DEFAULTS.files = "thunar"
 ALEJODOTS_DEFAULTS.search_engine = "https://www.google.com/search?q={}"
 
--- Optional user overrides live outside the pristine lua/ source tree.
-do
-  local configHome = os.getenv("XDG_CONFIG_HOME") or ((os.getenv("HOME") or "") .. "/.config")
-  local userDefaults = configHome .. "/hypr/UserConfigs/user_defaults.lua"
-  local ok, err = pcall(dofile, userDefaults)
-  if not ok and err and tostring(err):find("No such file or directory", 1, true) == nil then
-    print("[WARN] Unable to load user defaults file " .. userDefaults .. ": " .. tostring(err))
-  end
-end
+-- Para cambiarlos: custom/defaults.lua

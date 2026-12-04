@@ -16,6 +16,8 @@
 
 ### Cambios
 
+- Los ajustes están en tres carpetas: `hypr/base`, `hypr/alejo` y `hypr/custom`. Los tuyos van en `custom`, y actualizar no la toca. Los cambios que ya habías hecho se pasan ahí.
+- Al instalar se conserva tu teclado. Antes se ponía el latinoamericano a todos.
 - Se quitaron 246 archivos sin uso, entre ellos el menú de temas de la terminal: la terminal sigue al fondo. Al actualizar no se borran de tu equipo.
 - La ayuda de atajos (`SUPER + H`) ya muestra las teclas correctas del grabador, Pomodoro, espacios, intercambio de ventanas y pistas.
 - Los pasos de instalación se detienen si falla la descarga.

@@ -21,7 +21,7 @@ fi
 
 # Resolve defaults file used to get terminal/editor values
 config_file="$hypr_dir/UserConfigs/01-UserDefaults.conf"
-lua_defaults_file="$hypr_dir/UserConfigs/user_defaults.lua"
+lua_defaults_file="$hypr_dir/custom/defaults.lua"
 term="${term:-${TERM:-kitty}}"
 edit="${edit:-${EDITOR:-nano}}"
 visual="${visual:-${VISUAL:-}}"
@@ -55,25 +55,25 @@ iDIR="${XDG_CONFIG_HOME:-$HOME/.config}/swaync/images"
 scriptsDir="$hypr_dir/scripts"
 UserScripts="$hypr_dir/UserScripts"
 user_defaults_conf="$UserConfigs/01-UserDefaults.conf"
-user_defaults_lua="$UserConfigs/user_defaults.lua"
+user_defaults_lua="$hypr_dir/custom/defaults.lua"
 user_env_conf="$UserConfigs/ENVariables.conf"
-user_env_lua="$UserConfigs/user_env.lua"
+user_env_lua="$hypr_dir/custom/env.lua"
 user_keybinds_conf="$UserConfigs/UserKeybinds.conf"
-user_keybinds_lua="$UserConfigs/user_keybinds.lua"
+user_keybinds_lua="$hypr_dir/custom/keybinds.lua"
 user_startup_conf="$UserConfigs/Startup_Apps.conf"
-user_startup_lua="$UserConfigs/user_startup.lua"
+user_startup_lua="$hypr_dir/custom/startup.lua"
 user_window_rules_conf="$UserConfigs/WindowRules.conf"
-user_window_rules_lua="$UserConfigs/user_window_rules.lua"
+user_window_rules_lua="$hypr_dir/custom/window_rules.lua"
 user_layer_rules_conf="$UserConfigs/LayerRules.conf"
-user_layer_rules_lua="$UserConfigs/user_layer_rules.lua"
+user_layer_rules_lua="$hypr_dir/custom/layer_rules.lua"
 user_settings_conf="$UserConfigs/UserSettings.conf"
-user_settings_lua="$UserConfigs/user_settings.lua"
+user_settings_lua="$hypr_dir/custom/settings.lua"
 user_decorations_conf="$UserConfigs/UserDecorations.conf"
-user_decorations_lua="$UserConfigs/user_decorations.lua"
+user_decorations_lua="$hypr_dir/custom/decorations.lua"
 user_animations_conf="$UserConfigs/UserAnimations.conf"
-user_animations_lua="$UserConfigs/user_animations.lua"
+user_animations_lua="$hypr_dir/custom/animations.lua"
 user_laptops_conf="$UserConfigs/Laptops.conf"
-user_laptops_lua="$UserConfigs/user_laptops.lua"
+user_laptops_lua="$hypr_dir/custom/laptops.lua"
 
 # Function to show info notification
 show_info() {
@@ -130,7 +130,7 @@ is_tui_editor() {
 
 resolve_system_lua_file() {
     local file_name="$1"
-    local preferred="$configs/$file_name"
+    local preferred="$hypr_dir/base/${file_name#system_}"
     local legacy="$UserConfigs/$file_name"
     if [[ -f "$preferred" || ! -f "$legacy" ]]; then
         printf '%s' "$preferred"

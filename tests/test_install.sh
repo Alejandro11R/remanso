@@ -29,6 +29,16 @@ cat > "$W/bin/gsettings" <<'S'
 f="$HOME/gsettings.$3"
 if [[ $1 == get ]]; then cat "$f" 2>/dev/null || echo "'default'"; else echo "'${4//\'/}'" > "$f"; fi
 S
+cat > "$W/bin/localectl" <<'S'
+#!/bin/bash
+[[ ! -e "$HOME/.x11" ]] || cat "$HOME/.x11"
+S
+cat > "$W/bin/hyprctl" <<'S'
+#!/bin/bash
+[[ $1 == getoption && -e "$HOME/.hyprkb" ]] || exit 1
+v=""; if [[ $2 == input:kb_layout ]]; then v="$(cat "$HOME/.hyprkb")"; fi
+printf '{"option": "%s", "str": "%s", "set": true}\n' "$2" "$v"
+S
 for c in Hyprland waybar rofi swaync awww qs kitty jq playerctl wlogout hyprlock pacman; do
   command -v "$c" >/dev/null || printf '#!/bin/bash\n' > "$W/bin/$c"      # only the ones this machine lacks
 done
@@ -36,7 +46,7 @@ chmod +x "$W/bin"/*
 
 nhome() { H="$W/h$((++NH))"; mkdir -p "$H"; LOG="$H/log"; C="$H/.config"; }
 NH=0
-run() { local s="$1"; shift; env -i HOME="$H" PATH="$W/bin:$PATH" LANG="${TL:-C.UTF-8}" USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$W/repo/$s" "$@" </dev/null >"$LOG" 2>&1; }
+run() { local s="$1"; shift; env -i HOME="$H" PATH="$W/bin:$PATH" LANG="${TL:-C.UTF-8}" USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" VCONSOLE="$H/.vconsole" bash "$W/repo/$s" "$@" </dev/null >"$LOG" 2>&1; }
 # Same, but with a (fake) terminal where someone types $1
 typed() { local w="$1" s="$2"; shift 2; printf '%s\n' "$w" | env -i HOME="$H" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester TERM=dumb SHELL=/bin/bash XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" script -qec "bash $W/repo/$s $*" /dev/null >"$LOG" 2>&1; }
 setup() { run install.sh --no-packages --lang en || { bad "install finishes"; return 1; }; }
@@ -155,6 +165,56 @@ if setup; then
   rm "$W/bin/mv"; sleep 1
   check "it can be repeated afterwards" eval 'run uninstall.sh --yes && [[ "$(snap)" == "$before" ]]'
 fi
+
+echo "Keyboard"
+KB() { grep -qE "^ *kb_layout = \"$1\"" "$C/hypr/custom/keyboard.lua" && grep -qE "^ *kb_variant = \"$2\"" "$C/hypr/custom/keyboard.lua"; }
+nhome; if setup; then check "no information: us" KB us ""; fi
+nhome; printf '   VC Keymap: fr\n  X11 Layout: ch\n X11 Variant: fr\n' > "$H/.x11"; if setup; then check "the system keyboard and its variant are kept" KB ch fr; fi
+nhome; echo 'KEYMAP=la-latin1' > "$H/.vconsole"; if setup; then check "the console keyboard is used when there is no other" KB latam ""; fi
+nhome; echo 'X11 Layout: us' > "$H/.x11"; echo de > "$H/.hyprkb"; if setup; then
+  check "the keyboard of the session in use comes first" KB de ""
+  check "no other file sets a keyboard" eval '[[ "$(grep -rlE "^ *kb_layout = \"[a-z]+\"" "$C/hypr/alejo" "$C/hypr/custom" | wc -l)" == 1 ]]'
+fi
+nhome; echo 'X11 Layout: x";os.execute("boom")' > "$H/.x11"; if setup; then check "strange keyboard names are ignored" eval '! grep -q boom "$C/hypr/custom/keyboard.lua"'; fi
+
+echo "Own folder (custom)"
+nhome; echo 'X11 Layout: es' > "$H/.x11"; if setup; then
+  echo '-- mine' >> "$C/hypr/custom/keybinds.lua"; echo '-- new file' > "$C/hypr/custom/extra.lua"; rm "$C/hypr/custom/README.md"; echo 'X11 Layout: fr' > "$H/.x11"; sleep 1
+  check "updating does not touch it" eval 'run install.sh --no-packages --lang en && grep -qx -- "-- mine" "$C/hypr/custom/keybinds.lua" && test -e "$C/hypr/custom/extra.lua" && KB es "" && ! one "$C/hypr/custom/*.new"'
+  check "what is missing is put back" test -e "$C/hypr/custom/README.md"
+  check "not even --reset touches it" eval 'sleep 1; run install.sh --no-packages --reset --lang en && grep -qx -- "-- mine" "$C/hypr/custom/keybinds.lua"'
+fi
+
+echo "Update from the old folders"
+# Leaves the home as a version with UserConfigs and configs would
+old() { nhome; setup || return 1; local n; mkdir -p "$C/hypr/UserConfigs" "$C/hypr/configs" "$C/hypr/lua"
+  for n in window_rules layer_rules keybinds settings decorations opencode; do echo "-- old $n" > "$C/hypr/UserConfigs/user_$n.lua"; done
+  for n in defaults env startup laptops animations; do echo "-- old $n" > "$C/hypr/UserConfigs/user_$n.lua"; done
+  echo '-- screens' > "$C/hypr/UserConfigs/monitors.lua"; for n in keybinds settings; do echo "-- old $n" > "$C/hypr/configs/system_$n.lua"; done
+  echo '-- ws' > "$C/hypr/lua/workspaces.lua"; echo '-- old loader' > "$C/hypr/hyprland.lua"; rm -r "${C:?}/hypr/"{base,alejo,custom}
+  (cd "$C" && grep -v 'hypr/\(base\|alejo\|hyprland.lua\)' "$H/.local/state/alejodots/files" > "$H/f"; find hypr/UserConfigs hypr/configs hypr/lua/workspaces.lua hypr/hyprland.lua -type f -print0 | xargs -0 sha256sum >> "$H/f"; sort -k2 "$H/f" > "$H/.local/state/alejodots/files"; rm "$H/f"); sleep 1; }
+if old; then
+  check "nothing edited: the new folders are used as they are" eval 'run install.sh --no-packages --lang en && test -e "$C/hypr/base/load.lua" && ! test -e "$C/hypr/custom/replace" && ! grep -q old "$C/hypr/custom/defaults.lua" && grep -q load.lua "$C/hypr/hyprland.lua"'
+  check "the old folders go to the backup" eval '! test -e "$C/hypr/UserConfigs" && ! test -e "$C/hypr/configs" && one "$C/_alejodots_backup_*/replaced/UserConfigs/user_keybinds.lua"'
+  check "uninstall still works" run uninstall.sh --yes
+fi
+if old; then
+  for f in UserConfigs/user_keybinds UserConfigs/user_defaults UserConfigs/monitors configs/system_settings lua/workspaces; do echo '-- my line' >> "$C/hypr/$f.lua"; done
+  printf '  kb_layout = "de",\n' >> "$C/hypr/UserConfigs/user_settings.lua"; s1="$(snap)"
+  check "the dry run says what moves and changes nothing" eval 'run install.sh --dry-run --no-packages --lang en && grep -Eq "^  Move +hypr/custom/replace/alejo/keybinds.lua$" "$LOG" && grep -Eq "^  Move +hypr/custom/defaults.lua$" "$LOG" && ! grep -Eq "^  Copy +hypr/custom/defaults.lua$" "$LOG" && [[ "$(snap)" == "$s1" ]]'
+  check "the update finishes" run install.sh --no-packages --lang en
+  check "what I edited is in custom" eval 'for f in replace/alejo/keybinds defaults monitors replace/base/settings workspaces; do grep -qx -- "-- my line" "$C/hypr/custom/$f.lua" || exit 1; done'
+  check "what I did not edit is not moved" eval '! test -e "$C/hypr/custom/replace/alejo/decorations.lua" && ! test -e "$C/hypr/custom/replace/base/keybinds.lua"'
+  check "the keyboard I had set is kept" KB de ""
+  check "my edits survive the next update" eval 'sleep 1; run install.sh --no-packages --lang en && grep -qx -- "-- my line" "$C/hypr/custom/replace/alejo/keybinds.lua" && grep -qx -- "-- my line" "$C/hypr/custom/defaults.lua"'
+fi
+if old; then
+  echo '-- my loader' >> "$C/hypr/hyprland.lua"; echo '-- extra' > "$C/hypr/UserConfigs/extra.lua"
+  check "an edited hyprland.lua is saved, replaced and announced" eval 'run install.sh --no-packages --lang en && grep -q load.lua "$C/hypr/hyprland.lua" && grep -qx -- "-- my loader" "$C/hypr/custom/old_hyprland.lua" && grep -q old_hyprland "$LOG"'
+  check "old folders with files of mine stay" eval 'test -e "$C/hypr/UserConfigs/extra.lua" && grep -q "Left hypr/UserConfigs" "$LOG"'
+fi
+nhome; mkdir -p "$C/hypr/UserConfigs"; echo '-- other dots' > "$C/hypr/UserConfigs/user_keybinds.lua"
+if setup; then check "folders of other dots are left alone" eval 'test -e "$C/hypr/UserConfigs/user_keybinds.lua" && ! test -e "$C/hypr/custom/replace"'; fi
 
 echo "Languages"
 nhome; if TL=es_CO.UTF-8 run install.sh --no-packages; then check "Spanish from the system" grep -qx es "$C/alejodots/language"; check "Spanish uninstall" eval 'run uninstall.sh --yes && grep -q Listo "$LOG"'; else bad "Spanish install"; fi

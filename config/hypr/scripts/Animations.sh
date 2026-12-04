@@ -27,8 +27,8 @@ legacy_lua_entry="$config_home/hyprland.lua"
 if [[ -f "$lua_entry" || -f "$legacy_lua_entry" ]]; then
   hypr_config_mode="lua"
   animation_ext="lua"
-  target_animation_file="$UserConfigs/user_animations.lua"
-  msg='❗NOTE:❗ This will copy animations into user_animations.lua'
+  target_animation_file="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/custom/animations.lua"
+  msg='❗NOTE:❗ This will copy animations into custom/animations.lua'
 else
   hypr_config_mode="conf"
   animation_ext="conf"

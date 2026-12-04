@@ -21,11 +21,9 @@ hypr_dir="$config_home/hypr"
 keybinds_conf="$hypr_dir/configs/Keybinds.conf"
 user_keybinds_conf="$hypr_dir/UserConfigs/UserKeybinds.conf"
 laptop_conf="$hypr_dir/UserConfigs/Laptops.conf"
-lua_keybinds_conf="$hypr_dir/lua/keybinds.lua"
-lua_user_keybinds="$hypr_dir/UserConfigs/user_keybinds.lua"
-lua_system_keybinds="$hypr_dir/configs/system_keybinds.lua"
-lua_legacy_system_keybinds="$hypr_dir/UserConfigs/system_keybinds.lua"
-lua_overrides="$hypr_dir/UserConfigs/user_overrides.lua"
+lua_keybinds_conf="$hypr_dir/base/keybinds.lua"
+lua_alejo_keybinds="$hypr_dir/alejo/keybinds.lua"
+lua_user_keybinds="$hypr_dir/custom/keybinds.lua"
 rofi_theme="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-keybinds.rasi"
 msg='☣️ NOTE ☣️: Clicking with Mouse or Pressing ENTER will have NO function'
 
@@ -41,13 +39,8 @@ fi
 # collect raw bind lines from available files
 if [[ "$hypr_config_mode" == "lua" ]]; then
   files=("$lua_keybinds_conf")
-  if [[ -f "$lua_system_keybinds" ]]; then
-    files+=("$lua_system_keybinds")
-  elif [[ -f "$lua_legacy_system_keybinds" ]]; then
-    files+=("$lua_legacy_system_keybinds")
-  fi
+  [[ -f "$lua_alejo_keybinds" ]] && files+=("$lua_alejo_keybinds")
   [[ -f "$lua_user_keybinds" ]] && files+=("$lua_user_keybinds")
-  [[ -f "$lua_overrides" ]] && files+=("$lua_overrides")
 else
   files=("$keybinds_conf" "$user_keybinds_conf")
   [[ -f "$laptop_conf" ]] && files+=("$laptop_conf")

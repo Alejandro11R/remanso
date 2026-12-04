@@ -1,0 +1,5 @@
+-- ==================================================
+--  Your settings
+--  Updating alejo dots does not touch this file.
+-- ==================================================
+-- hl.config({ general = { layout = "master" } })
