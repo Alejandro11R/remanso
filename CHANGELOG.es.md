@@ -33,6 +33,7 @@
 - El botón de actualizar abre `update.sh`. El anterior buscaba un archivo que no existía.
 - La ventana de contraseña ya no se cierra con error al entrar. Se abrían dos copias y una se cerraba.
 - Se quitó `SUPER + T`, que necesitaba `wallust` y no funcionaba: los colores ya siguen al fondo (`SUPER + W`). También se quitaron tres scripts que nada usaba.
+- El menú de ajustes (`SUPER + SHIFT + E`) trae 18 opciones que funcionan, en español e inglés. Se quitaron 14 que estaban rotas, no hacían nada o editaban los archivos que se reemplazan al actualizar (tus cambios van en `hypr/custom`), y se juntaron dos que abrían el mismo programa.
 
 ## Primera versión pública (2026-12-02)
 

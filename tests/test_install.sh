@@ -386,4 +386,25 @@ touch "$W/pk/enabled"
 check "with the system service, the system starts it" eval 'PK && grep -qxF -- "--user start hyprpolkitagent.service" "$W/pk/systemctl.log"'
 check "with the system service, no second copy" not grep -q "Found:" "$LOG"
 
+echo "Settings menu"
+QH="$W/qs"; LOG="$QH/log"; mkdir -p "$QH/bin" "$QH/.config/hypr/UserScripts" "$QH/.config/hypr/custom" "$QH/.config/alejodots"
+cp "$W/repo/config/hypr/UserScripts/lang.sh" "$QH/.config/hypr/UserScripts/"
+printf '#!/bin/bash\ncat > "$HOME/menu"; echo "$PICK"\n' > "$QH/bin/rofi"           # shows nothing: answers with option $PICK
+printf '#!/bin/bash\necho "$1" > "$HOME/opened"\n' > "$QH/bin/editor"
+printf '#!/bin/bash\nexit 1\n' > "$QH/bin/pidof"; chmod +x "$QH/bin"/*
+echo "ALEJODOTS_DEFAULTS.visual = \"$QH/bin/editor\"" > "$QH/.config/hypr/custom/defaults.lua"
+QS() { env -i HOME="$QH" PATH="$QH/bin:$W/bin:$PATH" PICK="${PICK:-}" bash "$W/repo/config/hypr/scripts/Kool_Quick_Settings.sh" "$@" </dev/null >"$LOG" 2>&1; }
+leads() { local tipo cosa; QS --list || return 1
+  while IFS='|' read -r _ hace; do read -r tipo cosa <<< "$hace"; case "$tipo" in
+    edita) [[ $cosa == *.lua ]] ;; script) test -x "$W/repo/config/hypr/scripts/$cosa" ;;
+    programa) tr ' ' '\n' < "$W/repo/installer/packages.txt" | grep -qx "$cosa" ;; *) false ;; esac || { echo "broken: $hace"; return 1; }
+  done < "$LOG"; }
+check "every option leads to something that exists" leads
+echo es > "$QH/.config/alejodots/language"; check "the options are in Spanish" eval 'QS --list && grep -q "^Editar: atajos|" "$LOG"'
+echo en > "$QH/.config/alejodots/language"; check "and in English" eval 'QS --list && grep -q "^Edit: keybinds|" "$LOG"'
+n=$(wc -l < "$LOG")
+check "an edit option opens that file in custom" eval 'PICK=1 QS && grep -qx "$QH/.config/hypr/custom/keybinds.lua" "$QH/opened"'
+check "the menu shows every option" test "$(wc -l < "$QH/menu")" -eq "$n"
+check "closing the menu does nothing" eval 'rm -f "$QH/opened"; PICK= QS && test ! -e "$QH/opened"'
+
 printf '\n%s passed, %s failed\n' "$OK" "$BAD"; (( BAD == 0 ))

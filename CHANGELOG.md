@@ -33,6 +33,7 @@
 - The update button opens `update.sh`. The old one looked for a file that did not exist.
 - The password window no longer crashes at login. Two copies were started and one of them closed with an error.
 - Removed `SUPER + T`, which needed `wallust` and did not work: the colors already follow the wallpaper (`SUPER + W`). Also removed three scripts nothing used.
+- The settings menu (`SUPER + SHIFT + E`) has 18 options that work, in Spanish and English. Removed 14 that were broken, did nothing or edited the files that updating replaces (your changes go in `hypr/custom`), and joined two that opened the same program.
 
 ## First public version (2026-12-02)
 
