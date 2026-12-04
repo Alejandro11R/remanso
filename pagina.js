@@ -13,6 +13,7 @@
     h2b: 'Keyboard shortcuts', p2b: 'Pick one to see its keys. You can also press its letter on your keyboard.', cores: '2 cores', h2c: 'Made for modest computers',
     f1t: 'A panel that really closes', f1: 'When you hide it, its program ends and frees the memory.', f2t: 'Heat alert', f2: 'Logs the temperature and tells you which program uses the most CPU.', f3t: 'Heavy work mode', f3: 'Turns effects off with SUPER + F3. Try it: here it turns off the 3D on this page.', heavy: 'Try heavy work mode',
     f4t: 'Takes care of the heat', f4: 'At 88 °C for 2 minutes it turns off blur and shadows. They come back on their own when the PC cools down.', f5t: 'Takes care of the battery', f5: 'Unplugged, it uses Eco mode. At 20 % it switches to Light, and plugging in the charger brings everything back.',
+    vivT: 'How it moves', vivP: 'Recorded on the same laptop with a 2-core Celeron, not sped up or edited.', vfondo: 'Pick a wallpaper and the bar, borders and menus take its colors', vventanas: 'Windows arrange themselves, no dragging', vestudio: 'Zen mode: the bar goes away, the window fills the screen and the Pomodoro shows up', vpanel: 'The panel: time, weather, calendar, system and modes',
     ambT: 'A desktop that adapts to what you do', ambP: 'Pick a mode in the panel (SUPER + X) or with the alejo command. Normal brings everything back as it was.', ambN: 'Normal', ambE: 'Study', ambNo: 'Night', ambL: 'Light', ambCmd: 'Example command',
     cmdCheckC: 'alejo check', cmdCheck: 'Says if something is wrong and how to fix it. The first thing to try.', cmdKeysC: 'alejo keys', cmdKeys: 'Shows the shortcuts you really have loaded.', cmdUpdateC: 'alejo update', cmdUpdate: 'Looks for a new version and asks before installing it.',
     navGuide: 'Guide', guideTitle: 'Quick guide', fullGuide: 'Read the full guide',
@@ -80,7 +81,7 @@
   let tresD = lee('3d') !== '0', aLaVista = true;
   try { escena = new Escena($('#paisaje'), TEMAS[tema].sky); } catch (e) { $('#paisaje').hidden = true; $('#paisaje').style.display = 'none'; }
   const anima = () => { if (!escena) return; (tresD && aLaVista && !document.hidden && !quieto) ? escena.start() : escena.stop(); };
-  function pon3d(v, g = true) { tresD = v; raiz.classList.toggle('plano', !v); $('#b3d').setAttribute('aria-pressed', v); $('#pesado').setAttribute('aria-pressed', !v); $('#pesado span').textContent = v ? di('heavy') : L('Volver a encender el 3D', 'Turn 3D back on'); if (g) guarda('3d', v ? '1' : '0'); if (v && escena) { escena.resize(); } anima(); }
+  function pon3d(v, g = true) { tresD = v; raiz.classList.toggle('plano', !v); $('#b3d').setAttribute('aria-pressed', v); $('#pesado').setAttribute('aria-pressed', !v); $('#pesado span').textContent = v ? di('heavy') : L('Volver a encender el 3D', 'Turn 3D back on'); if (g) guarda('3d', v ? '1' : '0'); if (v && escena) { escena.resize(); } anima(); ponVideos(); }
   if (escena) escena.onGiveUp = () => { $('#aviso').textContent = L('El paisaje se detuvo para no exigirle a tu equipo.', 'The landscape stopped to go easy on your computer.'); };
   $('#b3d').onclick = () => pon3d(!tresD); $('#pesado').onclick = () => pon3d(!tresD);
   new IntersectionObserver(e => { aLaVista = e[0].intersectionRatio > .1; anima(); }, { threshold: [0, .1, .2] }).observe($('.hero')); document.addEventListener('visibilitychange', anima);
@@ -233,6 +234,9 @@
 
   // ---------- Hora e idioma ----------
   function hora() { const d = new Date(), l = idi === 'es' ? 'es-CO' : 'en-US'; const h = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); $('#hora').textContent = h.replace(/ .*/, ''); $('#hora2').textContent = h; $('#fecha').textContent = d.toLocaleDateString(l, { weekday: 'long', day: 'numeric', month: 'long' }); }
+  // Videos: se reproducen solo a la vista; con menos movimiento o sin 3D quedan quietos con controles
+  function ponVideos() { const libre = tresD && !quieto; $$('.videos video').forEach(v => { v.controls = !libre; if (!libre || !v.aLaVista || document.hidden) v.pause(); else v.play().catch(() => {}); }); }
+  if ('IntersectionObserver' in window) { const ov = new IntersectionObserver(es => { es.forEach(e => e.target.aLaVista = e.isIntersecting); ponVideos(); }, { threshold: .35 }); $$('.videos video').forEach(v => ov.observe(v)); document.addEventListener('visibilitychange', ponVideos); }
   function ponIdioma() {
     raiz.lang = idi; $$('[data-t]').forEach(e => e.textContent = di(e.dataset.t)); $$('[data-t-alt]').forEach(e => e.alt = di(e.dataset.tAlt)); $$('[data-t-title]').forEach(e => e.title = di(e.dataset.tTitle)); $$('[data-t-label]').forEach(e => e.setAttribute('aria-label', di(e.dataset.tLabel)));
     $('#bidi span').textContent = L('EN', 'ES'); $('#bidi').setAttribute('aria-label', L('Switch to English', 'Cambiar a español')); $$('button', lista).forEach((b, i) => $('span', b).textContent = L(AT[i][1], AT[i][2]));

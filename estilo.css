@@ -239,3 +239,10 @@ h1 em { font-style: normal; color: var(--acento); }
 .comandos code { font: 800 15px JBM, monospace; color: var(--texto); }
 @media (max-width: 900px) { .doble.amb, .comandos { grid-template-columns: minmax(0, 1fr); } .amb-info p { min-height: 0; } }
 @media (max-width: 480px) { .amb-botones button { flex: 1 1 calc(50% - 10px); justify-content: center; padding: 0 12px; } }
+
+/* Así se mueve: videos reales */
+.videos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 28px; margin-top: 40px; }
+.video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--r); background: var(--fondo); box-shadow: 0 24px 50px rgb(0 0 0 / .4); }
+.video figcaption { display: flex; align-items: center; gap: 12px; margin-top: 14px; color: var(--texto2); }
+.video .ks { display: flex; gap: 5px; flex: none; }
+@media (max-width: 760px) { .videos { grid-template-columns: 1fr; } }
