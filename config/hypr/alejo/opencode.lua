@@ -58,10 +58,10 @@ hl.bind("SUPER + O", function()
   if #hl.get_windows({ class = "opencode-scratch" }) == 0 then
     hl.dsp.exec_cmd("kitty --class opencode-scratch -e opencode mini")
   end
-end)
+end, { description = "OpenCode window" })
 
 -- --------------------------------------------------
 --  SUPER + ALT + A -> captura de zona y auditoría con OpenCode
 -- --------------------------------------------------
 hl.bind("SUPER + ALT + A",
-  hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/opencode-capture.sh"))
+  hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/opencode-capture.sh"), { description = "Capture an area and review it with OpenCode" })

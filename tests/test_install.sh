@@ -35,6 +35,10 @@ cat > "$W/bin/localectl" <<'S'
 S
 cat > "$W/bin/hyprctl" <<'S'
 #!/bin/bash
+case "$1" in
+  binds) cat "$HOME/.binds" 2>/dev/null || exit 1; exit ;;
+  configerrors) [[ -e "$HOME/.binds" ]] || exit 1; echo; exit ;;
+esac
 [[ $1 == getoption && -e "$HOME/.hyprkb" ]] || exit 1
 v=""; if [[ $2 == input:kb_layout ]]; then v="$(cat "$HOME/.hyprkb")"; fi
 printf '{"option": "%s", "str": "%s", "set": true}\n' "$2" "$v"
@@ -215,6 +219,39 @@ if old; then
 fi
 nhome; mkdir -p "$C/hypr/UserConfigs"; echo '-- other dots' > "$C/hypr/UserConfigs/user_keybinds.lua"
 if setup; then check "folders of other dots are left alone" eval 'test -e "$C/hypr/UserConfigs/user_keybinds.lua" && ! test -e "$C/hypr/custom/replace"'; fi
+
+echo "The alejo command"
+A() { env -i HOME="$H" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" "$H/.local/bin/alejo" "$@" </dev/null >"$LOG" 2>&1; }
+nhome; if setup; then
+  check "it is installed and shows its help" eval 'A && grep -q "alejo check" "$LOG"'
+  check "it speaks the chosen language" eval 'echo es > "$C/alejodots/language"; A && grep -q "alejo revisar" "$LOG"; echo en > "$C/alejodots/language"'
+  check "an unknown word is refused" eval '! A banana && grep -q "Unknown command" "$LOG"'
+  check "without Hyprland, the shortcuts say so" eval '! A keys && grep -q "not running" "$LOG"'
+  cat > "$H/.binds" <<'S'
+[{"modmask":64,"key":"W","keycode":0,"description":"Wallpaper picker","submap":""},{"modmask":65,"key":"exclam","keycode":0,"description":"Move to workspace 1","submap":""},
+ {"modmask":65,"key":"1","keycode":0,"description":"Move to workspace 1","submap":""},{"modmask":64,"key":"F9","keycode":0,"description":"Mine","submap":""}]
+S
+  check "the shortcuts are the loaded ones, without repeats" eval 'A keys && grep -q "SUPER + W .*Wallpaper picker" "$LOG" && grep -q "^3 shortcuts" "$LOG"'
+  check "searching leaves only what matches" eval 'A keys picker && grep -q "^1 shortcuts" "$LOG"'
+  check "in Spanish they are translated, and yours are left alone" eval 'echo es > "$C/alejodots/language"; A atajos && grep -q "Elegir fondo" "$LOG" && grep -q "Llevar la ventana al espacio 1" "$LOG" && grep -q "Mine" "$LOG"; echo en > "$C/alejodots/language"'
+  s1="$(snap)"; check "check changes nothing" eval 'A check; [[ "$(snap)" == "$s1" ]] && grep -q "Nothing was changed" "$LOG"'
+  check "all the scripts of the shortcuts exist" grep -q "scripts used by the shortcuts exist" "$LOG"
+  echo 'alejo.bind("SUPER", "F8", alejo.exec_cmd("$HOME/.config/hypr/scripts/nope.sh"))' >> "$C/hypr/custom/keybinds.lua"
+  check "check finds a shortcut whose script is missing" eval 'A check; grep -q "scripts/nope.sh does not exist (custom/keybinds.lua" "$LOG"'
+  printf 'broken' > "$C/alejodots/colors.json"; check "check finds damaged colors and fails" eval '! A check && grep -q "colors are damaged" "$LOG"'
+  check "update without the downloaded folder says so" eval 'rm "$H/.local/state/alejodots/repo"; ! A update && grep -q "git clone" "$LOG"'
+  if command -v lua >/dev/null; then
+    cat > "$H/stub.lua" <<'S'
+local any; any = setmetatable({}, { __index = function() return any end, __call = function() return any end }); hl = any
+dofile(os.getenv("HOME") .. "/.config/hypr/hyprland.lua")
+S
+    L() { env -i HOME="$H" PATH="$PATH" XDG_RUNTIME_DIR="$W/run" lua "$H/stub.lua" >"$LOG" 2>&1; }
+    check "the configuration loads without errors" eval 'L && [[ ! -s "$W/run/alejodots-errors" ]] || { cat "$W/run/alejodots-errors"; false; }'
+    echo 'this is not lua' >> "$C/hypr/custom/keybinds.lua"
+    check "an error in one file does not stop the rest, and check reports it" eval 'L && A check; grep -q "Could not load: custom/keybinds.lua" "$LOG"'
+    rm -f "$W/run/alejodots-errors"
+  fi
+fi
 
 echo "Languages"
 nhome; if TL=es_CO.UTF-8 run install.sh --no-packages; then check "Spanish from the system" grep -qx es "$C/alejodots/language"; check "Spanish uninstall" eval 'run uninstall.sh --yes && grep -q Listo "$LOG"'; else bad "Spanish install"; fi

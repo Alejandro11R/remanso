@@ -16,6 +16,8 @@
 
 ### Changed
 
+- New `alejo` command: check the desktop, see your real shortcuts, change the wallpaper and update.
+- SUPER + SHIFT + K shows the shortcuts that are really loaded. Before, the list was wrong.
 - The settings are now in three folders: `hypr/base`, `hypr/alejo` and `hypr/custom`. Yours go in `custom`, and updating never touches it. Changes you made before are moved there.
 - Installing keeps your keyboard layout. Before, it set the Latin American one for everyone.
 - Removed 246 files that were not used, including the terminal theme menu: the terminal follows the wallpaper. Updating does not delete them from your computer.

@@ -1,0 +1,327 @@
+#!/usr/bin/env python3
+"""alejo: el comando de alejo dots. Sin nada más, muestra lo que puede hacer."""
+import json, os, re, shutil, subprocess, sys
+from pathlib import Path
+
+HOME = Path.home()
+CFG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+EST = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "alejodots"
+HYPR = CFG / "hypr"
+
+
+def leer(p):
+    try:
+        return Path(p).read_text(encoding="utf8", errors="replace").strip()
+    except OSError:
+        return ""
+
+
+IDIOMA = leer(CFG / "alejodots/language") or os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or "en"
+ES = IDIOMA.startswith("es")
+COLOR = sys.stdout.isatty() and "NO_COLOR" not in os.environ
+
+
+def t(es, en):
+    return es if ES else en
+
+
+def pinta(c, s):
+    return f"\033[{c}m{s}\033[0m" if COLOR else s
+
+
+def corre(*a, limite=8):
+    """Salida de un programa, o None si no existe o falla."""
+    try:
+        r = subprocess.run(a, capture_output=True, text=True, timeout=limite)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+# ---------- atajos ----------
+TECLAS = {"return": "Enter", "space": t("Espacio", "Space"), "period": ".", "comma": ",", "bracketleft": "[", "bracketright": "]",
+          "left": "←", "right": "→", "up": "↑", "down": "↓", "print": t("ImprPant", "Print"), "delete": t("Supr", "Delete"), "tab": "Tab", "escape": "Esc",
+          "mouse_down": t("rueda abajo", "wheel down"), "mouse_up": t("rueda arriba", "wheel up"),
+          "mouse:272": t("clic izquierdo", "left click"), "mouse:273": t("clic derecho", "right click"),
+          "shift_l": "Shift", "alt_l": "Alt",
+          "xf86audioraisevolume": t("Volumen +", "Volume +"), "xf86audiolowervolume": t("Volumen -", "Volume -"), "xf86audiomute": t("Silencio", "Mute"),
+          "xf86audiomicmute": t("Micrófono", "Mic mute"), "xf86audioplay": "Play", "xf86audiopause": "Pause", "xf86audionext": t("Siguiente", "Next"),
+          "xf86audioprev": t("Anterior", "Previous"), "xf86audiostop": "Stop", "xf86sleep": t("Suspender", "Sleep"), "xf86rfkill": t("Modo avión", "Airplane")}
+SIMBOLOS = {"exclam": "1", "at": "2", "numbersign": "3", "dollar": "4", "percent": "5", "asciicircum": "6", "ampersand": "7", "asterisk": "8", "parenleft": "9", "parenright": "0"}
+MODOS = ((64, "SUPER"), (4, "CTRL"), (8, "ALT"), (1, "SHIFT"))
+
+
+def traduce(d):
+    if not ES or not d:
+        return d
+    if not hasattr(traduce, "tabla"):
+        try:
+            traduce.tabla = json.loads(leer(HYPR / "UserScripts/shortcuts.es.json") or "{}")
+        except ValueError:
+            traduce.tabla = {}
+    if d in traduce.tabla:
+        return traduce.tabla[d]
+    m = re.fullmatch(r"(.*?)(\d+)", d)       # «Workspace 3»: se traduce la frase y queda el número
+    if m and m[1] + "#" in traduce.tabla:
+        return traduce.tabla[m[1] + "#"].replace("#", m[2])
+    return d
+
+
+def atajos():
+    """Los atajos que Hyprland tiene cargados ahora: [(teclas, qué hace)]."""
+    try:
+        binds = json.loads(corre("hyprctl", "binds", "-j") or "")
+    except ValueError:
+        return None
+    filas = {}
+    for b in binds:
+        k = b["key"].lower()
+        if k in SIMBOLOS and b["modmask"] & 1:
+            k = SIMBOLOS[k]                  # SHIFT+! y SHIFT+1 son la misma tecla
+        nombre = TECLAS.get(k) or (f"code {b['keycode']}" if not k else k.upper() if len(k) == 1 else b["key"])
+        teclas = " + ".join([n for v, n in MODOS if b["modmask"] & v] + [nombre])
+        d = traduce(b.get("description") or "") or t("(sin descripción)", "(no description)")
+        if b.get("submap"):
+            d += f" [{b['submap']}]"
+        hace = filas.setdefault(teclas, [])
+        if d not in hace:
+            hace.append(d)
+    orden = {c: i for i, c in enumerate(("SUPER", "SUPER + SHIFT", "SUPER + CTRL", "SUPER + ALT"))}
+
+    def clave(x):
+        mod, _, tecla = x[0].rpartition(" + ")
+        return (orden.get(mod, 8 if mod else 9), mod, len(tecla) > 1, tecla)
+    return sorted(((k, " / ".join(v)) for k, v in filas.items()), key=clave)
+
+
+def sin_tildes(s):
+    return s.lower().translate(str.maketrans("áéíóúüñ", "aeiouun"))
+
+
+def c_atajos(args):
+    menu = "--menu" in args
+    busca = sin_tildes(" ".join(a for a in args if not a.startswith("--")))
+    filas = atajos()
+    if filas is None:
+        m = t("No pude leer los atajos: Hyprland no está abierto.", "Could not read the shortcuts: Hyprland is not running.")
+        if menu:
+            corre("notify-send", "alejo dots", m)
+        print(m)
+        return 1
+    if menu:
+        ancho = max(len(k) for k, _ in filas)
+        texto = "\n".join(f"{k:<{ancho}}   {d}" for k, d in filas)
+        subprocess.run(["rofi", "-dmenu", "-i", "-config", str(CFG / "rofi/config-keybinds.rasi"),
+                        "-theme-str", 'window { width: 920px; } listview { columns: 1; lines: 12; } element-text { font: "JetBrainsMono Nerd Font 11"; }',
+                        "-mesg", t(f"{len(filas)} atajos. Escribe para buscar.", f"{len(filas)} shortcuts. Type to search.")], input=texto, text=True, stdout=subprocess.DEVNULL)
+        return 0
+    filas = [f for f in filas if all(p in sin_tildes(" ".join(f)) for p in busca.split())]
+    if not filas:
+        print(t("Ningún atajo tiene eso.", "No shortcut has that."))
+        return 1
+    ancho, antes = max(len(k) for k, _ in filas), None
+    for k, d in filas:
+        mod = k.rpartition(" + ")[0]
+        if mod != antes and not busca:
+            print(("" if antes is None else "\n") + pinta("1;36", mod or t("Solo una tecla", "One key")))
+        antes = mod
+        print(f"  {pinta('1', f'{k:<{ancho}}')}   {d}")
+    print("\n" + t(f"{len(filas)} atajos.", f"{len(filas)} shortcuts.") + ("" if busca else t(" Para buscar: alejo atajos ventana", " To search: alejo keys window")))
+    return 0
+
+
+# ---------- revisar ----------
+class Informe:
+    def __init__(self):
+        self.mal = self.ojo = 0
+
+    def bien(self, s):
+        print(f"  {pinta('32', '✓')} {s}")
+
+    def aviso(self, s, arreglo=""):
+        self.ojo += 1
+        print(f"  {pinta('33', '!')} {s}" + (f"\n      → {arreglo}" if arreglo else ""))
+
+    def falla(self, s, arreglo=""):
+        self.mal += 1
+        print(f"  {pinta('31', '✗')} {s}" + (f"\n      → {arreglo}" if arreglo else ""))
+
+
+def titulo(s):
+    print(pinta("1;36", f"\n{s}"))
+
+
+def abierto(nombre):
+    return corre("pgrep", "-u", str(os.getuid()), "-x", nombre[:15]) is not None
+
+
+def rutas_lua():
+    """Scripts de ~/.config/hypr que nombran los ajustes: [(archivo, línea, ruta)]."""
+    for d in ("base", "alejo", "custom"):
+        for f in sorted((HYPR / d).rglob("*.lua")):
+            if d != "custom" and (HYPR / "custom/replace" / d / f.name).exists():
+                continue                     # se usa la versión de custom/replace
+            for n, l in enumerate(leer(f).splitlines(), 1):
+                if l.lstrip().startswith("--"):
+                    continue
+                for r in re.findall(r"(?:\$HOME|" + re.escape(str(HOME)) + r")/\.config/hypr/([\w./-]+\.(?:sh|py))", l):
+                    yield f.relative_to(HYPR), n, r
+
+
+def c_revisar(_):
+    i = Informe()
+    titulo("Hyprland")
+    err = corre("hyprctl", "configerrors")
+    if err is None:
+        i.falla(t("Hyprland no está abierto o no responde", "Hyprland is not running or does not answer"), t("Entra eligiendo Hyprland en la pantalla de inicio", "Choose Hyprland in the login screen"))
+    elif err.strip() and "no errors" not in err.lower():
+        i.falla(t("La configuración tiene errores:", "The configuration has errors:") + " " + err.strip().splitlines()[0][:150], t("Corrige esa línea y guarda", "Fix that line and save"))
+    else:
+        i.bien(t("Configuración sin errores", "Configuration without errors"))
+    carga = leer(Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "alejodots-errors")
+    for l in carga.splitlines():
+        i.falla(t("No se pudo cargar:", "Could not load:") + " " + l.replace(str(HYPR) + "/", ""), t("Corrige ese archivo y guarda; se carga solo", "Fix that file and save; it loads by itself"))
+    faltan = {}
+    for f, n, r in rutas_lua():
+        p = HYPR / r
+        if not p.exists():
+            faltan[r] = (f, n, t("no existe", "does not exist"))
+        elif not os.access(p, os.X_OK):
+            faltan[r] = (f, n, t("no se puede ejecutar", "cannot be executed"))
+    for r, (f, n, q) in faltan.items():
+        i.aviso(f"{r} {q} ({f}:{n})", t("Ese atajo o programa no hará nada", "That shortcut or program will do nothing"))
+    if not faltan:
+        i.bien(t("Los scripts de los atajos existen", "The scripts used by the shortcuts exist"))
+    vacios = [k for k, d in atajos() or [] if d.startswith("(")]
+    if vacios:
+        i.aviso(t("Atajos sin descripción: ", "Shortcuts without a description: ") + ", ".join(vacios))
+
+    titulo(t("Programas", "Programs"))
+    no = [c for c in ("Hyprland", "waybar", "rofi", "swaync", "awww", "qs", "kitty", "jq", "playerctl", "wlogout", "hyprlock", "hypridle", "grim", "slurp", "wl-copy", "notify-send") if not shutil.which(c)]
+    if no:
+        i.falla(t("Faltan programas: ", "Missing programs: ") + ", ".join(no), t("Corre otra vez install.sh", "Run install.sh again"))
+    else:
+        i.bien(t("Están todos los necesarios", "All the needed ones are installed"))
+    for c, es, en, arr in (("waybar", "Barra", "Bar", "waybar &"), ("swaync", "Notificaciones", "Notifications", "swaync &"), ("hypridle", "Bloqueo por inactividad", "Idle lock", "hypridle &"),
+                           ("awww-daemon", "Fondo de pantalla", "Wallpaper", "~/.config/hypr/scripts/WallpaperDaemon.sh"), ("hyprpolkitagent", "Ventana de contraseña", "Password window", "systemctl --user start hyprpolkitagent")):
+        if abierto(c):
+            i.bien(t(es + ": en marcha", en + ": running"))
+        else:
+            i.aviso(t(es + ": no está en marcha", en + ": not running"), t("Ábrelo con: ", "Start it with: ") + arr)
+    for s in ("heat-monitor", "hypr-auto-power"):
+        e = (corre("systemctl", "--user", "show", "-p", "ActiveState", "--value", s) or "").strip()
+        if e == "active":
+            i.bien(t(f"Servicio {s}: activo", f"Service {s}: active"))
+        elif e:
+            i.aviso(t(f"Servicio {s}: apagado", f"Service {s}: off"), f"systemctl --user enable --now {s}")
+    for a, n in (([], t("del sistema", "system")), (["--user"], t("de usuario", "user"))):
+        f = corre("systemctl", *a, "--failed", "--no-legend", "--plain")
+        for l in (f or "").splitlines():
+            i.aviso(t(f"Servicio {n} con error: ", f"Failed {n} service: ") + l.split()[0], " ".join(["systemctl", *a, "status", l.split()[0]]))
+    try:
+        caidas = json.loads(corre("coredumpctl", "list", "--since=today", "--json=short", "--no-pager", "-q") or "[]")
+    except ValueError:
+        caidas = []
+    cuenta = {}
+    for c in caidas:
+        n = os.path.basename(str(c.get("exe") or ""))
+        if n in ("Hyprland", "waybar", "swaync", "qs", "quickshell", "rofi", "kitty", "hyprlock", "hypridle", "hyprpolkitagent", "awww-daemon"):
+            cuenta[n] = cuenta.get(n, 0) + 1
+    for n, v in cuenta.items():
+        i.aviso(t(f"{n} se cerró por error hoy ({v})", f"{n} crashed today ({v})"), t("Si sigue abierto y todo funciona, no hagas nada", "If it is running and everything works, do nothing"))
+
+    titulo(t("Fondo y colores", "Wallpaper and colors"))
+    if (CFG / "rofi/.current_wallpaper").exists():
+        i.bien(t("El fondo actual existe", "The current wallpaper exists"))
+    else:
+        i.aviso(t("No encuentro el fondo actual", "The current wallpaper is missing"), t("Elige otro: alejo fondo", "Choose another one: alejo wallpaper"))
+    try:
+        ok = re.fullmatch(r"#[0-9a-fA-F]{6}", json.loads(leer(CFG / "alejodots/colors.json"))["acento"])
+    except (ValueError, KeyError, TypeError):
+        ok = None
+    if ok:
+        i.bien(t("Colores bien guardados", "Colors saved correctly"))
+    else:
+        i.falla(t("Los colores están dañados", "The colors are damaged"), t("Elige un fondo: alejo fondo", "Choose a wallpaper: alejo wallpaper"))
+
+    titulo(t("Equipo", "Computer"))
+    u = shutil.disk_usage(HOME)
+    libre = u.free / 1e9
+    s = t(f"Espacio libre: {libre:.0f} GB de {u.total / 1e9:.0f}", f"Free space: {libre:.0f} GB of {u.total / 1e9:.0f}")
+    if libre < 5 or u.free / u.total < .05:
+        i.aviso(s, t("Borra algo o mueve archivos a otro disco", "Delete something or move files to another disk"))
+    else:
+        i.bien(s)
+    for h in Path("/sys/class/hwmon").glob("hwmon*"):
+        if leer(h / "name") in ("coretemp", "k10temp") and leer(h / "temp1_input").isdigit():
+            g = int(leer(h / "temp1_input")) // 1000
+            s = t(f"Temperatura: {g} °C", f"Temperature: {g} °C")
+            if g >= 85:
+                i.aviso(s, t("Cierra programas pesados o usa SUPER + F3", "Close heavy programs or use SUPER + F3"))
+            else:
+                i.bien(s)
+            break
+    nuevos = [p for d in ("hypr", "waybar", "rofi", "swaync", "wlogout", "quickshell", "kitty", "fastfetch") for p in (CFG / d).rglob("*.new")]
+    if nuevos:
+        i.aviso(t(f"Hay {len(nuevos)} archivos .new de una actualización, por ejemplo: ", f"There are {len(nuevos)} .new files from an update, for example: ") + str(nuevos[0].relative_to(CFG)), t("Compáralos con los tuyos y borra el .new cuando termines", "Compare them with yours and delete the .new when done"))
+
+    print()
+    if i.mal:
+        print(pinta("1;31", t(f"Problemas: {i.mal}. Avisos: {i.ojo}.", f"Problems: {i.mal}. Warnings: {i.ojo}.")))
+    elif i.ojo:
+        print(pinta("1;33", t(f"Nada grave. Avisos: {i.ojo}.", f"Nothing serious. Warnings: {i.ojo}.")))
+    else:
+        print(pinta("1;32", t("Todo bien.", "All good.")))
+    print(t("No se cambió nada: solo revisé.", "Nothing was changed: this only checks."))
+    return 1 if i.mal else 0
+
+
+# ---------- lo demás ----------
+def c_fondo(args):
+    p = HYPR / "UserScripts/wallpaper-picker.sh"
+    if not p.exists():
+        print(t("No encuentro el selector de fondos. Corre: alejo revisar", "The wallpaper picker is missing. Run: alejo check"))
+        return 1
+    if args not in ([], ["azar"], ["random"]):
+        print(t("Uso: alejo fondo [azar]", "Usage: alejo wallpaper [random]"))
+        return 2
+    return subprocess.run(["bash", str(p), *(["random"] if args else [])]).returncode
+
+
+def c_actualizar(args):
+    """Llama a update.sh, que muestra los cambios, pregunta antes y se niega en el equipo del autor."""
+    for d in (leer(EST / "repo"), HOME / "alejodots", HOME / "alejoDots"):
+        if d and (Path(d) / "update.sh").is_file():
+            sys.stdout.flush()
+            return subprocess.run(["bash", str(Path(d) / "update.sh"), *args]).returncode
+    print(t("No encuentro la carpeta que descargaste. Descárgala otra vez con git clone y corre install.sh.", "The folder you downloaded is missing. Download it again with git clone and run install.sh."))
+    return 1
+
+
+def c_ayuda(_=None):
+    print(pinta("1;36", "alejo dots") + "\n")
+    for es, en, des, den in (("alejo revisar", "alejo check", "dice si algo está mal y cómo arreglarlo", "says if something is wrong and how to fix it"),
+                             ("alejo atajos [palabra]", "alejo keys [word]", "muestra tus atajos reales", "shows your real shortcuts"),
+                             ("alejo fondo [azar]", "alejo wallpaper [random]", "abre el selector de fondos, o pone uno al azar", "opens the wallpaper picker, or sets a random one"),
+                             ("alejo actualizar", "alejo update", "busca una versión nueva y pregunta antes de instalarla", "looks for a new version and asks before installing it")):
+        print(f"  {pinta('1', f'{t(es, en):<26}')} {t(des, den)}")
+    return 0
+
+
+ORDENES = {"revisar": c_revisar, "check": c_revisar, "atajos": c_atajos, "keys": c_atajos, "fondo": c_fondo, "wallpaper": c_fondo,
+           "actualizar": c_actualizar, "update": c_actualizar, "ayuda": c_ayuda, "help": c_ayuda, "-h": c_ayuda, "--help": c_ayuda}
+
+if __name__ == "__main__":
+    orden = sys.argv[1] if len(sys.argv) > 1 else "ayuda"
+    try:
+        if orden not in ORDENES:
+            print(t(f"No conozco «{orden}».", f"Unknown command: {orden}") + "\n")
+            c_ayuda()
+            sys.exit(2)
+        r = ORDENES[orden](sys.argv[2:])
+        sys.stdout.flush()
+        sys.exit(r)
+    except BrokenPipeError:                  # alejo atajos | head
+        os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
+    except KeyboardInterrupt:
+        sys.exit(130)

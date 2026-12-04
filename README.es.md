@@ -73,6 +73,17 @@ Empieza con la simulación de [Actualizar](#actualizar). Si aparece un archivo `
 
 Incluye qué hiciste, qué esperabas y qué pasó. Añade tu distro, tu gráfica y la salida de `hyprctl version` y `hyprctl configerrors` si la sesión de Hyprland está abierta. Sigue la [guía para reportar problemas](CONTRIBUTING.es.md#avisar-de-un-problema).
 
+## El comando `alejo`
+
+| Comando | Qué hace |
+| :--- | :--- |
+| `alejo revisar` | Dice si algo está mal y cómo arreglarlo |
+| `alejo atajos` | Muestra tus atajos reales |
+| `alejo fondo` | Abre el selector de fondos |
+| `alejo actualizar` | Busca una versión nueva y pregunta antes de instalarla |
+
+Tus cambios van en `~/.config/hypr/custom`. Actualizar no toca esa carpeta.
+
 ## Atajos
 
 | Atajo | Acción |

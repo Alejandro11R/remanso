@@ -74,6 +74,17 @@ Start with the dry run in [Update](#update). If you see a `.new` file, compare i
 
 Explain what you did, what you expected, and what happened. Include your distribution and graphics card, plus the output of `hyprctl version` and `hyprctl configerrors` if Hyprland is running. See the [issue reporting guide](CONTRIBUTING.md#report-a-problem).
 
+## The `alejo` command
+
+| Command | What it does |
+| :--- | :--- |
+| `alejo check` | Says if something is wrong and how to fix it |
+| `alejo keys` | Shows your real shortcuts |
+| `alejo wallpaper` | Opens the wallpaper picker |
+| `alejo update` | Looks for a new version and asks before installing it |
+
+Your own changes go in `~/.config/hypr/custom`. Updating never touches that folder.
+
 ## Shortcuts
 
 | Shortcut | Action |

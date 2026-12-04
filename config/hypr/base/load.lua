@@ -16,13 +16,18 @@ local function exists(path)
 end
 
 -- Un archivo con un error se salta, para que el resto del escritorio cargue igual.
+-- Los errores quedan anotados para "alejo revisar".
+local errors = {}
 local function load(dir, name)
   local path = hypr .. "/" .. dir .. "/" .. name .. ".lua"
   local own = hypr .. "/custom/replace/" .. dir .. "/" .. name .. ".lua"
   if dir ~= "custom" and exists(own) then path = own end
   if not exists(path) then return end
   local ok, err = pcall(dofile, path)
-  if not ok then print("[WARN] " .. path .. ": " .. tostring(err)) end
+  if not ok then
+    print("[WARN] " .. tostring(err))
+    table.insert(errors, (tostring(err):gsub("\n.*", "")))
+  end
 end
 
 -- Lo que pueden usar los archivos de alejo y custom
@@ -51,3 +56,9 @@ for _, name in ipairs({ "env", "startup", "window_rules", "layer_rules", "keybin
 end
 load("base", "monitors")        -- lee también monitors.lua (nwg-displays) y custom/monitors.lua
 load("custom", "workspaces")
+
+local note = io.open((os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/alejodots-errors", "w")
+if note then
+  note:write(table.concat(errors, "\n"))
+  note:close()
+end

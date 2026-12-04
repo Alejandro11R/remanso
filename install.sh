@@ -269,6 +269,7 @@ for c in Hyprland waybar rofi swaync awww qs kitty jq playerctl wlogout hyprlock
 printf '\n'
 if (( ${#AVISOS[@]} )); then echo "$(t "Pendientes:" "To do:")"; printf '  - %s\n' "${AVISOS[@]}"; fi
 if (( mal )); then echo "$(t "Instalación incompleta. Respaldo: $R" "Installation incomplete. Backup: $R")"; exit 1; fi
+if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then echo "$(t "Para usar el comando alejo, agrega ~/.local/bin a tu PATH." "To use the alejo command, add ~/.local/bin to your PATH.")"; fi
 git -C "$AQUI" rev-parse HEAD > "$EST/commit" 2>/dev/null || rm -f "$EST/commit"
 if [[ "$IDI" == es* ]]; then cat <<FIN
 Listo. Cierra sesión y entra eligiendo Hyprland.

@@ -16,6 +16,8 @@
 
 ### Cambios
 
+- Nuevo comando `alejo`: revisa el escritorio, muestra tus atajos reales, cambia el fondo y actualiza.
+- SUPER + SHIFT + K muestra los atajos que de verdad están cargados. Antes la lista estaba mal.
 - Los ajustes están en tres carpetas: `hypr/base`, `hypr/alejo` y `hypr/custom`. Los tuyos van en `custom`, y actualizar no la toca. Los cambios que ya habías hecho se pasan ahí.
 - Al instalar se conserva tu teclado. Antes se ponía el latinoamericano a todos.
 - Se quitaron 246 archivos sin uso, entre ellos el menú de temas de la terminal: la terminal sigue al fondo. Al actualizar no se borran de tu equipo.
