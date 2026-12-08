@@ -472,7 +472,7 @@ def salir(nombre, c):
 def estado_json():
     a, _ = leer_amb()
     dnd = (corre("swaync-client", "--get-dnd") or "").strip() == "true"
-    return json.dumps({"ambiente": a, "luz": luz(), "dnd": dnd, "calor": leer(CALOR) != "off"})
+    return json.dumps({"ambiente": a, "luz": luz(), "dnd": dnd, "calor": leer(CALOR) != "off", "efectos": nivel_actual()})
 
 
 def c_ambiente(args):
@@ -498,6 +498,87 @@ def c_ambiente(args):
     cambios = {**cambios, **entrar(nuevo)} if nuevo != "normal" else {}
     AMB.write_text(json.dumps({"ambiente": nuevo, "cambios": cambios}))
     m = t("Ambiente: ", "Mode: ") + t(*AMBIENTES[nuevo])
+    corre("notify-send", "-u", "low", "-a", "alejo dots", m)
+    print(m)
+    return 0
+
+
+# ---------- niveles de efectos ----------
+NIVEL = CFG / "alejodots/effects"
+NIVELES = {"ahorro": ("Ahorro", "Saver"), "equilibrado": ("Equilibrado", "Balanced"), "completo": ("Completo", "Full")}
+EN_NIVEL = {"saver": "ahorro", "balanced": "equilibrado", "full": "completo"}
+PROC = Path(os.environ.get("PROC") or "/proc")
+
+
+def nivel_actual():
+    n = leer(NIVEL)
+    return n if n in NIVELES else "equilibrado"
+
+
+def sugerido():
+    """(nivel para este equipo, por qué). Poca memoria: ahorro. 4 núcleos o más y 8 GB: completo."""
+    nucleos = sum(1 for l in leer(PROC / "cpuinfo").splitlines() if l.startswith("processor")) or os.cpu_count() or 1
+    m = re.search(r"MemTotal:\s*(\d+)", leer(PROC / "meminfo"))
+    gb = int(m[1]) / 1024 / 1024 if m else 8
+    n = "ahorro" if gb < 3.5 else "completo" if nucleos >= 4 and gb >= 7.5 else "equilibrado"
+    return n, t(f"{nucleos} núcleos, {gb:.0f} GB", f"{nucleos} cores, {gb:.0f} GB")
+
+
+def reaplicar():
+    """Recarga Hyprland con el nivel y vuelve a apagar lo que el calor, Ligero, el modo pesado o el modo Eco tenían apagado."""
+    if not os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        return
+    corre("hyprctl", "reload")
+    quitar = set()
+    try:
+        quitar |= set(json.loads(leer(RUN / "alejodots-heat.json"))["quitados"])
+    except (ValueError, KeyError, TypeError):
+        pass
+    a, c = leer_amb()
+    if a == "ligero":
+        quitar |= set(c.get("efectos", []))
+    if (RUN / "heavy-work-mode").exists():
+        quitar |= set(EFECTOS)
+    if (corre("powerprofilesctl", "get") or "").strip() == "power-saver":
+        quitar.add("blur")
+        corre("hyprctl", "eval", "hl.config({ misc = { render_unfocused_fps = 10 } })")
+    for e in sorted(quitar & set(EFECTOS)):
+        if opcion(EFECTOS[e]):
+            efecto(e, False)
+
+
+def c_efectos(args):
+    if args in (["reaplicar"], ["reapply"]):
+        reaplicar()
+        return 0
+    if args == ["auto"]:
+        n, por = sugerido()
+        if leer(NIVEL) in NIVELES:
+            n, por = nivel_actual(), t("el que ya tenías", "the one you had")
+        else:
+            NIVEL.parent.mkdir(parents=True, exist_ok=True)
+            NIVEL.write_text(n + "\n")
+        print(t("Efectos: ", "Effects: ") + t(*NIVELES[n]) + f" ({por}). " + t("Para cambiarlo: alejo efectos", "To change it: alejo effects"))
+        return 0
+    if not args:
+        n, por = sugerido()
+        print(t("Efectos: ", "Effects: ") + t(*NIVELES[nivel_actual()]))
+        print(t("Sugerido para este equipo: ", "Suggested for this computer: ") + t(*NIVELES[n]) + f" ({por})")
+        for k, (es, en) in NIVELES.items():
+            des = {"ahorro": t("sin desenfoque, sombras ni animaciones", "no blur, shadows or animations"),
+                   "equilibrado": t("efectos medidos, pensados para un Celeron", "light effects, made for a Celeron"),
+                   "completo": t("desenfoque fuerte, sombras grandes y animaciones con rebote", "strong blur, big shadows and bouncy animations")}[k]
+            print(f"  alejo {t('efectos', 'effects')} {t(k, en.lower()):<12} {des}")
+        print(t("El cuidado del calor y de la batería bajan los efectos desde cualquier nivel.", "Heat and battery care turn effects down from any level."))
+        return 0
+    nuevo = EN_NIVEL.get(args[0], args[0])
+    if len(args) != 1 or nuevo not in NIVELES:
+        print(t("Uso: alejo efectos [ahorro|equilibrado|completo]", "Usage: alejo effects [saver|balanced|full]"))
+        return 2
+    NIVEL.parent.mkdir(parents=True, exist_ok=True)
+    NIVEL.write_text(nuevo + "\n")
+    reaplicar()
+    m = t("Efectos: ", "Effects: ") + t(*NIVELES[nuevo])
     corre("notify-send", "-u", "low", "-a", "alejo dots", m)
     print(m)
     return 0
@@ -531,6 +612,7 @@ def c_ayuda(_=None):
                              ("alejo atajos [palabra]", "alejo keys [word]", "muestra tus atajos reales", "shows your real shortcuts"),
                              ("alejo fondo [azar]", "alejo wallpaper [random]", "abre el selector de fondos, o pone uno al azar", "opens the wallpaper picker, or sets a random one"),
                              ("alejo ambiente [nombre]", "alejo mode [name]", "normal, estudio, noche o ligero", "normal, study, night or light"),
+                             ("alejo efectos [nivel]", "alejo effects [level]", "ahorro, equilibrado o completo, según tu equipo", "saver, balanced or full, to suit your computer"),
                              ("alejo calor [apagar|encender]", "alejo heat [off|on]", "quita efectos si el PC se calienta", "turns effects off when the PC gets hot"),
                              ("alejo bateria [apagar|encender]", "alejo battery [off|on]", "pasa a Ligero con batería baja", "switches to Light with low battery"),
                              ("alejo actualizar", "alejo update", "busca una versión nueva y pregunta antes de instalarla", "looks for a new version and asks before installing it")):
@@ -539,7 +621,7 @@ def c_ayuda(_=None):
 
 
 ORDENES = {"revisar": c_revisar, "check": c_revisar, "atajos": c_atajos, "keys": c_atajos, "fondo": c_fondo, "wallpaper": c_fondo,
-           "calor": c_calor, "heat": c_calor, "bateria": c_bateria, "batería": c_bateria, "battery": c_bateria, "ambiente": c_ambiente, "mode": c_ambiente, "actualizar": c_actualizar, "update": c_actualizar, "ayuda": c_ayuda, "help": c_ayuda, "-h": c_ayuda, "--help": c_ayuda}
+           "calor": c_calor, "heat": c_calor, "bateria": c_bateria, "batería": c_bateria, "battery": c_bateria, "ambiente": c_ambiente, "mode": c_ambiente, "efectos": c_efectos, "effects": c_efectos, "actualizar": c_actualizar, "update": c_actualizar, "ayuda": c_ayuda, "help": c_ayuda, "-h": c_ayuda, "--help": c_ayuda}
 
 if __name__ == "__main__":
     orden = sys.argv[1] if len(sys.argv) > 1 else "ayuda"

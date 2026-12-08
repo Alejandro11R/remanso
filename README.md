@@ -2,7 +2,7 @@
 
 [Español](README.es.md) · [See the web page](https://alejandro11r.github.io/alejodots/) · [Getting started](#getting-started)
 
-A **Hyprland 0.57+ desktop (Lua configuration)** made for modest computers. It is used every day on a laptop with an Intel Celeron N4020.
+A **Hyprland 0.57+ desktop (Lua configuration)** that takes its colors from your wallpaper and adapts to your computer: it picks an effects level for it, turns effects down when the PC gets hot and saves battery when needed. Used every day on a laptop with an Intel Celeron N4020.
 
 It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots). See [CREDITS.md](CREDITS.md).
 
@@ -22,6 +22,7 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 - **Panel** with clock, weather, music, calendar and system status. It closes completely when hidden.
 - **Modes** in the panel: Study, Night (warm light, lower brightness) and Light (no effects, Eco). Normal brings everything back.
 - **Heat alert:** logs the temperature and tells you which program uses the most CPU. Report: `heat-report`.
+- **Effects levels:** Saver (no blur, shadows or animations), Balanced (made for a Celeron) and Full (strong blur, big shadows, bouncy animations). The installer picks one for your computer; change it in the panel or with `alejo effects`.
 - **Effects that follow the heat:** at 88 °C for 2 minutes, blur and shadows turn off; at 92 °C, animations too. They come back when the PC cools down.
 - **Battery care:** unplugged, it uses Eco mode; at 20 % it switches to Light. Plugging in the charger brings everything back.
 - **Heavy work mode:** turns effects off. If you use herdr, it also limits its agents to one core.
@@ -86,6 +87,7 @@ Explain what you did, what you expected, and what happened. Include your distrib
 | `alejo wallpaper` | Opens the wallpaper picker |
 | `alejo mode [name]` | Changes the mode: normal, study, night or light |
 | `alejo heat [off\|on]` | Shows the temperature; turns heat care off or on |
+| `alejo effects [saver\|balanced\|full]` | Shows or changes the effects level |
 | `alejo battery [off\|on]` | Shows the battery; turns the switch to Light at 20 % off or on |
 | `alejo update` | Looks for a new version and asks before installing it |
 

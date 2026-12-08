@@ -57,7 +57,10 @@ if [ "$HYPRGAMEMODE" = "true" ] || [ "$HYPRGAMEMODE" = "1" ] ; then
     exit
 else
     # DISABLE Game Mode (Restore animations/decorations)
-    if [[ "$hypr_config_mode" == "lua" ]]; then
+    if [[ "$hypr_config_mode" == "lua" && -x "$HOME/.local/bin/alejo" ]]; then
+        # Vuelve todo como lo deja el nivel de efectos (y lo que el calor o la batería tengan apagado sigue apagado)
+        "$HOME/.local/bin/alejo" efectos reaplicar >/dev/null 2>&1
+    elif [[ "$hypr_config_mode" == "lua" ]]; then
         # Explicitly restore to defaults (matching settings.lua where possible)
         hyprctl eval "hl.config({ 
             animations = { enabled = true },

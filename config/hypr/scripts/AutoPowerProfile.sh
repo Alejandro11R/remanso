@@ -13,6 +13,7 @@ RUN="${XDG_RUNTIME_DIR:-/run/user/$UID}"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 ESTADO="$RUN/alejodots-battery"            # "<cargador> <auto>": lo último visto y si el Ligero lo puso la batería
 APAGADO="$CFG/alejodots/battery-care"      # "off": no pasa a Ligero con batería baja
+NIVEL="$CFG/alejodots/effects"             # ahorro, equilibrado o completo (alejo efectos)
 BAJA=20
 ALEJO="$HOME/.local/bin/alejo"
 
@@ -25,9 +26,10 @@ fuente() {   # la primera fuente de ese tipo (Mains o Battery); las baterías de
 }
 cargador() { local d; d=$(fuente Mains) && cat "$d/online" 2>/dev/null || echo 1; }   # sin cargador conocido: como conectado
 bateria() { local d; d=$(fuente Battery) && cat "$d/capacity" 2>/dev/null; }
+nivel() { local n; n=$(cat "$NIVEL" 2>/dev/null); echo "${n:-equilibrado}"; }
 ambiente() { sed -n 's/.*"ambiente": *"\([a-z]*\)".*/\1/p' "$RUN/alejodots-ambiente.json" 2>/dev/null | head -n1; }
-# El desenfoque no vuelve si lo quitó el cuidado del calor o el modo de trabajo pesado
-blur_libre() { [[ ! -e "$RUN/heavy-work-mode" ]] && ! grep -q '"blur"' "$RUN/alejodots-heat.json" 2>/dev/null; }
+# El desenfoque no vuelve si lo quitó el cuidado del calor o el modo de trabajo pesado, ni en el nivel Ahorro
+blur_libre() { [[ "$(nivel)" != ahorro && ! -e "$RUN/heavy-work-mode" ]] && ! grep -q '"blur"' "$RUN/alejodots-heat.json" 2>/dev/null; }
 
 set_profile() (
   local profile="$1" previous blur fps title icon result
@@ -45,7 +47,7 @@ set_profile() (
   case "$profile" in
     balanced)
       blur=false; blur_libre && blur=true
-      fps=15
+      case "$(nivel)" in ahorro) fps=10 ;; completo) fps=30 ;; *) fps=15 ;; esac
       title="$(t "Perfil equilibrado" "Balanced profile")"
       icon=battery-charging
       ;;

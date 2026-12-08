@@ -2,7 +2,7 @@
 
 [English](README.md) · [Ver la página web](https://alejandro11r.github.io/alejodots/) · [Primeros pasos](#primeros-pasos)
 
-Escritorio para **Hyprland 0.57+ (configuración en Lua)** pensado para equipos modestos. Se usa a diario en una laptop con Intel Celeron N4020.
+Escritorio para **Hyprland 0.57+ (configuración en Lua)** que toma los colores de tu fondo y se adapta a tu equipo: elige un nivel de efectos para él, baja los efectos si el PC se calienta y ahorra batería cuando hace falta. Se usa a diario en una laptop con Intel Celeron N4020.
 
 Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots). Ver [CREDITS.md](CREDITS.md).
 
@@ -22,6 +22,7 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 - **Panel** con reloj, clima, música, calendario y estado del PC. Se cierra del todo al ocultarlo.
 - **Ambientes** en el panel: Estudio, Noche (luz cálida y menos brillo) y Ligero (sin efectos, modo Eco). Normal lo devuelve todo.
 - **Aviso de calor:** registra la temperatura y avisa qué programa gasta más. Reporte: `heat-report`.
+- **Niveles de efectos:** Ahorro (sin desenfoque, sombras ni animaciones), Equilibrado (pensado para un Celeron) y Completo (desenfoque fuerte, sombras grandes y animaciones con rebote). El instalador elige uno para tu equipo; lo cambias en el panel o con `alejo efectos`.
 - **Efectos que siguen el calor:** con 88 °C durante 2 minutos se quitan el desenfoque y las sombras; con 92 °C, también las animaciones. Vuelven cuando el PC se enfría.
 - **Cuidado de la batería:** sin cargador usa el modo Eco; con 20 % pasa a Ligero. Al conectar el cargador vuelve todo.
 - **Modo de trabajo pesado:** quita los efectos. Si usas herdr, también limita sus agentes a un núcleo.
@@ -85,6 +86,7 @@ Incluye qué hiciste, qué esperabas y qué pasó. Añade tu distro, tu gráfica
 | `alejo fondo` | Abre el selector de fondos |
 | `alejo ambiente [nombre]` | Cambia el ambiente: normal, estudio, noche o ligero |
 | `alejo calor [apagar\|encender]` | Muestra la temperatura; apaga o enciende el cuidado del calor |
+| `alejo efectos [ahorro\|equilibrado\|completo]` | Muestra o cambia el nivel de efectos |
 | `alejo bateria [apagar\|encender]` | Muestra la batería; apaga o enciende el paso a Ligero con 20 % |
 | `alejo actualizar` | Busca una versión nueva y pregunta antes de instalarla |
 

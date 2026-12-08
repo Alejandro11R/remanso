@@ -28,7 +28,7 @@ ShellRoot {
     property var clima: null
     property bool es: true
     // Ambiente y ajustes rápidos: los lee y cambia el comando alejo
-    property var estado: ({ ambiente: "normal", luz: false, dnd: false, calor: true })
+    property var estado: ({ ambiente: "normal", luz: false, dnd: false, calor: true, efectos: "equilibrado" })
     readonly property string alejo: casa + "/.local/bin/alejo"
     Process {
         id: leerEstado
@@ -115,7 +115,7 @@ ShellRoot {
         MouseArea { id: mc; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ch.pulsado() }
     }
     component Ajustes: Caja {
-        implicitHeight: 100
+        implicitHeight: 138
         GridLayout {
             anchors.fill: parent; anchors.margins: 12; columns: 5; rowSpacing: 8; columnSpacing: 8
             Txt { text: raiz.t("Ambiente", "Mode"); color: raiz.c.texto2; Layout.preferredWidth: 78 }
@@ -132,6 +132,14 @@ ShellRoot {
                    onPulsado: raiz.hacer(["swaync-client", "--toggle-dnd"]) }
             Chip { icono: "\uf2c9"; texto: raiz.t("Cuidar calor", "Heat care"); encendido: raiz.estado.calor
                    onPulsado: raiz.hacer([raiz.alejo, "calor", raiz.estado.calor ? "apagar" : "encender"]) }
+            Item { Layout.fillWidth: true }
+            Txt { text: raiz.t("Efectos", "Effects"); color: raiz.c.texto2; Layout.preferredWidth: 78 }
+            Repeater {
+                model: [["ahorro", "\uf1db", raiz.t("Ahorro", "Saver")], ["equilibrado", "\uf042", raiz.t("Equilibrado", "Balanced")],
+                        ["completo", "\uf111", raiz.t("Completo", "Full")]]
+                Chip { required property var modelData; icono: modelData[1]; texto: modelData[2]
+                       encendido: raiz.estado.efectos === modelData[0]; onPulsado: raiz.hacer([raiz.alejo, "efectos", modelData[0]]) }
+            }
             Item { Layout.fillWidth: true }
         }
     }

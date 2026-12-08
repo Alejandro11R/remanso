@@ -68,6 +68,7 @@ if setup; then
   check "the terminal has the wallpaper colors" eval 'grep -qx "background $(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"fondo\"])" "$C/alejodots/colors.json")" "$C/alejodots/kitty.conf" && grep -q "alejodots/kitty.conf" "$C/kitty/alejo.conf"'
   check "the power menu icons exist" eval 'n=0; for f in $(grep -o "icons/[a-z-]*\.svg" "$C/wlogout/style.css"); do test -s "$C/wlogout/$f" && n=$((n+1)); done; (( n == 6 ))'
   check "the language is saved" grep -qx en "$C/alejodots/language"
+  check "an effects level is chosen for this computer and announced" eval 'grep -Eqx "ahorro|equilibrado|completo" "$C/alejodots/effects" && grep -q "Effects:" "$LOG"'
   check "no password was asked" not test -e "$H/sudo.log"
   echo x > "$C/hypr/mine.txt"
   check "uninstall finishes" run uninstall.sh --yes
@@ -254,7 +255,31 @@ S
     echo 'this is not lua' >> "$C/hypr/custom/keybinds.lua"
     check "an error in one file does not stop the rest, and check reports it" eval 'L && A check; grep -q "Could not load: custom/keybinds.lua" "$LOG"'
     rm -f "$W/run/alejodots-errors"
+    cat > "$H/stub2.lua" <<'S'
+local any; any = setmetatable({}, { __index = function() return any end, __call = function() return any end })
+local blur, anim
+hl = setmetatable({ config = function(t) local d = t.decoration
+  if d and d.blur and d.blur.passes then blur = d.blur.passes end
+  if d and d.blur and d.blur.enabled ~= nil then blur = d.blur.enabled and blur or "off" end
+  if t.animations and t.animations.enabled ~= nil then anim = t.animations.enabled end end }, { __index = function() return any end })
+dofile(os.getenv("HOME") .. "/.config/hypr/hyprland.lua")
+print("blur", tostring(blur), "animations", tostring(anim))
+S
+    LV() { echo "$1" > "$C/alejodots/effects"; env -i HOME="$H" PATH="$PATH" XDG_RUNTIME_DIR="$W/run" lua "$H/stub2.lua" >"$LOG" 2>&1; }
+    check "balanced level: the effects tuned for a Celeron" eval 'LV equilibrado && grep -qx "blur	1	animations	true" "$LOG"'
+    check "full level: stronger blur" eval 'LV completo && grep -qx "blur	3	animations	true" "$LOG"'
+    check "saver level: no blur and no animations" eval 'LV ahorro && grep -qx "blur	off	animations	false" "$LOG"'
+    echo equilibrado > "$C/alejodots/effects"
   fi
+fi
+
+echo "Old animations file"
+nhome; if setup; then
+  cp "$W/repo/tests/old_custom_animations.lua" "$C/hypr/custom/animations.lua"
+  check "the animations an older version left in custom are moved aside" eval 'run install.sh --no-packages --lang en && ! grep -q "^hl.animation" "$C/hypr/custom/animations.lua" && one "$C/_alejodots_backup_*/replaced/hypr/custom/animations.lua"'
+  { cat "$W/repo/tests/old_custom_animations.lua"; echo "-- mine"; } > "$C/hypr/custom/animations.lua"
+  check "but if the person edited them, they stay" eval 'run install.sh --no-packages --lang en && grep -qx -- "-- mine" "$C/hypr/custom/animations.lua"'
+  check "the chosen level is kept on update" eval 'echo ahorro > "$C/alejodots/effects"; run install.sh --no-packages --lang en && grep -qx ahorro "$C/alejodots/effects"'
 fi
 
 echo "Effects that follow the heat"
@@ -335,6 +360,28 @@ mk; check "with SUPER+F3 on, effects stay off" eval 'AM heavy && [[ "$(tail -1 "
 mk; check "the panel reads the mode" eval 'AM json && tail -1 "$LOG" | python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(not (d[\"ambiente\"] == \"noche\" and d[\"luz\"] is True))"'
 mk; check "an unknown mode is refused" eval '! env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/am" PATH="$PATH" XDG_RUNTIME_DIR="$W/am/run" LANG=C.UTF-8 "$W/repo/bin/alejo" mode beach >"$LOG" 2>&1 && grep -q "Usage: alejo mode" "$LOG"'
 rm -rf "$W/am"
+
+echo "Effect levels"
+EF() { env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/ef" PATH="$W/ef/bin:$PATH" XDG_CONFIG_HOME="$W/ef/cfg" XDG_RUNTIME_DIR="$W/ef/run" PROC="$W/ef/proc" LANG=C.UTF-8 HYPRLAND_INSTANCE_SIGNATURE=x "$W/repo/bin/alejo" "$@" </dev/null >"$LOG" 2>&1; }
+equipo() { rm -rf "$W/ef"; mkdir -p "$W/ef/bin" "$W/ef/run" "$W/ef/cfg/alejodots" "$W/ef/proc"; : > "$W/ef/calls"
+  for i in $(seq 1 "$1"); do echo "processor	: $((i - 1))"; done > "$W/ef/proc/cpuinfo"; echo "MemTotal:       $(( $2 * 1000 * 1024 )) kB" > "$W/ef/proc/meminfo"
+  printf '#!/bin/bash\necho "$*" >> "$HOME/calls"; [[ $1 == getoption ]] && { echo "{\\"bool\\": true}"; exit; }; echo ok\n' > "$W/ef/bin/hyprctl"
+  printf '#!/bin/bash\necho balanced\n' > "$W/ef/bin/powerprofilesctl"; chmod +x "$W/ef/bin"/*; }
+lvl() { cat "$W/ef/cfg/alejodots/effects"; }
+equipo 2 12; check "a 2-core Celeron with 12 GB gets balanced" eval 'EF effects auto && [[ $(lvl) == equilibrado ]] && grep -q "Effects: Balanced" "$LOG"'
+equipo 8 16; check "8 cores and 16 GB get full" eval 'EF effects auto && [[ $(lvl) == completo ]]'
+equipo 4 2; check "2 GB gets saver" eval 'EF effects auto && [[ $(lvl) == ahorro ]]'
+check "auto keeps a level already chosen" eval 'echo completo > "$W/ef/cfg/alejodots/effects"; EF effects auto && [[ $(lvl) == completo ]]'
+equipo 2 12; check "choosing a level saves it and reloads Hyprland" eval 'EF effects full && [[ $(lvl) == completo ]] && grep -qx reload "$W/ef/calls"'
+check "in Spanish too" eval 'echo es > "$W/ef/cfg/alejodots/language"; EF efectos ahorro && [[ $(lvl) == ahorro ]] && grep -q "Efectos: Ahorro" "$LOG"; echo en > "$W/ef/cfg/alejodots/language"'
+echo '{"nivel": 1, "quitados": ["blur", "shadow"]}' > "$W/ef/run/alejodots-heat.json"
+check "what the heat turned off stays off after the change" eval ': > "$W/ef/calls"; EF effects balanced && grep -q "blur = { enabled = false }" "$W/ef/calls" && grep -q "shadow = { enabled = false }" "$W/ef/calls" && ! grep -q "animations = { enabled = false }" "$W/ef/calls"'
+rm "$W/ef/run/alejodots-heat.json"; echo '{"ambiente": "ligero", "cambios": {"efectos": ["animations"]}}' > "$W/ef/run/alejodots-ambiente.json"
+check "and so does what Light mode turned off" eval ': > "$W/ef/calls"; EF effects full && grep -q "animations = { enabled = false }" "$W/ef/calls"'
+check "the panel reads the level" eval 'EF mode --json && grep -q "\"efectos\": \"completo\"" "$LOG"'
+check "a wrong word shows how to use it" eval 'EF effects ultra; [[ $? == 2 ]] && grep -q "alejo effects \[saver|balanced|full\]" "$LOG"'
+check "without a word it shows the level and the suggestion" eval 'EF effects && grep -q "Effects: Full" "$LOG" && grep -q "Suggested for this computer: Balanced" "$LOG"'
+rm -rf "$W/ef"
 
 echo "Languages"
 nhome; if TL=es_CO.UTF-8 run install.sh --no-packages; then check "Spanish from the system" grep -qx es "$C/alejodots/language"; check "Spanish uninstall" eval 'run uninstall.sh --yes && grep -q Listo "$LOG"'; else bad "Spanish install"; fi
@@ -461,5 +508,15 @@ rm "$BH/run/alejodots-ambiente.json"; echo off > "$BH/cfg/alejodots/battery-care
 check "battery care off: low battery only goes eco" eval 'BA 0 10 && test "$(calls alejo)" = 0 && grep -qx "profile power-saver" "$BH/calls"'
 rm "$BH/cfg/alejodots/battery-care"; echo '{"nivel": 1, "quitados": ["blur", "shadow"]}' > "$BH/run/alejodots-heat.json"
 check "blur turned off for heat stays off when plugging in" eval 'BA 1 10 && grep -q "blur = { enabled = false }" "$BH/calls"'
+rm "$BH/run/alejodots-heat.json"; echo ahorro > "$BH/cfg/alejodots/effects"
+check "saver level: plugging in leaves blur off" eval 'BA 0 50; BA 1 50 && grep -q "blur = { enabled = false }" "$BH/calls"'
+echo completo > "$BH/cfg/alejodots/effects"
+check "full level: windows in the background keep 30 fps" eval 'BA 0 50; BA 1 50 && grep -q "render_unfocused_fps = 30" "$BH/calls"'
+printf '#!/bin/bash\nexit 0\n' > "$BH/bin/systemctl"; chmod +x "$BH/bin/systemctl"
+HW() { : > "$BH/calls"; env -i HOME="$BH" PATH="$BH/bin:$PATH" XDG_RUNTIME_DIR="$BH/run" XDG_CONFIG_HOME="$BH/cfg" LANG=C.UTF-8 bash "$W/repo/config/hypr/UserScripts/heavy-work-mode.sh" </dev/null >"$LOG" 2>&1; }
+echo ahorro > "$BH/cfg/alejodots/effects"
+check "saver level: leaving heavy work mode keeps effects off" eval 'HW; HW && grep -q "animations = { enabled = false }.*blur = { enabled = false }" "$BH/calls"'
+echo equilibrado > "$BH/cfg/alejodots/effects"
+check "balanced level: leaving heavy work mode brings them back" eval 'HW; HW && grep -q "animations = { enabled = true }.*blur = { enabled = true }" "$BH/calls"'
 
 printf '\n%s passed, %s failed\n' "$OK" "$BAD"; (( BAD == 0 ))

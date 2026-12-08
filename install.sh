@@ -172,6 +172,13 @@ copia_dotfiles() {
     copia_directorio "$d" 0 "${ex[@]}"
   done
   if (( ! SIM )); then cp "$T/l.files" "$EST/files"; echo "$AQUI" > "$EST/repo"; fi
+  # Versiones anteriores dejaban las animaciones en custom: ahora van en alejo/ y cambian con el nivel de efectos.
+  # Solo se aparta si nadie la editó.
+  f="$CFG/hypr/custom/animations.lua"
+  if [[ -f "$f" ]] && sha256sum "$f" | grep -q '^09ea56b9f3d010d6c3a86c073731df3d7c94609ce7372ec49a0c35e402302059 '; then
+    if (( SIM )); then plan "$(t 'Reemplazar' 'Replace')" hypr/custom/animations.lua
+    else mkdir -p "$R/replaced/hypr/custom" && mv "$f" "$R/replaced/hypr/custom/"; fi
+  fi
   for d in hypr/custom waybar/wallust rofi/wallust alejodots; do copia_directorio "$d" 1; done
 }
 
@@ -217,6 +224,8 @@ find "$CFG/hypr/scripts" "$CFG/hypr/UserScripts" -type f \( -name '*.sh' -o -nam
 touch "$CFG/hypr/.initial_startup_done"
 [[ -e "$CFG/alejodots/weather.json" ]] || echo '{"city": ""}' > "$CFG/alejodots/weather.json"
 if [[ "$IDI" == es* ]]; then echo es; else echo en; fi > "$CFG/alejodots/language"
+# Nivel de efectos según el equipo (solo la primera vez: luego manda el que la persona elija)
+"$HOME/.local/bin/alejo" efectos auto || echo equilibrado > "$CFG/alejodots/effects"
 
 # ---------- 4. Fondo inicial ----------
 IMG="$(xdg-user-dir PICTURES 2>/dev/null || true)"; if [[ -z "$IMG" || "$IMG" == "$HOME" ]]; then IMG="$HOME/Pictures"; fi

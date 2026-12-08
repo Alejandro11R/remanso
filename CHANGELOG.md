@@ -38,6 +38,7 @@
 - Logging in no longer runs the old dark/light script: it restarted the bar, notifications and menus, tried random window and icon themes, and started a second wallpaper program. The colors already come from the wallpaper.
 - Removed what nothing used: 8 scripts (Starship, Ghostty, SDDM and lock wallpaper, weather units, 12/24 h clock, dark/light), the `SUPER + CTRL + G` shortcut for Ghostty themes, the `hypr/lua` templates and the bar module files no layout loads.
 - The bar layout menu (`SUPER + ALT + B`) no longer offers the modules file, which left the bar empty.
+- Effects levels: Saver, Balanced and Full. The installer picks one from the computer's cores and memory, and you can change it in the panel or with `alejo effects`. Heat and battery care still turn effects down from any level. When updating, it picks one once; after that, the one you choose stays.
 - The Pomodoro menu no longer says "Search Clipboard" at the top: it now says what it is for.
 
 ## First public version (2026-12-02)

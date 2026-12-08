@@ -38,6 +38,7 @@
 - Al entrar a la sesión ya no corre el viejo script de claro/oscuro: reiniciaba la barra, las notificaciones y los menús, probaba temas de ventanas e iconos al azar y abría un segundo programa de fondos. Los colores ya salen del fondo.
 - Se quitó lo que nada usaba: 8 scripts (Starship, Ghostty, fondo de SDDM y del bloqueo, unidades del clima, reloj 12/24 h, claro/oscuro), el atajo `SUPER + CTRL + G` de temas de Ghostty, las plantillas de `hypr/lua` y los archivos de módulos de la barra que ningún diseño carga.
 - El menú de diseños de la barra (`SUPER + ALT + B`) ya no ofrece el archivo de módulos, que dejaba la barra vacía.
+- Niveles de efectos: Ahorro, Equilibrado y Completo. El instalador elige uno según los núcleos y la memoria del equipo, y lo cambias en el panel o con `alejo efectos`. El cuidado del calor y de la batería siguen bajando los efectos desde cualquier nivel. Al actualizar lo elige una sola vez; después se queda el que tú elijas.
 - El menú del Pomodoro ya no dice "Search Clipboard" arriba: ahora dice para qué es.
 
 ## Primera versión pública (2026-12-02)

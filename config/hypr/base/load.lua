@@ -48,7 +48,7 @@ load("custom", "defaults")
 for _, name in ipairs({ "env", "startup", "window_rules", "layer_rules", "keybinds", "settings", "laptops" }) do
   load("base", name)
 end
-for _, name in ipairs({ "window_rules", "layer_rules", "keybinds", "settings", "decorations", "opencode", "workspaces" }) do
+for _, name in ipairs({ "window_rules", "layer_rules", "keybinds", "settings", "decorations", "animations", "effects", "opencode", "workspaces" }) do
   load("alejo", name)
 end
 for _, name in ipairs({ "env", "startup", "window_rules", "layer_rules", "keybinds", "settings", "keyboard", "decorations", "animations", "laptops" }) do

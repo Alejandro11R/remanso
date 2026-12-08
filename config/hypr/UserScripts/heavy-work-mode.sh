@@ -12,9 +12,10 @@ efectos() { hyprctl eval "hl.config({ animations = { enabled = $1 }, decoration 
 if [[ -e "$est" ]]; then
   while read -r u; do [[ -n "$u" ]] && systemctl --user set-property --runtime "$u" CPUQuota= 2>/dev/null; done < "$est"
   rm -f "$est"
-  # En modo Eco el blur queda apagado, como lo deja AutoPowerProfile
+  # En modo Eco el blur queda apagado, como lo deja AutoPowerProfile; en el nivel Ahorro no hay efectos
   [[ "$(powerprofilesctl get 2>/dev/null)" == power-saver ]] && b=false || b=true
-  efectos true "$b"
+  a=true; [[ "$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/alejodots/effects" 2>/dev/null)" == ahorro ]] && { a=false; b=false; }
+  efectos "$a" "$b"
   notify-send -u low -a "$(t "Trabajo pesado" "Heavy work")" "$(t "Modo normal" "Normal mode")" "$(t "Efectos activos y agentes sin límite" "Effects on, agents unlimited")"
 else
   : > "$est"; n=0
