@@ -448,7 +448,7 @@ QS() { env -i HOME="$QH" PATH="$QH/bin:$W/bin:$PATH" PICK="${PICK:-}" bash "$W/r
 leads() { local tipo cosa; QS --list || return 1
   while IFS='|' read -r _ hace; do read -r tipo cosa <<< "$hace"; case "$tipo" in
     edita) [[ $cosa == *.lua ]] ;; script) test -x "$W/repo/config/hypr/scripts/$cosa" ;;
-    programa) tr ' ' '\n' < "$W/repo/installer/packages.txt" | grep -qx "$cosa" ;; *) false ;; esac || { echo "broken: $hace"; return 1; }
+    programa) grep -qx "$cosa" < <(tr ' ' '\n' < "$W/repo/installer/packages.txt") ;; *) false ;; esac || { echo "broken: $hace"; return 1; }
   done < "$LOG"; }
 check "every option leads to something that exists" leads
 echo es > "$QH/.config/alejodots/language"; check "the options are in Spanish" eval 'QS --list && grep -q "^Editar: atajos|" "$LOG"'

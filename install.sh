@@ -175,7 +175,7 @@ copia_dotfiles() {
   # Versiones anteriores dejaban las animaciones en custom: ahora van en alejo/ y cambian con el nivel de efectos.
   # Solo se aparta si nadie la editó.
   f="$CFG/hypr/custom/animations.lua"
-  if [[ -f "$f" ]] && sha256sum "$f" | grep -q '^09ea56b9f3d010d6c3a86c073731df3d7c94609ce7372ec49a0c35e402302059 '; then
+  if [[ -f "$f" && "$(sha256sum < "$f")" == 09ea56b9f3d010d6c3a86c073731df3d7c94609ce7372ec49a0c35e402302059* ]]; then
     if (( SIM )); then plan "$(t 'Reemplazar' 'Replace')" hypr/custom/animations.lua
     else mkdir -p "$R/replaced/hypr/custom" && mv "$f" "$R/replaced/hypr/custom/"; fi
   fi
