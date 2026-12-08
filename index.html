@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>alejo dots: escritorio Hyprland liviano</title>
-<meta name="description" content="Configuración de Hyprland 0.57+ para equipos modestos, con colores según el fondo, panel y aviso de calor. Instalador para Arch Linux, CachyOS y otros derivados de Arch.">
+<title>alejo dots: escritorio Hyprland que se adapta a tu equipo</title>
+<meta name="description" content="Configuración de Hyprland 0.57+ que toma los colores de tu fondo y se adapta a tu equipo: niveles de efectos, cuidado del calor y de la batería. Instalador para Arch Linux, CachyOS y otros derivados de Arch.">
 <meta name="theme-color" content="#180e0d">
 <link rel="canonical" href="https://alejandro11r.github.io/alejodots/">
-<meta property="og:title" content="alejo dots: escritorio Hyprland liviano">
-<meta property="og:description" content="Colores según el fondo, panel, aviso de calor e instalador con respaldo. Código abierto.">
+<meta property="og:title" content="alejo dots: escritorio Hyprland que se adapta a tu equipo">
+<meta property="og:description" content="Colores según el fondo, niveles de efectos, cuidado del calor y de la batería, e instalador con respaldo. Código abierto.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://alejandro11r.github.io/alejodots/">
 <meta property="og:image" content="https://alejandro11r.github.io/alejodots/img/panel-social.jpg">
@@ -46,7 +46,7 @@
   <div class="hero-in">
     <div class="lema">
       <h1><span data-t="h1">Un escritorio Hyprland que</span> <em data-t="h1b">cambia con tu fondo</em></h1>
-      <p data-t="sub">Configuración para equipos modestos, con panel y aviso de calor. En uso diario en un portátil con Celeron N4020.</p>
+      <p data-t="sub">Los colores salen de tu fondo y el escritorio se adapta a tu equipo: elige un nivel de efectos, los baja si el PC se calienta y ahorra batería cuando hace falta. En uso diario en un portátil con Celeron N4020.</p>
       <div class="botones"><a class="btn lleno" href="#instalar" data-t="cta1">Instalar alejo dots</a><a class="btn" href="https://github.com/Alejandro11R/alejodots" data-t="cta2">Ver el código</a></div>
     </div>
     <div class="escenario" aria-hidden="true"><div class="mesa" id="mesa">
@@ -157,14 +157,20 @@
 <section class="sec" id="liviano" tabindex="-1"><div class="ancho doble inv">
   <div class="chip3d" aria-hidden="true"><div class="chip"><div class="placa"></div><div class="base"></div><div class="tapa"><span>Celeron</span><b>N4020</b><small data-t="cores">2 núcleos</small></div></div></div>
   <div>
-    <h2 data-t="h2c">Hecho para equipos modestos</h2>
+    <h2 data-t="h2c">Medido en un Celeron N4020</h2>
+    <ul class="cifras">
+      <li><b>360 MB</b><span data-t="c1">de memoria para todo el escritorio, con dos pantallas</span></li>
+      <li><b>&lt; 8 %</b><span data-t="c2">de un núcleo, con ventanas abiertas</span></li>
+      <li><b>12 MB</b><span data-t="c3">para el cuidado del calor y de la batería</span></li>
+    </ul>
     <dl class="hechos">
+      <div><dt data-t="f6t">Tres niveles de efectos</dt><dd data-t="f6">Ahorro, Equilibrado o Completo. El instalador elige uno según tu equipo, y lo cambias en el panel o con alejo efectos.</dd></div>
       <div><dt data-t="f1t">Panel que se cierra de verdad</dt><dd data-t="f1">Cuando lo ocultas, su programa termina y libera la memoria.</dd></div>
-      <div><dt data-t="f2t">Aviso de calor</dt><dd data-t="f2">Registra la temperatura y dice qué programa gasta más procesador.</dd></div>
       <div><dt data-t="f4t">Cuida el calor</dt><dd data-t="f4">Con 88 °C durante 2 minutos quita el desenfoque y las sombras. Vuelven solos cuando el PC se enfría.</dd></div>
       <div><dt data-t="f5t">Cuida la batería</dt><dd data-t="f5">Sin cargador usa el modo Eco. Con 20 % pasa a Ligero, y al conectar el cargador vuelve todo.</dd></div>
       <div><dt data-t="f3t">Modo de trabajo pesado</dt><dd data-t="f3">Apaga los efectos con SUPER + F3. Pruébalo: aquí apaga el 3D de esta página.</dd></div>
     </dl>
+    <p class="nota" data-t="req">Probado en Intel UHD Graphics 600 con 12 GB de RAM. Memoria real (PSS) medida en el portátil del autor; en equipos con menos memoria aún no lo hemos probado.</p>
     <button class="btn lleno" id="pesado" aria-pressed="false"><kbd>SUPER</kbd><kbd>F3</kbd><span data-t="heavy">Probar el modo pesado</span></button>
   </div>
 </div></section>
