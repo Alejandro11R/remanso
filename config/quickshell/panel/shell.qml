@@ -77,6 +77,9 @@ ShellRoot {
     Timer { interval: 3000; running: !raiz.soloMusica; repeat: true; triggeredOnStart: true
             onTriggered: { raiz.ahora = new Date(); datos.running = true; } }
     Timer { interval: 600; running: !raiz.soloMusica; onTriggered: datos.running = true }   // primera lectura de CPU pronto
+    // El ambiente, el calor o un atajo pueden cambiar con el panel abierto: se relee cada 5 s, solo mientras está abierto
+    Timer { interval: 5000; running: !raiz.soloMusica; repeat: true
+            onTriggered: if (!orden.running && !leerEstado.running) leerEstado.running = true }
     Process {
         running: !raiz.soloMusica
         command: [raiz.casa + "/.config/hypr/UserScripts/weather-panel.py"]
@@ -205,7 +208,9 @@ ShellRoot {
         property int salto: 0
         readonly property date mes: new Date(raiz.ahora.getFullYear(), raiz.ahora.getMonth() + salto, 1)
         readonly property int hueco: (mes.getDay() + 6) % 7
+        implicitHeight: hoja.implicitHeight + 24
         ColumnLayout {
+            id: hoja
             anchors.fill: parent; anchors.margins: 12; spacing: 4
             RowLayout {
                 Boton { icono: ""; implicitHeight: 26; onPulsado: ca.salto-- }
@@ -271,7 +276,8 @@ ShellRoot {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 47
             width: raiz.soloMusica ? 440 : 700
-            height: raiz.soloMusica ? 172 : raiz.player ? 544 : 384
+            // El alto sale del contenido: con una altura fija, al sumar una fila el reloj quedaba aplastado
+            height: raiz.soloMusica ? 172 : contenido.implicitHeight + 24
             radius: 24; color: raiz.c.fondo
             border.width: 1; border.color: raiz.c.fondo3
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }   // dentro no cierra
@@ -279,6 +285,7 @@ ShellRoot {
             Musica { visible: raiz.soloMusica; anchors.fill: parent; anchors.margins: 12 }
 
             ColumnLayout {
+                id: contenido
                 visible: !raiz.soloMusica
                 anchors.fill: parent; anchors.margins: 12; spacing: 12
                 RowLayout {
@@ -286,8 +293,9 @@ ShellRoot {
                     ColumnLayout {
                         Layout.fillWidth: true; Layout.preferredWidth: 10; Layout.fillHeight: true; spacing: 12
                         Caja {
-                            Layout.fillWidth: true; Layout.fillHeight: true
+                            Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: filaReloj.implicitHeight + 32
                             RowLayout {
+                                id: filaReloj
                                 anchors.fill: parent; anchors.margins: 16
                                 ColumnLayout {
                                     spacing: 0; Layout.fillWidth: true

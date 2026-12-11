@@ -40,6 +40,7 @@
 - El menú de diseños de la barra (`SUPER + ALT + B`) ya no ofrece el archivo de módulos, que dejaba la barra vacía.
 - Niveles de efectos: Ahorro, Equilibrado y Completo. El instalador elige uno según los núcleos y la memoria del equipo, y lo cambias en el panel o con `alejo efectos`. El cuidado del calor y de la batería siguen bajando los efectos desde cualquier nivel. Al actualizar lo elige una sola vez; después se queda el que tú elijas.
 - El menú del Pomodoro ya no dice "Search Clipboard" arriba: ahora dice para qué es.
+- Panel (`SUPER + X`): el reloj ya no queda aplastado bajo las estadísticas; el alto del panel sale de su contenido. Y si el ambiente, el calor o un atajo cambian algo con el panel abierto, se ve en unos segundos.
 
 ## Primera versión pública (2026-12-02)
 

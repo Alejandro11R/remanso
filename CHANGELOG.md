@@ -40,6 +40,7 @@
 - The bar layout menu (`SUPER + ALT + B`) no longer offers the modules file, which left the bar empty.
 - Effects levels: Saver, Balanced and Full. The installer picks one from the computer's cores and memory, and you can change it in the panel or with `alejo effects`. Heat and battery care still turn effects down from any level. When updating, it picks one once; after that, the one you choose stays.
 - The Pomodoro menu no longer says "Search Clipboard" at the top: it now says what it is for.
+- Panel (`SUPER + X`): the clock is no longer squeezed under the stats; the panel height now comes from its content. And if the mode, heat care or a shortcut changes something while the panel is open, it shows within seconds.
 
 ## First public version (2026-12-02)
 
