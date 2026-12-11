@@ -28,7 +28,8 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 - **Cuidado de la batería:** sin cargador usa el modo Eco; con 20 % pasa a Ligero. Al conectar el cargador vuelve todo.
 - **Modo de trabajo pesado:** quita los efectos. Si usas herdr, también limita sus agentes a un núcleo.
 - **Pantalla de bloqueo** con el fondo y los colores del escritorio.
-- Vista de espacios, portapapeles con miniaturas, terminal desplegable, notas, Pomodoro y grabador.
+- **Pomodoro, temporizador y cronómetro** (`SUPER + SHIFT + P`) en una pestaña lateral, con pausa. El tiempo sigue corriendo al cerrarla. Mientras corre una cuenta atrás, una línea fina arriba de la pantalla se va llenando; con el nivel Ahorro el tiempo se ve en la barra.
+- Vista de espacios, portapapeles con miniaturas, terminal desplegable, notas y grabador.
 
 ## Instalar
 

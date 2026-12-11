@@ -47,8 +47,8 @@ bind("SUPER", "F2", exec_cmd("$HOME/.config/hypr/scripts/AutoPowerProfile.sh --t
 unbind("SUPER", "period")
 bind("SUPER", "period", exec_cmd("$HOME/.config/hypr/scripts/RofiEmoji.sh"), { description = "Emoji & Symbols Selector" })
 
--- Pomodoro Focus Timer (SUPER + SHIFT + P). SUPER + ALT + C queda para la calculadora
-bind("SUPER SHIFT", "P", exec_cmd("$HOME/.config/hypr/scripts/PomodoroTimer.sh"), { description = "Pomodoro Focus Timer" })
+-- Pomodoro, temporizador y cronómetro (SUPER + SHIFT + P). SUPER + ALT + C queda para la calculadora
+bind("SUPER SHIFT", "P", exec_cmd("$HOME/.config/hypr/scripts/PomodoroTimer.sh"), { description = "Pomodoro, timer and stopwatch" })
 
 -- Grabador de Pantalla & Región a MP4 (SUPER + SHIFT + R). SUPER + ALT + R queda para refrescar la barra
 bind("SUPER SHIFT", "R", exec_cmd("$HOME/.config/hypr/scripts/ScreenRecord.sh"), { description = "Fast Screen / Region Recorder" })

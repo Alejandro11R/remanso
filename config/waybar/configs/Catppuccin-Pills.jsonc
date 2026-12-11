@@ -15,7 +15,7 @@
     "margin-right": 10,
     "spacing": 6,
     "modules-left": ["custom/arch", "hyprland/workspaces", "hyprland/window"],
-    "modules-center": ["mpris", "clock"],
+    "modules-center": ["mpris", "clock", "custom/reloj"],
     "modules-right": [
       "group/sensors",
       "pulseaudio",
@@ -43,7 +43,7 @@
     "margin-right": 10,
     "spacing": 6,
     "modules-left": ["custom/arch", "hyprland/workspaces"],
-    "modules-center": ["mpris", "clock"],
+    "modules-center": ["mpris", "clock", "custom/reloj"],
     "modules-right": [
       "group/hardware",
       "pulseaudio",

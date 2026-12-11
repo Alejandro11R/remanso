@@ -470,6 +470,39 @@ POMO() { echo "$1" > "$QH/.config/alejodots/language"; rm -f "$QH/rofi-args"; en
 check "the Pomodoro menu says what it is (not the clipboard)" eval 'POMO es && grep -q "placeholder: \"🍅 " "$QH/rofi-args"'
 check "and in English" eval 'POMO en && grep -q "placeholder: \"🍅 Pick\|placeholder: \"🍅 Pomodoro running" "$QH/rofi-args"'
 
+echo "Clock: Pomodoro, timer and stopwatch"
+RH="$W/reloj"; LOG="$RH/log"; RU="$RH/cfg/hypr/UserScripts"; RF="$RH/run/alejodots-reloj.json"
+mkdir -p "$RH/bin" "$RH/run" "$RU" "$RH/cfg/alejodots" "$RH/cfg/hypr/scripts" "$RH/cfg/quickshell/alejo"
+cp "$W/repo/config/hypr/UserScripts/lang.sh" "$RU/"; : > "$RH/cfg/quickshell/alejo/shell.qml"
+printf '#!/bin/bash\necho "$*" >> "$HOME/avisos"\n' > "$RH/bin/notify-send"
+printf '#!/bin/bash\necho "$*" >> "$HOME/pkill"\n' > "$RH/bin/pkill"          # never signals the real bar
+printf '#!/bin/bash\nexit 0\n' > "$RH/bin/paplay"; printf '#!/bin/bash\nexit 0\n' > "$RH/bin/qs"
+printf '#!/bin/bash\necho "$*" >> "$HOME/shell"\n' > "$RU/alejo-shell.sh"
+chmod +x "$RH/bin"/* "$RU/alejo-shell.sh"
+RELOJ() { env -i HOME="$RH" PATH="$RH/bin:$PATH" XDG_CONFIG_HOME="$RH/cfg" XDG_RUNTIME_DIR="$RH/run" LANG=C.UTF-8 RELOJ_PASO=0.2 \
+    bash "$W/repo/config/hypr/UserScripts/reloj.sh" "$@" </dev/null >"$LOG" 2>&1; }
+LIMPIO() { rm -f "${RH:?}/run"/* "${RH:?}/shell" "${RH:?}/avisos" "${RH:?}/pkill"; echo "${1:-equilibrado}" > "$RH/cfg/alejodots/effects"; }
+CAMPO() { jq -r ".$1" "$RF" 2>/dev/null; }
+ESPERA() { local i; for i in $(seq 1 30); do eval "$1" && return 0; sleep 0.2; done; return 1; }
+check "a Pomodoro starts with its time and label" eval 'LIMPIO; RELOJ empezar pomodoro 25 Sprint && [[ $(CAMPO tipo) == pomodoro && $(CAMPO total) == 1500 && $(CAMPO etiqueta) == Sprint && $(CAMPO pausado) == false ]] && (( $(CAMPO fin) - $(date +%s) > 1490 ))'
+check "pausing keeps the time left" eval 'RELOJ pausar && [[ $(CAMPO pausado) == true ]] && (( $(CAMPO restante) > 1490 && $(CAMPO restante) <= 1500 ))'
+check "going on counts from where it stopped" eval 'RELOJ seguir && [[ $(CAMPO pausado) == false ]] && (( $(CAMPO fin) - $(date +%s) > 1490 ))'
+check "the bar is told about each change" eval 'grep -q "RTMIN+10" "$RH/pkill"'
+check "balanced level: the progress line opens" eval 'grep -qx "progreso abrir" "$RH/shell"'
+check "stopping removes it and closes the line" eval 'RELOJ detener && test ! -e "$RF" && grep -qx "progreso cerrar" "$RH/shell"'
+check "saver level: no progress line" eval 'LIMPIO ahorro; RELOJ empezar pomodoro 25 Sprint && ! grep -q "progreso abrir" "$RH/shell" 2>/dev/null; RELOJ detener'
+check "saver level: the bar shows the minutes left" eval 'LIMPIO ahorro; RELOJ empezar temporizador 10; RELOJ barra; jq -e ".text | test(\"10 min\")" "$LOG" >/dev/null; r=$?; RELOJ detener; (( r == 0 ))'
+check "balanced level: the bar stays empty (the line shows it)" eval 'LIMPIO; RELOJ empezar temporizador 10; RELOJ barra; jq -e ".text == \"\"" "$LOG" >/dev/null; r=$?; RELOJ detener; (( r == 0 ))'
+check "nothing running: the bar stays empty" eval 'LIMPIO ahorro; RELOJ barra && jq -e ".text == \"\"" "$LOG" >/dev/null'
+check "a timer ends by itself and says so" eval 'LIMPIO; RELOJ empezar temporizador 1s Té && ESPERA "test ! -e \"$RF\"" && ESPERA "grep -q Té \"$RH/avisos\"" && ESPERA "grep -qx \"progreso cerrar\" \"$RH/shell\""'
+check "a paused timer does not end" eval 'LIMPIO; RELOJ empezar temporizador 1s; RELOJ pausar; sleep 2; test -e "$RF"; r=$?; RELOJ detener; (( r == 0 ))'
+check "starting another one replaces it" eval 'LIMPIO; RELOJ empezar temporizador 1s; RELOJ empezar pomodoro 25 Sprint; sleep 2; [[ $(CAMPO tipo) == pomodoro ]]; r=$?; RELOJ detener; (( r == 0 ))'
+check "the stopwatch adds up while it runs" eval 'LIMPIO; RELOJ cronometro && [[ $(CAMPO tipo) == cronometro && $(CAMPO acumulado) == 0 ]] && ! grep -q "progreso abrir" "$RH/shell" 2>/dev/null'
+check "and keeps the time when paused" eval 'echo "{\"tipo\":\"cronometro\",\"etiqueta\":\"x\",\"inicio\":$(( $(date +%s) - 30 )),\"acumulado\":5,\"pausado\":false,\"id\":\"\"}" > "$RF"; RELOJ alternar && [[ $(CAMPO pausado) == true ]] && (( $(CAMPO acumulado) >= 35 )); r=$?; RELOJ detener; (( r == 0 ))'
+check "a wrong word shows how to use it" eval 'not RELOJ volar && grep -q "reloj.sh empezar" "$LOG"'
+cp "$W/repo/config/hypr/scripts/PomodoroTimer.sh" "$RH/cfg/hypr/scripts/"
+check "SUPER + SHIFT + P opens the side tab" eval 'LIMPIO; env -i HOME="$RH" PATH="$RH/bin:$PATH" XDG_CONFIG_HOME="$RH/cfg" XDG_RUNTIME_DIR="$RH/run" bash "$RH/cfg/hypr/scripts/PomodoroTimer.sh" </dev/null >"$LOG" 2>&1; grep -qx pestana "$RH/shell"'
+
 echo "Wallpaper transitions"
 FH="$W/fondo"; LOG="$FH/log"; FU="$FH/cfg/hypr/UserScripts"
 mkdir -p "$FH/bin" "$FH/run" "$FU" "$FH/cfg/alejodots" "$FH/cfg/rofi" "$FH/cfg/hypr/wallpaper_effects" "$FH/Pictures/wallpapers"

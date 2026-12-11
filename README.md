@@ -28,7 +28,8 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 - **Battery care:** unplugged, it uses Eco mode; at 20 % it switches to Light. Plugging in the charger brings everything back.
 - **Heavy work mode:** turns effects off. If you use herdr, it also limits its agents to one core.
 - **Lock screen** that matches the desktop.
-- Workspace overview, clipboard with images, dropdown terminal, notes, Pomodoro and screen recorder.
+- **Pomodoro, timer and stopwatch** (`SUPER + SHIFT + P`) in a side tab, with pause. Time keeps running when you close it. While a countdown runs, a thin line at the top of the screen fills up; on the Saver level the time shows in the bar instead.
+- Workspace overview, clipboard with images, dropdown terminal, notes and screen recorder.
 - Main messages in English and Spanish.
 
 ## Install

@@ -77,6 +77,19 @@
     }
   },
 
+  // Pomodoro, temporizador y cronómetro (SUPER + SHIFT + P). Solo se ve con el nivel de efectos
+  // Ahorro: en los otros el tiempo va en una línea fina arriba de la pantalla. reloj.sh avisa con
+  // la señal 10 al empezar, pausar o terminar; si no, se refresca cada 30 s.
+  "custom/reloj": {
+    "exec": "$HOME/.config/hypr/UserScripts/reloj.sh barra",
+    "return-type": "json",
+    "interval": 30,
+    "signal": 10,
+    "tooltip": true,
+    "on-click": "$HOME/.config/hypr/scripts/PomodoroTimer.sh",
+    "on-click-right": "$HOME/.config/hypr/UserScripts/reloj.sh alternar"
+  },
+
   "custom/notification": {
     "exec": "swaync-client -swb",
     "return-type": "json",

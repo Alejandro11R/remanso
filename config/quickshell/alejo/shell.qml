@@ -7,6 +7,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "fondos"
+import "pestana"
+import "progreso"
 
 ShellRoot {
     id: raiz
@@ -20,16 +22,26 @@ ShellRoot {
         if (Object.keys(a).length === 0) Qt.quit();
     }
     function alternar(p, mon) { if (mon) monitor = mon; poner(p, !abierta(p)); }
+    function abrir(p, mon) { if (mon) monitor = mon; poner(p, true); }
 
     IpcHandler {
         target: "alejo"
         function alternar(pieza: string, mon: string): void { raiz.alternar(pieza, mon); }
-        function cerrar(pieza: string): void { raiz.poner(pieza, false); }
+        function abrir(pieza: string, mon: string): void { raiz.abrir(pieza, mon); }
+        function cerrar(pieza: string, mon: string): void { raiz.poner(pieza, false); }
     }
     Component.onCompleted: alternar(Quickshell.env("ALEJO_ABRIR") || "fondos", "")
 
     LazyLoader {
         active: raiz.abierta("fondos")
         Fondos { monitor: raiz.monitor; onCerrar: raiz.poner("fondos", false) }
+    }
+    LazyLoader {
+        active: raiz.abierta("pestana")
+        Pestana { monitor: raiz.monitor; onCerrar: raiz.poner("pestana", false) }
+    }
+    LazyLoader {
+        active: raiz.abierta("progreso")
+        Progreso { monitor: raiz.monitor; onCerrar: raiz.poner("progreso", false) }
     }
 }

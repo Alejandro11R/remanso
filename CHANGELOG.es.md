@@ -27,6 +27,7 @@
 - Los pasos de instalación se detienen si falla la descarga.
 - Actualizar ya no cambia los iconos ni el tema de ventanas que hayas elegido.
 - Selector de fondos nuevo (`SUPER + W`): los fondos en un arco, búsqueda por nombre, filtro por color con `Tab` y una vista de los colores que tomará el escritorio. Solo gasta memoria mientras está abierto. Si falta Quickshell, se abre el menú de antes.
+- `SUPER + SHIFT + P` abre una pestaña lateral con Pomodoro, temporizador y cronómetro, y se pueden pausar. El tiempo sigue corriendo al cerrar la pestaña. Mientras corre una cuenta atrás, una línea fina arriba de la pantalla se va llenando (se cierra sola al terminar); con el nivel Ahorro el tiempo se ve en la barra. Sin Quickshell se abre el menú de rofi, que ahora también trae pausa y cronómetro.
 - La animación al cambiar de fondo sigue el nivel de efectos: un fundido corto en Ahorro (y con el PC caliente o en modo de trabajo pesado), un crecimiento suave en Equilibrado y una ola en Completo.
 - El proyecto ahora se llama **alejo dots**. El repositorio es `Alejandro11R/alejodots` y la página está en https://alejandro11r.github.io/alejodots/.
 - `install.sh --dry-run` muestra cada archivo de configuración que copiaría, reemplazaría o conservaría.
