@@ -1,11 +1,4 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="assets/logo/remanso-claro.svg">
-    <img src="assets/logo/remanso.svg" alt="Remanso" width="180">
-  </picture>
-</p>
-
-# Remanso
+<p align="center"><img src="assets/portada/portada.webp" alt="Remanso: a Hyprland desktop that takes its colors from the wallpaper, with its panel open" width="100%"></p>
 
 [Español](README.es.md) · [See the web page](https://alejandro11r.github.io/remanso/) · [Getting started](#getting-started)
 

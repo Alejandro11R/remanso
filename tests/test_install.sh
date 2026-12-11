@@ -597,7 +597,7 @@ check "the old name is gone from what people see (only the changelog tells the s
 check "links go to the new repository and page" eval '! grep -rIE "github\.com/Alejandro11R/alejo[dD]ots|github\.io/alejodots" --exclude-dir=LegacyConfigs --exclude="CHANGELOG*.md" --exclude="test_install.sh" "$W/repo" >/dev/null'
 
 check "the logo files are in the repository" eval '(for f in remanso remanso-claro remanso-icono; do grep -q "<svg" "$W/repo/assets/logo/$f.svg" || exit 1; done)'
-check "both READMEs show the logo, light and dark" eval '(for r in README.md README.es.md; do grep -q "assets/logo/remanso.svg" "$W/repo/$r" && grep -q "assets/logo/remanso-claro.svg" "$W/repo/$r" || exit 1; done)'
+check "both READMEs open with the cover" eval '(test -s "$W/repo/assets/portada/portada.webp" && grep -q "<svg\\|remanso-icono" "$W/repo/assets/portada/portada.html" || exit 1; for r in README.md README.es.md; do grep -m1 . "$W/repo/$r" | grep -q "assets/portada/portada.webp" || exit 1; done)'
 
 echo "Battery"
 BH="$W/bat"; LOG="$BH/log"; P="$BH/sys/class/power_supply"

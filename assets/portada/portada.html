@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<!-- Portada del README (1200x620, se exporta al doble). Para rehacerla tras cambiar las capturas, desde esta carpeta:
+     google-chrome-stable --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,620 --virtual-time-budget=6000 --screenshot=/tmp/portada.png "file://$PWD/portada.html"
+     magick /tmp/portada.png -quality 86 portada.webp -->
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@500..700&display=block" rel="stylesheet">
+<style>
+html,body{margin:0;width:1200px;height:620px;overflow:hidden;background:#0a0d14}
+.c{position:relative;width:1200px;height:620px;overflow:hidden;
+ background:radial-gradient(60% 55% at 50% 0%,rgba(90,185,252,.20),transparent 70%),
+ radial-gradient(45% 50% at 85% 100%,rgba(40,170,160,.16),transparent 70%),
+ radial-gradient(45% 50% at 12% 95%,rgba(90,185,252,.10),transparent 70%),#0a0d14}
+.marca{position:absolute;top:58px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:22px}
+.marca img{width:76px;height:76px;border-radius:18px;box-shadow:0 0 0 1px rgba(233,237,243,.10),0 12px 40px rgba(0,0,0,.5)}
+.marca b{font:650 84px/1 "Host Grotesk",sans-serif;color:#e9edf3;letter-spacing:-.035em}
+.pc{position:absolute;left:50%;top:200px;width:880px;transform:translateX(-50%);
+ padding:10px 10px 0;border-radius:22px 22px 0 0;background:linear-gradient(#1b2130,#121722);
+ box-shadow:0 0 0 1px rgba(233,237,243,.12),0 -10px 80px rgba(90,185,252,.18),0 30px 90px rgba(0,0,0,.6)}
+.pc img{display:block;width:100%;border-radius:13px 13px 0 0}
+.panel{position:absolute;right:92px;top:400px;width:300px;border-radius:14px;
+ box-shadow:0 0 0 1px rgba(233,237,243,.14),0 24px 60px rgba(0,0,0,.65)}
+.c::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(transparent,#0a0d14)}
+</style></head><body><div class="c">
+<div class="marca"><img src="../logo/remanso-icono.svg" alt=""><b>Remanso</b></div>
+<div class="pc"><img src="../laptop_preview.png" alt=""></div>
+<img class="panel" src="../panel_preview.png" alt="">
+</div></body></html>

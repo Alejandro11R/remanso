@@ -31,6 +31,7 @@
 - La animación al cambiar de fondo sigue el nivel de efectos: un fundido corto en Ahorro (y con el PC caliente o en modo de trabajo pesado), un crecimiento suave en Equilibrado y una ola en Completo.
 - El proyecto ahora se llama **Remanso** (antes, alejo dots). El repositorio es `Alejandro11R/remanso`, la página está en https://alejandro11r.github.io/remanso/ y el comando sigue siendo `alejo`. Los enlaces y direcciones de `git clone` viejos siguen funcionando.
 - Logo nuevo: una ola tranquila que deja caer una gota. Los archivos están en `assets/logo` (para fondos oscuros y claros, y un ícono que se lee a 16 px).
+- Portada nueva en los dos README: el logo y el escritorio con su panel abierto. Se rehace desde `assets/portada/portada.html` cuando cambian las capturas.
 - Instalar con una línea: `curl -fsSL https://alejandro11r.github.io/remanso/instalar | bash`. Descarga Remanso en `~/remanso`, muestra lo que cambiaría y pregunta antes de instalar.
 - Arreglado: en una laptop el instalador se detenía con "adapt.py: no encontré lo que debía cambiar en AutoPowerProfile.sh". El script de energía ya encuentra el cargador solo.
 - `install.sh --dry-run` muestra cada archivo de configuración que copiaría, reemplazaría o conservaría.
