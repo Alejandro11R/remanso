@@ -416,6 +416,21 @@ check "edited by both: I am told" grep -q 'hypridle.conf.new' "$LOG"
 sleep 1; publish config/hypr/scripts/Volume.sh '# upstream again'
 check "a file I did not edit is updated" eval 'up --yes --no-packages && grep -qx "# upstream again" "$C/hypr/scripts/Volume.sh"'
 check "my edit survives a second update" grep -qx '# my own line' "$V"
+# A new version whose configuration Hyprland rejects: the update goes back to what was there
+mkdir -p "$W/hb"; printf '#!/bin/bash\nif [[ "$1" == --verify-config ]]; then ! grep -q ROMPE "$3" || { echo "error: line 1"; exit 1; }; fi\n' > "$W/hb/Hyprland"; chmod +x "$W/hb/Hyprland"
+upr() { env -i HOME="$H" PATH="$W/hb:$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$H/clone/update.sh" "$@" </dev/null >"$LOG" 2>&1; }
+# shellcheck disable=SC2034  # prev is read inside the eval checks below
+prev="$(git -C "$H/clone" rev-parse HEAD)"; cp "$C/hypr/hyprland.lua" "$W/hl.before"; b="$(backups)"
+sleep 1; publish config/hypr/hyprland.lua '-- ROMPE'; publish config/kitty/kitty-themes/alejo-bad.conf '# came with the bad version'
+check "broken new version: the update says it went back" eval 'upr --yes --no-packages; [[ $? == 3 ]] && grep -q "went back to the one you had" "$LOG"'
+check "broken new version: my configuration is as it was" eval 'cmp -s "$W/hl.before" "$C/hypr/hyprland.lua" && ! test -e "$C/kitty/kitty-themes/alejo-bad.conf"'
+check "broken new version: my edits are still there" eval 'grep -qx "# my own line" "$K" && grep -qx "# my own line" "$V"'
+check "broken new version: it is kept aside, not deleted" eval 'grep -qx -- "-- ROMPE" "$C"/_alejodots_roto_*/hypr/hyprland.lua'
+check "broken new version: the folder is back on the version I had" eval '[[ $(git -C "$H/clone" rev-parse HEAD) == "$prev" ]] && [[ -z $(git -C "$H/clone" status --porcelain --untracked-files=no) ]]'
+check "broken new version: the backup made before it is still there" test "$(backups)" -gt "$b"
+sleep 1; (cd "$W/origin" && sed -i '/^-- ROMPE$/d' config/hypr/hyprland.lua && G commit -am fixed)
+check "once it is fixed, the next update installs it" eval 'upr --yes --no-packages && test -e "$C/kitty/kitty-themes/alejo-bad.conf" && ! grep -q ROMPE "$C/hypr/hyprland.lua"'
+rm -rf "$W/hb"
 check "--reset puts the original files" eval 'sleep 1; env -i HOME="$H" PATH="$W/bin:$PATH" LANG=C.UTF-8 XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$H/clone/install.sh" --no-packages --reset </dev/null >"$LOG" 2>&1 && ! grep -qx "# my own line" "$K"'
 publish README.md x; echo mine >> "$H/clone/README.md"
 check "changes in the clone: refuses and keeps them" eval 'upno --yes && grep -qx mine "$H/clone/README.md"'

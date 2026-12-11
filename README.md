@@ -136,7 +136,7 @@ If it looks right, update:
 ./update.sh
 ```
 
-It makes a backup first and keeps the files you edited. If Remanso also changed one of them, the new version is left beside it, ending in `.new`.
+It makes a backup first and keeps the files you edited. If Remanso also changed one of them, the new version is left beside it, ending in `.new`. If Hyprland finds errors in the new configuration, the one you had comes back by itself: the new one is kept aside in `~/.config/_alejodots_roto_DATE` and the next update tries again.
 
 ## Uninstall
 

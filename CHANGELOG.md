@@ -32,6 +32,7 @@
 - The project is now called **Remanso** (before, alejo dots). The repository is `Alejandro11R/remanso`, the web page is at https://alejandro11r.github.io/remanso/ and the command is still `alejo`. Old links and `git clone` addresses keep working.
 - New logo: a calm wave that lets a drop fall. The files are in `assets/logo` (for dark and light backgrounds, and an icon that reads at 16 px).
 - New cover at the top of both READMEs: the logo and the desktop with its panel open. It is rebuilt from `assets/portada/portada.html` when the screenshots change.
+- Update with a way back: if Hyprland finds errors in the new configuration, `alejo update` brings back the one you had, keeps the new one aside in `_alejodots_roto_DATE` and puts the folder back on your version to try again.
 - Install with one line: `curl -fsSL https://alejandro11r.github.io/remanso/instalar | bash`. It downloads Remanso to `~/remanso`, shows what would change and asks before installing.
 - Fixed: on a laptop the installer stopped with "adapt.py: no encontré lo que debía cambiar en AutoPowerProfile.sh". The power script already finds the charger by itself.
 - `install.sh --dry-run` lists each configuration file it would copy, replace or keep.

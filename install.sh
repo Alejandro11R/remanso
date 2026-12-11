@@ -269,10 +269,33 @@ fi
 
 # ---------- 6. Revisión ----------
 paso "$(t "Revisión" "Checks")"
-mal=0
+mal=0; conf_mal=0
 if command -v Hyprland >/dev/null; then
   if Hyprland --verify-config --config "$CFG/hypr/hyprland.lua" >"$T/v.log" 2>&1; then echo "$(t "  Hyprland: configuración correcta" "  Hyprland: configuration is valid")"
-  else tail -15 "$T/v.log"; ojo "$(t "Hyprland encontró errores en la configuración" "Hyprland found errors in the configuration")"; mal=1; fi
+  else tail -15 "$T/v.log"; ojo "$(t "Hyprland encontró errores en la configuración" "Hyprland found errors in the configuration")"; mal=1; conf_mal=1; fi
+fi
+# Al actualizar (update.sh), una configuración que Hyprland rechaza no se queda puesta:
+# lo nuevo se aparta en _alejodots_roto_FECHA y vuelve lo que había, desde el respaldo de arriba.
+if (( conf_mal )) && [[ -n "${REMANSO_VOLVER_SI_FALLA:-}" ]]; then
+  ROTO="$CFG/_alejodots_roto_$(date +%Y%m%d-%H%M%S)"; mkdir -p "$ROTO/bin" "$ROTO/systemd-user"
+  for d in "${carpetas[@]}" alejodots; do
+    if [[ -e "$CFG/$d" || -L "$CFG/$d" ]]; then mv "$CFG/$d" "$ROTO/"; fi
+    if [[ -e "$R/$d" || -L "$R/$d" ]]; then cp -a "$R/$d" "$CFG/"; fi
+  done
+  for f in "$T"/systemd/user/*.service; do n="$(basename "$f")"
+    if [[ -e "$CFG/systemd/user/$n" ]]; then mv "$CFG/systemd/user/$n" "$ROTO/systemd-user/"; fi
+    if [[ -e "$R/systemd-user/$n" ]]; then cp -a "$R/systemd-user/$n" "$CFG/systemd/user/"; fi
+  done
+  for b in "$T"/bin/*; do n="$(basename "$b")"
+    if [[ -e "$HOME/.local/bin/$n" ]]; then mv "$HOME/.local/bin/$n" "$ROTO/bin/"; fi
+    if [[ -e "$R/bin/$n" ]]; then cp -a "$R/bin/$n" "$HOME/.local/bin/"; fi
+  done
+  if [[ -z "${SIN_SERVICIOS:-}" ]]; then systemctl --user daemon-reload 2>/dev/null || true; fi
+  if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then hyprctl reload >/dev/null 2>&1 || true; fi
+  printf '\n'
+  echo "$(t "La versión nueva tenía errores: volví a la que tenías. No se perdió nada." "The new version had errors: I went back to the one you had. Nothing was lost.")"
+  echo "$(t "  Lo que trajo la versión nueva quedó aparte en: $ROTO" "  What the new version brought is kept aside in: $ROTO")"
+  exit 3
 fi
 for c in Hyprland waybar rofi swaync awww qs kitty jq playerctl wlogout hyprlock; do command -v $c >/dev/null || { ojo "$(t "Falta el programa: $c" "Missing program: $c")"; mal=1; }; done
 printf '\n'

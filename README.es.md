@@ -135,7 +135,7 @@ Si todo se ve bien, actualiza:
 ./update.sh
 ```
 
-Hace un respaldo primero y conserva los archivos que hayas cambiado. Si Remanso también cambió alguno, la versión nueva queda al lado, con `.new` al final.
+Hace un respaldo primero y conserva los archivos que hayas cambiado. Si Remanso también cambió alguno, la versión nueva queda al lado, con `.new` al final. Si Hyprland encuentra errores en la configuración nueva, vuelve sola la que tenías: lo nuevo queda aparte en `~/.config/_alejodots_roto_FECHA` y la próxima actualización lo intenta otra vez.
 
 ## Desinstalar
 

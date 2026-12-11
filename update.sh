@@ -9,6 +9,7 @@
 #    ./update.sh --no-packages    configuration only
 #    ./update.sh --reset          replaces the files you edited too
 #    ./update.sh --lang es|en     language
+#  If Hyprland rejects the new configuration, yours comes back by itself.
 # ==================================================
 set -euo pipefail
 main() {      # everything in a function: git replaces this file while it runs
@@ -21,7 +22,7 @@ main() {      # everything in a function: git replaces this file while it runs
   while (( $# )); do case "$1" in
     --yes|-y) SI=1 ;; --dry-run) SIM=1 ;; --no-packages|--reset) pasa+=("$1") ;;
     --lang) IDI="${2:-}"; [[ "$IDI" == es || "$IDI" == en ]] || { echo "--lang es|en"; exit 2; }; pasa+=(--lang "$IDI"); shift ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
     *) echo "$(t "Opción desconocida" "Unknown option"): $1"; exit 2 ;; esac; shift; done
   [[ $EUID -ne 0 ]] || no "No lo corras con sudo." "Do not run it with sudo."
   if [[ -z "${PERFIL:-}" && -f "$AQUI/installer/.personal" && "$(cat /sys/class/dmi/id/product_name 2>/dev/null)" == "$(cat "$AQUI/installer/.personal")" ]]; then
@@ -45,6 +46,13 @@ main() {      # everything in a function: git replaces this file while it runs
     [[ "$r" == [sSyY]* ]] || no "Cancelado: no se cambió nada." "Cancelled: nothing was changed."
   fi
   git merge -q --ff-only '@{u}'
-  exec bash "$AQUI/install.sh" "${pasa[@]}"
+  # Si la configuración nueva no pasa la revisión de Hyprland, install.sh devuelve la tuya y sale con 3:
+  # aquí la carpeta vuelve también a la versión que tenías, y la próxima vez se intenta de nuevo.
+  local rc=0
+  REMANSO_VOLVER_SI_FALLA=1 bash "$AQUI/install.sh" "${pasa[@]}" || rc=$?
+  if (( rc == 3 )); then
+    git reset -q --keep "$aqui" && echo "$(t "  Esta carpeta también volvió a tu versión. Cuando se arregle, alejo actualizar lo intenta otra vez." "  This folder went back to your version too. Once it is fixed, alejo update tries again.")"
+  fi
+  return "$rc"
 }
 main "$@"; exit
