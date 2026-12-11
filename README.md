@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="assets/logo/remanso-claro.svg">
+    <img src="assets/logo/remanso.svg" alt="Remanso" width="180">
+  </picture>
+</p>
+
 # Remanso
 
 [Español](README.es.md) · [See the web page](https://alejandro11r.github.io/remanso/) · [Getting started](#getting-started)

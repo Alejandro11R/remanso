@@ -29,7 +29,8 @@
 - New wallpaper picker (`SUPER + W`): wallpapers in an arc, search by name, filter by color with `Tab` and a preview of the colors the desktop will take. It uses memory only while open. If Quickshell is missing, the old menu opens.
 - `SUPER + SHIFT + P` opens a side tab with Pomodoro, timer and stopwatch, and they can be paused. Time keeps running when the tab is closed. While a countdown runs, a thin line at the top of the screen fills up (it closes by itself when it ends); on the Saver level the time shows in the bar. Without Quickshell, the rofi menu opens, now with pause and stopwatch too.
 - The wallpaper change animation follows the effects level: a short fade on Saver (and when the PC is hot or in heavy work mode), a soft grow on Balanced and a wave on Full.
-- The project is now called **Remanso** (before, Remanso). The repository is `Alejandro11R/remanso`, the web page is at https://alejandro11r.github.io/remanso/ and the command is still `alejo`. Old links and `git clone` addresses keep working.
+- The project is now called **Remanso** (before, alejo dots). The repository is `Alejandro11R/remanso`, the web page is at https://alejandro11r.github.io/remanso/ and the command is still `alejo`. Old links and `git clone` addresses keep working.
+- New logo: a calm wave that lets a drop fall. The files are in `assets/logo` (for dark and light backgrounds, and an icon that reads at 16 px).
 - `install.sh --dry-run` lists each configuration file it would copy, replace or keep.
 - `install.sh` keeps the files you edited. If Remanso also changed one, the new version is left beside it, ending in `.new`.
 - The update button opens `update.sh`. The old one looked for a file that did not exist.

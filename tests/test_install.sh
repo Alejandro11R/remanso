@@ -562,6 +562,9 @@ echo "Name"
 check "the old name is gone from what people see (only the changelog tells the story)" eval '! grep -rIil "alejo dots" --exclude-dir=LegacyConfigs --exclude="CHANGELOG*.md" --exclude="test_install.sh" "$W/repo"'
 check "links go to the new repository and page" eval '! grep -rIE "github\.com/Alejandro11R/alejo[dD]ots|github\.io/alejodots" --exclude-dir=LegacyConfigs --exclude="CHANGELOG*.md" --exclude="test_install.sh" "$W/repo" >/dev/null'
 
+check "the logo files are in the repository" eval '(for f in remanso remanso-claro remanso-icono; do grep -q "<svg" "$W/repo/assets/logo/$f.svg" || exit 1; done)'
+check "both READMEs show the logo, light and dark" eval '(for r in README.md README.es.md; do grep -q "assets/logo/remanso.svg" "$W/repo/$r" && grep -q "assets/logo/remanso-claro.svg" "$W/repo/$r" || exit 1; done)'
+
 echo "Battery"
 BH="$W/bat"; LOG="$BH/log"; P="$BH/sys/class/power_supply"
 mkdir -p "$BH/bin" "$BH/run" "$BH/cfg/hypr/UserScripts" "$BH/cfg/alejodots" "$BH/.local/bin" "$P/AC" "$P/BAT1" "$P/hidpp_battery_0"

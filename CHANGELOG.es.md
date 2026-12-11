@@ -29,7 +29,8 @@
 - Selector de fondos nuevo (`SUPER + W`): los fondos en un arco, búsqueda por nombre, filtro por color con `Tab` y una vista de los colores que tomará el escritorio. Solo gasta memoria mientras está abierto. Si falta Quickshell, se abre el menú de antes.
 - `SUPER + SHIFT + P` abre una pestaña lateral con Pomodoro, temporizador y cronómetro, y se pueden pausar. El tiempo sigue corriendo al cerrar la pestaña. Mientras corre una cuenta atrás, una línea fina arriba de la pantalla se va llenando (se cierra sola al terminar); con el nivel Ahorro el tiempo se ve en la barra. Sin Quickshell se abre el menú de rofi, que ahora también trae pausa y cronómetro.
 - La animación al cambiar de fondo sigue el nivel de efectos: un fundido corto en Ahorro (y con el PC caliente o en modo de trabajo pesado), un crecimiento suave en Equilibrado y una ola en Completo.
-- El proyecto ahora se llama **Remanso** (antes, Remanso). El repositorio es `Alejandro11R/remanso`, la página está en https://alejandro11r.github.io/remanso/ y el comando sigue siendo `alejo`. Los enlaces y direcciones de `git clone` viejos siguen funcionando.
+- El proyecto ahora se llama **Remanso** (antes, alejo dots). El repositorio es `Alejandro11R/remanso`, la página está en https://alejandro11r.github.io/remanso/ y el comando sigue siendo `alejo`. Los enlaces y direcciones de `git clone` viejos siguen funcionando.
+- Logo nuevo: una ola tranquila que deja caer una gota. Los archivos están en `assets/logo` (para fondos oscuros y claros, y un ícono que se lee a 16 px).
 - `install.sh --dry-run` muestra cada archivo de configuración que copiaría, reemplazaría o conservaría.
 - `install.sh` conserva los archivos que hayas cambiado. Si Remanso también cambió alguno, la versión nueva queda al lado, con `.new` al final.
 - El botón de actualizar abre `update.sh`. El anterior buscaba un archivo que no existía.
