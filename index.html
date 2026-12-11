@@ -58,6 +58,10 @@
   .term { margin: 0; padding: var(--s-6); font: 400 15px/1.75 var(--font-mono); color: var(--p-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
   .term .p { color: var(--p-accent); }
   .term .c { color: #b3bbc8; }
+  .cmd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4); border: 1px solid #ffffff2e; border-radius: var(--r-md); background: var(--p-surface); }
+  .cmd code { flex: 1 1 100%; min-width: 0; font: 500 14px/1.6 var(--font-mono); color: var(--p-ink); overflow-wrap: anywhere; }
+  .cmd .btn { flex: none; }
+  @media (max-width: 479px) { .cmd .btn { width: 100%; } }
   .keys { font: 500 14px/1.4 var(--font-mono); color: var(--ink); white-space: nowrap; }
   @media (max-width: 479px) { .rows__value.keys { white-space: normal; } }
 </style>
@@ -227,6 +231,7 @@
         <div class="span-5 stack-5">
           <h2 id="instalar-h">Instalar en Arch y CachyOS</h2>
           <p class="t-lead">Necesita Hyprland 0.57 o superior. El instalador guarda tu configuración antes de cambiar nada.</p>
+          <div class="cmd"><code id="cmd-curl">curl -fsSL https://alejandro11r.github.io/<wbr>remanso/<wbr>instalar | bash</code><button class="btn btn--secondary btn--sm" type="button" data-copiar="cmd-curl" data-listo="Copiado">Copiar comando</button></div>
           <div class="tabs" role="tablist" aria-label="Comandos">
             <button class="tab" role="tab" id="t-inst" aria-selected="true" aria-controls="c-inst">Instalar</button>
             <button class="tab" role="tab" id="t-act" aria-selected="false" aria-controls="c-act" tabindex="-1">Actualizar</button>
@@ -238,9 +243,10 @@
           </ul>
         </div>
         <div class="frame frame--lit span-7 start-6" style="--ratio: 66%"><div class="term-win ui ui-term">
-          <pre class="term" role="tabpanel" id="c-inst" aria-labelledby="t-inst"><span class="p">❯</span> git clone https://github.com/Alejandro11R/remanso.git ~/remanso
+          <pre class="term" role="tabpanel" id="c-inst" aria-labelledby="t-inst"><span class="c"># o paso a paso:</span>
+<span class="p">❯</span> git clone https://github.com/Alejandro11R/remanso.git ~/remanso
 <span class="p">❯</span> cd ~/remanso
-<span class="p">❯</span> ./install.sh --dry-run   <span class="c"># muestra lo que cambiaría, sin tocar nada</span>
+<span class="p">❯</span> ./install.sh --dry-run
 <span class="p">❯</span> ./install.sh</pre>
           <pre class="term" role="tabpanel" id="c-act" aria-labelledby="t-act" hidden><span class="p">❯</span> cd ~/remanso
 <span class="p">❯</span> ./update.sh --dry-run    <span class="c"># qué archivos cambiarían</span>
@@ -307,6 +313,14 @@
   <a class="btn btn--primary" href="#instalar">Instalar Remanso</a>
 </nav>
 
+<script>
+document.querySelectorAll('[data-copiar]').forEach(b => b.addEventListener('click', async () => {
+  const txt = document.getElementById(b.dataset.copiar).textContent, antes = b.textContent;
+  try { await navigator.clipboard.writeText(txt); b.textContent = b.dataset.listo; }
+  catch { const r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.copiar)); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  setTimeout(() => { b.textContent = antes; }, 1800);
+}));
+</script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
