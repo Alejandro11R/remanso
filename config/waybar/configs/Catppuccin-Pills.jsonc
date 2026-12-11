@@ -9,22 +9,19 @@
     "include": ["~/.config/waybar/configs/Catppuccin-Pills.modules.jsonc"],
     "layer": "top",
     "position": "top",
-    "height": 35,
-    "margin-top": 4,
-    "margin-left": 10,
-    "margin-right": 10,
+    "height": 32,
+    "margin-top": 0,
+    "margin-left": 0,
+    "margin-right": 0,
     "spacing": 6,
-    "modules-left": ["custom/arch", "hyprland/workspaces", "hyprland/window"],
-    "modules-center": ["mpris", "clock", "custom/reloj"],
-    "modules-right": [
-      "group/sensors",
-      "pulseaudio",
-      "battery",
-      "network",
-      "tray",
-      "custom/notification",
-      "custom/power"
-    ],
+    // El logo y el botón de apagar en las esquinas; las tres islas juntas en el centro
+    "modules-left": ["custom/arch"],
+    "modules-right": ["custom/power"],
+    "modules-center": ["group/isla-izq", "group/isla-centro", "group/isla-der"],
+    "group/isla-izq": { "orientation": "horizontal", "modules": ["hyprland/workspaces", "hyprland/window"] },
+    "group/isla-centro": { "orientation": "horizontal", "modules": ["mpris", "clock", "custom/reloj"] },
+    "group/isla-der": { "orientation": "horizontal", "modules": ["group/vitales", "pulseaudio", "network", "tray", "custom/notification"] },
+
     "hyprland/window": {
       "format": "{title}",
       "max-length": 25,
@@ -37,19 +34,19 @@
     "include": ["~/.config/waybar/configs/Catppuccin-Pills.modules.jsonc"],
     "layer": "top",
     "position": "top",
-    "height": 35,
-    "margin-top": 6,
-    "margin-left": 10,
-    "margin-right": 10,
+    "height": 32,
+    "margin-top": 0,
+    "margin-left": 0,
+    "margin-right": 0,
     "spacing": 6,
-    "modules-left": ["custom/arch", "hyprland/workspaces"],
-    "modules-center": ["mpris", "clock", "custom/reloj"],
-    "modules-right": [
-      "group/hardware",
-      "pulseaudio",
-      "custom/notification",
-      "custom/power"
-    ],
+    // El logo y el botón de apagar en las esquinas; las tres islas juntas en el centro
+    "modules-left": ["custom/arch"],
+    "modules-right": ["custom/power"],
+    "modules-center": ["group/isla-izq", "group/isla-centro", "group/isla-der"],
+    "group/isla-izq": { "orientation": "horizontal", "modules": ["hyprland/workspaces"] },
+    "group/isla-centro": { "orientation": "horizontal", "modules": ["mpris", "clock", "custom/reloj"] },
+    "group/isla-der": { "orientation": "horizontal", "modules": ["group/hardware", "pulseaudio", "custom/notification"] },
+
     // Reloj más corto en el monitor vertical
     "clock": {
       "interval": 15,

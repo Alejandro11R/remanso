@@ -17,19 +17,46 @@
 
 window#waybar { background: transparent; color: @texto; }
 
-/* ---------- Islas ---------- */
-.modules-left,
-.modules-center,
-.modules-right {
-  background: alpha(@fondo, 0.90);
-  border-radius: 14px;
-  padding: 3px 6px;
+/* ---------- Islas pegadas arriba, como el notch de un teléfono ----------
+ * Arriba rectas y abajo redondeadas; donde tocan el borde de la pantalla la
+ * esquina se curva hacia afuera. Todo es fondo dibujado con degradados (sin
+ * capas extra ni animaciones): siete piezas que no se tocan entre sí. GTK 3 solo
+ * dibuja nítido el círculo con tamaño fijo ("circle 10px"), no con paradas en px.
+ *   1-2 curvas hacia afuera (10 px) a cada lado, arriba
+ *   3   el cuerpo, entre las dos curvas de abajo
+ *   4-5 franjas a los lados del cuerpo, hasta donde empieza la curva
+ *   6-7 curvas de abajo (14 px) */
+#isla-izq,
+#isla-centro,
+#isla-der {
+  background-color: transparent;
+  background-image:
+    radial-gradient(circle 10px at 0% 100%, transparent 96%, @fondo 100%),
+    radial-gradient(circle 10px at 100% 100%, transparent 96%, @fondo 100%),
+    linear-gradient(@fondo, @fondo),
+    linear-gradient(@fondo, @fondo),
+    linear-gradient(@fondo, @fondo),
+    radial-gradient(circle 14px at 100% 0%, @fondo 96%, transparent 100%),
+    radial-gradient(circle 14px at 0% 0%, @fondo 96%, transparent 100%);
+  background-size:
+    10px 10px, 10px 10px,
+    calc(100% - 48px) 100%,
+    14px calc(100% - 14px), 14px calc(100% - 14px),
+    14px 14px, 14px 14px;
+  background-position:
+    0 0, 100% 0,
+    50% 0,
+    10px 0, calc(100% - 10px) 0,
+    10px 100%, calc(100% - 10px) 100%;
+  background-repeat: no-repeat;
+  padding: 0 18px 2px 18px;
+  margin: 0 7px;   /* las curvas de arriba de dos islas vecinas no se tocan */
 }
 
-.modules-left > widget > *,
-.modules-center > widget > *,
-.modules-right > widget > *,
-.modules-right > widget > box > widget > * {
+#isla-izq > widget > *,
+#isla-centro > widget > *,
+#isla-der > widget > *,
+#isla-der > widget > box > widget > * {
   background: transparent;
   color: @texto2;
   padding: 2px 7px;
@@ -37,12 +64,53 @@ window#waybar { background: transparent; color: @texto; }
   border-radius: 10px;
 }
 
-.modules-left > widget > *:hover,
-.modules-center > widget > *:hover,
-.modules-right > widget > *:hover { background: @fondo3; color: @texto; }
+#isla-izq > widget > *:hover,
+#isla-centro > widget > *:hover,
+#isla-der > widget > *:hover { background: @fondo3; color: @texto; }
 
-#sensors, #hardware { padding: 0; margin: 0; }
-#sensors:hover, #hardware:hover { background: transparent; }
+#isla-der #sensors, #isla-der #hardware { padding: 0; margin: 0; }
+#isla-der #sensors:hover, #isla-der #hardware:hover { background: transparent; }
+
+/* Calor y batería: su propia cápsula, letra más grande. Color del fondo de
+   pantalla si todo va bien; ámbar y rojo solo cuando hace falta mirar. */
+#isla-der #vitales { background: @fondo3; border-radius: 10px; padding: 0 2px; margin: 3px 4px; }
+#isla-der #vitales:hover { background: @fondo3; }
+#vitales > widget > * { font-size: 13.5px; font-weight: 800; padding: 0 7px; background: transparent; }
+#vitales #temperature, #vitales #battery { color: @acento; }
+/* Avisos con la cápsula pintada: se notan aunque el color del fondo de pantalla se parezca al ámbar */
+#vitales #temperature.warning, #vitales #battery.warning:not(.charging) { background: @aviso; color: @sobre_acento; border-radius: 8px; }
+#vitales #temperature.critical, #vitales #battery.critical:not(.charging) { background: @alerta; color: @sobre_acento; border-radius: 8px; }
+
+/* ---------- Esquinas: el logo y el botón de apagar ----------
+ * Pegados al borde de arriba y al de su lado: solo la esquina de adentro es
+ * redonda, y por dentro la curva sale hacia afuera como en las islas. */
+#custom-arch, #custom-power {
+  min-width: 24px;
+  background-color: transparent;
+  background-repeat: no-repeat;
+}
+#custom-arch {
+  padding: 0 22px 2px 14px;
+  background-image:
+    radial-gradient(circle 10px at 100% 100%, transparent 96%, @fondo 100%),
+    linear-gradient(@fondo, @fondo),
+    linear-gradient(@fondo, @fondo),
+    radial-gradient(circle 14px at 0% 0%, @fondo 96%, transparent 100%);
+  background-size: 10px 10px, calc(100% - 24px) 100%, 14px calc(100% - 14px), 14px 14px;
+  background-position: 100% 0, 0 0, calc(100% - 10px) 0, calc(100% - 10px) 100%;
+}
+#custom-power {
+  padding: 0 14px 2px 22px;
+  background-image:
+    radial-gradient(circle 10px at 0% 100%, transparent 96%, @fondo 100%),
+    linear-gradient(@fondo, @fondo),
+    linear-gradient(@fondo, @fondo),
+    radial-gradient(circle 14px at 100% 0%, @fondo 96%, transparent 100%);
+  background-size: 10px 10px, calc(100% - 24px) 100%, 14px calc(100% - 14px), 14px 14px;
+  background-position: 0 0, 100% 0, 10px 0, 10px 100%;
+}
+#custom-power { color: @texto2; }
+#custom-power:hover { color: @alerta; }
 
 /* ---------- Izquierda ---------- */
 #custom-arch { color: @acento; font-size: 15px; }
@@ -102,7 +170,32 @@ window#waybar.empty #window { padding: 0; margin: 0; }
 
 #tray > .passive { -gtk-icon-effect: dim; }
 #tray > .needs-attention { background-color: @alerta; }
-#custom-power:hover { background: @alerta; color: @sobre_acento; }
+
 
 tooltip { background: @fondo; border: 1px solid @fondo3; border-radius: 10px; }
 tooltip label { color: @texto; }
+
+/* ---------- Microinteracciones ----------
+ * Solo se mueven cuando las tocas o cambias de escritorio: nada corre solo, así que en
+ * reposo no gastan nada. GTK 3 no sabe mover ni escalar, así que todo es color y tamaño. */
+#isla-izq > widget > *,
+#isla-centro > widget > *,
+#isla-der > widget > *,
+#isla-der > widget > box > widget > *,
+#custom-arch, #custom-power {
+  transition: background-color 180ms ease-out, color 180ms ease-out;
+}
+/* El escritorio activo se estira y los demás crecen un poco al pasar el mouse */
+#workspaces button {
+  transition: min-width 260ms cubic-bezier(0.22, 1, 0.36, 1), margin 260ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 180ms ease-out;
+}
+#workspaces button:hover:not(.active) { min-width: 14px; }
+/* Las esquinas: el logo se enciende con un brillo del color del fondo, el de apagar con uno rojo */
+#custom-arch:hover { color: @texto; text-shadow: 0 0 8px @acento, 0 0 2px @acento; }
+#custom-power:hover { text-shadow: 0 0 8px alpha(@alerta, 0.9); }
+/* Calor y batería: la cápsula se aclara un poco al pasar el mouse */
+#isla-der #vitales { transition: background-color 180ms ease-out; }
+#isla-der #vitales:hover { background: alpha(@acento, 0.22); }
+/* La canción y la hora se encienden al pasar el mouse */
+#mpris.playing:hover, #clock:hover { color: @acento; }

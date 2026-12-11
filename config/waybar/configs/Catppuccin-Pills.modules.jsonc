@@ -7,7 +7,8 @@
     "format": "󰣇",
     "tooltip": true,
     "tooltip-format": "Clic Izquierdo: Lanzador Rofi\nClic Derecho: Overview Quickshell",
-    "on-click": "rofi -show drun || wofi --show drun",
+    // Un clic abre el lanzador y otro lo cierra: nunca dos a la vez
+    "on-click": "pkill -x rofi || { $HOME/.config/hypr/scripts/RofiFocusedWallpaperLink.sh >/dev/null 2>&1; rofi -show drun -modi drun,filebrowser,run,window || wofi --show drun; }",
     "on-click-right": "$HOME/.config/hypr/scripts/OverviewToggle.sh"
   },
 
@@ -128,23 +129,27 @@
     "interval": 8,
     "hwmon-name": "coretemp",
     "input-filename": "temp1_input",
-    "critical-threshold": 85,
-    "format": " {temperatureC}°C",
-    "format-critical": "󰈸 {temperatureC}°C",
+    // Ámbar desde 80°, rojo desde 88° (ahí Remanso ya empieza a cuidar el calor)
+    "warning-threshold": 80,
+    "critical-threshold": 88,
+    "format": " {temperatureC}°",
+    "format-warning": " {temperatureC}°",
+    "format-critical": "󰈸 {temperatureC}°",
     "on-click": "kitty -e btop",
     "tooltip": false
   },
 
+  // Solo el icono: el número sale al pasar el mouse (y en la Isla al cambiarlo)
   "pulseaudio": {
-    "format": "{icon} {volume}%",
-    "format-muted": "󰝟 Mute",
+    "format": "{icon}",
+    "format-muted": "󰝟",
     "format-icons": {
       "default": ["󰕿", "󰖀", "󰕾"]
     },
     "scroll-step": 5,
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
     "on-click-right": "pavucontrol",
-    "tooltip-format": "{desc}"
+    "tooltip-format": "{volume}% · {desc}"
   },
 
   "backlight": {
@@ -170,9 +175,10 @@
 
   "network": {
     "interval": 10,
-    "format-wifi": "󰤨 {signalStrength}%",
-    "format-ethernet": "󰈀 Conectado",
-    "format-disconnected": "󰤭 Desconectado",
+    "format-wifi": "{icon}",
+    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰤭",
     "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}\n {bandwidthDownBytes}  {bandwidthUpBytes}",
     "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
     "on-click": "nm-connection-editor"
@@ -188,6 +194,12 @@
     "tooltip": true,
     "tooltip-format": "Menú de Apagado / Salida",
     "on-click": "$HOME/.config/hypr/scripts/Wlogout.sh"
+  },
+
+  // Lo más importante de la laptop: calor y batería, juntos en su propia cápsula
+  "group/vitales": {
+    "orientation": "horizontal",
+    "modules": ["temperature", "battery"]
   },
 
   // Drawer: muestra la temperatura y despliega el brillo al pasar el mouse

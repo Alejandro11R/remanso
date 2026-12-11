@@ -732,6 +732,18 @@ check "the interface knows the widgets" eval 'grep -q "\"escritorio\"" "$W/repo/
 echo "Panel effect samples"
 check "each effects level is drawn as what it changes" eval 'q="$W/repo/config/quickshell/panel/shell.qml"; grep -q "component Muestra" "$q" && [[ $(grep -c "Muestra {" "$q") -ge 1 ]] && grep -q "\"ahorro\", raiz.t(\"Ahorro\"" "$q"'
 
+echo "Bar"
+# The bar itself
+# shellcheck disable=SC2034  # se usan dentro de eval
+WC="$W/repo/config/waybar/configs/Catppuccin-Pills.jsonc"
+# shellcheck disable=SC2034
+WS="$W/repo/config/waybar/style/Catppuccin-Pills.css"
+check "three islands together in the center, logo and power in the corners" eval '[[ $(grep -c "\"modules-center\": \[\"group/isla-izq\", \"group/isla-centro\", \"group/isla-der\"\]" "$WC") == 2 && $(grep -c "\"modules-left\": \[\"custom/arch\"\]" "$WC") == 2 && $(grep -c "\"modules-right\": \[\"custom/power\"\]" "$WC") == 2 ]]'
+check "the islands hang from the top edge like a notch" eval 'grep -q "\"margin-top\": 0" "$WC" && grep -q "radial-gradient(circle 10px at 0% 100%, transparent" "$WS" && grep -q "radial-gradient(circle 14px at 100% 0%" "$WS"'
+check "heat and battery share their own capsule" eval 'grep -q "\"group/vitales\"" "$W/repo/config/waybar/configs/Catppuccin-Pills.modules.jsonc" && grep -q "#vitales #temperature.warning" "$WS"'
+check "the bar answers the pointer, with nothing running on its own" eval 'grep -q "transition: background-color 180ms" "$WS" && grep -q "#custom-arch:hover { color: @texto; text-shadow" "$WS" && ! grep -q "animation:" "$WS"'
+check "the logo opens one launcher: a second click closes it" grep -q '"on-click": "pkill -x rofi || {' "$W/repo/config/waybar/configs/Catppuccin-Pills.modules.jsonc"
+
 echo "Name"
 check "the old name is gone from what people see (only the changelog tells the story)" eval '! grep -rIil "alejo dots" --exclude-dir=LegacyConfigs --exclude="CHANGELOG*.md" --exclude="test_install.sh" "$W/repo"'
 check "links go to the new repository and page" eval '! grep -rIE "github\.com/Alejandro11R/alejo[dD]ots|github\.io/alejodots" --exclude-dir=LegacyConfigs --exclude="CHANGELOG*.md" --exclude="test_install.sh" "$W/repo" >/dev/null'
