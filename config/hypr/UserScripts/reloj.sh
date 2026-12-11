@@ -21,7 +21,9 @@ uso() {
   echo "       reloj.sh cronometro | pausar | seguir | alternar | detener | barra" >&2
   exit 2
 }
-aviso() {
+aviso() {     # en la Isla si se puede; el final (critical) también queda como notificación para no perderlo
+  local ti="$2" w="${2%% *}"; [[ "$ti" != "$w" && "$w" != *[A-Za-z0-9]* ]] && ti="${ti#* }"   # la Isla ya pone su ícono: sin el emoji
+  if "$CFG/hypr/UserScripts/isla.sh" reloj "$ti" "${3:-}" </dev/null >/dev/null 2>&1 && [[ "$1" != critical ]]; then return 0; fi
   notify-send -e -u "$1" -a Pomodoro -i alarm-clock -h string:x-canonical-private-synchronous:alejo-reloj "$2" "${3:-}" >/dev/null 2>&1 || true
 }
 ahora() { date +%s; }

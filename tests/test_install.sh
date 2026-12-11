@@ -518,6 +518,74 @@ check "a wrong word shows how to use it" eval 'not RELOJ volar && grep -q "reloj
 cp "$W/repo/config/hypr/scripts/PomodoroTimer.sh" "$RH/cfg/hypr/scripts/"
 check "SUPER + SHIFT + P opens the side tab" eval 'LIMPIO; env -i HOME="$RH" PATH="$RH/bin:$PATH" XDG_CONFIG_HOME="$RH/cfg" XDG_RUNTIME_DIR="$RH/run" bash "$RH/cfg/hypr/scripts/PomodoroTimer.sh" </dev/null >"$LOG" 2>&1; grep -qx pestana "$RH/shell"'
 
+echo "Island"
+# The clock above: starting a Pomodoro and its end go to the island when there is one
+printf '#!/bin/bash\n[[ -e "$HOME/sin-isla" ]] && exit 1\n(IFS="|"; echo "$*") >> "$HOME/isla"\n' > "$RU/isla.sh"; chmod +x "$RU/isla.sh"
+check "a Pomodoro that starts shows in the island, not as a notification" eval 'LIMPIO; rm -f "$RH/isla"; RELOJ empezar pomodoro 25 Sprint && grep -q "^reloj|.*Sprint" "$RH/isla" && ! grep -q Sprint "$RH/avisos" 2>/dev/null; r=$?; RELOJ detener; (( r == 0 ))'
+check "when it ends: the island and the notification that stays" eval 'LIMPIO; rm -f "$RH/isla"; RELOJ empezar temporizador 1s Té && ESPERA "grep -q \"^reloj|.*Té\" \"$RH/isla\"" && ESPERA "grep -q Té \"$RH/avisos\""'
+check "without the island the start is a notification, as before" eval 'LIMPIO; touch "$RH/sin-isla"; RELOJ empezar pomodoro 25 Sprint && grep -q Sprint "$RH/avisos"; r=$?; RELOJ detener; rm -f "$RH/sin-isla"; (( r == 0 ))'
+rm -f "$RU/isla.sh"
+
+# isla.sh itself
+IH="$W/isla"; LOG="$IH/log"; IU="$IH/cfg/hypr/UserScripts"; IQ="$IH/cfg/quickshell/alejo"
+mkdir -p "$IH/bin" "$IU" "$IH/cfg/alejodots" "$IQ"
+cp "$W/repo/config/hypr/UserScripts/isla.sh" "$IU/" 2>/dev/null
+cat > "$IH/bin/qs" <<'S'
+#!/bin/bash
+echo "$*" >> "$HOME/qs"; if [[ -n "${ALEJO_ISLA:-}" ]]; then printf '%s %s\n' "$ALEJO_ABRIR" "$ALEJO_ISLA" >> "$HOME/qs-env"; fi
+S
+printf '#!/bin/bash\n[[ -e "$HOME/corre" ]]\n' > "$IH/bin/pgrep"
+printf '#!/bin/bash\n[[ $1 == -f ]] && shift\nexec "$@"\n' > "$IH/bin/setsid"
+printf '#!/bin/bash\necho %s\n' "'[{\"name\":\"eDP-1\",\"focused\":true}]'" > "$IH/bin/hyprctl"
+chmod +x "$IH/bin"/*
+ISLA() { env -i HOME="$IH" PATH="$IH/bin:$PATH" XDG_CONFIG_HOME="$IH/cfg" LANG=C.UTF-8 bash "$IU/isla.sh" "$@" </dev/null >"$LOG" 2>&1; }
+ILIMPIO() { rm -f "$IH/qs" "$IH/qs-env" "$IH/corre"; echo "${1:-equilibrado}" > "$IH/cfg/alejodots/effects"; }
+check "saver level: no island (whoever called it notifies)" eval 'ILIMPIO ahorro; not ISLA volumen 50 && test ! -e "$IH/qs"'
+check "closed interface: it starts with the island and the volume" eval 'ILIMPIO; ISLA volumen 62 && grep -qx -- "-p $IQ" "$IH/qs" && jq -e ".tipo == \"volumen\" and .valor == \"62\"" <<<"$(sed -n "s/^isla //p" "$IH/qs-env")" >/dev/null'
+check "open interface: it only gets the news, on the screen in use" eval 'ILIMPIO; touch "$IH/corre"; ISLA brillo 40 && grep -q -- "^-p $IQ ipc call alejo isla {.*\"tipo\":\"brillo\".*} eDP-1$" "$IH/qs"'
+check "music carries status, title, artist and cover" eval 'ILIMPIO; touch "$IH/corre"; ISLA musica Playing "Canción" "Artista" file:///x.png && grep -q "\"titulo\":\"Canción\"" "$IH/qs" && grep -q "\"imagen\":\"file:///x.png\"" "$IH/qs" && grep -q "\"estado\":\"Playing\"" "$IH/qs"'
+check "an unknown kind is refused" eval 'ILIMPIO; ISLA volar; [[ $? == 2 ]] && test ! -e "$IH/qs"'
+
+# The keys: volume, brightness and music go to the island; without it, the notification as before
+HH="$W/islah"; HS="$HH/cfg/hypr/scripts"; HU="$HH/cfg/hypr/UserScripts"
+mkdir -p "$HH/bin" "$HS" "$HU"
+cp "$W/repo/config/hypr/UserScripts/lang.sh" "$HU/"; printf '#!/bin/bash\necho "$*" >> "$HOME/avisos"\n' > "$HH/bin/notify-send"
+printf '#!/bin/bash\n[[ -e "$HOME/sin-isla" ]] && exit 1\n(IFS="|"; echo "$*") >> "$HOME/isla"\n' > "$HU/isla.sh"
+printf '#!/bin/bash\nexit 0\n' > "$HS/Sounds.sh"
+cat > "$HH/bin/pamixer" <<'S'
+#!/bin/bash
+case "$*" in
+  *--get-mute*) [[ -e "$HOME/mudo" ]] && echo true || echo false ;;
+  *--get-volume*) echo 62 ;;
+  -m) touch "$HOME/mudo" ;;
+  -u) rm -f "$HOME/mudo" ;;
+esac
+exit 0
+S
+printf '#!/bin/bash\n[[ $1 == -m ]] && echo "intel_backlight,backlight,400,40%%,1000"\nexit 0\n' > "$HH/bin/brightnessctl"
+cat > "$HH/bin/playerctl" <<'S'
+#!/bin/bash
+case "$*" in
+  status) echo Playing ;;
+  "metadata title") echo Canción ;;
+  "metadata artist") echo Artista ;;
+  --follow*|*--follow*) cat "$HOME/lineas" 2>/dev/null ;;
+esac
+exit 0
+S
+chmod +x "$HH/bin"/* "$HS/Sounds.sh" "$HU/isla.sh"
+TECLA() { local s="$1"; shift; env -i HOME="$HH" PATH="$HH/bin:$PATH" XDG_CONFIG_HOME="$HH/cfg" LANG=C.UTF-8 ISLA_MUSICA_REINTENTAR=0 bash "$W/repo/config/hypr/$s" "$@" </dev/null >"$HH/log" 2>&1; }
+HLIMPIO() { rm -f "$HH/isla" "$HH/avisos" "$HH/mudo" "$HH/sin-isla"; }
+check "volume keys show the island" eval 'HLIMPIO; TECLA scripts/Volume.sh --inc && grep -qx "volumen|62" "$HH/isla" && test ! -e "$HH/avisos"'
+check "muting shows it too" eval 'HLIMPIO; TECLA scripts/Volume.sh --toggle && grep -qx "volumen|mudo" "$HH/isla"'
+check "without the island: the volume notification as before" eval 'HLIMPIO; touch "$HH/sin-isla"; TECLA scripts/Volume.sh --inc && grep -q "62%" "$HH/avisos"'
+check "brightness keys show the island" eval 'HLIMPIO; TECLA scripts/Brightness.sh --inc && grep -qx "brillo|50" "$HH/isla" && test ! -e "$HH/avisos"'
+check "next track shows the song in the island" eval 'HLIMPIO; TECLA scripts/MediaCtrl.sh --nxt && grep -qx "musica|Playing|Canción|Artista|" "$HH/isla" && test ! -e "$HH/avisos"'
+printf '%s\n' 'Playing|A|X|' 'Playing|A|X|' 'Paused|A|X|' 'Playing|B|Y|file:///b.png' > "$HH/lineas"
+check "a new song shows by itself; the first one and repeats do not" eval 'HLIMPIO; TECLA UserScripts/isla-musica.sh && [[ $(cat "$HH/isla") == "musica|Playing|B|Y|file:///b.png" ]]'
+check "the song watcher starts with Hyprland" grep -q "UserScripts/isla-musica.sh" "$W/repo/config/hypr/base/startup.lua"
+check "the interface knows the island" eval 'grep -q "\"isla\"" "$W/repo/config/quickshell/alejo/shell.qml" && test -s "$W/repo/config/quickshell/alejo/isla/Isla.qml"'
+
 echo "Wallpaper transitions"
 FH="$W/fondo"; LOG="$FH/log"; FU="$FH/cfg/hypr/UserScripts"
 mkdir -p "$FH/bin" "$FH/run" "$FU" "$FH/cfg/alejodots" "$FH/cfg/rofi" "$FH/cfg/hypr/wallpaper_effects" "$FH/Pictures/wallpapers"

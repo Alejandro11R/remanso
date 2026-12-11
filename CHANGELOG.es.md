@@ -33,6 +33,7 @@
 - Logo nuevo: una ola tranquila que deja caer una gota. Los archivos están en `assets/logo` (para fondos oscuros y claros, y un ícono que se lee a 16 px).
 - Portada nueva en los dos README: el logo y el escritorio con su panel abierto. Se rehace desde `assets/portada/portada.html` cuando cambian las capturas.
 - Actualizar con marcha atrás: si Hyprland encuentra errores en la configuración nueva, `alejo actualizar` devuelve la que tenías, aparta lo nuevo en `_alejodots_roto_FECHA` y la carpeta vuelve a tu versión para intentarlo otra vez.
+- La Isla: el volumen, el brillo, la canción nueva y el Pomodoro aparecen en una píldora arriba al centro, debajo de la barra, que cambia de forma con cada aviso y se recoge sola. Se abre solo mientras se ve; la canción nueva la detecta `isla-musica.sh` (menos de 2 MB). Con el nivel Ahorro siguen las notificaciones.
 - Instalar con una línea: `curl -fsSL https://alejandro11r.github.io/remanso/instalar | bash`. Descarga Remanso en `~/remanso`, muestra lo que cambiaría y pregunta antes de instalar.
 - Arreglado: en una laptop el instalador se detenía con "adapt.py: no encontré lo que debía cambiar en AutoPowerProfile.sh". El script de energía ya encuentra el cargador solo.
 - `install.sh --dry-run` muestra cada archivo de configuración que copiaría, reemplazaría o conservaría.

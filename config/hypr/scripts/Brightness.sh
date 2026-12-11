@@ -31,6 +31,8 @@ send_notification() {
     local brightness=$1
     local icon_path=$2
 
+    # Remanso: en la Isla; sin ella (nivel Ahorro), la notificación de siempre
+    "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/isla.sh" brillo "$brightness" </dev/null >/dev/null 2>&1 && return
     notify-send -e \
         -h string:x-canonical-private-synchronous:brightness_notif \
         -h int:value:"$brightness" \

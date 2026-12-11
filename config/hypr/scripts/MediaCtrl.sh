@@ -82,6 +82,10 @@ show_music_notification() {
   local body_text="$artist"
   [[ -n "$album" ]] && body_text="$artist — <i>$album</i>"
 
+  # Remanso: en la Isla; sin ella (nivel Ahorro), la notificación de siempre
+  local isla_img=""; [[ "$cover_img" == "$music_icon" ]] || isla_img="$cover_img"
+  "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/isla.sh" musica "$status" "$title" "$artist" "$isla_img" </dev/null >/dev/null 2>&1 && return
+
   if [[ "$status" == "Playing" ]]; then
     notify-send -e -u low -a "Media Player" \
       -i "$cover_img" \

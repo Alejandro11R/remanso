@@ -9,6 +9,7 @@ import Quickshell.Io
 import "fondos"
 import "pestana"
 import "progreso"
+import "isla"
 
 ShellRoot {
     id: raiz
@@ -23,14 +24,27 @@ ShellRoot {
     }
     function alternar(p, mon) { if (mon) monitor = mon; poner(p, !abierta(p)); }
     function abrir(p, mon) { if (mon) monitor = mon; poner(p, true); }
+    // La Isla recibe cada aviso como JSON (UserScripts/isla.sh); si ya se ve, solo cambia lo que muestra
+    property var islaDatos: ({})
+    property int islaVez: 0
+    function isla(datos, mon) {
+        try { islaDatos = JSON.parse(datos); } catch (e) { if (Object.keys(abiertas).length === 0) Qt.quit(); return; }
+        islaVez++;
+        abrir("isla", mon);
+    }
 
     IpcHandler {
         target: "alejo"
         function alternar(pieza: string, mon: string): void { raiz.alternar(pieza, mon); }
         function abrir(pieza: string, mon: string): void { raiz.abrir(pieza, mon); }
         function cerrar(pieza: string, mon: string): void { raiz.poner(pieza, false); }
+        function isla(datos: string, mon: string): void { raiz.isla(datos, mon); }
     }
-    Component.onCompleted: alternar(Quickshell.env("ALEJO_ABRIR") || "fondos", "")
+    Component.onCompleted: {
+        const p = Quickshell.env("ALEJO_ABRIR") || "fondos";
+        if (p === "isla") isla(Quickshell.env("ALEJO_ISLA") || "", "");
+        else alternar(p, "");
+    }
 
     LazyLoader {
         active: raiz.abierta("fondos")
@@ -43,5 +57,9 @@ ShellRoot {
     LazyLoader {
         active: raiz.abierta("progreso")
         Progreso { monitor: raiz.monitor; onCerrar: raiz.poner("progreso", false) }
+    }
+    LazyLoader {
+        active: raiz.abierta("isla")
+        Isla { monitor: raiz.monitor; datos: raiz.islaDatos; vez: raiz.islaVez; onCerrar: raiz.poner("isla", false) }
     }
 }

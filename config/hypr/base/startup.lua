@@ -45,6 +45,7 @@ local startup_commands = {
   "wl-paste --type image --watch cliphist store",
   "blueman-applet",
   "@HOME@/.config/hypr/scripts/KeybindsLayoutInit.sh",
+  "@HOME@/.config/hypr/UserScripts/isla-musica.sh", -- Remanso: la canción nueva aparece en la Isla
 }
 
 local function run_startup_commands()

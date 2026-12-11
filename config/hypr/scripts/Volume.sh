@@ -9,6 +9,8 @@
 
 iDIR="${XDG_CONFIG_HOME:-$HOME/.config}/swaync/icons"
 sDIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts"
+# Remanso: el volumen se muestra en la Isla; sin ella (nivel Ahorro), con la notificación de siempre
+isla() { "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/isla.sh" "$@" </dev/null >/dev/null 2>&1; }
 
 # Get Volume
 get_volume() {
@@ -49,9 +51,12 @@ notify_user() {
     local level="$(pamixer --get-volume)"
 
     if [[ "$muted" == "true" || "$level" -eq 0 ]]; then
+        isla volumen mudo ||
         notify-send -e -h string:x-canonical-private-synchronous:volume_notif \
             -h boolean:SWAYNC_BYPASS_DND:true -u low -i "$(get_icon)" \
             " Volume:" " Muted"
+    elif isla volumen "$level"; then
+        "$sDIR/Sounds.sh" --volume
     else
         notify-send -e -h int:value:"$level" -h string:x-canonical-private-synchronous:volume_notif \
             -h boolean:SWAYNC_BYPASS_DND:true -u low -i "$(get_icon)" \
@@ -81,9 +86,9 @@ dec_volume() {
 # Toggle Mute
 toggle_mute() {
 	if [ "$(pamixer --get-mute)" == "false" ]; then
-		pamixer -m && notify-send -e -u low -h boolean:SWAYNC_BYPASS_DND:true -i "$iDIR/volume-mute.png" " Mute"
+		pamixer -m && { isla volumen mudo || notify-send -e -u low -h boolean:SWAYNC_BYPASS_DND:true -i "$iDIR/volume-mute.png" " Mute"; }
 	elif [ "$(pamixer --get-mute)" == "true" ]; then
-		pamixer -u && notify-send -e -u low -h boolean:SWAYNC_BYPASS_DND:true -i "$(get_icon)" " Volume:" " Switched ON"
+		pamixer -u && { isla volumen "$(pamixer --get-volume)" || notify-send -e -u low -h boolean:SWAYNC_BYPASS_DND:true -i "$(get_icon)" " Volume:" " Switched ON"; }
 	fi
 }
 
