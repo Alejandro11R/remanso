@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>alejo dots: escritorio Hyprland para Arch y CachyOS</title>
+<title>Remanso: escritorio Hyprland para Arch y CachyOS</title>
 <meta name="description" content="Configuración de Hyprland 0.57 que toma los colores de tu fondo y baja los efectos cuando el PC se calienta. Gratis, con respaldo de tu configuración.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="alejo dots: escritorio Hyprland para Arch y CachyOS">
+<meta property="og:title" content="Remanso: escritorio Hyprland para Arch y CachyOS">
 <meta property="og:description" content="Toma los colores de tu fondo y se ajusta a tu equipo. Probado a diario en un Celeron N4020.">
-<meta property="og:image" content="https://alejandro11r.github.io/alejodots/share.jpg">
+<meta property="og:image" content="https://alejandro11r.github.io/remanso/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0a0d14">
-<link rel="canonical" href="https://alejandro11r.github.io/alejodots/">
-<link rel="alternate" hreflang="es" href="https://alejandro11r.github.io/alejodots/">
-<link rel="alternate" hreflang="en" href="https://alejandro11r.github.io/alejodots/en.html">
+<link rel="canonical" href="https://alejandro11r.github.io/remanso/">
+<link rel="alternate" hreflang="es" href="https://alejandro11r.github.io/remanso/">
+<link rel="alternate" hreflang="en" href="https://alejandro11r.github.io/remanso/en.html">
 <script>try{var i=localStorage.getItem('idioma');if(!navigator.webdriver&&(i==='en'||(!i&&!/^es/i.test(navigator.language||''))))location.replace('en.html'+location.hash)}catch(e){}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-idioma]');if(a)try{localStorage.setItem('idioma',a.dataset.idioma)}catch(_){}});</script>
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
@@ -70,7 +70,7 @@
 <header class="nav">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Ir al contenido</a>
-    <a class="nav__logo logo" href="#top"><svg viewBox="0 0 240 240" aria-hidden="true"><path d="M34 138 C64 96 98 96 122 128 C146 160 176 162 194 132" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"/><circle class="logo__dot" cx="212" cy="112" r="14"/></svg>alejo dots</a>
+    <a class="nav__logo logo" href="#top"><svg viewBox="0 0 240 240" aria-hidden="true"><path d="M34 138 C64 96 98 96 122 128 C146 160 176 162 194 132" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"/><circle class="logo__dot" cx="212" cy="112" r="14"/></svg>Remanso</a>
     <nav class="nav__links" aria-label="Principal">
       <div class="nav__item">
         <a class="nav__link" href="#escritorio">Escritorio <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -88,7 +88,7 @@
               <a href="#rendimiento">Calor y batería<span>Baja los efectos solo</span></a>
             </div>
             <a class="menu-card span-3 start-10" href="#rendimiento">
-              <div class="panel"><img width="640" height="360" class="frame__img" src="img/shot-panel-640.webp" alt="El panel de alejo dots con procesador, memoria, calor y batería" data-source="client" data-subject="el panel del escritorio"></div>
+              <div class="panel"><img width="640" height="360" class="frame__img" src="img/shot-panel-640.webp" alt="El panel de Remanso con procesador, memoria, calor y batería" data-source="client" data-subject="el panel del escritorio"></div>
               <span class="t-card">Niveles de efectos</span>
               <span class="t-small muted">Elige uno en el panel</span>
             </a>
@@ -101,7 +101,7 @@
     </nav>
     <div class="nav__actions">
       <a class="nav__link" href="en.html" hreflang="en" lang="en" data-idioma="en">English</a>
-      <a class="btn btn--primary" href="#instalar">Instalar alejo dots</a>
+      <a class="btn btn--primary" href="#instalar">Instalar Remanso</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menú">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -130,7 +130,7 @@
           <div class="ly-piece" style="left: 4%; top: 52%; width: 92%; height: 44%"><img width="1280" height="720" src="video/fondo.jpg" alt="" style="object-position: 50% 50%" data-source="client" data-subject="el selector de fondos abierto"></div>
         </div>
       </div>
-      <div class="span-3 start-10 hero__cta"><a class="btn btn--primary" href="#instalar">Instalar alejo dots</a></div>
+      <div class="span-3 start-10 hero__cta"><a class="btn btn--primary" href="#instalar">Instalar Remanso</a></div>
     </div></div>
   </section>
 
@@ -238,15 +238,15 @@
           </ul>
         </div>
         <div class="frame frame--lit span-7 start-6" style="--ratio: 66%"><div class="term-win ui ui-term">
-          <pre class="term" role="tabpanel" id="c-inst" aria-labelledby="t-inst"><span class="p">❯</span> git clone https://github.com/Alejandro11R/alejodots.git ~/alejoDots
-<span class="p">❯</span> cd ~/alejoDots
+          <pre class="term" role="tabpanel" id="c-inst" aria-labelledby="t-inst"><span class="p">❯</span> git clone https://github.com/Alejandro11R/remanso.git ~/remanso
+<span class="p">❯</span> cd ~/remanso
 <span class="p">❯</span> ./install.sh --dry-run   <span class="c"># muestra lo que cambiaría, sin tocar nada</span>
 <span class="p">❯</span> ./install.sh</pre>
-          <pre class="term" role="tabpanel" id="c-act" aria-labelledby="t-act" hidden><span class="p">❯</span> cd ~/alejoDots
+          <pre class="term" role="tabpanel" id="c-act" aria-labelledby="t-act" hidden><span class="p">❯</span> cd ~/remanso
 <span class="p">❯</span> ./update.sh --dry-run    <span class="c"># qué archivos cambiarían</span>
 <span class="p">❯</span> ./update.sh
 <span class="c"># Si editaste un archivo que también cambió, la versión nueva queda al lado con .new</span></pre>
-          <pre class="term" role="tabpanel" id="c-quitar" aria-labelledby="t-quitar" hidden><span class="p">❯</span> cd ~/alejoDots
+          <pre class="term" role="tabpanel" id="c-quitar" aria-labelledby="t-quitar" hidden><span class="p">❯</span> cd ~/remanso
 <span class="p">❯</span> ./uninstall.sh
 <span class="c"># Devuelve la configuración que tenías antes de instalar</span></pre>
         </div></div>
@@ -265,7 +265,7 @@
           <div class="faq__item"><h3>¿Hay instalador para Ubuntu o Debian?</h3><p>No. El instalador usa pacman, de Arch. Con Hyprland 0.57 puedes copiar la configuración a mano.</p></div>
           <div class="faq__item"><h3>¿El escritorio funciona con NVIDIA?</h3><p>Todavía no se ha probado con NVIDIA. Con Intel y AMD sí.</p></div>
           </div>
-          <a class="link" href="https://github.com/Alejandro11R/alejodots/issues">Reportar un problema en GitHub</a>
+          <a class="link" href="https://github.com/Alejandro11R/remanso/issues">Reportar un problema en GitHub</a>
         </div>
         <div class="frame frame--photo span-7 start-6" style="--ratio: 75%">
           <img width="720" height="1280" class="frame__img" src="img/shot-monitor.webp" style="object-position: 50% 62%" alt="El escritorio en una pantalla vertical, con montañas de fondo" loading="lazy" data-source="client" data-subject="una pantalla vertical">
@@ -279,24 +279,24 @@
   <div class="wrap">
     <div class="closing__cta close--type">
       <div class="section-head">
-        <h2 id="close-h">Instala alejo dots en tu Arch</h2>
+        <h2 id="close-h">Instala Remanso en tu Arch</h2>
         <p class="t-small muted">Gratis. Tu configuración queda respaldada.</p>
       </div>
-      <a class="btn btn--primary btn--xl btn--wide" href="#instalar">Instalar alejo dots<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      <a class="btn btn--primary btn--xl btn--wide" href="#instalar">Instalar Remanso<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <a class="nav__logo logo" href="#top"><svg viewBox="0 0 240 240" aria-hidden="true"><path d="M34 138 C64 96 98 96 122 128 C146 160 176 162 194 132" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"/><circle class="logo__dot" cx="212" cy="112" r="14"/></svg>alejo dots</a>
+          <a class="nav__logo logo" href="#top"><svg viewBox="0 0 240 240" aria-hidden="true"><path d="M34 138 C64 96 98 96 122 128 C146 160 176 162 194 132" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"/><circle class="logo__dot" cx="212" cy="112" r="14"/></svg>Remanso</a>
           <p class="footer__lede">Escritorio Hyprland para Arch y CachyOS</p>
         </div>
         <div class="span-2 footer__col"><h3>Escritorio</h3><ul><li><a href="#escritorio">En movimiento</a></li><li><a href="#atajos">Atajos</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Colores</h3><ul><li><a href="#colores">Paleta del fondo</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Rendimiento</h3><ul><li><a href="#rendimiento">Niveles de efectos</a></li><li><a href="#instalar">Instalar</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Preguntas</h3><ul><li><a href="#preguntas">Preguntas</a></li><li><a href="https://github.com/Alejandro11R/alejodots">Código en GitHub</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Preguntas</h3><ul><li><a href="#preguntas">Preguntas</a></li><li><a href="https://github.com/Alejandro11R/remanso">Código en GitHub</a></li></ul></div>
       </div>
       <div class="footer__legal">
-        <span>&copy; 2026 alejo dots &nbsp; Licencia GPL v3 &nbsp; Basado en <a href="https://github.com/LinuxBeginnings/Hyprland-Dots">Hyprland-Dots</a></span>
+        <span>&copy; 2026 Remanso &nbsp; Licencia GPL v3 &nbsp; Basado en <a href="https://github.com/LinuxBeginnings/Hyprland-Dots">Hyprland-Dots</a></span>
         <a href="en.html" hreflang="en" lang="en" data-idioma="en">English</a>
       </div>
     </div>
@@ -304,7 +304,7 @@
 </footer>
 
 <nav class="actionbar" aria-label="Acción rápida">
-  <a class="btn btn--primary" href="#instalar">Instalar alejo dots</a>
+  <a class="btn btn--primary" href="#instalar">Instalar Remanso</a>
 </nav>
 
 <script type="module" src="assets/system.js"></script>
