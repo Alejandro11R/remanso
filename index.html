@@ -58,6 +58,11 @@
   .term { margin: 0; padding: var(--s-6); font: 400 15px/1.75 var(--font-mono); color: var(--p-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
   .term .p { color: var(--p-accent); }
   .term .c { color: #b3bbc8; }
+  /* iris-opens: the ring is painted on the cover, at the edge of its hole, so nothing changes size while it opens (no layout shift) */
+  .mo-io > .mo-io__stage > .mo-io__ring { display: none; }
+  .mo-io > .mo-io__stage > .mo-io__cover { background:
+    radial-gradient(circle at var(--mo-cx) var(--mo-cy), transparent calc(var(--mo-r) - 0.5px), var(--accent) var(--mo-r), var(--accent) calc(var(--mo-r) + 1px), transparent calc(var(--mo-r) + 1.5px)),
+    var(--mo-from, var(--p-bg, var(--bg))); }
   .cmd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4); border: 1px solid #ffffff2e; border-radius: var(--r-md); background: var(--p-surface); }
   .cmd code { flex: 1 1 100%; min-width: 0; font: 500 14px/1.6 var(--font-mono); color: var(--p-ink); overflow-wrap: anywhere; }
   .cmd .btn { flex: none; }
@@ -92,7 +97,7 @@
               <a href="#rendimiento">Calor y batería<span>Baja los efectos solo</span></a>
             </div>
             <a class="menu-card span-3 start-10" href="#rendimiento">
-              <div class="panel"><img width="640" height="360" class="frame__img" src="img/shot-panel-640.webp" alt="El panel de Remanso con procesador, memoria, calor y batería" data-source="client" data-subject="el panel del escritorio"></div>
+              <div class="panel"><img loading="lazy" width="640" height="360" class="frame__img" src="img/shot-panel-640.webp" srcset="img/shot-panel-400.webp 400w, img/shot-panel-640.webp 640w" sizes="302px" alt="El panel de Remanso con procesador, memoria, calor y batería" data-source="client" data-subject="el panel del escritorio"></div>
               <span class="t-card">Niveles de efectos</span>
               <span class="t-small muted">Elige uno en el panel</span>
             </a>
@@ -122,16 +127,16 @@
       </div>
       <div class="ly-collage span-6 start-4" role="img" aria-label="Capturas reales del escritorio: la terminal sobre una ciudad de noche, el panel con reloj y calendario, el selector de fondos, una pantalla vertical y la pestaña del Pomodoro">
         <div class="ly-collage__set is-on">
-          <div class="ly-piece" style="left: 4%; top: 4%; width: 92%; height: 44%"><img width="640" height="360" src="img/shot-laptop-640.webp" alt="" style="object-position: 50% 40%" data-source="client" data-subject="el escritorio con la terminal"></div>
-          <div class="ly-piece" style="left: 4%; top: 52%; width: 92%; height: 44%"><img width="640" height="360" src="img/shot-panel-640.webp" alt="" style="object-position: 50% 30%" data-source="client" data-subject="el panel del escritorio"></div>
+          <div class="ly-piece" style="left: 4%; top: 4%; width: 92%; height: 44%"><img width="640" height="360" src="img/shot-laptop-640.webp" srcset="img/shot-laptop-400.webp 400w, img/shot-laptop-640.webp 640w" sizes="(max-width: 767px) calc((100vw - 48px) * 0.92), 578px" alt="" style="object-position: 50% 40%" data-source="client" data-subject="el escritorio con la terminal"></div>
+          <div class="ly-piece" style="left: 4%; top: 52%; width: 92%; height: 44%"><img width="640" height="360" src="img/shot-panel-640.webp" srcset="img/shot-panel-400.webp 400w, img/shot-panel-640.webp 640w" sizes="(max-width: 767px) calc((100vw - 48px) * 0.92), 578px" alt="" style="object-position: 50% 30%" data-source="client" data-subject="el panel del escritorio"></div>
         </div>
         <div class="ly-collage__set" aria-hidden="true">
-          <div class="ly-piece" style="left: 4%; top: 4%; width: 58%; height: 92%"><img width="640" height="360" src="img/shot-selector-640.webp" alt="" style="object-position: 50% 50%" data-source="client" data-subject="el selector de fondos"></div>
-          <div class="ly-piece" style="left: 66%; top: 30%; width: 30%; height: 66%"><img width="720" height="1280" src="img/shot-monitor.webp" alt="" style="object-position: 50% 40%" data-source="client" data-subject="una pantalla vertical"></div>
+          <div class="ly-piece" style="left: 4%; top: 4%; width: 58%; height: 92%"><img width="640" height="360" src="img/shot-selector-640.webp" srcset="img/shot-selector-400.webp 400w, img/shot-selector-640.webp 640w" sizes="(max-width: 767px) calc((100vw - 48px) * 0.58), 364px" alt="" style="object-position: 50% 50%" data-source="client" data-subject="el selector de fondos"></div>
+          <div class="ly-piece" style="left: 66%; top: 30%; width: 30%; height: 66%"><img width="720" height="1280" src="img/shot-monitor.webp" srcset="img/shot-monitor-200.webp 200w, img/shot-monitor-360.webp 360w, img/shot-monitor.webp 720w" sizes="(max-width: 767px) calc((100vw - 48px) * 0.3), 188px" alt="" style="object-position: 50% 40%" data-source="client" data-subject="una pantalla vertical"></div>
         </div>
         <div class="ly-collage__set" aria-hidden="true">
-          <div class="ly-piece" style="left: 4%; top: 4%; width: 92%; height: 44%"><img width="1280" height="720" src="video/ventanas.jpg" alt="" style="object-position: 50% 30%" data-source="client" data-subject="las ventanas con los atajos"></div>
-          <div class="ly-piece" style="left: 4%; top: 52%; width: 92%; height: 44%"><img width="640" height="360" src="img/shot-pestana-640.webp" alt="" style="object-position: 85% 50%" data-source="client" data-subject="la pestaña del Pomodoro"></div>
+          <div class="ly-piece" style="left: 4%; top: 4%; width: 92%; height: 44%"><img width="1280" height="720" src="img/ventanas.webp" srcset="img/ventanas-400.webp 400w, img/ventanas-640.webp 640w, img/ventanas.webp 1280w" sizes="(max-width: 767px) calc((100vw - 48px) * 0.92), 578px" alt="" style="object-position: 50% 30%" data-source="client" data-subject="las ventanas con los atajos"></div>
+          <div class="ly-piece" style="left: 4%; top: 52%; width: 92%; height: 44%"><img width="640" height="360" src="img/shot-pestana-640.webp" srcset="img/shot-pestana-400.webp 400w, img/shot-pestana-640.webp 640w" sizes="(max-width: 767px) calc((100vw - 48px) * 0.92), 578px" alt="" style="object-position: 85% 50%" data-source="client" data-subject="la pestaña del Pomodoro"></div>
         </div>
       </div>
       <div class="span-3 start-10 hero__cta"><a class="btn btn--primary" href="#instalar">Instalar Remanso</a></div>
@@ -180,7 +185,7 @@
           <a class="link" href="#atajos">Ver los atajos</a>
         </div>
         <div class="frame frame--split span-7 start-6">
-          <div class="stage stage--fade-br"><div class="at-corner wide" style="--ax:56px;--ay:56px;--w:860px"><img width="1280" height="720" class="win" src="img/shot-selector.webp" alt="El selector de fondos: nueve fondos en un arco, con búsqueda y filtro por color" loading="lazy" data-source="client" data-subject="el selector de fondos"></div></div>
+          <div class="stage stage--fade-br"><div class="at-corner wide" style="--ax:56px;--ay:56px;--w:860px"><img width="1280" height="720" class="win" src="img/shot-selector.webp" srcset="img/shot-selector-640.webp 640w, img/shot-selector.webp 1280w" sizes="(max-width: 767px) calc(100vw - 82px), 860px" alt="El selector de fondos: nueve fondos en un arco, con búsqueda y filtro por color" loading="lazy" data-source="client" data-subject="el selector de fondos"></div></div>
         </div>
       </div>
     </div>
@@ -199,7 +204,7 @@
         <div><dt class="t-small muted">durante 2 minutos quita el desenfoque</dt><dd class="t-stat">88 °C</dd></div>
       </dl>
       <div class="frame fill">
-        <div class="stage stage--fade-b"><div class="at-corner wide" style="--ax:56px;--ay:48px;--w:1168px"><img width="1280" height="720" class="win" src="img/shot-panel.webp" alt="El panel con el uso del procesador, la memoria, el calor y la batería" loading="lazy" data-source="client" data-subject="el panel del escritorio"></div></div>
+        <div class="stage stage--fade-b"><div class="at-corner wide" style="--ax:56px;--ay:48px;--w:1168px"><img width="1280" height="720" class="win" src="img/shot-panel.webp" srcset="img/shot-panel-640.webp 640w, img/shot-panel.webp 1280w" sizes="(max-width: 767px) calc(100vw - 82px), 1286px" alt="El panel con el uso del procesador, la memoria, el calor y la batería" loading="lazy" data-source="client" data-subject="el panel del escritorio"></div></div>
       </div>
     </div>
   </section>
@@ -220,7 +225,7 @@
           </ul>
         </div>
         <div class="frame frame--photo span-7 start-6" style="--ratio: 56.25%">
-          <img width="1280" height="720" class="frame__img" src="video/ventanas.jpg" alt="La lista de atajos que abre SUPER + H, sobre la terminal" style="object-position: 0 0" loading="lazy" data-source="client" data-subject="la ayuda de atajos">
+          <img width="1280" height="720" class="frame__img" src="img/ventanas.webp" srcset="img/ventanas-640.webp 640w, img/ventanas.webp 1280w" sizes="(max-width: 767px) calc(100vw - 48px), 737px" alt="La lista de atajos que abre SUPER + H, sobre la terminal" style="object-position: 0 0" loading="lazy" data-source="client" data-subject="la ayuda de atajos">
         </div>
       </div>
     </div>

@@ -58,6 +58,11 @@
   .term { margin: 0; padding: var(--s-6); font: 400 15px/1.75 var(--font-mono); color: var(--p-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
   .term .p { color: var(--p-accent); }
   .term .c { color: #b3bbc8; }
+  /* iris-opens: the ring is painted on the cover, at the edge of its hole, so nothing changes size while it opens (no layout shift) */
+  .mo-io > .mo-io__stage > .mo-io__ring { display: none; }
+  .mo-io > .mo-io__stage > .mo-io__cover { background:
+    radial-gradient(circle at var(--mo-cx) var(--mo-cy), transparent calc(var(--mo-r) - 0.5px), var(--accent) var(--mo-r), var(--accent) calc(var(--mo-r) + 1px), transparent calc(var(--mo-r) + 1.5px)),
+    var(--mo-from, var(--p-bg, var(--bg))); }
   .cmd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4); border: 1px solid #ffffff2e; border-radius: var(--r-md); background: var(--p-surface); }
   .cmd code { flex: 1 1 100%; min-width: 0; font: 500 14px/1.6 var(--font-mono); color: var(--p-ink); overflow-wrap: anywhere; }
   .cmd .btn { flex: none; }
@@ -92,7 +97,7 @@
               <a href="#rendimiento">Heat and battery<span>Turns effects down on its own</span></a>
             </div>
             <a class="menu-card span-3 start-10" href="#rendimiento">
-              <div class="panel"><img width="640" height="360" class="frame__img" src="img/shot-panel-640.webp" alt="The Remanso panel with CPU, memory, heat and battery" data-source="client" data-subject="the desktop panel"></div>
+              <div class="panel"><img loading="lazy" width="640" height="360" class="frame__img" src="img/shot-panel-640.webp" srcset="img/shot-panel-400.webp 400w, img/shot-panel-640.webp 640w" sizes="302px" alt="The Remanso panel with CPU, memory, heat and battery" data-source="client" data-subject="the desktop panel"></div>
               <span class="t-card">Effects levels</span>
               <span class="t-small muted">Pick one in the panel</span>
             </a>
@@ -122,16 +127,16 @@
       </div>
       <div class="ly-collage span-6 start-4" role="img" aria-label="Real screenshots of the desktop: the terminal over a city at night, the panel with clock and calendar, the wallpaper picker, a vertical screen and the Pomodoro tab">
         <div class="ly-collage__set is-on">
-          <div class="ly-piece" style="left: 4%; top: 4%; width: 92%; height: 44%"><img width="640" height="360" src="img/shot-laptop-640.webp" alt="" style="object-position: 50% 40%" data-source="client" data-subject="the desktop with the terminal"></div>
-          <div class="ly-piece" style="left: 4%; top: 52%; width: 92%; height: 44%"><img width="640" height="360" src="img/shot-panel-640.webp" alt="" style="object-position: 50% 30%" data-source="client" data-subject="the desktop panel"></div>
+          <div class="ly-piece" style="left: 4%; top: 4%; width: 92%; height: 44%"><img width="640" height="360" src="img/shot-laptop-640.webp" srcset="img/shot-laptop-400.webp 400w, img/shot-laptop-640.webp 640w" sizes="(max-width: 767px) calc((100vw - 48px) * 0.92), 578px" alt="" style="object-position: 50% 40%" data-source="client" data-subject="the desktop with the terminal"></div>
+          <div class="ly-piece" style="left: 4%; top: 52%; width: 92%; height: 44%"><img width="640" height="360" src="img/shot-panel-640.webp" srcset="img/shot-panel-400.webp 400w, img/shot-panel-640.webp 640w" sizes="(max-width: 767px) calc((100vw - 48px) * 0.92), 578px" alt="" style="object-position: 50% 30%" data-source="client" data-subject="the desktop panel"></div>
         </div>
         <div class="ly-collage__set" aria-hidden="true">
-          <div class="ly-piece" style="left: 4%; top: 4%; width: 58%; height: 92%"><img width="640" height="360" src="img/shot-selector-640.webp" alt="" style="object-position: 50% 50%" data-source="client" data-subject="the wallpaper picker"></div>
-          <div class="ly-piece" style="left: 66%; top: 30%; width: 30%; height: 66%"><img width="720" height="1280" src="img/shot-monitor.webp" alt="" style="object-position: 50% 40%" data-source="client" data-subject="a vertical screen"></div>
+          <div class="ly-piece" style="left: 4%; top: 4%; width: 58%; height: 92%"><img width="640" height="360" src="img/shot-selector-640.webp" srcset="img/shot-selector-400.webp 400w, img/shot-selector-640.webp 640w" sizes="(max-width: 767px) calc((100vw - 48px) * 0.58), 364px" alt="" style="object-position: 50% 50%" data-source="client" data-subject="the wallpaper picker"></div>
+          <div class="ly-piece" style="left: 66%; top: 30%; width: 30%; height: 66%"><img width="720" height="1280" src="img/shot-monitor.webp" srcset="img/shot-monitor-200.webp 200w, img/shot-monitor-360.webp 360w, img/shot-monitor.webp 720w" sizes="(max-width: 767px) calc((100vw - 48px) * 0.3), 188px" alt="" style="object-position: 50% 40%" data-source="client" data-subject="a vertical screen"></div>
         </div>
         <div class="ly-collage__set" aria-hidden="true">
-          <div class="ly-piece" style="left: 4%; top: 4%; width: 92%; height: 44%"><img width="1280" height="720" src="video/ventanas.jpg" alt="" style="object-position: 50% 30%" data-source="client" data-subject="windows with the shortcuts"></div>
-          <div class="ly-piece" style="left: 4%; top: 52%; width: 92%; height: 44%"><img width="640" height="360" src="img/shot-pestana-640.webp" alt="" style="object-position: 85% 50%" data-source="client" data-subject="the Pomodoro tab"></div>
+          <div class="ly-piece" style="left: 4%; top: 4%; width: 92%; height: 44%"><img width="1280" height="720" src="img/ventanas.webp" srcset="img/ventanas-400.webp 400w, img/ventanas-640.webp 640w, img/ventanas.webp 1280w" sizes="(max-width: 767px) calc((100vw - 48px) * 0.92), 578px" alt="" style="object-position: 50% 30%" data-source="client" data-subject="windows with the shortcuts"></div>
+          <div class="ly-piece" style="left: 4%; top: 52%; width: 92%; height: 44%"><img width="640" height="360" src="img/shot-pestana-640.webp" srcset="img/shot-pestana-400.webp 400w, img/shot-pestana-640.webp 640w" sizes="(max-width: 767px) calc((100vw - 48px) * 0.92), 578px" alt="" style="object-position: 85% 50%" data-source="client" data-subject="the Pomodoro tab"></div>
         </div>
       </div>
       <div class="span-3 start-10 hero__cta"><a class="btn btn--primary" href="#instalar">Install Remanso</a></div>
@@ -180,7 +185,7 @@
           <a class="link" href="#atajos">See the shortcuts</a>
         </div>
         <div class="frame frame--split span-7 start-6">
-          <div class="stage stage--fade-br"><div class="at-corner wide" style="--ax:56px;--ay:56px;--w:860px"><img width="1280" height="720" class="win" src="img/shot-selector.webp" alt="The wallpaper picker: nine wallpapers in an arc, with search and a color filter" loading="lazy" data-source="client" data-subject="the wallpaper picker"></div></div>
+          <div class="stage stage--fade-br"><div class="at-corner wide" style="--ax:56px;--ay:56px;--w:860px"><img width="1280" height="720" class="win" src="img/shot-selector.webp" srcset="img/shot-selector-640.webp 640w, img/shot-selector.webp 1280w" sizes="(max-width: 767px) calc(100vw - 82px), 860px" alt="The wallpaper picker: nine wallpapers in an arc, with search and a color filter" loading="lazy" data-source="client" data-subject="the wallpaper picker"></div></div>
         </div>
       </div>
     </div>
@@ -199,7 +204,7 @@
         <div><dt class="t-small muted">for 2 minutes turns blur off</dt><dd class="t-stat">88 °C</dd></div>
       </dl>
       <div class="frame fill">
-        <div class="stage stage--fade-b"><div class="at-corner wide" style="--ax:56px;--ay:48px;--w:1168px"><img width="1280" height="720" class="win" src="img/shot-panel.webp" alt="The panel with CPU use, memory, heat and battery" loading="lazy" data-source="client" data-subject="the desktop panel"></div></div>
+        <div class="stage stage--fade-b"><div class="at-corner wide" style="--ax:56px;--ay:48px;--w:1168px"><img width="1280" height="720" class="win" src="img/shot-panel.webp" srcset="img/shot-panel-640.webp 640w, img/shot-panel.webp 1280w" sizes="(max-width: 767px) calc(100vw - 82px), 1286px" alt="The panel with CPU use, memory, heat and battery" loading="lazy" data-source="client" data-subject="the desktop panel"></div></div>
       </div>
     </div>
   </section>
@@ -220,7 +225,7 @@
           </ul>
         </div>
         <div class="frame frame--photo span-7 start-6" style="--ratio: 56.25%">
-          <img width="1280" height="720" class="frame__img" src="video/ventanas.jpg" alt="The shortcut list that SUPER + H opens, over the terminal" style="object-position: 0 0" loading="lazy" data-source="client" data-subject="the shortcut help">
+          <img width="1280" height="720" class="frame__img" src="img/ventanas.webp" srcset="img/ventanas-640.webp 640w, img/ventanas.webp 1280w" sizes="(max-width: 767px) calc(100vw - 48px), 737px" alt="The shortcut list that SUPER + H opens, over the terminal" style="object-position: 0 0" loading="lazy" data-source="client" data-subject="the shortcut help">
         </div>
       </div>
     </div>
