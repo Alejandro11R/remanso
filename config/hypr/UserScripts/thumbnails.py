@@ -1,15 +1,47 @@
 #!/usr/bin/env python3
-"""Crea las miniaturas que falten (una sola vez por imagen). Lista 'miniatura<TAB>ruta'."""
-import hashlib, os, sys
+"""Miniaturas y colores de los fondos (una sola vez por imagen).
+
+thumbnails.py CARPETA            lista 'miniatura<TAB>ruta' (selector de rofi)
+thumbnails.py CARPETA --create   crea las miniaturas y los colores que falten
+thumbnails.py CARPETA --json     lista para el selector de Quickshell: miniatura, ruta,
+                                 nombre, los 5 colores que tendría el escritorio y su grupo
+"""
+import hashlib, importlib.util, json, os, sys
 from pathlib import Path
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = 120_000_000
 dirf, cache = Path(sys.argv[1]), Path.home() / ".cache/alejodots/thumbs-wide"
 cache.mkdir(parents=True, exist_ok=True)
-crear = "--create" in sys.argv
+crear, en_json = "--create" in sys.argv, "--json" in sys.argv
 if crear:
     os.nice(19)
 W, H = 384, 216
+# Los colores salen del mismo cálculo que aplica el tema: lo que se ve es lo que queda
+_s = importlib.util.spec_from_file_location("tema", Path(__file__).with_name("wallpaper-theme.py"))
+tema = importlib.util.module_from_spec(_s); _s.loader.exec_module(tema)
+f_colores = cache / "colores.json"
+try:
+    colores = json.loads(f_colores.read_text())
+except (OSError, ValueError):
+    colores = {}
+nuevos = 0
+
+
+def guardar():
+    t = f_colores.with_suffix(".tmp"); t.write_text(json.dumps(colores)); os.replace(t, f_colores)
+
+
+def grupo(h, c):
+    if c <= 0.03:
+        return "gris"
+    for fin, g in ((45, "rojo"), (75, "naranja"), (115, "amarillo"), (175, "verde"), (225, "cian"),
+                   (285, "azul"), (325, "violeta"), (350, "rosa")):
+        if h < fin:
+            return g
+    return "rojo"
+
+
+lista = []
 for f in sorted(dirf.rglob("*"), key=lambda x: x.name.lower()):
     if f.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp") or not f.is_file():
         continue
@@ -24,5 +56,22 @@ for f in sorted(dirf.rglob("*"), key=lambda x: x.name.lower()):
             t = m.with_suffix(".tmp"); im.crop((x, y, x+W, y+H)).save(t, "JPEG", quality=82); os.replace(t, m)
         except Exception as ex:
             print(f"no thumbnail: {f.name}: {ex}", file=sys.stderr); continue
-    if not crear:
+    if crear and k not in colores:
+        try:
+            colores[k] = list(tema.matiz(f)); nuevos += 1
+            if nuevos % 25 == 0:
+                guardar()
+        except Exception as ex:
+            print(f"no colors: {f.name}: {ex}", file=sys.stderr)
+    if en_json:
+        hc = colores.get(k)
+        p = tema.paleta_hc(*hc) if hc else None
+        lista.append({"miniatura": str(m) if m.exists() else str(f), "ruta": str(f), "nombre": f.stem,
+                      "colores": [p[c] for c in ("fondo", "fondo2", "acento", "acento2", "texto")] if p else None,
+                      "grupo": grupo(*hc) if hc else None})
+    elif not crear:
         print(f"{m if m.exists() else f'{f}'}\t{f}")
+if crear and nuevos:
+    guardar()
+if en_json:
+    print(json.dumps(lista, ensure_ascii=False))

@@ -26,7 +26,8 @@
 - The shortcut help (`SUPER + H`) now shows the right keys for the recorder, Pomodoro, workspaces, window swap and tracks.
 - The install steps stop if the download fails.
 - Updating no longer replaces the icons or the window theme you chose.
-- The wallpaper picker is a grid of wide thumbnails that adapts to each screen.
+- New wallpaper picker (`SUPER + W`): wallpapers in an arc, search by name, filter by color with `Tab` and a preview of the colors the desktop will take. It uses memory only while open. If Quickshell is missing, the old menu opens.
+- The wallpaper change animation follows the effects level: a short fade on Saver (and when the PC is hot or in heavy work mode), a soft grow on Balanced and a wave on Full.
 - The project is now called **alejo dots**. The repository is `Alejandro11R/alejodots`, and the web page is at https://alejandro11r.github.io/alejodots/.
 - `install.sh --dry-run` lists each configuration file it would copy, replace or keep.
 - `install.sh` keeps the files you edited. If alejo dots also changed one, the new version is left beside it, ending in `.new`.

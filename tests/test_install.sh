@@ -470,6 +470,61 @@ POMO() { echo "$1" > "$QH/.config/alejodots/language"; rm -f "$QH/rofi-args"; en
 check "the Pomodoro menu says what it is (not the clipboard)" eval 'POMO es && grep -q "placeholder: \"🍅 " "$QH/rofi-args"'
 check "and in English" eval 'POMO en && grep -q "placeholder: \"🍅 Pick\|placeholder: \"🍅 Pomodoro running" "$QH/rofi-args"'
 
+echo "Wallpaper transitions"
+FH="$W/fondo"; LOG="$FH/log"; FU="$FH/cfg/hypr/UserScripts"
+mkdir -p "$FH/bin" "$FH/run" "$FU" "$FH/cfg/alejodots" "$FH/cfg/rofi" "$FH/cfg/hypr/wallpaper_effects" "$FH/Pictures/wallpapers"
+cp "$W/repo/config/hypr/UserScripts/lang.sh" "$FU/"; : > "$FH/Pictures/wallpapers/a.jpg"
+printf '#!/bin/bash\n[[ $2 == --create ]] || printf "%%s\\t%%s\\n" "$HOME/.cache/alejodots/thumbs-wide/a.jpg" "$1/a.jpg"\n' > "$FU/thumbnails.py"
+printf '#!/bin/bash\nexit 0\n' > "$FU/wallpaper-theme.py"
+printf '#!/bin/bash\n[[ $1 == img ]] && echo "$*" > "$HOME/awww"; exit 0\n' > "$FH/bin/awww"
+printf '#!/bin/bash\necho %s\n' "'[{\"name\":\"eDP-1\",\"focused\":true,\"width\":1366,\"height\":768,\"scale\":1,\"transform\":0}]'" > "$FH/bin/hyprctl"
+printf '#!/bin/bash\necho "$HOME/Pictures"\n' > "$FH/bin/xdg-user-dir"
+printf '#!/bin/bash\nexit 1\n' > "$FH/bin/pidof"; printf '#!/bin/bash\nexit 0\n' > "$FH/bin/notify-send"
+chmod +x "$FH/bin"/* "$FU"/*.py
+FONDO() { rm -f "${FH:?}/awww" "${FH:?}/run"/*; [[ -n "$1" ]] && echo "$1" > "$FH/cfg/alejodots/effects" || rm -f "$FH/cfg/alejodots/effects"
+  env -i HOME="$FH" PATH="$FH/bin:$PATH" XDG_CONFIG_HOME="$FH/cfg" XDG_RUNTIME_DIR="$FH/run" LANG=C.UTF-8 "${@:2}" \
+    bash "$W/repo/config/hypr/UserScripts/wallpaper-picker.sh" random </dev/null >"$LOG" 2>&1; }
+check "balanced level: the circle that grows, at 30 fps" eval 'FONDO equilibrado && grep -q -- "--transition-type grow .*--transition-fps 30" "$FH/awww"'
+check "no level file yet: the same as balanced" eval 'FONDO "" && grep -q -- "--transition-type grow" "$FH/awww"'
+check "saver level: a quick fade" eval 'FONDO ahorro && grep -q -- "--transition-type fade" "$FH/awww" && grep -q -- "--transition-fps 20" "$FH/awww"'
+check "full level: a wave or another big one, at 60 fps" eval 'FONDO completo && grep -qE -- "--transition-type (wave|outer|wipe) .*--transition-fps 60" "$FH/awww"'
+check "a hot PC gets the quick fade even on full" eval 'FONDO completo env; echo "{\"nivel\": \"alto\", \"quitados\": [\"blur\"]}" > "$FH/run/alejodots-heat.json"; env -i HOME="$FH" PATH="$FH/bin:$PATH" XDG_CONFIG_HOME="$FH/cfg" XDG_RUNTIME_DIR="$FH/run" LANG=C.UTF-8 bash "$W/repo/config/hypr/UserScripts/wallpaper-picker.sh" random </dev/null >"$LOG" 2>&1; grep -q -- "--transition-type fade" "$FH/awww"'
+check "heavy work mode gets the quick fade too" eval 'FONDO completo env; : > "$FH/run/heavy-work-mode"; env -i HOME="$FH" PATH="$FH/bin:$PATH" XDG_CONFIG_HOME="$FH/cfg" XDG_RUNTIME_DIR="$FH/run" LANG=C.UTF-8 bash "$W/repo/config/hypr/UserScripts/wallpaper-picker.sh" random </dev/null >"$LOG" 2>&1; grep -q -- "--transition-type fade" "$FH/awww"'
+
+printf '#!/bin/bash\necho "$*" >> "$HOME/abre"\n' > "$FU/alejo-shell.sh"; chmod +x "$FU/alejo-shell.sh"
+printf '#!/bin/bash\necho rofi >> "$HOME/abre"; cat > /dev/null\n' > "$FH/bin/rofi"; printf '#!/bin/bash\nexit 0\n' > "$FH/bin/qs"; chmod +x "$FH/bin"/*
+PICKER() { rm -f "$FH/abre" "$FH/awww"; env -i HOME="$FH" PATH="$FH/bin:$PATH" XDG_CONFIG_HOME="$FH/cfg" XDG_RUNTIME_DIR="$FH/run" LANG=C.UTF-8 \
+    bash "$W/repo/config/hypr/UserScripts/wallpaper-picker.sh" "$@" </dev/null >"$LOG" 2>&1; }
+mkdir -p "$FH/cfg/quickshell/alejo"; : > "$FH/cfg/quickshell/alejo/shell.qml"
+check "SUPER + W opens the new picker" eval 'PICKER && grep -qx fondos "$FH/abre"'
+check "without the new picker it opens the rofi one" eval 'mv "$FH/cfg/quickshell/alejo/shell.qml" "$FH/x.qml"; PICKER; r=$?; mv "$FH/x.qml" "$FH/cfg/quickshell/alejo/shell.qml"; [[ $r == 0 ]] && grep -qx rofi "$FH/abre"'
+check "the picker applies the wallpaper it is given" eval 'PICKER pon "$FH/Pictures/wallpapers/a.jpg" && grep -q " $FH/Pictures/wallpapers/a.jpg$" "$FH/awww" && test "$(readlink "$FH/cfg/rofi/.current_wallpaper")" = "$FH/Pictures/wallpapers/a.jpg"'
+check "a wallpaper that does not exist is not applied" eval 'not PICKER pon "$FH/Pictures/wallpapers/no.jpg" && test ! -e "$FH/awww"'
+
+echo "Wallpaper colors"
+TH="$W/miniaturas"; mkdir -p "$TH/fondos/sub"; LOG="$TH/log"
+python3 - "$TH/fondos" <<'PY'
+import sys; from PIL import Image
+d = sys.argv[1]
+Image.new("RGB", (320, 180), (200, 30, 40)).save(f"{d}/rojo.jpg")
+Image.new("RGB", (320, 180), (40, 80, 220)).save(f"{d}/sub/azul.png")
+Image.new("RGB", (320, 180), (120, 120, 120)).save(f"{d}/gris.jpg")
+open(f"{d}/roto.jpg", "w").write("no es una imagen")
+PY
+MIN() { env -i HOME="$TH" PATH="$PATH" LANG=C.UTF-8 python3 "$W/repo/config/hypr/UserScripts/thumbnails.py" "$TH/fondos" "$@" 2>>"$LOG"; }
+grupo() { MIN --json | python3 -c "import json,sys; print(next(x['grupo'] for x in json.load(sys.stdin) if x['nombre'] == sys.argv[1]))" "$1"; }
+check "making thumbnails also saves each wallpaper's colors" eval 'MIN --create && MIN --json | python3 -c "import json,sys,re; l=json.load(sys.stdin); ok=[x for x in l if x[\"colores\"]]; sys.exit(not (len(ok) == 3 and all(len(x[\"colores\"]) == 5 and all(re.fullmatch(\"#[0-9a-f]{6}\", c) for c in x[\"colores\"]) for x in ok)))"'
+check "a red wallpaper is in the red group" test "$(grupo rojo)" = rojo
+check "a blue one in the blue group" test "$(grupo azul)" = azul
+check "a gray one in the gray group" test "$(grupo gris)" = gris
+check "a broken file is listed without colors and nothing crashes" eval 'MIN --json | python3 -c "import json,sys; l=json.load(sys.stdin); sys.exit(not any(x[\"nombre\"] == \"roto\" and x[\"colores\"] is None for x in l))"'
+check "the colors shown are the ones the desktop gets" eval 'MIN --json | python3 -c "
+import json,sys,importlib.util as u
+s=u.spec_from_file_location(\"t\", sys.argv[1]); m=u.module_from_spec(s); s.loader.exec_module(m)
+x=next(x for x in json.load(sys.stdin) if x[\"nombre\"] == \"azul\"); p=m.paleta(x[\"ruta\"])
+sys.exit(x[\"colores\"] != [p[k] for k in (\"fondo\", \"fondo2\", \"acento\", \"acento2\", \"texto\")])" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py"'
+check "the old list (thumbnail and path) still works" eval 'MIN | grep -q "thumbs-wide/.*\.jpg	$TH/fondos/rojo.jpg$"'
+
 echo "Battery"
 BH="$W/bat"; LOG="$BH/log"; P="$BH/sys/class/power_supply"
 mkdir -p "$BH/bin" "$BH/run" "$BH/cfg/hypr/UserScripts" "$BH/cfg/alejodots" "$BH/.local/bin" "$P/AC" "$P/BAT1" "$P/hidpp_battery_0"

@@ -19,6 +19,7 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 ## What you get
 
 - **Colors from your wallpaper:** bar, borders, menus, terminal, folders, windows, notifications, panel, power menu and lock screen.
+- **Wallpaper picker** (`SUPER + W`): your wallpapers in an arc, search by name, filter by color with `Tab`, and the colors your desktop will take before you apply it. It closes completely when you pick one. The change animation follows the effects level.
 - **Panel** with clock, weather, music, calendar and system status. It closes completely when hidden.
 - **Modes** in the panel: Study, Night (warm light, lower brightness) and Light (no effects, Eco). Normal brings everything back.
 - **Heat alert:** logs the temperature and tells you which program uses the most CPU. Report: `heat-report`.
@@ -63,7 +64,7 @@ With Hyprland 0.57 or later, you can use these dotfiles as a starting point for 
 After installing, log out and choose **Hyprland** on the login screen.
 
 1. Press `SUPER + Space` to search for an app or `SUPER + Enter` to open the terminal.
-2. Press `SUPER + W` and choose a wallpaper. The bar, menus, and panel take their colors from the image. You can [try changing the wallpaper on the website](https://alejandro11r.github.io/alejodots/#guia-rapida).
+2. Press `SUPER + W` and choose a wallpaper. The bar, menus, and panel take their colors from the image. You can [watch the wallpaper change on the website](https://alejandro11r.github.io/alejodots/en.html#escritorio).
 3. Open the panel with `SUPER + X` and see all shortcuts with `SUPER + H`.
 
 ### If your laptop gets hot

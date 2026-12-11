@@ -26,7 +26,8 @@
 - La ayuda de atajos (`SUPER + H`) ya muestra las teclas correctas del grabador, Pomodoro, espacios, intercambio de ventanas y pistas.
 - Los pasos de instalación se detienen si falla la descarga.
 - Actualizar ya no cambia los iconos ni el tema de ventanas que hayas elegido.
-- El selector de fondos es una cuadrícula de miniaturas anchas que se adapta a cada pantalla.
+- Selector de fondos nuevo (`SUPER + W`): los fondos en un arco, búsqueda por nombre, filtro por color con `Tab` y una vista de los colores que tomará el escritorio. Solo gasta memoria mientras está abierto. Si falta Quickshell, se abre el menú de antes.
+- La animación al cambiar de fondo sigue el nivel de efectos: un fundido corto en Ahorro (y con el PC caliente o en modo de trabajo pesado), un crecimiento suave en Equilibrado y una ola en Completo.
 - El proyecto ahora se llama **alejo dots**. El repositorio es `Alejandro11R/alejodots` y la página está en https://alejandro11r.github.io/alejodots/.
 - `install.sh --dry-run` muestra cada archivo de configuración que copiaría, reemplazaría o conservaría.
 - `install.sh` conserva los archivos que hayas cambiado. Si alejo dots también cambió alguno, la versión nueva queda al lado, con `.new` al final.

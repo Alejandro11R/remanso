@@ -19,6 +19,7 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 ## Qué trae
 
 - **Colores según el fondo:** barra, bordes, menús, terminal, carpetas, ventanas, notificaciones, panel, menú de apagado y bloqueo.
+- **Selector de fondos** (`SUPER + W`): tus fondos en un arco, búsqueda por nombre, filtro por color con `Tab` y los colores que tomará el escritorio antes de aplicarlo. Se cierra del todo al elegir uno. La animación del cambio sigue el nivel de efectos.
 - **Panel** con reloj, clima, música, calendario y estado del PC. Se cierra del todo al ocultarlo.
 - **Ambientes** en el panel: Estudio, Noche (luz cálida y menos brillo) y Ligero (sin efectos, modo Eco). Normal lo devuelve todo.
 - **Aviso de calor:** registra la temperatura y avisa qué programa gasta más. Reporte: `heat-report`.
@@ -62,7 +63,7 @@ Con Hyprland 0.57 o superior, puedes usar estos dotfiles como base para una inst
 Después de instalar, cierra sesión y elige **Hyprland** en la pantalla de inicio de sesión.
 
 1. Pulsa `SUPER + Espacio` para buscar una aplicación o `SUPER + Enter` para abrir la terminal.
-2. Pulsa `SUPER + W` y elige un fondo. La barra, los menús y el panel toman sus colores de la imagen. Puedes [probar el cambio de fondo en la web](https://alejandro11r.github.io/alejodots/#guia-rapida).
+2. Pulsa `SUPER + W` y elige un fondo. La barra, los menús y el panel toman sus colores de la imagen. Puedes [ver el cambio de fondo en la web](https://alejandro11r.github.io/alejodots/#escritorio).
 3. Abre el panel con `SUPER + X` y consulta todos los atajos con `SUPER + H`.
 
 ### Si el portátil se calienta

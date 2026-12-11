@@ -74,7 +74,11 @@ def matiz(ruta):
 
 
 def paleta(ruta):
-    h, c = matiz(ruta)
+    return paleta_hc(*matiz(ruta))
+
+
+def paleta_hc(h, c):
+    """La paleta a partir del matiz y el croma (thumbnails.py la guarda para el selector)."""
     c = min(0.13, max(0.02, c))
     t = min(c, 0.022)
     return {
