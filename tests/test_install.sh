@@ -558,6 +558,40 @@ x=next(x for x in json.load(sys.stdin) if x[\"nombre\"] == \"azul\"); p=m.paleta
 sys.exit(x[\"colores\"] != [p[k] for k in (\"fondo\", \"fondo2\", \"acento\", \"acento2\", \"texto\")])" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py"'
 check "the old list (thumbnail and path) still works" eval 'MIN | grep -q "thumbs-wide/.*\.jpg	$TH/fondos/rojo.jpg$"'
 
+echo "Laptop install"
+# A laptop: its charger has its own name (ACAD here, not ADP1)
+LS="$W/laptop-sys"; mkdir -p "$LS/class/power_supply/ACAD" "$LS/class/power_supply/BAT0"
+echo Mains > "$LS/class/power_supply/ACAD/type"; echo Battery > "$LS/class/power_supply/BAT0/type"
+nhome
+check "it installs on a laptop, whatever its charger is called" eval 'env -i HOME="$H" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$LS" VCONSOLE="$H/.vconsole" bash "$W/repo/install.sh" --no-packages --lang en </dev/null >"$LOG" 2>&1 && [[ -f "$C/hypr/scripts/AutoPowerProfile.sh" ]]'
+
+echo "One-line installer (curl | bash)"
+# A fake git: "clone" makes a folder with an install.sh that only writes down how it was called
+mkdir -p "$W/ib"; cat > "$W/ib/git" <<'S'
+#!/bin/bash
+echo "git $*" >> "$HOME/calls"
+if [[ $1 == clone ]]; then d="${@: -1}"; mkdir -p "$d/.git"; printf '#!/bin/bash\necho "install${*:+ $*}" >> "$HOME/calls"\n' > "$d/install.sh"; exit 0; fi
+if [[ $1 == -C && $3 == remote ]]; then echo "https://github.com/Alejandro11R/remanso.git"; exit 0; fi
+exit 0
+S
+chmod +x "$W/ib/git"
+IN() { local tty="$1"; shift; env -i HOME="$H" PATH="$W/ib:$W/bin:$PATH" LANG=C.UTF-8 REMANSO_TTY="$tty" bash -c 'bash -s -- "$@" < "$0"' "$W/repo/instalar.sh" "$@" >"$LOG" 2>&1; }
+nhome; echo s > "$H/yes"
+check "it downloads Remanso to ~/remanso, shows the changes and installs after a yes" eval 'IN "$H/yes" && grep -q "^git clone .*remanso.git $H/remanso$" "$H/calls" && grep -qx "install --dry-run" "$H/calls" && grep -qx "install" "$H/calls"'
+nhome; echo n > "$H/no"
+check "a no installs nothing" eval 'IN "$H/no" && grep -qx "install --dry-run" "$H/calls" && ! grep -qx "install" "$H/calls"'
+nhome
+check "without a keyboard it only shows the changes and says how to go on" eval 'IN /nonexistent/tty && grep -qx "install --dry-run" "$H/calls" && ! grep -qx "install" "$H/calls" && grep -q "install.sh" "$LOG"'
+nhome
+check "--yes does not ask, and its options reach install.sh" eval 'IN /nonexistent/tty --yes --lang en --no-packages && grep -qx "install --lang en --no-packages" "$H/calls"'
+nhome; mkdir -p "$H/remanso"; echo mine > "$H/remanso/notes.txt"
+check "a ~/remanso folder that is not Remanso is never touched" eval '! IN "$H/yes" && [[ "$(cat "$H/remanso/notes.txt")" == mine ]] && ! grep -q "^git clone" "$H/calls" 2>/dev/null && grep -q "remanso" "$LOG"'
+nhome; mkdir -p "$H/remanso/.git"; printf '#!/bin/bash\necho "install${*:+ $*}" >> "$HOME/calls"\n' > "$H/remanso/install.sh"
+check "an earlier download is brought up to date instead of cloned again" eval 'IN "$H/yes" && grep -q "pull --ff-only" "$H/calls" && ! grep -q "^git clone" "$H/calls"'
+nhome; mkdir -p "$C/alejodots"
+check "if Remanso is already installed it points to alejo update" eval 'IN "$H/yes" && ! grep -q "^git clone" "$H/calls" 2>/dev/null && grep -q "alejo update" "$LOG"'
+check "a cut download runs nothing: the last line calls the main function" eval '[[ "$(grep -v "^\s*$" "$W/repo/instalar.sh" | tail -1)" == "principal \"\$@\"" ]]'
+
 echo "Name"
 check "the old name is gone from what people see (only the changelog tells the story)" eval '! grep -rIil "alejo dots" --exclude-dir=LegacyConfigs --exclude="CHANGELOG*.md" --exclude="test_install.sh" "$W/repo"'
 check "links go to the new repository and page" eval '! grep -rIE "github\.com/Alejandro11R/alejo[dD]ots|github\.io/alejodots" --exclude-dir=LegacyConfigs --exclude="CHANGELOG*.md" --exclude="test_install.sh" "$W/repo" >/dev/null'

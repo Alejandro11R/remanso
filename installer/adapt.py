@@ -98,7 +98,4 @@ if not ES:
             x = x.replace(a, b)
         q.write_text(x)
 
-# Cargador: su nombre cambia en cada laptop
-red = next((x for x in glob.glob(SYS + "/class/power_supply/*") if leer(x + "/type") == "Mains"), None)
-if red:
-    cambia(copia/"hypr/scripts/AutoPowerProfile.sh", r'/sys/class/power_supply/ADP1', "/sys/class/power_supply/" + os.path.basename(red))
+# Cargador: AutoPowerProfile.sh lo busca solo por su tipo, así que no hay nada que cambiar

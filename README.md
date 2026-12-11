@@ -43,6 +43,16 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 
 The automatic installer uses `pacman` and is designed for Arch Linux, CachyOS, and other Arch-based distributions. The desktop configuration requires Hyprland 0.57 or later with Lua support.
 
+With one line: it downloads Remanso to `~/remanso`, shows what would change and asks before installing.
+
+```bash
+curl -fsSL https://alejandro11r.github.io/remanso/instalar | bash
+```
+
+Options go after `bash -s --`, for example `| bash -s -- --lang en --no-packages`. You can [read the script first](instalar.sh).
+
+Or step by step:
+
 ```bash
 git clone https://github.com/Alejandro11R/remanso.git ~/remanso &&
 cd ~/remanso &&
