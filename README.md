@@ -22,6 +22,7 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 | Wallpapers (`SUPER + W`) | Vertical screen |
 | :---: | :---: |
 | ![Wallpapers](assets/wallpapers_preview.png) | <img src="assets/monitor_preview.png" alt="Vertical screen" width="180"> |
+| ![Pomodoro, timer and stopwatch](assets/pomodoro_preview.png) | |
 
 ## What you get
 

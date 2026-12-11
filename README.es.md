@@ -22,6 +22,7 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 | Fondos (`SUPER + W`) | Pantalla vertical |
 | :---: | :---: |
 | ![Fondos](assets/wallpapers_preview.png) | <img src="assets/monitor_preview.png" alt="Pantalla vertical" width="180"> |
+| ![Pomodoro, temporizador y cronómetro](assets/pomodoro_preview.png) | |
 
 ## Qué trae
 
