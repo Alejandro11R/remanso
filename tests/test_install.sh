@@ -423,7 +423,7 @@ upr() { env -i HOME="$H" PATH="$W/hb:$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_
 prev="$(git -C "$H/clone" rev-parse HEAD)"; cp "$C/hypr/hyprland.lua" "$W/hl.before"; b="$(backups)"
 sleep 1; publish config/hypr/hyprland.lua '-- ROMPE'; publish config/kitty/kitty-themes/alejo-bad.conf '# came with the bad version'
 check "broken new version: the update says it went back" eval 'upr --yes --no-packages; [[ $? == 3 ]] && grep -q "went back to the one you had" "$LOG"'
-check "broken new version: my configuration is as it was" eval 'cmp -s "$W/hl.before" "$C/hypr/hyprland.lua" && ! test -e "$C/kitty/kitty-themes/alejo-bad.conf"'
+check "broken new version: my configuration is as it was" eval '[[ $(sha256sum < "$W/hl.before") == $(sha256sum < "$C/hypr/hyprland.lua") ]] && ! test -e "$C/kitty/kitty-themes/alejo-bad.conf"'
 check "broken new version: my edits are still there" eval 'grep -qx "# my own line" "$K" && grep -qx "# my own line" "$V"'
 check "broken new version: it is kept aside, not deleted" eval 'grep -qx -- "-- ROMPE" "$C"/_alejodots_roto_*/hypr/hyprland.lua'
 check "broken new version: the folder is back on the version I had" eval '[[ $(git -C "$H/clone" rev-parse HEAD) == "$prev" ]] && [[ -z $(git -C "$H/clone" status --porcelain --untracked-files=no) ]]'
