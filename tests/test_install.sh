@@ -701,6 +701,34 @@ check "lock screen: a cover from the internet is saved once" eval 'LLIMPIO; echo
 check "lock screen: no music, an empty picture (not the last cover)" eval 'LLIMPIO; touch "$LH/sin-musica"; c="$(LOCK cover)"; [[ -s $c && $c != *tapa* && $(magick identify -format %w "$c" 2>/dev/null || echo 1) == 1 ]]'
 check "the lock screen shows the music" eval 'grep -q "\$s music" "$W/repo/config/hypr/hyprlock.conf" && grep -q "reload_cmd = \$s cover" "$W/repo/config/hypr/hyprlock.conf" && test -s "$W/repo/config/hypr/bloqueo-vacia.png"'
 
+echo "Desktop widgets"
+EH="$W/escritorio"; EU="$EH/cfg/hypr/UserScripts"; mkdir -p "$EH/bin" "$EU" "$EH/cfg/alejodots" "$EH/run"
+cp "$W/repo/config/hypr/UserScripts/escritorio-vigia.sh" "$EU/" 2>/dev/null
+printf '#!/bin/bash\necho "$*" >> "$HOME/shell"\n' > "$EU/alejo-shell.sh"
+cat > "$EH/bin/hyprctl" <<'S'
+#!/bin/bash
+case "$1" in monitors) cat "$HOME/monitors.json" ;; workspaces) cat "$HOME/workspaces.json" ;; esac
+S
+printf '#!/bin/bash\n[[ -e "$HOME/qs-corre" ]]\n' > "$EH/bin/pgrep"
+printf '#!/bin/bash\ncat "$HOME/eventos" 2>/dev/null\n' > "$EH/bin/socat"
+chmod +x "$EH/bin"/* "$EU/alejo-shell.sh"
+ESPACIO() {   # ventanas en el espacio visible; $2 = special abierto
+  printf '[{"name":"eDP-1","focused":true,"activeWorkspace":{"id":2,"name":"2"},"specialWorkspace":{"name":"%s"}}]\n' "${2:-}" > "$EH/monitors.json"
+  printf '[{"id":2,"name":"2","windows":%s,"monitor":"eDP-1"}]\n' "$1" > "$EH/workspaces.json"; }
+VIGIA() { env -i HOME="$EH" PATH="$EH/bin:$PATH" XDG_CONFIG_HOME="$EH/cfg" XDG_RUNTIME_DIR="$EH/run" HYPRLAND_INSTANCE_SIGNATURE=x LANG=C.UTF-8 ESCRITORIO_REINTENTAR=0 bash "$EU/escritorio-vigia.sh" "$@" </dev/null >"$EH/log" 2>&1; }
+ELIMPIO() { rm -f "$EH/shell" "$EH/qs-corre" "$EH/run"/alejodots-escritorio "$EH/cfg/alejodots/widgets"; echo "${1:-equilibrado}" > "$EH/cfg/alejodots/effects"; }
+check "empty desktop: the widgets open" eval 'ELIMPIO; ESPACIO 0; VIGIA revisar && grep -qx "escritorio abrir" "$EH/shell"'
+check "a window opens: they close" eval 'touch "$EH/qs-corre"; ESPACIO 1; VIGIA revisar && grep -qx "escritorio cerrar" "$EH/shell"'
+check "nothing changed: nothing is called again" eval 'ELIMPIO; ESPACIO 0; touch "$EH/qs-corre"; VIGIA revisar; VIGIA revisar; [[ $(grep -c "escritorio abrir" "$EH/shell") == 1 ]]'
+check "if the interface closed, they open again" eval 'rm -f "$EH/qs-corre"; VIGIA revisar; [[ $(grep -c "escritorio abrir" "$EH/shell") == 2 ]]'
+check "the drop-down terminal on top: they close" eval 'ELIMPIO; ESPACIO 0 special:scratchpad; VIGIA revisar; ! grep -q "escritorio abrir" "$EH/shell" 2>/dev/null'
+check "saver level: no widgets" eval 'ELIMPIO ahorro; ESPACIO 0; VIGIA revisar; ! grep -q "escritorio abrir" "$EH/shell" 2>/dev/null'
+check "turned off by the person: no widgets" eval 'ELIMPIO; echo no > "$EH/cfg/alejodots/widgets"; ESPACIO 0; VIGIA revisar; ! grep -q "escritorio abrir" "$EH/shell" 2>/dev/null'
+printf '%s\n' 'activewindow>>x,y' 'openwindow>>a,2,kitty,t' 'workspace>>2' > "$EH/eventos"
+check "it follows Hyprland: one check after the events, not one per event" eval 'ELIMPIO; ESPACIO 0; touch "$EH/qs-corre"; VIGIA && [[ $(grep -c "escritorio abrir" "$EH/shell") == 1 ]] && ! grep -q cerrar "$EH/shell"'
+check "the desktop watcher starts with Hyprland" grep -q "UserScripts/escritorio-vigia.sh" "$W/repo/config/hypr/base/startup.lua"
+check "the interface knows the widgets" eval 'grep -q "\"escritorio\"" "$W/repo/config/quickshell/alejo/shell.qml" && test -s "$W/repo/config/quickshell/alejo/escritorio/Escritorio.qml"'
+
 echo "Name"
 check "the old name is gone from what people see (only the changelog tells the story)" eval '! grep -rIil "alejo dots" --exclude-dir=LegacyConfigs --exclude="CHANGELOG*.md" --exclude="test_install.sh" "$W/repo"'
 check "links go to the new repository and page" eval '! grep -rIE "github\.com/Alejandro11R/alejo[dD]ots|github\.io/alejodots" --exclude-dir=LegacyConfigs --exclude="CHANGELOG*.md" --exclude="test_install.sh" "$W/repo" >/dev/null'

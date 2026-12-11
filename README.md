@@ -30,6 +30,7 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 - **Heavy work mode:** turns effects off. If you use herdr, it also limits its agents to one core.
 - **Lock screen** that matches the desktop, with the song that plays and its cover. The music keys work without unlocking.
 - **The Island:** a pill at the top center that shows the volume, the brightness, the new song and the Pomodoro, changes shape when another notice arrives and tucks itself away. It only exists while you see it. On the Saver level the usual notifications stay.
+- **Desktop widgets:** time, date, weather and the song that plays, at the bottom left, only while the desktop is empty; when a window opens they close and use no memory. To turn them off: `echo no > ~/.config/alejodots/widgets`.
 - **Pomodoro, timer and stopwatch** (`SUPER + SHIFT + P`) in a side tab, with pause. Time keeps running when you close it. While a countdown runs, a thin line at the top of the screen fills up; on the Saver level the time shows in the bar instead.
 - Workspace overview, clipboard with images, dropdown terminal, notes and screen recorder.
 - Main messages in English and Spanish.

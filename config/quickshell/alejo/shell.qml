@@ -10,6 +10,7 @@ import "fondos"
 import "pestana"
 import "progreso"
 import "isla"
+import "escritorio"
 
 ShellRoot {
     id: raiz
@@ -57,6 +58,10 @@ ShellRoot {
     LazyLoader {
         active: raiz.abierta("progreso")
         Progreso { monitor: raiz.monitor; onCerrar: raiz.poner("progreso", false) }
+    }
+    LazyLoader {
+        active: raiz.abierta("escritorio")
+        Escritorio { monitor: raiz.monitor; onCerrar: raiz.poner("escritorio", false) }
     }
     LazyLoader {
         active: raiz.abierta("isla")

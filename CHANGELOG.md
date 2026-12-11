@@ -35,6 +35,7 @@
 - Update with a way back: if Hyprland finds errors in the new configuration, `alejo update` brings back the one you had, keeps the new one aside in `_alejodots_roto_DATE` and puts the folder back on your version to try again.
 - The Island: the volume, the brightness, the new song and the Pomodoro show in a pill at the top center, under the bar, that changes shape with each notice and tucks itself away. It only opens while it is shown; `isla-musica.sh` spots the new song (under 2 MB). On the Saver level the notifications stay.
 - The lock screen shows the song that plays (title, artist, whether it is paused) and its cover. Without music nothing shows.
+- Desktop widgets: time, date, weather and song over the wallpaper, only while the workspace is empty. `escritorio-vigia.sh` listens to Hyprland (about 2 MB) and opens or closes the piece; with windows it does not exist. They do not show on the Saver level or when `~/.config/alejodots/widgets` says `no`.
 - Install with one line: `curl -fsSL https://alejandro11r.github.io/remanso/instalar | bash`. It downloads Remanso to `~/remanso`, shows what would change and asks before installing.
 - Fixed: on a laptop the installer stopped with "adapt.py: no encontré lo que debía cambiar en AutoPowerProfile.sh". The power script already finds the charger by itself.
 - `install.sh --dry-run` lists each configuration file it would copy, replace or keep.

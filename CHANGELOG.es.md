@@ -35,6 +35,7 @@
 - Actualizar con marcha atrás: si Hyprland encuentra errores en la configuración nueva, `alejo actualizar` devuelve la que tenías, aparta lo nuevo en `_alejodots_roto_FECHA` y la carpeta vuelve a tu versión para intentarlo otra vez.
 - La Isla: el volumen, el brillo, la canción nueva y el Pomodoro aparecen en una píldora arriba al centro, debajo de la barra, que cambia de forma con cada aviso y se recoge sola. Se abre solo mientras se ve; la canción nueva la detecta `isla-musica.sh` (menos de 2 MB). Con el nivel Ahorro siguen las notificaciones.
 - La pantalla de bloqueo muestra la canción que suena (título, artista, si está en pausa) y su carátula. Sin música no aparece nada.
+- Widgets del escritorio: hora, fecha, clima y canción sobre el fondo, solo con el espacio vacío. `escritorio-vigia.sh` escucha a Hyprland (unos 2 MB) y abre o cierra la pieza; con ventanas no existe. No aparecen con el nivel Ahorro ni si `~/.config/alejodots/widgets` dice `no`.
 - Instalar con una línea: `curl -fsSL https://alejandro11r.github.io/remanso/instalar | bash`. Descarga Remanso en `~/remanso`, muestra lo que cambiaría y pregunta antes de instalar.
 - Arreglado: en una laptop el instalador se detenía con "adapt.py: no encontré lo que debía cambiar en AutoPowerProfile.sh". El script de energía ya encuentra el cargador solo.
 - `install.sh --dry-run` muestra cada archivo de configuración que copiaría, reemplazaría o conservaría.

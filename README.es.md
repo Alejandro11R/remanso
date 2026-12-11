@@ -30,6 +30,7 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 - **Modo de trabajo pesado:** quita los efectos. Si usas herdr, también limita sus agentes a un núcleo.
 - **Pantalla de bloqueo** con el fondo y los colores del escritorio, y la canción que suena con su carátula. Las teclas de música funcionan sin desbloquear.
 - **La Isla:** una píldora arriba al centro que muestra el volumen, el brillo, la canción nueva y el Pomodoro, cambia de forma si llega otro aviso y se recoge sola. Solo existe mientras se ve. Con el nivel Ahorro quedan las notificaciones de siempre.
+- **Widgets del escritorio:** hora, fecha, clima y la canción que suena, abajo a la izquierda, solo cuando el escritorio está vacío; al abrir una ventana se cierran y no gastan memoria. Para quitarlos: `echo no > ~/.config/alejodots/widgets`.
 - **Pomodoro, temporizador y cronómetro** (`SUPER + SHIFT + P`) en una pestaña lateral, con pausa. El tiempo sigue corriendo al cerrarla. Mientras corre una cuenta atrás, una línea fina arriba de la pantalla se va llenando; con el nivel Ahorro el tiempo se ve en la barra.
 - Vista de espacios, portapapeles con miniaturas, terminal desplegable, notas y grabador.
 
