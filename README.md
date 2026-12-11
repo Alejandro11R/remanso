@@ -28,7 +28,7 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 - **Effects that follow the heat:** at 88 °C for 2 minutes, blur and shadows turn off; at 92 °C, animations too. They come back when the PC cools down.
 - **Battery care:** unplugged, it uses Eco mode; at 20 % it switches to Light. Plugging in the charger brings everything back.
 - **Heavy work mode:** turns effects off. If you use herdr, it also limits its agents to one core.
-- **Lock screen** that matches the desktop.
+- **Lock screen** that matches the desktop, with the song that plays and its cover. The music keys work without unlocking.
 - **The Island:** a pill at the top center that shows the volume, the brightness, the new song and the Pomodoro, changes shape when another notice arrives and tucks itself away. It only exists while you see it. On the Saver level the usual notifications stay.
 - **Pomodoro, timer and stopwatch** (`SUPER + SHIFT + P`) in a side tab, with pause. Time keeps running when you close it. While a countdown runs, a thin line at the top of the screen fills up; on the Saver level the time shows in the bar instead.
 - Workspace overview, clipboard with images, dropdown terminal, notes and screen recorder.

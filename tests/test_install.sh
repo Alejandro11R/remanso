@@ -675,6 +675,32 @@ nhome; mkdir -p "$C/alejodots"
 check "if Remanso is already installed it points to alejo update" eval 'IN "$H/yes" && ! grep -q "^git clone" "$H/calls" 2>/dev/null && grep -q "alejo update" "$LOG"'
 check "a cut download runs nothing: the last line calls the main function" eval '[[ "$(grep -v "^\s*$" "$W/repo/instalar.sh" | tail -1)" == "principal \"\$@\"" ]]'
 
+echo "Lock screen music"
+LH="$W/bloqueo"; LU="$LH/cfg/hypr/UserScripts"; mkdir -p "$LH/bin" "$LU" "$LH/arte"
+cp "$W/repo/config/hypr/UserScripts/lockscreen-info.sh" "$W/repo/config/hypr/UserScripts/lang.sh" "$LU/"
+cp "$W/repo/assets/wallpapers/07-sea.jpg" "$LH/arte/tapa.jpg"
+cat > "$LH/bin/playerctl" <<'S'
+#!/bin/bash
+[[ -e "$HOME/sin-musica" ]] && { echo "No players found" >&2; exit 1; }
+case "$*" in
+  status) cat "$HOME/estado" 2>/dev/null || echo Playing ;;
+  "metadata title") echo "Olas de la tarde" ;;
+  "metadata artist") echo "Remanso Trío" ;;
+  "metadata mpris:artUrl") cat "$HOME/arte-url" 2>/dev/null ;;
+esac
+S
+printf '#!/bin/bash\nwhile (( $# )); do [[ $1 == -o ]] && { cp "$HOME/arte/tapa.jpg" "$2"; exit 0; }; shift; done\nexit 1\n' > "$LH/bin/curl"
+chmod +x "$LH/bin"/*
+LOCK() { env -i HOME="$LH" PATH="$LH/bin:$PATH" XDG_CONFIG_HOME="$LH/cfg" LANG=C.UTF-8 bash "$LU/lockscreen-info.sh" "$@" </dev/null 2>/dev/null; }
+LLIMPIO() { rm -rf "$LH/sin-musica" "$LH/estado" "$LH/arte-url" "$LH/.cache"; }
+check "lock screen: the song that plays, with title and artist" eval 'LLIMPIO; [[ $(LOCK music) == *"Olas de la tarde"*"Remanso Trío"* ]]'
+check "lock screen: paused shows it is paused" eval 'LLIMPIO; echo Paused > "$LH/estado"; m="$(LOCK music)"; [[ $m == *"Olas de la tarde"* && $m != "$(LLIMPIO; LOCK music)" ]]'
+check "lock screen: no music, no line" eval 'LLIMPIO; touch "$LH/sin-musica"; [[ -z $(LOCK music) ]]'
+check "lock screen: a cover on disk is used as it is" eval 'LLIMPIO; echo "file://$LH/arte/tapa.jpg" > "$LH/arte-url"; [[ $(LOCK cover) == "$LH/arte/tapa.jpg" ]]'
+check "lock screen: a cover from the internet is saved once" eval 'LLIMPIO; echo "https://example.com/a.jpg" > "$LH/arte-url"; c="$(LOCK cover)"; [[ $c == "$LH/.cache/alejodots/"* && -s $c ]]'
+check "lock screen: no music, an empty picture (not the last cover)" eval 'LLIMPIO; touch "$LH/sin-musica"; c="$(LOCK cover)"; [[ -s $c && $c != *tapa* && $(magick identify -format %w "$c" 2>/dev/null || echo 1) == 1 ]]'
+check "the lock screen shows the music" eval 'grep -q "\$s music" "$W/repo/config/hypr/hyprlock.conf" && grep -q "reload_cmd = \$s cover" "$W/repo/config/hypr/hyprlock.conf" && test -s "$W/repo/config/hypr/bloqueo-vacia.png"'
+
 echo "Name"
 check "the old name is gone from what people see (only the changelog tells the story)" eval '! grep -rIil "alejo dots" --exclude-dir=LegacyConfigs --exclude="CHANGELOG*.md" --exclude="test_install.sh" "$W/repo"'
 check "links go to the new repository and page" eval '! grep -rIE "github\.com/Alejandro11R/alejo[dD]ots|github\.io/alejodots" --exclude-dir=LegacyConfigs --exclude="CHANGELOG*.md" --exclude="test_install.sh" "$W/repo" >/dev/null'

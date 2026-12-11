@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
-# Textos de la pantalla de bloqueo: lockscreen-info.sh date | weather | battery   (no usa internet)
+# Textos de la pantalla de bloqueo: lockscreen-info.sh date | weather | battery | music | cover
+# Solo cover usa internet: baja una vez la carátula de la canción si el reproductor da una dirección web.
 case "${1:-}" in
   date|fecha)
     [[ "$ALEJO_LANG" == es* ]] || { LC_ALL=C date "+%A, %B %-d"; exit 0; }
@@ -15,5 +16,29 @@ case "${1:-}" in
       [[ "$(cat "$b/status")" == Charging ]] && e=" · $(t cargando charging)" || e=""
       echo "$(t Batería Battery) $(cat "$b/capacity") %$e"; break
     done ;;
+  music|musica)    # la canción del reproductor, si suena o está en pausa; nada si no hay
+    e="$(playerctl status 2>/dev/null)"
+    [[ "$e" == Playing || "$e" == Paused ]] || exit 0
+    ti="$(playerctl metadata title 2>/dev/null)"; ar="$(playerctl metadata artist 2>/dev/null)"
+    [[ -n "$ti" ]] || exit 0
+    l="$ti${ar:+ · $ar}"; (( ${#l} > 60 )) && l="${l:0:59}…"
+    if [[ "$e" == Playing ]]; then echo "▶  $l"; else echo "⏸  $l"; fi ;;
+  cover|caratula)  # ruta de la carátula para hyprlock; sin música, una imagen vacía (no la de antes)
+    c="$HOME/.cache/alejodots"; mkdir -p "$c"
+    vacia="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/bloqueo-vacia.png"   # 1 px transparente
+    [[ -s "$vacia" ]] || { vacia="$c/bloqueo-vacia.png"; [[ -s "$vacia" ]] || base64 -d > "$vacia" <<<'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='; }
+    e="$(playerctl status 2>/dev/null)"; u=""
+    [[ "$e" == Playing || "$e" == Paused ]] && u="$(playerctl metadata mpris:artUrl 2>/dev/null)"
+    case "$u" in
+      file://*) f="${u#file://}"; f="$(printf '%b' "${f//%/\\x}")"; [[ -f "$f" ]] && { echo "$f"; exit 0; } ;;
+      http://*|https://*)
+        f="$c/bloqueo-$(printf '%s' "$u" | md5sum | cut -c1-16).png"
+        if [[ ! -s "$f" ]] && curl -fsL --max-time 3 "$u" -o "$f.tmp" 2>/dev/null; then
+          if command -v magick >/dev/null; then magick "$f.tmp" -resize 160x160^ -gravity center -extent 160x160 "$f" 2>/dev/null || mv "$f.tmp" "$f"; else mv "$f.tmp" "$f"; fi
+          rm -f "$f.tmp"
+        fi
+        [[ -s "$f" ]] && { echo "$f"; exit 0; } ;;
+    esac
+    echo "$vacia" ;;
 esac
 exit 0
