@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==================================================
-#  alejo dots: installs the whole desktop (Hyprland 0.57+)
+#  Remanso: installs the whole desktop (Hyprland 0.57+)
 #  For Arch, CachyOS and similar. Safe to run again.
 #
 #    ./install.sh                  install everything
@@ -197,7 +197,7 @@ for d in "${carpetas[@]}" alejodots; do
 done
 for f in "$T"/systemd/user/*.service; do n="$(basename "$f")"; if [[ -e "$CFG/systemd/user/$n" ]]; then cp -a "$CFG/systemd/user/$n" "$R/systemd-user/"; fi; done
 for b in "$T"/bin/*; do n="$(basename "$b")"; if [[ -e "$HOME/.local/bin/$n" ]]; then cp -a "$HOME/.local/bin/$n" "$R/bin/"; fi; done
-# Registro para uninstall.sh: cuál respaldo es el de antes de alejo dots y qué se instaló
+# Registro para uninstall.sh: cuál respaldo es el de antes de Remanso y qué se instaló
 mkdir -p "$EST"; PRIMERA=1; if [[ -s "$EST/original" || -d "$CFG/alejodots" ]]; then PRIMERA=0; fi
 if [[ ! -s "$EST/original" ]]; then
   o="$R"
@@ -231,7 +231,7 @@ if [[ "$IDI" == es* ]]; then echo es; else echo en; fi > "$CFG/alejodots/languag
 IMG="$(xdg-user-dir PICTURES 2>/dev/null || true)"; if [[ -z "$IMG" || "$IMG" == "$HOME" ]]; then IMG="$HOME/Pictures"; fi
 W="$IMG/wallpapers"; mkdir -p "$W" "$CFG/hypr/wallpaper_effects"
 if [[ -z "$(find -L "$W" -type f -print -quit)" ]]; then
-  paso "$(t "No hay fondos en $W: copio los de alejo dots" "No wallpapers in $W: copying the ones from alejo dots")"
+  paso "$(t "No hay fondos en $W: copio los de Remanso" "No wallpapers in $W: copying the ones from Remanso")"
   cp "$AQUI"/assets/wallpapers/*.jpg "$W/" || ojo "$(t "Pon una imagen en $W" "Put an image in $W")"
 fi
 if [[ ! -e "$CFG/rofi/.current_wallpaper" ]]; then

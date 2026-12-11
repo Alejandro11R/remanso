@@ -1,6 +1,6 @@
-# alejo dots
+# Remanso
 
-[Español](README.es.md) · [See the web page](https://alejandro11r.github.io/alejodots/) · [Getting started](#getting-started)
+[Español](README.es.md) · [See the web page](https://alejandro11r.github.io/remanso/) · [Getting started](#getting-started)
 
 A **Hyprland 0.57+ desktop (Lua configuration)** that takes its colors from your wallpaper and adapts to your computer: it picks an effects level for it, turns effects down when the PC gets hot and saves battery when needed. Used every day on a laptop with an Intel Celeron N4020.
 
@@ -37,8 +37,8 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 The automatic installer uses `pacman` and is designed for Arch Linux, CachyOS, and other Arch-based distributions. The desktop configuration requires Hyprland 0.57 or later with Lua support.
 
 ```bash
-git clone https://github.com/Alejandro11R/alejodots.git ~/alejoDots &&
-cd ~/alejoDots &&
+git clone https://github.com/Alejandro11R/remanso.git ~/remanso &&
+cd ~/remanso &&
 ./install.sh --dry-run    # lists planned configuration changes
 ```
 
@@ -58,14 +58,14 @@ Tested by simulating Intel and AMD machines. Not tested on NVIDIA.
 
 ### Debian, Ubuntu, and other distributions
 
-With Hyprland 0.57 or later, you can use these dotfiles as a starting point for a manual setup. Dependencies and system integrations need adapting. The installer still requires `pacman` with `--no-packages`, and alejo dots compatibility on these distributions still needs testing.
+With Hyprland 0.57 or later, you can use these dotfiles as a starting point for a manual setup. Dependencies and system integrations need adapting. The installer still requires `pacman` with `--no-packages`, and Remanso compatibility on these distributions still needs testing.
 
 ## Getting started
 
 After installing, log out and choose **Hyprland** on the login screen.
 
 1. Press `SUPER + Space` to search for an app or `SUPER + Enter` to open the terminal.
-2. Press `SUPER + W` and choose a wallpaper. The bar, menus, and panel take their colors from the image. You can [watch the wallpaper change on the website](https://alejandro11r.github.io/alejodots/en.html#escritorio).
+2. Press `SUPER + W` and choose a wallpaper. The bar, menus, and panel take their colors from the image. You can [watch the wallpaper change on the website](https://alejandro11r.github.io/remanso/en.html#escritorio).
 3. Open the panel with `SUPER + X` and see all shortcuts with `SUPER + H`.
 
 ### If your laptop gets hot
@@ -115,7 +115,7 @@ Your own changes go in `~/.config/hypr/custom`. Updating never touches that fold
 ## Update
 
 ```bash
-cd ~/alejoDots &&
+cd ~/remanso &&
 ./update.sh --dry-run    # shows what is new
 ```
 
@@ -125,7 +125,7 @@ If it looks right, update:
 ./update.sh
 ```
 
-It makes a backup first and keeps the files you edited. If alejo dots also changed one of them, the new version is left beside it, ending in `.new`.
+It makes a backup first and keeps the files you edited. If Remanso also changed one of them, the new version is left beside it, ending in `.new`.
 
 ## Uninstall
 
@@ -134,7 +134,7 @@ It makes a backup first and keeps the files you edited. If alejo dots also chang
 ./uninstall.sh
 ```
 
-It brings back what you had before and keeps alejo dots in `~/.config/_alejodots_removed_DATE`. It does not remove programs, wallpapers or system services.
+It brings back what you had before and keeps Remanso in `~/.config/_alejodots_removed_DATE`. It does not remove programs, wallpapers or system services.
 
 ## Contributing
 

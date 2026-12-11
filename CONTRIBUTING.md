@@ -6,7 +6,7 @@ Thanks for helping. Messages in English or Spanish are both fine.
 
 ## Report a problem
 
-Open an [issue](https://github.com/Alejandro11R/alejodots/issues) and tell us:
+Open an [issue](https://github.com/Alejandro11R/remanso/issues) and tell us:
 
 - What you did, what you expected and what happened.
 - Your distribution, graphics card and the output of `hyprctl version`.
@@ -42,9 +42,9 @@ Your changes are published under [GPL v3](LICENSE).
 | Folder | What it has |
 | :--- | :--- |
 | `config/hypr/base` | From Hyprland-Dots |
-| `config/hypr/alejo` | Shortcuts and settings made for alejo dots |
+| `config/hypr/alejo` | Shortcuts and settings made for Remanso |
 | `config/hypr/custom` | Each person's changes: updating never touches it |
-| `config/hypr/UserScripts` | Scripts made for alejo dots |
+| `config/hypr/UserScripts` | Scripts made for Remanso |
 | `config/hypr/scripts` | Scripts, mostly from Hyprland-Dots |
 | `config/quickshell/panel` | Panel |
 | `config/waybar` | Bar |

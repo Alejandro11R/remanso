@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pomodoro, temporizador y cronómetro de alejo dots. Lo usan la pestaña lateral (SUPER + SHIFT + P),
+# Pomodoro, temporizador y cronómetro de Remanso. Lo usan la pestaña lateral (SUPER + SHIFT + P),
 # el menú de rofi y la barra.
 #   reloj.sh empezar pomodoro|temporizador MINUTOS [ETIQUETA]    (MINUTOS también acepta segundos: 90s)
 #   reloj.sh cronometro | pausar | seguir | alternar | detener | barra

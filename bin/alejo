@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""alejo: el comando de alejo dots. Sin nada más, muestra lo que puede hacer."""
+"""alejo: el comando de Remanso. Sin nada más, muestra lo que puede hacer."""
 import json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
@@ -105,7 +105,7 @@ def c_atajos(args):
     if filas is None:
         m = t("No pude leer los atajos: Hyprland no está abierto.", "Could not read the shortcuts: Hyprland is not running.")
         if menu:
-            corre("notify-send", "alejo dots", m)
+            corre("notify-send", "Remanso", m)
         print(m)
         return 1
     if menu:
@@ -498,7 +498,7 @@ def c_ambiente(args):
     cambios = {**cambios, **entrar(nuevo)} if nuevo != "normal" else {}
     AMB.write_text(json.dumps({"ambiente": nuevo, "cambios": cambios}))
     m = t("Ambiente: ", "Mode: ") + t(*AMBIENTES[nuevo])
-    corre("notify-send", "-u", "low", "-a", "alejo dots", m)
+    corre("notify-send", "-u", "low", "-a", "Remanso", m)
     print(m)
     return 0
 
@@ -579,7 +579,7 @@ def c_efectos(args):
     NIVEL.write_text(nuevo + "\n")
     reaplicar()
     m = t("Efectos: ", "Effects: ") + t(*NIVELES[nuevo])
-    corre("notify-send", "-u", "low", "-a", "alejo dots", m)
+    corre("notify-send", "-u", "low", "-a", "Remanso", m)
     print(m)
     return 0
 
@@ -598,7 +598,7 @@ def c_fondo(args):
 
 def c_actualizar(args):
     """Llama a update.sh, que muestra los cambios, pregunta antes y se niega en el equipo del autor."""
-    for d in (leer(EST / "repo"), HOME / "alejodots", HOME / "alejoDots"):
+    for d in (leer(EST / "repo"), HOME / "remanso", HOME / "alejodots", HOME / "alejoDots"):
         if d and (Path(d) / "update.sh").is_file():
             sys.stdout.flush()
             return subprocess.run(["bash", str(Path(d) / "update.sh"), *args]).returncode
@@ -607,7 +607,7 @@ def c_actualizar(args):
 
 
 def c_ayuda(_=None):
-    print(pinta("1;36", "alejo dots") + "\n")
+    print(pinta("1;36", "Remanso") + "\n")
     for es, en, des, den in (("alejo revisar", "alejo check", "dice si algo está mal y cómo arreglarlo", "says if something is wrong and how to fix it"),
                              ("alejo atajos [palabra]", "alejo keys [word]", "muestra tus atajos reales", "shows your real shortcuts"),
                              ("alejo fondo [azar]", "alejo wallpaper [random]", "abre el selector de fondos, o pone uno al azar", "opens the wallpaper picker, or sets a random one"),

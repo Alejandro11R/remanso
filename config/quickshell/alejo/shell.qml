@@ -1,4 +1,4 @@
-// Interfaz de alejo dots: un solo proceso para las piezas que se abren y se cierran.
+// Interfaz de Remanso: un solo proceso para las piezas que se abren y se cierran.
 // La abre UserScripts/alejo-shell.sh PIEZA. Cada pieza se crea al abrirla y se destruye al
 // cerrarla; cuando no queda ninguna abierta el proceso termina y no gasta memoria.
 //@ pragma Env QT_QUICK_CONTROLS_STYLE=Basic

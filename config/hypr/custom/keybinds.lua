@@ -1,6 +1,6 @@
 -- ==================================================
 --  Your shortcuts
---  Updating alejo dots does not touch this file.
+--  Updating Remanso does not touch this file.
 -- ==================================================
 -- alejo.unbind("SUPER", "E")      -- only if the key already does something
 -- alejo.bind("SUPER", "E", alejo.exec_cmd("nautilus"), { description = "Files" })

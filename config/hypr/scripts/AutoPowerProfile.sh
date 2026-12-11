@@ -103,7 +103,7 @@ revisar() {
     n=$(bateria)
     if [[ "$n" =~ ^[0-9]+$ ]] && (( n <= BAJA )) && "$ALEJO" ambiente ligero >/dev/null 2>&1; then
       auto=1
-      notify-send -u normal -a "alejo dots" -i battery-low "$(t "Batería baja ($n %)" "Low battery ($n %)")" \
+      notify-send -u normal -a "Remanso" -i battery-low "$(t "Batería baja ($n %)" "Low battery ($n %)")" \
         "$(t "Pasé a Ligero para que dure más. Al conectar el cargador vuelve todo." "I switched to Light so it lasts longer. Everything comes back when you plug in the charger.")" || true
     fi
   fi

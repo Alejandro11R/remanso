@@ -1,5 +1,5 @@
 -- ==================================================
 --  Your window rules
---  Updating alejo dots does not touch this file.
+--  Updating Remanso does not touch this file.
 -- ==================================================
 -- alejo.window_rule({ name = "Calculator", match = { class = "^(qalculate-gtk)$" }, float = true })

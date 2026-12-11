@@ -235,14 +235,14 @@ def carpetas(p):
         t = f.read_text(errors="replace")
         if "#367bf0" in t or "#2b62c0" in t:
             escribir(d / "places/scalable" / f.name, t.replace("#367bf0", claro).replace("#2b62c0", oscuro))
-    escribir(d / "index.theme", f"[Icon Theme]\nName=alejo dots\nInherits={BASE},hicolor\nDirectories=places/scalable\n\n"
+    escribir(d / "index.theme", f"[Icon Theme]\nName=Remanso\nInherits={BASE},hicolor\nDirectories=places/scalable\n\n"
              "[places/scalable]\nContext=Places\nSize=128\nMinSize=1\nMaxSize=512\nType=Scalable\n")
     escribir(sello, claro)
     return True
 
 
 def aplicar_tema(clave, nuestro, base):
-    """Solo si la persona usa el tema de alejo dots: si eligió otro, se respeta."""
+    """Solo si la persona usa el tema de Remanso: si eligió otro, se respeta."""
     k = ("org.gnome.desktop.interface", clave)
     try:
         hoy = subprocess.run(["gsettings", "get", *k], capture_output=True, text=True, timeout=5).stdout.strip().strip("'")
@@ -301,7 +301,7 @@ def ventanas(p):
             if (d / n).is_symlink():
                 (d / n).unlink()
             (d / n).symlink_to(base / n)
-    escribir(d / "index.theme", f"[Desktop Entry]\nType=X-GNOME-Metatheme\nName=alejo dots\nEncoding=UTF-8\n\n[X-GNOME-Metatheme]\nGtkTheme={GTK}\nIconTheme={ICONOS}\n")
+    escribir(d / "index.theme", f"[Desktop Entry]\nType=X-GNOME-Metatheme\nName=Remanso\nEncoding=UTF-8\n\n[X-GNOME-Metatheme]\nGtkTheme={GTK}\nIconTheme={ICONOS}\n")
     escribir(sello, p["acento"])
     return True
 

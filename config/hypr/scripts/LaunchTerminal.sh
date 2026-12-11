@@ -18,7 +18,7 @@ notify_msg() {
   local urgency="${1:-normal}"
   local body="${2:-}"
   if command -v notify-send >/dev/null 2>&1; then
-    notify-send -u "$urgency" "alejo dots Launchers" "$body"
+    notify-send -u "$urgency" "Remanso Launchers" "$body"
   fi
 }
 

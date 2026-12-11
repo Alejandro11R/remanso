@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 # ==================================================
-#  alejo dots (2026) - Cyber-Spotlight Launcher
-#  Project: https://github.com/Alejandro11R/alejodots
+#  Remanso (2026) - Cyber-Spotlight Launcher
+#  Project: https://github.com/Alejandro11R/remanso
 # ==================================================
 
 rofi_theme="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-spotlight.rasi"

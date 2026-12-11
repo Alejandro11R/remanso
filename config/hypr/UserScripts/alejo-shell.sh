@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Abre o cierra una pieza de la interfaz de alejo dots (Quickshell):
+# Abre o cierra una pieza de la interfaz de Remanso (Quickshell):
 #   alejo-shell.sh fondos|pestana|progreso [alternar|abrir|cerrar]     (alternar si no se dice)
 # Todas las piezas viven en un solo proceso (quickshell/alejo). Si ya corre, se le avisa;
 # si no, se inicia. El proceso termina solo cuando no queda ninguna pieza abierta.

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 # ==================================================
-#  alejo dots (2026) - System Cleaner & Resource Booster
-#  Project: https://github.com/Alejandro11R/alejodots
+#  Remanso (2026) - System Cleaner & Resource Booster
+#  Project: https://github.com/Alejandro11R/remanso
 # ==================================================
 
 notify-send -e -u low -a "System Cleaner" -i "system-cleaner" \

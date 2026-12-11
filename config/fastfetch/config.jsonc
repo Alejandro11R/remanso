@@ -118,7 +118,7 @@
     },
     {
       "type": "command",
-      "key": "            alejo dots Ver ",
+      "key": "               Remanso Ver ",
       "text": "echo 'v1.0 (2026)'",
       "keyColor": "magenta",
     },

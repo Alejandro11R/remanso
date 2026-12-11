@@ -1,5 +1,5 @@
 -- ==================================================
---  alejo dots: animaciones del nivel Equilibrado (pensadas para una Intel UHD 600)
+--  Remanso: animaciones del nivel Equilibrado (pensadas para una Intel UHD 600)
 --  Los niveles Ahorro y Completo las cambian en alejo/effects.lua.
 --  Para las tuyas usa custom/animations.lua: se carga después y gana.
 -- ==================================================

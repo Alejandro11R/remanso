@@ -1,5 +1,5 @@
 -- ==================================================
---  alejo dots: nivel de efectos (ahorro, equilibrado o completo)
+--  Remanso: nivel de efectos (ahorro, equilibrado o completo)
 --  Lo elige el instalador según el equipo y se cambia con «alejo efectos».
 --  Equilibrado es lo de alejo/decorations.lua y alejo/animations.lua, pensado para un Celeron.
 --  El cuidado del calor y de la batería bajan los efectos desde cualquier nivel.

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 # ==================================================
-#  alejo dots (2026) - Audio output switcher
-#  Project: https://github.com/Alejandro11R/alejodots
+#  Remanso (2026) - Audio output switcher
+#  Project: https://github.com/Alejandro11R/remanso
 # ==================================================
 set -uo pipefail
 mapfile -t salidas < <(pactl -f json list sinks | jq -r '.[] | "\(.description)\t\(.name)"')

@@ -37,7 +37,7 @@ def corre(*a):
 def teclado():
     limpio = lambda x: x if re.fullmatch(r"[A-Za-z0-9_,()-]*", x or "") else ""
     estado = Path(os.environ.get("XDG_STATE_HOME") or f"{home}/.local/state")/"alejodots/files"
-    if not estado.exists():                       # si ya estaba alejo dots, el de la sesión es el que él puso
+    if not estado.exists():                       # si ya estaba Remanso, el de la sesión es el que él puso
         r = {}
         for k in ("layout", "variant"):
             try: r[k] = limpio(json.loads(corre("hyprctl", "getoption", f"input:kb_{k}", "-j")).get("str", ""))

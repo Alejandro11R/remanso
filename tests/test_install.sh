@@ -558,6 +558,10 @@ x=next(x for x in json.load(sys.stdin) if x[\"nombre\"] == \"azul\"); p=m.paleta
 sys.exit(x[\"colores\"] != [p[k] for k in (\"fondo\", \"fondo2\", \"acento\", \"acento2\", \"texto\")])" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py"'
 check "the old list (thumbnail and path) still works" eval 'MIN | grep -q "thumbs-wide/.*\.jpg	$TH/fondos/rojo.jpg$"'
 
+echo "Name"
+check "the old name is gone from what people see (only the changelog tells the story)" eval '! grep -rIil "alejo dots" --exclude-dir=LegacyConfigs --exclude="CHANGELOG*.md" --exclude="test_install.sh" "$W/repo"'
+check "links go to the new repository and page" eval '! grep -rIE "github\.com/Alejandro11R/alejo[dD]ots|github\.io/alejodots" --exclude-dir=LegacyConfigs --exclude="CHANGELOG*.md" --exclude="test_install.sh" "$W/repo" >/dev/null'
+
 echo "Battery"
 BH="$W/bat"; LOG="$BH/log"; P="$BH/sys/class/power_supply"
 mkdir -p "$BH/bin" "$BH/run" "$BH/cfg/hypr/UserScripts" "$BH/cfg/alejodots" "$BH/.local/bin" "$P/AC" "$P/BAT1" "$P/hidpp_battery_0"

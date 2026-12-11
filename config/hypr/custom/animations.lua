@@ -1,4 +1,4 @@
--- Tus animaciones. Se cargan después de las de alejo dots, así que ganan.
+-- Tus animaciones. Se cargan después de las de Remanso, así que ganan.
 -- El nivel de efectos (alejo efectos) ya cambia las animaciones: usa este archivo solo si quieres otras.
 -- Ejemplo:
 -- hl.animation({ leaf = "windowsIn", enabled = true, speed = 3, bezier = "default", style = "popin 80%" })

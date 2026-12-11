@@ -5,7 +5,7 @@
 #  License: GNU GPLv3
 #  SPDX-License-Identifier: GPL-3.0-or-later
 # ==================================================
-# Menú de ajustes (SUPER SHIFT E), adaptado para alejo dots.
+# Menú de ajustes (SUPER SHIFT E), adaptado para Remanso.
 # Solo trae opciones que funcionan aquí. Tus cambios van en hypr/custom: actualizar no los toca.
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"

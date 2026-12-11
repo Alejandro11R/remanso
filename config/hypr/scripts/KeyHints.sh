@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 # ==================================================
-#  alejo dots (2026) - Custom Key Hints Cheat Sheet
-#  Project: https://github.com/Alejandro11R/alejodots
+#  Remanso (2026) - Custom Key Hints Cheat Sheet
+#  Project: https://github.com/Alejandro11R/remanso
 # ==================================================
 
 BACKEND=wayland
@@ -66,9 +66,9 @@ if [[ "$ALEJO_LANG" == es* ]]; then filas=(
   "SUPER + ALT + N" "QuickNotes (Bloc Rápido)" "Guardar o copiar notas rápidas en Rofi"
   "CTRL + ALT + P" "Menú de Apagado / Salida" "Wlogout (o botón ⏻ en Waybar)"
   "CTRL + ALT + L" "Bloquear pantalla" "Hyprlock"
-  "SUPER + H" "Abrir esta Guía de Atajos" "Cheat Sheet alejo dots"
+  "SUPER + H" "Abrir esta Guía de Atajos" "Cheat Sheet Remanso"
   "" "" ""
-  "Repositorio:" "https://github.com/Alejandro11R/alejodots" "Configuración y Documentación"
+  "Repositorio:" "https://github.com/Alejandro11R/remanso" "Configuración y Documentación"
 )
 else filas=(
   "ESC" "Close this window" "Exit"
@@ -122,14 +122,14 @@ else filas=(
   "CTRL + ALT + L" "Lock screen" "Hyprlock"
   "SUPER + H" "Open this help" ""
   "" "" ""
-  "Repository:" "https://github.com/Alejandro11R/alejodots" "Configuration and docs"
+  "Repository:" "https://github.com/Alejandro11R/remanso" "Configuration and docs"
 )
 fi
 
 # Launch yad with calculated width and height
 GDK_BACKEND=$BACKEND yad \
   --center \
-  --title="alejo dots - Shortcuts" \
+  --title="Remanso - Shortcuts" \
   --width=720 \
   --height=620 \
   --no-buttons \

@@ -1,5 +1,5 @@
 -- ==================================================
---  Atajos de alejo dots. Los tuyos van en custom/keybinds.lua
+--  Atajos de Remanso. Los tuyos van en custom/keybinds.lua
 -- ==================================================
 local bind, unbind, exec_cmd, dispatch = alejo.bind, alejo.unbind, alejo.exec_cmd, alejo.dispatch
 

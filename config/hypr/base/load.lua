@@ -1,7 +1,7 @@
 -- ==================================================
---  alejo dots: carga la configuración en este orden
+--  Remanso: carga la configuración en este orden
 --    1. base    lo que viene del proyecto original
---    2. alejo   lo propio de alejo dots
+--    2. alejo   lo propio de Remanso
 --    3. custom  lo de cada persona (actualizar no lo toca)
 --  Si algo se repite, gana lo último. Para cambiar un archivo entero de
 --  base o alejo, pon tu versión en custom/replace/base o custom/replace/alejo.

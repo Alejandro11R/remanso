@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 # ==================================================
-#  alejo dots (2026) - QuickNotes in Rofi
-#  Project: https://github.com/Alejandro11R/alejodots
+#  Remanso (2026) - QuickNotes in Rofi
+#  Project: https://github.com/Alejandro11R/remanso
 # ==================================================
 
 NOTES_FILE="$(xdg-user-dir DOCUMENTS 2>/dev/null || echo "$HOME/Documents")/notas.md"

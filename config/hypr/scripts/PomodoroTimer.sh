@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==================================================
-#  alejo dots (2026) - Pomodoro, temporizador y cronómetro (SUPER + SHIFT + P)
-#  Project: https://github.com/Alejandro11R/alejodots
+#  Remanso (2026) - Pomodoro, temporizador y cronómetro (SUPER + SHIFT + P)
+#  Project: https://github.com/Alejandro11R/remanso
 # ==================================================
 # Abre la pestaña lateral (Quickshell). Sin Quickshell, un menú de rofi con lo mismo.
 # El tiempo lo lleva UserScripts/reloj.sh, así que sigue corriendo aunque cierres la pestaña.

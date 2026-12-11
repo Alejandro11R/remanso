@@ -1,6 +1,6 @@
-# alejo dots
+# Remanso
 
-[English](README.md) · [Ver la página web](https://alejandro11r.github.io/alejodots/) · [Primeros pasos](#primeros-pasos)
+[English](README.md) · [Ver la página web](https://alejandro11r.github.io/remanso/) · [Primeros pasos](#primeros-pasos)
 
 Escritorio para **Hyprland 0.57+ (configuración en Lua)** que toma los colores de tu fondo y se adapta a tu equipo: elige un nivel de efectos para él, baja los efectos si el PC se calienta y ahorra batería cuando hace falta. Se usa a diario en una laptop con Intel Celeron N4020.
 
@@ -36,8 +36,8 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 El instalador automático usa `pacman` y está diseñado para Arch Linux, CachyOS y otros derivados de Arch. La configuración del escritorio requiere Hyprland 0.57 o superior con soporte para Lua.
 
 ```bash
-git clone https://github.com/Alejandro11R/alejodots.git ~/alejoDots &&
-cd ~/alejoDots &&
+git clone https://github.com/Alejandro11R/remanso.git ~/remanso &&
+cd ~/remanso &&
 ./install.sh --dry-run    # lista los cambios previstos en la configuración
 ```
 
@@ -57,14 +57,14 @@ Probado en simulaciones de equipos Intel y AMD. Con NVIDIA no se ha probado.
 
 ### Debian, Ubuntu y otras distribuciones
 
-Con Hyprland 0.57 o superior, puedes usar estos dotfiles como base para una instalación manual. Hay que adaptar las dependencias y las integraciones del sistema. El instalador sigue requiriendo `pacman` con `--no-packages` y la compatibilidad de alejo dots en estas distribuciones está pendiente de pruebas.
+Con Hyprland 0.57 o superior, puedes usar estos dotfiles como base para una instalación manual. Hay que adaptar las dependencias y las integraciones del sistema. El instalador sigue requiriendo `pacman` con `--no-packages` y la compatibilidad de Remanso en estas distribuciones está pendiente de pruebas.
 
 ## Primeros pasos
 
 Después de instalar, cierra sesión y elige **Hyprland** en la pantalla de inicio de sesión.
 
 1. Pulsa `SUPER + Espacio` para buscar una aplicación o `SUPER + Enter` para abrir la terminal.
-2. Pulsa `SUPER + W` y elige un fondo. La barra, los menús y el panel toman sus colores de la imagen. Puedes [ver el cambio de fondo en la web](https://alejandro11r.github.io/alejodots/#escritorio).
+2. Pulsa `SUPER + W` y elige un fondo. La barra, los menús y el panel toman sus colores de la imagen. Puedes [ver el cambio de fondo en la web](https://alejandro11r.github.io/remanso/#escritorio).
 3. Abre el panel con `SUPER + X` y consulta todos los atajos con `SUPER + H`.
 
 ### Si el portátil se calienta
@@ -114,7 +114,7 @@ Tus cambios van en `~/.config/hypr/custom`. Actualizar no toca esa carpeta.
 ## Actualizar
 
 ```bash
-cd ~/alejoDots &&
+cd ~/remanso &&
 ./update.sh --dry-run    # muestra qué hay nuevo
 ```
 
@@ -124,7 +124,7 @@ Si todo se ve bien, actualiza:
 ./update.sh
 ```
 
-Hace un respaldo primero y conserva los archivos que hayas cambiado. Si alejo dots también cambió alguno, la versión nueva queda al lado, con `.new` al final.
+Hace un respaldo primero y conserva los archivos que hayas cambiado. Si Remanso también cambió alguno, la versión nueva queda al lado, con `.new` al final.
 
 ## Desinstalar
 
@@ -133,7 +133,7 @@ Hace un respaldo primero y conserva los archivos que hayas cambiado. Si alejo do
 ./uninstall.sh
 ```
 
-Devuelve lo que tenías antes y guarda alejo dots en `~/.config/_alejodots_removed_FECHA`. No quita programas, fondos ni servicios del sistema.
+Devuelve lo que tenías antes y guarda Remanso en `~/.config/_alejodots_removed_FECHA`. No quita programas, fondos ni servicios del sistema.
 
 ## Colaborar
 

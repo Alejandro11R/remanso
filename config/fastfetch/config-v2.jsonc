@@ -30,7 +30,7 @@
   {
     "type": "command",
     "key": " ├  ",
-    "format": "echo 'alejo dots: v0.1 (dev)'",
+    "format": "echo 'Remanso: v0.1 (dev)'",
     "keyColor": "31"
   },
   {

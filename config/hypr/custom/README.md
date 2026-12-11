@@ -1,6 +1,6 @@
 # custom: your own changes
 
-Updating alejo dots never touches this folder. It is loaded last, so it wins.
+Updating Remanso never touches this folder. It is loaded last, so it wins.
 
 | File | For |
 |---|---|

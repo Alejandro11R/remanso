@@ -30,7 +30,7 @@
             "type": "command",
             "key": " ",
             "keyColor": "blue",
-            "text": "echo 'alejo dots: v0.1 (dev)'"
+            "text": "echo 'Remanso: v0.1 (dev)'"
         },
         {
             "type": "wm",

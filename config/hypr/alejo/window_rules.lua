@@ -1,5 +1,5 @@
 -- ==================================================
---  Reglas de ventanas de alejo dots. Las tuyas van en custom/window_rules.lua
+--  Reglas de ventanas de Remanso. Las tuyas van en custom/window_rules.lua
 -- ==================================================
 local apply_window_rule = alejo.window_rule
 
