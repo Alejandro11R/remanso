@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>alejo dots: Hyprland desktop for Arch and CachyOS</title>
+<meta name="description" content="A Hyprland 0.57 setup that takes its colors from your wallpaper and turns effects down when your PC runs hot. Free, and it backs up your config first.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="alejo dots: Hyprland desktop for Arch and CachyOS">
+<meta property="og:description" content="Takes its colors from your wallpaper and fits your hardware. Used daily on a Celeron N4020.">
+<meta property="og:image" content="https://alejandro11r.github.io/alejodots/share-en.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0a0d14">
+<link rel="canonical" href="https://alejandro11r.github.io/alejodots/en.html">
+<link rel="alternate" hreflang="es" href="https://alejandro11r.github.io/alejodots/">
+<link rel="alternate" hreflang="en" href="https://alejandro11r.github.io/alejodots/en.html">
+<script>try{if(!navigator.webdriver&&localStorage.getItem('idioma')==='es')location.replace('./'+location.hash)}catch(e){}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-idioma]');if(a)try{localStorage.setItem('idioma',a.dataset.idioma)}catch(_){}});</script>
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #0a0d14; --p-surface: #131824; --p-ink: #e9edf3; --p-muted: #8891a1;
+  --p-accent: #5ab9fc; --p-accent-ink: #0a0d14; --p-action: #5ab9fc; --p-action-ink: #0a0d14;
+  --p-inv-bg: #e9edf3; --p-inv-surface: #d7dbe1; --p-inv-ink: #0a0d14; --p-inv-muted: #54575f;
+  --p-inv-accent: #0a0d14; --p-inv-accent-ink: #e9edf3; --p-inv-action: #0a0d14; --p-inv-action-ink: #e9edf3;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/iris-opens/moment.js">
+<!-- page CSS: only inside visuals -->
+<style>
+  .logo { display: inline-flex; align-items: center; gap: var(--s-3); }
+  .logo svg { width: 28px; height: 28px; flex: none; }
+  .logo .logo__dot { fill: var(--p-accent); }
+  .shot { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .win { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--p-bg); }
+  .term-win { align-self: stretch; width: 100%; background: var(--p-bg); color: var(--p-ink); border-radius: var(--r-md); border: 1px solid #ffffff1f; }
+  .term { margin: 0; padding: var(--s-6); font: 400 15px/1.75 var(--font-mono); color: var(--p-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .term .p { color: var(--p-accent); }
+  .term .c { color: #b3bbc8; }
+  .keys { font: 500 14px/1.4 var(--font-mono); color: var(--ink); white-space: nowrap; }
+  @media (max-width: 479px) { .rows__value.keys { white-space: normal; } }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero triptych, nav nav-mega, close close-type, footer footer-columns, rhythm surface-pairs, buttons pill,
+           mark: the client's own logo (the wave and the dot), palette blue-black-cornflower, type host, grounds none
+     moments: iris-opens on #rendimiento (the one section on .ground-surface) -->
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo logo" href="#top"><svg viewBox="0 0 240 240" aria-hidden="true"><path d="M34 138 C64 96 98 96 122 128 C146 160 176 162 194 132" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"/><circle class="logo__dot" cx="212" cy="112" r="14"/></svg>alejo dots</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#escritorio">Desktop <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Using it</p>
+              <a href="#escritorio">In motion<span>Recorded on the same laptop</span></a>
+              <a href="#colores">Wallpaper colors<span>Everything takes its palette</span></a>
+              <a href="#atajos">Shortcuts<span>The keys you use most</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Looking after your PC</p>
+              <a href="#rendimiento">Effects levels<span>Saver, Balanced or Full</span></a>
+              <a href="#rendimiento">Heat and battery<span>Turns effects down on its own</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href="#rendimiento">
+              <div class="panel"><img width="640" height="360" class="frame__img" src="img/shot-panel-640.webp" alt="The alejo dots panel with CPU, memory, heat and battery" data-source="client" data-subject="the desktop panel"></div>
+              <span class="t-card">Effects levels</span>
+              <span class="t-small muted">Pick one in the panel</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#colores">Colors</a></div>
+      <div class="nav__item"><a class="nav__link" href="#rendimiento">Performance</a></div>
+      <div class="nav__item"><a class="nav__link" href="#preguntas">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="./" hreflang="es" lang="es" data-idioma="es">Español</a>
+      <a class="btn btn--primary" href="#instalar">Install alejo dots</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--triptych" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="span-3">
+        <h1 id="hero-h">A Hyprland desktop for Arch</h1>
+        <p class="hero__lead">It takes its colors from your wallpaper and turns effects down when your PC runs hot. Used daily on a Celeron N4020.</p>
+      </div>
+      <div class="ly-collage span-6 start-4" role="img" aria-label="Real screenshots of the desktop: the terminal over a city at night, the panel with clock and calendar, the wallpaper picker and a vertical screen">
+        <div class="ly-collage__set is-on">
+          <div class="ly-piece" style="left: 4%; top: 4%; width: 92%; height: 44%"><img width="640" height="360" src="img/shot-laptop-640.webp" alt="" style="object-position: 50% 40%" data-source="client" data-subject="the desktop with the terminal"></div>
+          <div class="ly-piece" style="left: 4%; top: 52%; width: 92%; height: 44%"><img width="640" height="360" src="img/shot-panel-640.webp" alt="" style="object-position: 50% 30%" data-source="client" data-subject="the desktop panel"></div>
+        </div>
+        <div class="ly-collage__set" aria-hidden="true">
+          <div class="ly-piece" style="left: 4%; top: 4%; width: 58%; height: 92%"><img width="640" height="360" src="img/shot-wallpapers-640.webp" alt="" style="object-position: 50% 50%" data-source="client" data-subject="the wallpaper picker"></div>
+          <div class="ly-piece" style="left: 66%; top: 30%; width: 30%; height: 66%"><img width="720" height="1280" src="img/shot-monitor.webp" alt="" style="object-position: 50% 40%" data-source="client" data-subject="a vertical screen"></div>
+        </div>
+        <div class="ly-collage__set" aria-hidden="true">
+          <div class="ly-piece" style="left: 4%; top: 4%; width: 92%; height: 44%"><img width="1280" height="720" src="video/ventanas.jpg" alt="" style="object-position: 50% 30%" data-source="client" data-subject="windows with the shortcuts"></div>
+          <div class="ly-piece" style="left: 4%; top: 52%; width: 92%; height: 44%"><img width="1280" height="720" src="video/fondo.jpg" alt="" style="object-position: 50% 50%" data-source="client" data-subject="the wallpaper picker open"></div>
+        </div>
+      </div>
+      <div class="span-3 start-10 hero__cta"><a class="btn btn--primary" href="#instalar">Install alejo dots</a></div>
+    </div></div>
+  </section>
+
+  <section class="section" id="escritorio" aria-labelledby="escritorio-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5">
+          <div class="section-head">
+            <h2 id="escritorio-h">The desktop in motion</h2>
+            <p>Recorded on the same laptop, a 2-core Celeron, with no speed-up and no edits.</p>
+          </div>
+          <div class="tabs" role="tablist" aria-label="What to watch">
+            <button class="tab" role="tab" id="t-fondo" aria-selected="true" aria-controls="p-fondo v-fondo">Change the wallpaper</button>
+            <button class="tab" role="tab" id="t-ventanas" aria-selected="false" aria-controls="p-ventanas v-ventanas" tabindex="-1">Arrange windows</button>
+            <button class="tab" role="tab" id="t-panel" aria-selected="false" aria-controls="p-panel v-panel" tabindex="-1">Open the panel</button>
+          </div>
+          <div role="tabpanel" id="p-fondo" aria-labelledby="t-fondo"><p><span class="keys">SUPER + W</span> opens the wallpapers. Pick one and the bar, the borders and the menus change color.</p></div>
+          <div role="tabpanel" id="p-ventanas" aria-labelledby="t-ventanas" hidden><p><span class="keys">SUPER + Enter</span> opens a terminal. Windows tile themselves, with no dragging.</p></div>
+          <div role="tabpanel" id="p-panel" aria-labelledby="t-panel" hidden><p><span class="keys">SUPER + X</span> opens the time, the weather, the calendar and your PC's status. Closed, it uses no memory.</p></div>
+        </div>
+        <div class="frame frame--split span-7 start-6">
+          <div class="stage stage--fade-br"><div class="at-corner wide" style="--ax:56px;--ay:56px;--w:860px">
+          <video class="win" id="v-fondo" role="tabpanel" aria-labelledby="t-fondo" controls muted playsinline preload="none" poster="video/fondo.jpg"><source src="video/fondo.webm" type="video/webm"><source src="video/fondo.mp4" type="video/mp4"></video>
+          <video class="win" id="v-ventanas" role="tabpanel" aria-labelledby="t-ventanas" hidden controls muted playsinline preload="none" poster="video/ventanas.jpg"><source src="video/ventanas.webm" type="video/webm"><source src="video/ventanas.mp4" type="video/mp4"></video>
+          <video class="win" id="v-panel" role="tabpanel" aria-labelledby="t-panel" hidden controls muted playsinline preload="none" poster="video/panel.jpg"><source src="video/panel.webm" type="video/webm"><source src="video/panel.mp4" type="video/mp4"></video>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="colores" aria-labelledby="colores-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-5">
+          <h2 id="colores-h">Desktop colors from your wallpaper</h2>
+          <p class="t-lead">Pick a wallpaper and the bar, the terminal, the folders, the panel and the lock screen take its palette.</p>
+          <ul class="rows rows--spec">
+            <li><span class="rows__name">Any image in your wallpapers folder</span></li>
+            <li><span class="rows__name">Colors update on every wallpaper change</span></li>
+            <li><span class="rows__name">GTK windows and folder icons too</span></li>
+          </ul>
+          <a class="link" href="#atajos">See the shortcuts</a>
+        </div>
+        <div class="frame frame--split span-7 start-6">
+          <div class="stage stage--fade-br"><div class="at-corner wide" style="--ax:56px;--ay:56px;--w:860px"><img width="1366" height="768" class="win" src="img/shot-wallpapers.webp" alt="The wallpaper picker with nine wallpapers in different colors" loading="lazy" data-source="client" data-subject="the wallpaper picker"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="rendimiento" aria-labelledby="rendimiento-h" data-moment="iris-opens" data-moment-opts='{"from": "base"}'>
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="rendimiento-h">Measured on a Celeron N4020</h2>
+        <p class="span-6 start-7">Three effects levels: Saver, Balanced and Full. The installer picks one from your CPU cores and memory, and you can change it in the panel.</p>
+      </div>
+      <dl class="stats">
+        <div><dt class="t-small muted">memory for the whole desktop</dt><dd class="t-stat">360 MB</dd></div>
+        <div><dt class="t-small muted">of one core, with windows open</dt><dd class="t-stat">&lt; 8 %</dd></div>
+        <div><dt class="t-small muted">to watch heat and battery</dt><dd class="t-stat">12 MB</dd></div>
+        <div><dt class="t-small muted">for 2 minutes turns blur off</dt><dd class="t-stat">88 °C</dd></div>
+      </dl>
+      <div class="frame fill">
+        <div class="stage stage--fade-b"><div class="at-corner wide" style="--ax:56px;--ay:48px;--w:1168px"><img width="1280" height="720" class="win" src="img/shot-panel.webp" alt="The panel with CPU use, memory, heat and battery" loading="lazy" data-source="client" data-subject="the desktop panel"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="atajos" aria-labelledby="atajos-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-5">
+          <h2 id="atajos-h">Desktop keyboard shortcuts</h2>
+          <ul class="rows">
+            <li><span class="rows__name">Pick a wallpaper</span><span class="rows__value keys">SUPER + W</span></li>
+            <li><span class="rows__name">Open the panel</span><span class="rows__value keys">SUPER + X</span></li>
+            <li><span class="rows__name">Open a terminal</span><span class="rows__value keys">SUPER + Enter</span></li>
+            <li><span class="rows__name">Clipboard with images</span><span class="rows__value keys">SUPER + ALT + V</span></li>
+            <li><span class="rows__name">Heavy work mode</span><span class="rows__value keys">SUPER + F3</span></li>
+            <li><span class="rows__name">See every shortcut</span><span class="rows__value keys">SUPER + H</span></li>
+          </ul>
+        </div>
+        <div class="frame frame--photo span-7 start-6" style="--ratio: 56.25%">
+          <img width="1280" height="720" class="frame__img" src="video/ventanas.jpg" alt="The shortcut list that SUPER + H opens, over the terminal" style="object-position: 0 0" loading="lazy" data-source="client" data-subject="the shortcut help">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="instalar" aria-labelledby="instalar-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-5">
+          <h2 id="instalar-h">Install on Arch and CachyOS</h2>
+          <p class="t-lead">Needs Hyprland 0.57 or newer. The installer backs up your config before it changes anything.</p>
+          <div class="tabs" role="tablist" aria-label="Commands">
+            <button class="tab" role="tab" id="t-inst" aria-selected="true" aria-controls="c-inst">Install</button>
+            <button class="tab" role="tab" id="t-act" aria-selected="false" aria-controls="c-act" tabindex="-1">Update</button>
+            <button class="tab" role="tab" id="t-quitar" aria-selected="false" aria-controls="c-quitar" tabindex="-1">Uninstall</button>
+          </div>
+          <ul class="rows rows--spec">
+            <li><span class="rows__name">Backup in ~/.config/_alejodots_backup_DATE</span></li>
+            <li><span class="rows__name">Tested on Intel and AMD; not yet on NVIDIA</span></li>
+          </ul>
+        </div>
+        <div class="frame frame--lit span-7 start-6" style="--ratio: 66%"><div class="term-win ui ui-term">
+          <pre class="term" role="tabpanel" id="c-inst" aria-labelledby="t-inst"><span class="p">❯</span> git clone https://github.com/Alejandro11R/alejodots.git ~/alejoDots
+<span class="p">❯</span> cd ~/alejoDots
+<span class="p">❯</span> ./install.sh --dry-run   <span class="c"># shows what would change, touching nothing</span>
+<span class="p">❯</span> ./install.sh</pre>
+          <pre class="term" role="tabpanel" id="c-act" aria-labelledby="t-act" hidden><span class="p">❯</span> cd ~/alejoDots
+<span class="p">❯</span> ./update.sh --dry-run    <span class="c"># which files would change</span>
+<span class="p">❯</span> ./update.sh
+<span class="c"># If you edited a file that also changed, the new version is saved next to it as .new</span></pre>
+          <pre class="term" role="tabpanel" id="c-quitar" aria-labelledby="t-quitar" hidden><span class="p">❯</span> cd ~/alejoDots
+<span class="p">❯</span> ./uninstall.sh
+<span class="c"># Brings back the config you had before installing</span></pre>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="preguntas" aria-labelledby="preguntas-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-5">
+          <h2 id="preguntas-h">Questions about the desktop</h2>
+          <div class="faq">
+          <div class="faq__item"><h3>Does it delete my Hyprland config?</h3><p>No. It moves what it replaces to a backup folder, and ./uninstall.sh puts it back.</p></div>
+          <div class="faq__item"><h3>Can the desktop have more effects?</h3><p>Yes. Pick Full in the panel with SUPER + X, or run alejo effects full.</p></div>
+          <div class="faq__item"><h3>Is there an installer for Ubuntu or Debian?</h3><p>No. The installer uses pacman, from Arch. With Hyprland 0.57 you can copy the config by hand.</p></div>
+          <div class="faq__item"><h3>Does the desktop work on NVIDIA?</h3><p>It has not been tested on NVIDIA yet. Intel and AMD work.</p></div>
+          </div>
+          <a class="link" href="https://github.com/Alejandro11R/alejodots/issues">Report a problem on GitHub</a>
+        </div>
+        <div class="frame frame--photo span-7 start-6" style="--ratio: 75%">
+          <img width="720" height="1280" class="frame__img" src="img/shot-monitor.webp" style="object-position: 50% 62%" alt="The desktop on a vertical screen, with a mountain wallpaper" loading="lazy" data-source="client" data-subject="a vertical screen">
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Install alejo dots on your Arch</h2>
+        <p class="t-small muted">Free. Your config is backed up first.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="#instalar">Install alejo dots<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo logo" href="#top"><svg viewBox="0 0 240 240" aria-hidden="true"><path d="M34 138 C64 96 98 96 122 128 C146 160 176 162 194 132" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"/><circle class="logo__dot" cx="212" cy="112" r="14"/></svg>alejo dots</a>
+          <p class="footer__lede">A Hyprland desktop for Arch and CachyOS</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Desktop</h3><ul><li><a href="#escritorio">In motion</a></li><li><a href="#atajos">Shortcuts</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Colors</h3><ul><li><a href="#colores">Wallpaper palette</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Performance</h3><ul><li><a href="#rendimiento">Effects levels</a></li><li><a href="#instalar">Install</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Questions</h3><ul><li><a href="#preguntas">Questions</a></li><li><a href="https://github.com/Alejandro11R/alejodots">Code on GitHub</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 alejo dots &nbsp; GPL v3 license &nbsp; Based on <a href="https://github.com/LinuxBeginnings/Hyprland-Dots">Hyprland-Dots</a></span>
+        <a href="./" hreflang="es" lang="es" data-idioma="es">Español</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Quick action">
+  <a class="btn btn--primary" href="#instalar">Install alejo dots</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>
