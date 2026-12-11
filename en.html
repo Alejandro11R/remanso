@@ -58,6 +58,36 @@
   .term { margin: 0; padding: var(--s-6); font: 400 15px/1.75 var(--font-mono); color: var(--p-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
   .term .p { color: var(--p-accent); }
   .term .c { color: #b3bbc8; }
+  /* colour demo: a small desktop built in HTML; its colours are the real palettes of wallpaper-theme.py */
+  .demo { display: grid; gap: var(--s-4); width: 100%; }
+  .demo__screen { position: relative; container-type: inline-size; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-md); background: var(--d-fondo); border: 1px solid #ffffff1f; }
+  .demo__wall { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .7s ease; }
+  .demo__wall.is-off { opacity: 0; }
+  .demo__bar { position: absolute; left: 1.2cqw; right: 1.2cqw; top: 1.2cqw; display: flex; justify-content: space-between; align-items: center; font: 600 1.5cqw/1 var(--font-mono); }
+  .demo__pill { display: flex; align-items: center; gap: .9cqw; padding: .8cqw 1.3cqw; border-radius: 99px; background: color-mix(in srgb, var(--d-fondo) 82%, transparent); color: var(--d-texto); transition: background-color .7s, color .7s; }
+  .demo__ws { width: 1.1cqw; height: 1.1cqw; border-radius: 99px; background: var(--d-tenue); transition: background-color .7s; }
+  .demo__ws.is-on { width: 2.6cqw; background: var(--d-acento); }
+  .demo__pill b { color: var(--d-acento); font-weight: 700; transition: color .7s; }
+  .demo__win { position: absolute; left: 9%; right: 9%; top: 19%; padding: 2.2cqw 2.6cqw; border-radius: 1.4cqw; border: .3cqw solid var(--d-acento); background: color-mix(in srgb, var(--d-fondo) 90%, transparent); color: var(--d-texto); font: 400 1.75cqw/1.65 var(--font-mono); transition: border-color .7s, background-color .7s, color .7s; }
+  .demo__win p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .demo__win .d-p { color: var(--d-acento); } .demo__win .d-t { color: var(--d-c6); font-weight: 700; } .demo__win .d-c { color: var(--d-texto2); }
+  .demo__win .d-cmd { display: inline-block; width: 34%; font-weight: 700; }
+  .demo__win span, .demo__sw i { transition: color .7s, background-color .7s; }
+  .demo__sw { display: flex; gap: .8cqw; margin-top: 1.6cqw; }
+  .demo__sw i { width: 4.2cqw; height: 2.2cqw; border-radius: .5cqw; }
+  .demo__pick { display: flex; flex-wrap: wrap; gap: var(--s-2); justify-content: center; }
+  .demo__pick button { width: 48px; height: 48px; padding: 3px; border-radius: 99px; border: 2px solid transparent; background: none; cursor: pointer; transition: transform .2s ease, border-color .2s ease; }
+  .demo__pick button:hover { transform: translateY(-2px); border-color: #ffffff55; }
+  .demo__pick button:active { transform: translateY(0) scale(.96); }
+  .demo__pick button[aria-checked="true"] { border-color: var(--p-accent); }
+  .demo__pick img { display: block; width: 100%; height: 100%; border-radius: 99px; object-fit: cover; }
+  @container (max-width: 520px) {
+    .demo__bar { font-size: 2.8cqw; } .demo__bar .demo__pill:last-child { display: none; }
+    .demo__win { left: 7%; right: 7%; top: 22%; font-size: 3.4cqw; line-height: 1.5; padding: 3cqw 3.6cqw; }
+    .demo__win .d-c { display: none; } .demo__win .d-cmd { width: auto; }
+    .demo__sw i { width: 6cqw; height: 3cqw; }
+  }
+  @media (prefers-reduced-motion: reduce) { .demo *, .demo__wall { transition: none !important; } }
   /* iris-opens: the ring is painted on the cover, at the edge of its hole, so nothing changes size while it opens (no layout shift) */
   .mo-io > .mo-io__stage > .mo-io__ring { display: none; }
   .mo-io > .mo-io__stage > .mo-io__cover { background:
@@ -176,7 +206,7 @@
       <div class="grid">
         <div class="span-5 stack-5">
           <h2 id="colores-h">Desktop colors from your wallpaper</h2>
-          <p class="t-lead">Pick a wallpaper and the bar, the terminal, the folders, the panel and the lock screen take its palette.</p>
+          <p class="t-lead">Tap a wallpaper: the bar, the terminal and the borders of the sample take the palette Remanso works out for it.</p>
           <ul class="rows rows--spec">
             <li><span class="rows__name">Any image in your wallpapers folder</span></li>
             <li><span class="rows__name">Colors update on every wallpaper change</span></li>
@@ -184,9 +214,39 @@
           </ul>
           <a class="link" href="#atajos">See the shortcuts</a>
         </div>
-        <div class="frame frame--split span-7 start-6">
-          <div class="stage stage--fade-br"><div class="at-corner wide" style="--ax:56px;--ay:56px;--w:860px"><img width="1280" height="720" class="win" src="img/shot-selector.webp" srcset="img/shot-selector-640.webp 640w, img/shot-selector.webp 1280w" sizes="(max-width: 767px) calc(100vw - 82px), 860px" alt="The wallpaper picker: nine wallpapers in an arc, with search and a color filter" loading="lazy" data-source="client" data-subject="the wallpaper picker"></div></div>
+        <div class="frame frame--lit span-7 start-6" style="--ratio: 0px">
+        <div class="demo" data-demo style="--d-fondo:#071215;--d-fondo2:#122125;--d-fondo3:#22353a;--d-texto:#e0eaec;--d-texto2:#9cafb4;--d-tenue:#55676b;--d-acento:#95cfde;--d-acento2:#84a2c1;--d-sobre_acento:#061418;--d-c1:#f28788;--d-c2:#82bc83;--d-c3:#c3a85d;--d-c4:#95cfde;--d-c5:#cb95ce;--d-c6:#6cbcb2">
+          <div class="demo__screen ui ui-demo" aria-hidden="true">
+            <img class="demo__wall" data-id="07-sea" src="img/fondos/07-sea.webp" srcset="img/fondos/07-sea-480.webp 480w, img/fondos/07-sea.webp 960w" sizes="(max-width: 767px) calc(100vw - 96px), 640px" width="960" height="540" alt="" loading="lazy">
+            <img class="demo__wall is-off" data-id="07-sea" src="img/fondos/07-sea.webp" srcset="img/fondos/07-sea-480.webp 480w, img/fondos/07-sea.webp 960w" sizes="(max-width: 767px) calc(100vw - 96px), 640px" width="960" height="540" alt="" loading="lazy">
+            <div class="demo__bar">
+              <span class="demo__pill"><i class="demo__ws is-on"></i><i class="demo__ws"></i><i class="demo__ws"></i></span>
+              <span class="demo__pill"><b>10:24</b> 11/12</span>
+              <span class="demo__pill">62°C · <b>100%</b></span>
+            </div>
+            <div class="demo__win">
+              <p><span class="d-p">❯</span> alejo</p>
+              <p class="d-t">Remanso</p>
+              <p><span class="d-cmd">alejo check</span><span class="d-c">says if something is wrong and how to fix it</span></p>
+              <p><span class="d-cmd">alejo wallpaper</span><span class="d-c">opens the wallpaper picker</span></p>
+              <p><span class="d-cmd">alejo mode</span><span class="d-c">normal, study, night or light</span></p>
+              <p><span class="d-cmd">alejo effects</span><span class="d-c">saver, balanced or full</span></p>
+              <div class="demo__sw"><i style="background:var(--d-c1)"></i><i style="background:var(--d-c2)"></i><i style="background:var(--d-c3)"></i><i style="background:var(--d-c4)"></i><i style="background:var(--d-c5)"></i><i style="background:var(--d-c6)"></i></div>
+            </div>
+          </div>
+          <div class="demo__pick" role="radiogroup" aria-label="Wallpapers to try">
+            <button type="button" role="radio" aria-checked="true" tabindex="0" data-fondo="07-sea"><img src="img/fondos/07-sea-mini.webp" width="96" height="96" alt="Sea" loading="lazy"></button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fondo="01-sunset"><img src="img/fondos/01-sunset-mini.webp" width="96" height="96" alt="Sunset" loading="lazy"></button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fondo="02-night"><img src="img/fondos/02-night-mini.webp" width="96" height="96" alt="Night" loading="lazy"></button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fondo="03-forest"><img src="img/fondos/03-forest-mini.webp" width="96" height="96" alt="Forest" loading="lazy"></button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fondo="04-lavender"><img src="img/fondos/04-lavender-mini.webp" width="96" height="96" alt="Lavender" loading="lazy"></button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fondo="05-sand"><img src="img/fondos/05-sand-mini.webp" width="96" height="96" alt="Sand" loading="lazy"></button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fondo="06-city"><img src="img/fondos/06-city-mini.webp" width="96" height="96" alt="City" loading="lazy"></button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fondo="08-pines"><img src="img/fondos/08-pines-mini.webp" width="96" height="96" alt="Pines" loading="lazy"></button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fondo="09-mountains"><img src="img/fondos/09-mountains-mini.webp" width="96" height="96" alt="Mountains" loading="lazy"></button>
+          </div>
         </div>
+      </div>
       </div>
     </div>
   </section>
@@ -326,6 +386,33 @@ document.querySelectorAll('[data-copiar]').forEach(b => b.addEventListener('clic
   catch { const r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.copiar)); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
   setTimeout(() => { b.textContent = antes; }, 1800);
 }));
+</script>
+<script type="application/json" id="paletas">{"01-sunset":{"fondo":"#180e0d","fondo2":"#281a19","fondo3":"#3e2c2b","texto":"#efe5e4","texto2":"#b8a6a4","tenue":"#6f5f5d","acento":"#fcaca5","acento2":"#c69267","sobre_acento":"#1a0e0d","c1":"#ea86af","c2":"#82bc83","c3":"#c3a85d","c4":"#fcaca5","c5":"#cb95ce","c6":"#69babf"},"02-night":{"fondo":"#0d1018","fondo2":"#191e29","fondo3":"#2b323f","texto":"#e4e8ef","texto2":"#a4abb9","tenue":"#5d6370","acento":"#aac4fa","acento2":"#a594c6","sobre_acento":"#0d111b","c1":"#f28788","c2":"#82bc83","c3":"#c3a85d","c4":"#aac4fa","c5":"#cb95ce","c6":"#69babf"},"03-forest":{"fondo":"#09130f","fondo2":"#14211b","fondo3":"#25362e","texto":"#e2eae6","texto2":"#9fafa7","tenue":"#586760","acento":"#99d3b9","acento2":"#6eabae","sobre_acento":"#08150f","c1":"#f28788","c2":"#8fb979","c3":"#c3a85d","c4":"#99d3b9","c5":"#cb95ce","c6":"#69babf"},"04-lavender":{"fondo":"#110f17","fondo2":"#1f1c28","fondo3":"#322f3e","texto":"#e8e6ef","texto2":"#aba8b8","tenue":"#64616f","acento":"#c8b8fe","acento2":"#bf8aba","sobre_acento":"#12101a","c1":"#f28788","c2":"#82bc83","c3":"#c3a85d","c4":"#c8b8fe","c5":"#cb95ce","c6":"#69babf"},"05-sand":{"fondo":"#170e09","fondo2":"#261b14","fondo3":"#3c2e25","texto":"#eee6e1","texto2":"#b6a89e","tenue":"#6e6058","acento":"#e9b999","acento2":"#ae9d71","sobre_acento":"#190f08","c1":"#f28788","c2":"#82bc83","c3":"#c3a85d","c4":"#e9b999","c5":"#cb95ce","c6":"#69babf"},"06-city":{"fondo":"#160d12","fondo2":"#261a20","fondo3":"#3c2c35","texto":"#eee5e9","texto2":"#b6a6ae","tenue":"#6d5e66","acento":"#fba5d6","acento2":"#d98383","sobre_acento":"#190e14","c1":"#f28788","c2":"#82bc83","c3":"#c3a85d","c4":"#fba5d6","c5":"#c398d7","c6":"#69babf"},"07-sea":{"fondo":"#071215","fondo2":"#122125","fondo3":"#22353a","texto":"#e0eaec","texto2":"#9cafb4","tenue":"#55676b","acento":"#95cfde","acento2":"#84a2c1","sobre_acento":"#061418","c1":"#f28788","c2":"#82bc83","c3":"#c3a85d","c4":"#95cfde","c5":"#cb95ce","c6":"#6cbcb2"},"08-pines":{"fondo":"#141008","fondo2":"#231d12","fondo3":"#383122","texto":"#ebe7e0","texto2":"#b1aa9c","tenue":"#696355","acento":"#e0c07b","acento2":"#97a769","sobre_acento":"#161106","c1":"#f28788","c2":"#82bc83","c3":"#a8b367","c4":"#e0c07b","c5":"#cb95ce","c6":"#69babf"},"09-mountains":{"fondo":"#0e1018","fondo2":"#1a1e28","fondo3":"#2d313e","texto":"#e5e8ef","texto2":"#a6abb8","tenue":"#5f636f","acento":"#bfc4d2","acento2":"#a19ca8","sobre_acento":"#0e111b","c1":"#f28788","c2":"#82bc83","c3":"#c3a85d","c4":"#bfc4d2","c5":"#cb95ce","c6":"#69babf"}}</script>
+<script>
+(() => {
+  const demo = document.querySelector('[data-demo]'); if (!demo) return;
+  const pal = JSON.parse(document.getElementById('paletas').textContent);
+  const walls = demo.querySelectorAll('.demo__wall'); let front = 0;
+  const pon = (id, foco) => {
+    const p = pal[id]; for (const k in p) demo.style.setProperty('--d-' + k, p[k]);
+    const next = walls[1 - front], cur = walls[front];
+    if (cur.dataset.id !== id) {
+      next.onload = () => { next.classList.remove('is-off'); cur.classList.add('is-off'); front = 1 - front; };
+      next.dataset.id = id; next.loading = 'eager';
+      next.srcset = 'img/fondos/' + id + '-480.webp 480w, img/fondos/' + id + '.webp 960w';
+      next.src = 'img/fondos/' + id + '.webp';
+    }
+    demo.querySelectorAll('[role=radio]').forEach(b => { const on = b.dataset.fondo === id; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; if (on && foco) b.focus(); });
+  };
+  const botones = [...demo.querySelectorAll('[role=radio]')];
+  botones.forEach((b, i) => {
+    b.addEventListener('click', () => pon(b.dataset.fondo));
+    b.addEventListener('keydown', e => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+      e.preventDefault(); pon(botones[(i + d + botones.length) % botones.length].dataset.fondo, true);
+    });
+  });
+})();
 </script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
