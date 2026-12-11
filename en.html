@@ -58,6 +58,10 @@
   .term { margin: 0; padding: var(--s-6); font: 400 15px/1.75 var(--font-mono); color: var(--p-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
   .term .p { color: var(--p-accent); }
   .term .c { color: #b3bbc8; }
+  /* the install session types itself once when it comes on screen; nothing changes size while it does */
+  .term .ln { display: inline; } .term .o-h { color: var(--p-accent); font-weight: 600; } .term .cur { color: var(--p-accent); }
+  .term.is-armed .ln:not(.is-on), .term .t-h { visibility: hidden; }
+  @media (max-width: 479px) { .term { padding: var(--s-4); font-size: 13px; line-height: 1.6; } }
   /* colour demo: a small desktop built in HTML; its colours are the real palettes of wallpaper-theme.py */
   .demo { display: grid; gap: var(--s-4); width: 100%; }
   .demo__screen { position: relative; container-type: inline-size; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-md); background: var(--d-fondo); border: 1px solid #ffffff1f; }
@@ -307,13 +311,22 @@
             <li><span class="rows__name">Backup in ~/.config/_alejodots_backup_DATE</span></li>
             <li><span class="rows__name">Tested on Intel and AMD; not yet on NVIDIA</span></li>
           </ul>
+          <a class="link" href="https://github.com/Alejandro11R/remanso#install">Install step by step, without curl</a>
         </div>
         <div class="frame frame--lit span-7 start-6" style="--ratio: 66%"><div class="term-win ui ui-term">
-          <pre class="term" role="tabpanel" id="c-inst" aria-labelledby="t-inst"><span class="c"># or step by step:</span>
-<span class="p">❯</span> git clone https://github.com/Alejandro11R/remanso.git ~/remanso
-<span class="p">❯</span> cd ~/remanso
-<span class="p">❯</span> ./install.sh --dry-run
-<span class="p">❯</span> ./install.sh</pre>
+          <pre class="term" role="tabpanel" id="c-inst" aria-labelledby="t-inst"><span class="p">❯</span> <span data-typed>curl -fsSL https://alejandro11r.github.io/remanso/instalar | bash</span>
+<span class="ln" data-wait="500"><span class="o-h">==&gt; Downloading Remanso to ~/remanso</span>
+</span><span class="ln">Cloning into '~/remanso'...
+</span><span class="ln" data-wait="450"><span class="o-h">==&gt; This is what would change (nothing is installed yet)</span>
+</span><span class="ln">Machine: another PC (adapts itself)
+</span><span class="ln"><span class="o-h">==&gt; Configuration file plan</span>
+</span><span class="ln">  Copy             hypr/hyprland.lua
+</span><span class="ln">  Copy             waybar/configs/Catppuccin-Pills.jsonc
+</span><span class="ln">  Copy             quickshell/alejo/shell.qml
+</span><span class="ln"><span class="c">  … and about 300 more files</span>
+</span><span class="ln"><span class="o-h">==&gt; Dry run finished: nothing was changed</span>
+</span><span class="ln">
+</span><span class="ln" data-wait="400">Install Remanso? Your configuration is backed up first. <span class="cur">▍</span></span></pre>
           <pre class="term" role="tabpanel" id="c-act" aria-labelledby="t-act" hidden><span class="p">❯</span> cd ~/remanso
 <span class="p">❯</span> ./update.sh --dry-run    <span class="c"># which files would change</span>
 <span class="p">❯</span> ./update.sh
@@ -412,6 +425,23 @@ document.querySelectorAll('[data-copiar]').forEach(b => b.addEventListener('clic
       e.preventDefault(); pon(botones[(i + d + botones.length) % botones.length].dataset.fondo, true);
     });
   });
+})();
+</script>
+<script>
+(() => {
+  const pre = document.getElementById('c-inst'), typed = pre && pre.querySelector('[data-typed]');
+  if (!typed || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const full = typed.textContent, vis = document.createElement('span'), hid = document.createElement('span');
+  hid.className = 't-h'; hid.textContent = full; typed.replaceChildren(vis, hid);
+  const lines = [...pre.querySelectorAll('.ln')]; pre.classList.add('is-armed');
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const io = new IntersectionObserver(async es => {
+    if (!es.some(e => e.isIntersecting)) return; io.disconnect();
+    await wait(350);
+    for (let i = 1; i <= full.length; i++) { vis.textContent = full.slice(0, i); hid.textContent = full.slice(i); await wait(20); }
+    for (const l of lines) { await wait(l.dataset.wait ? +l.dataset.wait : 170); l.classList.add('is-on'); }
+  }, { threshold: 0.6 });
+  io.observe(pre);
 })();
 </script>
 <script type="module" src="assets/system.js"></script>
