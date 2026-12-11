@@ -36,6 +36,7 @@
 - The Island: the volume, the brightness, the new song and the Pomodoro show in a pill at the top center, under the bar, that changes shape with each notice and tucks itself away. It only opens while it is shown; `isla-musica.sh` spots the new song (under 2 MB). On the Saver level the notifications stay.
 - The lock screen shows the song that plays (title, artist, whether it is paused) and its cover. Without music nothing shows.
 - Desktop widgets: time, date, weather and song over the wallpaper, only while the workspace is empty. `escritorio-vigia.sh` listens to Hyprland (about 2 MB) and opens or closes the piece; with windows it does not exist. They do not show on the Saver level or when `~/.config/alejodots/widgets` says `no`.
+- Panel: the effect levels are picked from small pictures made with your wallpaper. Saver: flat windows; Balanced: rounded with a soft shadow; Full: glass, a large shadow and a bounce on hover. They use no GPU effects.
 - Install with one line: `curl -fsSL https://alejandro11r.github.io/remanso/instalar | bash`. It downloads Remanso to `~/remanso`, shows what would change and asks before installing.
 - Fixed: on a laptop the installer stopped with "adapt.py: no encontré lo que debía cambiar en AutoPowerProfile.sh". The power script already finds the charger by itself.
 - `install.sh --dry-run` lists each configuration file it would copy, replace or keep.

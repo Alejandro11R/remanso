@@ -729,6 +729,9 @@ check "it follows Hyprland: one check after the events, not one per event" eval 
 check "the desktop watcher starts with Hyprland" grep -q "UserScripts/escritorio-vigia.sh" "$W/repo/config/hypr/base/startup.lua"
 check "the interface knows the widgets" eval 'grep -q "\"escritorio\"" "$W/repo/config/quickshell/alejo/shell.qml" && test -s "$W/repo/config/quickshell/alejo/escritorio/Escritorio.qml"'
 
+echo "Panel effect samples"
+check "each effects level is drawn as what it changes" eval 'q="$W/repo/config/quickshell/panel/shell.qml"; grep -q "component Muestra" "$q" && [[ $(grep -c "Muestra {" "$q") -ge 1 ]] && grep -q "\"ahorro\", raiz.t(\"Ahorro\"" "$q"'
+
 echo "Name"
 check "the old name is gone from what people see (only the changelog tells the story)" eval '! grep -rIil "alejo dots" --exclude-dir=LegacyConfigs --exclude="CHANGELOG*.md" --exclude="test_install.sh" "$W/repo"'
 check "links go to the new repository and page" eval '! grep -rIE "github\.com/Alejandro11R/alejo[dD]ots|github\.io/alejodots" --exclude-dir=LegacyConfigs --exclude="CHANGELOG*.md" --exclude="test_install.sh" "$W/repo" >/dev/null'

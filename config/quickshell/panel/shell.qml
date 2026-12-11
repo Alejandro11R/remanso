@@ -117,9 +117,81 @@ ShellRoot {
         }
         MouseArea { id: mc; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ch.pulsado() }
     }
+    // Una ventanita de la muestra (m: la Muestra; fondoDe: el lienzo, para alinear el vidrio)
+    component Ventana: Item {
+        id: v
+        property var m: null
+        property Item fondoDe: null
+        property bool delante: false
+        // sombra: una capa en Equilibrado, tres cada vez más suaves en Completo
+        Repeater {
+            model: !v.m.sombra ? 0 : v.m.vidrio ? 3 : 1
+            Rectangle { required property int index
+                x: 0; y: (index + 1) * (v.m.vidrio ? 2 : 1.5); width: v.width; height: v.height
+                radius: v.m.curva + index; color: "#000000"; opacity: v.m.vidrio ? [0.28, 0.16, 0.08][index] : 0.35 }
+        }
+        ClippingRectangle {
+            anchors.fill: parent; radius: v.m.curva
+            color: v.m.vidrio ? "transparent" : raiz.c.fondo2
+            border.width: 1; border.color: v.m.vidrio ? Qt.rgba(1, 1, 1, 0.22) : raiz.c.fondo3
+            Image {   // vidrio: el mismo fondo, diminuto y ampliado, en su lugar
+                visible: v.m.vidrio
+                x: -v.x; y: -v.y; width: v.fondoDe.width; height: v.fondoDe.height
+                source: v.m.vidrio ? v.m.fondo : ""; fillMode: Image.PreserveAspectCrop
+                sourceSize: Qt.size(16, 9); smooth: true; asynchronous: true; cache: true
+            }
+            Rectangle { anchors.fill: parent; visible: v.m.vidrio; color: raiz.c.fondo2; opacity: 0.45 }
+            Rectangle { x: 4; y: 4; width: parent.width * 0.4; height: 2; radius: 1
+                        color: v.delante ? raiz.c.acento : raiz.c.tenue }
+        }
+    }
+    // Muestra de un nivel de efectos dibujada con el fondo actual: dos ventanitas que hacen lo que hace
+    // ese nivel. Ahorro: planas y sin sombra. Equilibrado: redondeadas y con sombra suave. Completo:
+    // de vidrio (el fondo desenfocado detrás), sombra grande y un rebote al pasar el mouse.
+    // El desenfoque es el fondo cargado diminuto y ampliado: no usa efectos de GPU.
+    component Muestra: Rectangle {
+        id: mu
+        property string nivel: "equilibrado"
+        property string texto: ""
+        property bool encendido: false
+        signal pulsado()
+        readonly property bool vidrio: nivel === "completo"
+        readonly property bool sombra: nivel !== "ahorro"
+        readonly property int curva: nivel === "ahorro" ? 2 : nivel === "equilibrado" ? 6 : 8
+        readonly property string fondo: raiz.c.image ? "file://" + raiz.c.image : ""
+        Layout.fillWidth: true; implicitHeight: 84; radius: 12
+        color: mm.containsMouse && !encendido ? raiz.c.fondo3 : "transparent"
+        border.width: encendido ? 2 : 1; border.color: encendido ? raiz.c.acento : raiz.c.fondo3
+        ClippingRectangle {
+            id: lienzo
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 5 }
+            height: 52; radius: 8; color: raiz.c.fondo3
+            Image { anchors.fill: parent; source: mu.fondo; fillMode: Image.PreserveAspectCrop
+                    sourceSize: Qt.size(240, 135); asynchronous: true; cache: true }
+            Ventana { m: mu; fondoDe: lienzo; x: lienzo.width * 0.10; y: 8; width: lienzo.width * 0.46; height: 30 }
+            Ventana {
+                id: delantera; m: mu; fondoDe: lienzo; delante: true
+                x: lienzo.width * 0.42; y: 16; width: lienzo.width * 0.48; height: 30
+                transformOrigin: Item.Bottom
+                SequentialAnimation on scale {
+                    running: mm.containsMouse && mu.nivel !== "ahorro"
+                    loops: 1; alwaysRunToEnd: true
+                    NumberAnimation { to: mu.vidrio ? 1.1 : 1.04; duration: mu.vidrio ? 160 : 200; easing.type: Easing.OutQuad }
+                    NumberAnimation { to: 1; duration: mu.vidrio ? 420 : 200; easing.type: mu.vidrio ? Easing.OutBack : Easing.InOutQuad; easing.overshoot: 3 }
+                }
+            }
+        }
+        Txt {
+            anchors { bottom: parent.bottom; bottomMargin: 6; horizontalCenter: parent.horizontalCenter }
+            text: mu.texto; font.pixelSize: 12; font.bold: mu.encendido
+            color: mu.encendido ? raiz.c.acento : raiz.c.texto
+        }
+        MouseArea { id: mm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mu.pulsado() }
+    }
     component Ajustes: Caja {
-        implicitHeight: 138
+        implicitHeight: rejilla.implicitHeight + 24
         GridLayout {
+            id: rejilla
             anchors.fill: parent; anchors.margins: 12; columns: 5; rowSpacing: 8; columnSpacing: 8
             Txt { text: raiz.t("Ambiente", "Mode"); color: raiz.c.texto2; Layout.preferredWidth: 78 }
             Repeater {
@@ -138,10 +210,10 @@ ShellRoot {
             Item { Layout.fillWidth: true }
             Txt { text: raiz.t("Efectos", "Effects"); color: raiz.c.texto2; Layout.preferredWidth: 78 }
             Repeater {
-                model: [["ahorro", "\uf1db", raiz.t("Ahorro", "Saver")], ["equilibrado", "\uf042", raiz.t("Equilibrado", "Balanced")],
-                        ["completo", "\uf111", raiz.t("Completo", "Full")]]
-                Chip { required property var modelData; icono: modelData[1]; texto: modelData[2]
-                       encendido: raiz.estado.efectos === modelData[0]; onPulsado: raiz.hacer([raiz.alejo, "efectos", modelData[0]]) }
+                model: [["ahorro", raiz.t("Ahorro", "Saver")], ["equilibrado", raiz.t("Equilibrado", "Balanced")],
+                        ["completo", raiz.t("Completo", "Full")]]
+                Muestra { required property var modelData; nivel: modelData[0]; texto: modelData[1]
+                          encendido: raiz.estado.efectos === modelData[0]; onPulsado: raiz.hacer([raiz.alejo, "efectos", modelData[0]]) }
             }
             Item { Layout.fillWidth: true }
         }

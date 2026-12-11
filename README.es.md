@@ -24,7 +24,7 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 - **Panel** con reloj, clima, música, calendario y estado del PC. Se cierra del todo al ocultarlo.
 - **Ambientes** en el panel: Estudio, Noche (luz cálida y menos brillo) y Ligero (sin efectos, modo Eco). Normal lo devuelve todo.
 - **Aviso de calor:** registra la temperatura y avisa qué programa gasta más. Reporte: `heat-report`.
-- **Niveles de efectos:** Ahorro (sin desenfoque, sombras ni animaciones), Equilibrado (pensado para un Celeron) y Completo (desenfoque fuerte, sombras grandes y animaciones con rebote). El instalador elige uno para tu equipo; lo cambias en el panel o con `alejo efectos`.
+- **Niveles de efectos:** Ahorro (sin desenfoque, sombras ni animaciones), Equilibrado (pensado para un Celeron) y Completo (desenfoque fuerte, sombras grandes y animaciones con rebote). El instalador elige uno para tu equipo; lo cambias en el panel o con `alejo efectos`. En el panel, cada nivel se elige con una miniatura que lo muestra.
 - **Efectos que siguen el calor:** con 88 °C durante 2 minutos se quitan el desenfoque y las sombras; con 92 °C, también las animaciones. Vuelven cuando el PC se enfría.
 - **Cuidado de la batería:** sin cargador usa el modo Eco; con 20 % pasa a Ligero. Al conectar el cargador vuelve todo.
 - **Modo de trabajo pesado:** quita los efectos. Si usas herdr, también limita sus agentes a un núcleo.
