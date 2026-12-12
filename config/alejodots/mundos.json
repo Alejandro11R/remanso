@@ -1,0 +1,92 @@
+{
+ "01-sunset.jpg": {
+  "es": {
+   "nombre": "El atardecer",
+   "frase": "Hay luces que solo existen mientras se van."
+  },
+  "en": {
+   "nombre": "The sunset",
+   "frase": "Some lights only exist while they are leaving."
+  }
+ },
+ "02-night.jpg": {
+  "es": {
+   "nombre": "La noche",
+   "frase": "El silencio también tiene movimiento."
+  },
+  "en": {
+   "nombre": "The night",
+   "frase": "Silence has its own way of moving."
+  }
+ },
+ "03-forest.jpg": {
+  "es": {
+   "nombre": "El bosque",
+   "frase": "Hay lugares que parecen recordarnos."
+  },
+  "en": {
+   "nombre": "The forest",
+   "frase": "Some places seem to remember us."
+  }
+ },
+ "04-lavender.jpg": {
+  "es": {
+   "nombre": "El campo",
+   "frase": "No todos los lugares existen para ser encontrados."
+  },
+  "en": {
+   "nombre": "The field",
+   "frase": "Not every place exists to be found."
+  }
+ },
+ "05-sand.jpg": {
+  "es": {
+   "nombre": "La arena",
+   "frase": "Aquí el tiempo camina más despacio."
+  },
+  "en": {
+   "nombre": "The sand",
+   "frase": "Here, time walks a little slower."
+  }
+ },
+ "06-city.jpg": {
+  "es": {
+   "nombre": "La ciudad",
+   "frase": "Una ciudad dormida también sueña."
+  },
+  "en": {
+   "nombre": "The city",
+   "frase": "A sleeping city dreams too."
+  }
+ },
+ "07-sea.jpg": {
+  "es": {
+   "nombre": "El mar",
+   "frase": "Siempre hay algo más allá."
+  },
+  "en": {
+   "nombre": "The sea",
+   "frase": "There is always something beyond."
+  }
+ },
+ "08-pines.jpg": {
+  "es": {
+   "nombre": "Los pinos",
+   "frase": "Quédate un rato. Nada se va a mover."
+  },
+  "en": {
+   "nombre": "The pines",
+   "frase": "Stay a while. Nothing is going to move."
+  }
+ },
+ "09-mountains.jpg": {
+  "es": {
+   "nombre": "La montaña",
+   "frase": "A veces, el vacío también tiene respuestas."
+  },
+  "en": {
+   "nombre": "The mountain",
+   "frase": "Sometimes the void has answers too."
+  }
+ }
+}

@@ -5,7 +5,7 @@
 
 hl.config({
   general = {
-    border_size = 2,
+    border_size = 1,      -- un borde fino de luz, del color del fondo
     gaps_in = 5,
     gaps_out = 9,
     col = {

@@ -55,7 +55,8 @@
 
   "clock": {
     "interval": 15,
-    "format": " {:%I:%M %p  󰃭 %d/%m}",
+    // La hora en la letra con serifa; la fecha va aparte (custom/fecha), en el idioma de Remanso
+    "format": "<span font_family='Instrument Serif' size='15pt'>{:%I:%M}</span>",
     "tooltip-format": "<tt><small>{calendar}</small></tt>",
     "on-click": "$HOME/.config/hypr/UserScripts/panel.sh todo",
     "on-click-right": "swaync-client -t -sw",
@@ -81,6 +82,14 @@
   // Pomodoro, temporizador y cronómetro (SUPER + SHIFT + P). Solo se ve con el nivel de efectos
   // Ahorro: en los otros el tiempo va en una línea fina arriba de la pantalla. reloj.sh avisa con
   // la señal 10 al empezar, pausar o terminar; si no, se refresca cada 30 s.
+  // "sábado 12": Remanso pone LC_ALL en inglés para todo, así que el día lo escribe su propio script
+  "custom/fecha": {
+    "exec": "$HOME/.config/hypr/UserScripts/lockscreen-info.sh fecha-corta",
+    "interval": 60,
+    "tooltip": false,
+    "on-click": "$HOME/.config/hypr/UserScripts/panel.sh todo"
+  },
+
   "custom/reloj": {
     "exec": "$HOME/.config/hypr/UserScripts/reloj.sh barra",
     "return-type": "json",
@@ -113,7 +122,11 @@
 
   "cpu": {
     "interval": 8,
-    "format": " {usage}%",
+    // Solo se ve cuando está ocupada: ámbar desde 70 %, rojo desde 90 % (como el calor)
+    "states": { "warning": 70, "critical": 90 },
+    "format": "",
+    "format-warning": " {usage}%",
+    "format-critical": " {usage}%",
     "on-click": "kitty -e btop",
     "tooltip": false
   },
@@ -132,7 +145,8 @@
     // Ámbar desde 80°, rojo desde 88° (ahí Remanso ya empieza a cuidar el calor)
     "warning-threshold": 80,
     "critical-threshold": 88,
-    "format": " {temperatureC}°",
+    // Sin calor no se ve: aparece desde 80° (ámbar) y 88° (rojo)
+    "format": "",
     "format-warning": " {temperatureC}°",
     "format-critical": "󰈸 {temperatureC}°",
     "on-click": "kitty -e btop",

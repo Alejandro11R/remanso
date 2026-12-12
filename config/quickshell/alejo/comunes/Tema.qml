@@ -15,7 +15,11 @@ Singleton {
     property string efectos: "equilibrado"
     readonly property bool ahorro: efectos === "ahorro"
     readonly property bool completo: efectos === "completo"
-    readonly property string letra: "Cantarell"
+    readonly property string letra: "Inter"
+    readonly property string serif: "Instrument Serif"
+    // Vidrio falso (sin desenfoque): el fondo del tema translúcido y un borde claro fino
+    readonly property string vidrio: "#8c" + String(c.fondo).replace("#", "")
+    readonly property string bordeVidrio: "#40" + String(c.texto).replace("#", "")
     readonly property string iconos: "JetBrainsMono Nerd Font"
     function t(a, b) { return es ? a : b; }
 

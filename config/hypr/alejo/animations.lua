@@ -15,10 +15,10 @@ hl.curve("easeOut", { type = "bezier", points = { { 0.25, 1.0 }, { 0.5, 1.0 } } 
 hl.curve("smoothPop", { type = "bezier", points = { { 0.16, 1.0 }, { 0.3, 1.0 } } })
 hl.curve("linear", { type = "bezier", points = { { 1.0, 1.0 }, { 1.0, 1.0 } } })
 
--- Snappy window transitions (popin 92% prevents full-screen texture resizes)
+-- Las ventanas aparecen suave: crecen un poquito mientras se hacen visibles (popin 90%)
 hl.animation({ leaf = "windows", enabled = true, speed = 2.5, bezier = "snappy", style = "popin 92%" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 2.5, bezier = "smoothPop", style = "popin 92%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 2.0, bezier = "easeOut", style = "popin 92%" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 2.5, bezier = "smoothPop", style = "popin 90%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 2.0, bezier = "easeOut", style = "popin 90%" })
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 2.5, bezier = "snappy", style = "slide" })
 
 -- Fade, Borders & Popups (borderangle set to once to prevent constant 60 FPS idle GPU drain)

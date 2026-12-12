@@ -25,14 +25,16 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 - **Modes** in the panel: Study, Night (warm light, lower brightness) and Light (no effects, Eco). Normal brings everything back.
 - **Heat alert:** logs the temperature and tells you which program uses the most CPU. Report: `heat-report`.
 - **Effects levels:** Saver (no blur, shadows or animations), Balanced (made for a Celeron) and Full (strong blur, big shadows, bouncy animations). The installer picks one for your computer; change it in the panel or with `alejo effects`. In the panel, each level is picked from a small picture that shows it.
-- **Island bar:** three islands together at the center, hanging from the top edge like a phone's notch, with the logo and the power button in the corners. Temperature and battery share their own capsule and turn amber or red when they need a look.
+- **Two glass islands for a bar:** at the center the workspaces, the hour in a serif letter, the short date and the song; on the right the status and the power button. The glass takes the wallpaper's color. The temperature only shows when it is hot (amber or red), next to the battery.
+- **Remanso's letters:** Instrument Serif for the hour and the phrases, Inter for the rest. Both are free (OFL) and the installer copies them to `~/.local/share/fonts/remanso`.
+- **Windows with air:** even a single window has space around it, soft corners and a thin border in the wallpaper's color; only full screen removes them. Windows appear growing a little.
 - **Light mode:** `SUPER + SHIFT + T` turns the whole desktop light with the same wallpaper colors, and back: bar, panel, terminals, menus, notifications, windows, folders and the lock screen. Brave and web pages follow it too. It stays after a restart, a new wallpaper or an update.
 - **Effects that follow the heat:** at 88 °C for 2 minutes, blur and shadows turn off; at 92 °C, animations too. They come back when the PC cools down.
 - **Battery care:** unplugged, it uses Eco mode; at 20 % it switches to Light. Plugging in the charger brings everything back.
 - **Heavy work mode:** turns effects off. If you use herdr, it also limits its agents to one core.
 - **Lock screen** that matches the desktop, with the song that plays and its cover. The music keys work without unlocking.
 - **The Island:** a pill at the top center that shows the volume, the brightness, the new song and the Pomodoro, changes shape when another notice arrives and tucks itself away. It only exists while you see it. On the Saver level the usual notifications stay.
-- **Desktop widgets:** time, date, weather and the song that plays, at the bottom left, only while the desktop is empty; when a window opens they close and use no memory. To turn them off: `echo no > ~/.config/alejodots/widgets`.
+- **Worlds:** while the desktop is empty, the name of the world (the Remanso wallpaper you have on) and its phrase show at the bottom left, in your language. A wallpaper of your own shows nothing. When a window opens it goes away and uses no memory. To turn it off: `echo no > ~/.config/alejodots/widgets`.
 - **Pomodoro, timer and stopwatch** (`SUPER + SHIFT + P`) in a side tab, with pause. Time keeps running when you close it. While a countdown runs, a thin line at the top of the screen fills up; on the Saver level the time shows in the bar instead.
 - Workspace overview, clipboard with images, dropdown terminal, notes and screen recorder.
 - Main messages in English and Spanish.

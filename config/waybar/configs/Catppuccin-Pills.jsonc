@@ -9,24 +9,17 @@
     "include": ["~/.config/waybar/configs/Catppuccin-Pills.modules.jsonc"],
     "layer": "top",
     "position": "top",
-    "height": 32,
-    "margin-top": 0,
-    "margin-left": 0,
-    "margin-right": 0,
+    "height": 30,
+    "margin-top": 6,
+    "margin-left": 9,
+    "margin-right": 9,
     "spacing": 6,
-    // El logo y el botón de apagar en las esquinas; las tres islas juntas en el centro
-    "modules-left": ["custom/arch"],
-    "modules-right": ["custom/power"],
-    "modules-center": ["group/isla-izq", "group/isla-centro", "group/isla-der"],
-    "group/isla-izq": { "orientation": "horizontal", "modules": ["hyprland/workspaces", "hyprland/window"] },
-    "group/isla-centro": { "orientation": "horizontal", "modules": ["mpris", "clock", "custom/reloj"] },
-    "group/isla-der": { "orientation": "horizontal", "modules": ["group/vitales", "pulseaudio", "network", "tray", "custom/notification"] },
-
-    "hyprland/window": {
-      "format": "{title}",
-      "max-length": 25,
-      "separate-outputs": true
-    }
+    // Dos islas de vidrio: al centro los espacios, la hora y la canción; a la derecha el estado y el apagado
+    "modules-left": [],
+    "modules-center": ["group/isla-centro"],
+    "modules-right": ["group/isla-der"],
+    "group/isla-centro": { "orientation": "horizontal", "modules": ["hyprland/workspaces", "clock", "custom/fecha", "mpris", "custom/reloj"] },
+    "group/isla-der": { "orientation": "horizontal", "modules": ["group/vitales", "pulseaudio", "network", "tray", "custom/notification", "custom/power"] }
   },
   {
     // ---------- monitor vertical (1080x1920) ----------
@@ -34,23 +27,22 @@
     "include": ["~/.config/waybar/configs/Catppuccin-Pills.modules.jsonc"],
     "layer": "top",
     "position": "top",
-    "height": 32,
-    "margin-top": 0,
-    "margin-left": 0,
-    "margin-right": 0,
+    "height": 30,
+    "margin-top": 6,
+    "margin-left": 9,
+    "margin-right": 9,
     "spacing": 6,
-    // El logo y el botón de apagar en las esquinas; las tres islas juntas en el centro
-    "modules-left": ["custom/arch"],
-    "modules-right": ["custom/power"],
-    "modules-center": ["group/isla-izq", "group/isla-centro", "group/isla-der"],
-    "group/isla-izq": { "orientation": "horizontal", "modules": ["hyprland/workspaces"] },
-    "group/isla-centro": { "orientation": "horizontal", "modules": ["mpris", "clock", "custom/reloj"] },
-    "group/isla-der": { "orientation": "horizontal", "modules": ["group/hardware", "pulseaudio", "custom/notification"] },
+    // Dos islas de vidrio, como en la laptop
+    "modules-left": [],
+    "modules-center": ["group/isla-centro"],
+    "modules-right": ["group/isla-der"],
+    "group/isla-centro": { "orientation": "horizontal", "modules": ["hyprland/workspaces", "clock", "custom/fecha", "mpris", "custom/reloj"] },
+    "group/isla-der": { "orientation": "horizontal", "modules": ["group/hardware", "pulseaudio", "custom/notification", "custom/power"] },
 
-    // Reloj más corto en el monitor vertical
+    // En el monitor vertical, solo la hora
     "clock": {
       "interval": 15,
-      "format": " {:%I:%M %p}",
+      "format": "<span font_family='Instrument Serif' size='15pt'>{:%I:%M}</span>",
       "on-click": "$HOME/.config/hypr/UserScripts/panel.sh todo",
       "tooltip-format": "<tt><small>{calendar}</small></tt>",
       "on-click-right": "swaync-client -t -sw"
