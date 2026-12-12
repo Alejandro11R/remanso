@@ -901,4 +901,11 @@ check "a note is saved through alejo nota" python3 -c "import re,sys; q=open(sys
 check "days with a note get a dot" python3 -c "import re,sys; q=open(sys.argv[1]).read(); c=q[q.index('component Calendario'):]; sys.exit(not re.search(r'visible: [^\n]*raiz\.notas\[', c))" "$PQ"
 check "the note line is a text field limited to 80 characters" python3 -c "import re,sys; q=open(sys.argv[1]).read(); c=q[q.index('component Calendario'):]; sys.exit(not re.search(r'(TextInput|TextField) \{[^}]*maximumLength: 80', c, re.S))" "$PQ"
 
+
+echo "Overview colors"
+OA="$W/repo/config/quickshell/overview/common/Appearance.qml"
+check "the overview reads the wallpaper palette and follows its changes" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'FileView \{[^}]*alejodots/colors\.json[^}]*watchChanges: true', q, re.S))" "$OA"
+check "the overview accent and surfaces come from the palette" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not all(re.search(p, q) for p in (r'm3primary: [^\n]*acento', r'm3background: [^\n]*fondo', r'm3onSurface: [^\n]*texto')))" "$OA"
+check "the overview keeps working colors if the palette is missing" python3 -c "import sys; q=open(sys.argv[1]).read(); sys.exit('#E5B6F2' not in q or '#161217' not in q)" "$OA"
+
 printf '\n%s passed, %s failed\n' "$OK" "$BAD"; (( BAD == 0 ))

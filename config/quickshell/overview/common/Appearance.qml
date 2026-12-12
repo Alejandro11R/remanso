@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "functions"
 
 Singleton {
@@ -15,30 +16,43 @@ Singleton {
     property QtObject font
     property QtObject sizes
 
+    // Remanso: la paleta del fondo y el modo (oscuro o claro) que escribe wallpaper-theme.py.
+    // Si falta o está dañada, se quedan los colores de siempre.
+    property var pal: ({})
+    function leerPaleta(txt) {
+        try { const d = JSON.parse(txt); root.pal = (d && typeof d === "object") ? d : {}; }
+        catch (e) { root.pal = {}; }
+    }
+    FileView {
+        path: Quickshell.env("HOME") + "/.config/alejodots/colors.json"; blockLoading: true; printErrors: false; watchChanges: true
+        onFileChanged: reload()
+        onLoaded: root.leerPaleta(text())
+    }
+
     m3colors: QtObject {
         property bool darkmode: true
-        property color m3primary: "#E5B6F2"
-        property color m3onPrimary: "#452152"
-        property color m3primaryContainer: "#5D386A"
-        property color m3onPrimaryContainer: "#F9D8FF"
-        property color m3secondary: "#D5C0D7"
-        property color m3onSecondary: "#392C3D"
-        property color m3secondaryContainer: "#534457"
-        property color m3onSecondaryContainer: "#F2DCF3"
-        property color m3background: "#161217"
-        property color m3onBackground: "#EAE0E7"
-        property color m3surface: "#161217"
-        property color m3surfaceContainerLow: "#1F1A1F"
-        property color m3surfaceContainer: "#231E23"
-        property color m3surfaceContainerHigh: "#2D282E"
-        property color m3surfaceContainerHighest: "#383339"
-        property color m3onSurface: "#EAE0E7"
-        property color m3surfaceVariant: "#4C444D"
-        property color m3onSurfaceVariant: "#CFC3CD"
-        property color m3inverseSurface: "#EAE0E7"
-        property color m3inverseOnSurface: "#342F34"
-        property color m3outline: "#988E97"
-        property color m3outlineVariant: "#4C444D"
+        property color m3primary: root.pal.acento ?? "#E5B6F2"
+        property color m3onPrimary: root.pal.sobre_acento ?? "#452152"
+        property color m3primaryContainer: root.pal.fondo3 ?? "#5D386A"
+        property color m3onPrimaryContainer: root.pal.texto ?? "#F9D8FF"
+        property color m3secondary: root.pal.acento2 ?? "#D5C0D7"
+        property color m3onSecondary: root.pal.sobre_acento ?? "#392C3D"
+        property color m3secondaryContainer: root.pal.fondo3 ?? "#534457"
+        property color m3onSecondaryContainer: root.pal.texto ?? "#F2DCF3"
+        property color m3background: root.pal.fondo ?? "#161217"
+        property color m3onBackground: root.pal.texto ?? "#EAE0E7"
+        property color m3surface: root.pal.fondo ?? "#161217"
+        property color m3surfaceContainerLow: root.pal.fondo2 ?? "#1F1A1F"
+        property color m3surfaceContainer: root.pal.fondo2 ?? "#231E23"
+        property color m3surfaceContainerHigh: root.pal.fondo3 ?? "#2D282E"
+        property color m3surfaceContainerHighest: root.pal.fondo3 ?? "#383339"
+        property color m3onSurface: root.pal.texto ?? "#EAE0E7"
+        property color m3surfaceVariant: root.pal.fondo3 ?? "#4C444D"
+        property color m3onSurfaceVariant: root.pal.texto2 ?? "#CFC3CD"
+        property color m3inverseSurface: root.pal.texto ?? "#EAE0E7"
+        property color m3inverseOnSurface: root.pal.fondo ?? "#342F34"
+        property color m3outline: root.pal.tenue ?? "#988E97"
+        property color m3outlineVariant: root.pal.fondo3 ?? "#4C444D"
         property color m3shadow: "#000000"
     }
 
