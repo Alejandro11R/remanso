@@ -175,6 +175,7 @@ progressbar progress {
     font-size: 0.5rem;
     color: @noti-border-color;
 }
+.widget-dnd > label { color: @texto; }   /* si no, el tema de ventanas lo deja blanco en modo claro */
 .widget-dnd > switch {
     border-radius: 10px;
     border: 1px solid @acento;
@@ -218,7 +219,7 @@ progressbar progress {
 .widget-buttons-grid > flowbox > flowboxchild > button:hover {
     background: alpha(@acento, 0.35);
     border-color: alpha(@acento, 0.70);
-    color: #ffffff;
+    color: @texto;
     box-shadow: 0 0 12px alpha(@acento, 0.45);
 }
 

@@ -800,4 +800,87 @@ check "saver level: leaving heavy work mode keeps effects off" eval 'HW; HW && g
 echo equilibrado > "$BH/cfg/alejodots/effects"
 check "balanced level: leaving heavy work mode brings them back" eval 'HW; HW && grep -q "animations = { enabled = true }.*blur = { enabled = true }" "$BH/calls"'
 
+echo "Light mode"
+LM="$W/lm"; mkdir -p "$LM/alejodots"
+TM() { XDG_CONFIG_HOME="$LM" python3 -I -c "
+import importlib.util as u, sys, json, hashlib
+s = u.spec_from_file_location('t', sys.argv[1]); t = u.module_from_spec(s); s.loader.exec_module(t)
+def lum(x):
+    v = [int(x[i:i+2], 16) / 255 for i in (1, 3, 5)]
+    v = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in v]
+    return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]
+def con(a, b):
+    a, b = sorted((lum(a), lum(b))); return (b + .05) / (a + .05)
+PARES = ((20, .05), (145, .11), (285, .09), (60, .015))
+$1" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py"; }
+check "dark colors are exactly the ones from before" TM "
+h = hashlib.sha256(''.join(json.dumps((p := t.paleta_hc(a, c)), sort_keys=True) + t.terminal(p) for a, c in PARES).encode()).hexdigest()
+sys.exit(h != '726345366a70faccad8d94a232b7b0052ba5eb878afa71f2540b210e0fe674c8')"
+check "light text reads on the light background" TM "
+ok = True
+for a, c in PARES:
+    p = t.paleta_hc(a, c, 'claro')
+    ok &= lum(p['fondo']) > lum(p['texto'])
+    ok &= all(con(p[k], p[f]) >= 4.5 for k in ('texto', 'texto2') for f in ('fondo', 'fondo2', 'fondo3'))
+    ok &= con(p['sobre_acento'], p['acento']) >= 4.5
+    ok &= all(con(p[k], p['fondo']) >= 3 for k in ('acento', 'tenue', 'alerta', 'aviso', 'bien'))
+sys.exit(not ok)"
+check "the light terminal reads too" TM "
+ok = True
+for a, c in PARES:
+    k = dict(l.split(' ', 1) for l in t.terminal(t.paleta_hc(a, c, 'claro'), 'claro').splitlines())
+    ok &= all(con(k[x], k['background']) >= 3 for x in ('foreground', 'color1', 'color2', 'color3', 'color4', 'color5', 'color6', 'color0'))
+    ok &= lum(k['background']) > lum(k['foreground'])
+sys.exit(not ok)"
+check "the saved mode is read, and an unknown one counts as dark" eval 'echo claro > "$LM/alejodots/mode"; TM "sys.exit(t.modo() != \"claro\")" && echo xyz > "$LM/alejodots/mode" && TM "sys.exit(t.modo() != \"oscuro\")" && rm "$LM/alejodots/mode" && TM "sys.exit(t.modo() != \"oscuro\")"'
+
+echo "Light mode switch"
+nhome; for b in Dark Light; do
+  mkdir -p "$H/.themes/Flat-Remix-GTK-Blue-$b/gtk-3.0/assets" "$H/.icons/Flat-Remix-Blue-$b/places/scalable"
+  echo "a { color: #2777ff; } /* base $b */" > "$H/.themes/Flat-Remix-GTK-Blue-$b/gtk-3.0/gtk.css"
+  echo "<svg fill=\"#367bf0\"/><!-- base $b -->" > "$H/.icons/Flat-Remix-Blue-$b/places/scalable/folder.svg"
+done
+SB="$W/lmbin"; mkdir -p "$SB"; for x in pkill swaync-client notify-send; do printf '#!/bin/bash\necho "%s $*" >> "$HOME/calls"\n' "$x" > "$SB/$x"; chmod +x "$SB/$x"; done
+MODO() { env -i HOME="$H" PATH="$SB:$W/bin:$PATH" LANG=C.UTF-8 XDG_RUNTIME_DIR="$W/run" python3 "$C/hypr/UserScripts/wallpaper-theme.py" "$@" </dev/null >"$LOG" 2>&1; }
+claro() { [[ "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["fondo"][1])' "$C/alejodots/colors.json")" == [d-f] ]]; }
+GN="$H/.local/share/themes/alejo-dots/gtk-3.0/gtk.css"
+# shellcheck disable=SC2034  # used inside eval
+IN="$H/.local/share/icons/alejo-dots"
+if setup; then
+  check "the shortcut switches to light" eval 'MODO --toggle && grep -qx claro "$C/alejodots/mode" && claro && grep -q prefer-light "$H/gsettings.color-scheme"'
+  check "the light terminal colors are written" eval 'grep -qx "background $(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"fondo\"])" "$C/alejodots/colors.json")" "$C/alejodots/kitty.conf"'
+  check "light windows come from the light window theme" grep -q 'base Light' "$GN"
+  check "light folders come from the light icons" eval 'grep -q "Inherits=Flat-Remix-Blue-Light" "$IN/index.theme" && grep -q "base Light" "$IN/places/scalable/folder.svg"'
+  check "a new wallpaper keeps light mode" eval 'MODO "$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"image\"])" "$C/alejodots/colors.json")" --no-apply && claro'
+  brillo() { python3 -c 'import sys; from PIL import Image, ImageStat; print(int(ImageStat.Stat(Image.open(sys.argv[1]).convert("L")).mean[0]))' "$H/.cache/alejodots/$1.jpg"; }
+  check "the light lock screen is light, so its dark text reads" eval 'MODO "$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"image\"])" "$C/alejodots/colors.json")" --monitor=PRUEBA --no-apply && (( $(brillo lock-PRUEBA) > 150 ))'
+  check "an update keeps light mode" eval 'sleep 1; run install.sh --no-packages --lang en && grep -q prefer-light "$H/gsettings.color-scheme" && claro && grep -q "base Light" "$GN"'
+  check "the shortcut switches back to dark" eval 'MODO --toggle && grep -qx oscuro "$C/alejodots/mode" && ! claro && grep -q prefer-dark "$H/gsettings.color-scheme" && grep -q "base Dark" "$GN" && grep -q "Inherits=Flat-Remix-Blue-Dark" "$IN/index.theme"'
+  check "every screen's lock picture follows the switch" eval '(( $(brillo lock-PRUEBA) < 100 ))'
+  printf '#!/bin/bash\n[[ $1 == query ]] && echo ": OTRA: 1920x1080, scale: 1, currently displaying: image: %s"\n' "$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"image\"])" "$C/alejodots/colors.json")" > "$SB/awww"; chmod +x "$SB/awww"
+  cp "$H/.cache/alejodots/lock-PRUEBA.jpg" "$H/.cache/alejodots/lock-OTRA.jpg"
+  check "a screen whose wallpaper was set before this version also switches" eval 'MODO --toggle && (( $(brillo lock-OTRA) > 150 )) && MODO --toggle && (( $(brillo lock-OTRA) < 100 ))'
+  rm "$SB/awww"
+  echo "'Adwaita'" > "$H/gsettings.gtk-theme"
+  check "a window theme the user chose survives the switch" eval 'MODO --toggle && grep -q Adwaita "$H/gsettings.gtk-theme" && MODO --toggle'
+  check "switching with no wallpaper yet only saves the mode" eval 'python3 -c "import json,sys; p=json.load(open(sys.argv[1])); p.pop(\"image\"); json.dump(p, open(sys.argv[1], \"w\"))" "$C/alejodots/colors.json"; antes="$(cat "$C/alejodots/colors.json")"; MODO --toggle && grep -qx claro "$C/alejodots/mode" && [[ "$(cat "$C/alejodots/colors.json")" == "$antes" ]] && grep -q notify-send "$H/calls"'
+fi
+
+echo "Light mode shortcut"
+KB="$W/repo/config/hypr/alejo/keybinds.lua"
+check "SUPER + SHIFT + T switches light and dark mode" grep -Eq '^bind\("SUPER SHIFT", "T", exec_cmd\("\$HOME/\.config/hypr/UserScripts/wallpaper-theme\.py --toggle"\), \{ description = "[^"]+" \}\)' "$KB"
+check "the light mode shortcut has a Spanish name" eval 'd="$(grep -o "\"T\", exec_cmd(\"[^)]*--toggle\"), { description = \"[^\"]*\"" "$KB" | sed "s/.*description = \"\(.*\)\"/\1/")"; [[ -n "$d" ]] && python3 -c "import json,sys; sys.exit(sys.argv[2] not in json.load(open(sys.argv[1])))" "$W/repo/config/hypr/UserScripts/shortcuts.es.json" "$d"'
+TL2="$W/tl2"; LOG="$W/tl2.log"; mkdir -p "$TL2/.config/alejodots" "$TL2/fondos"; python3 -c "from PIL import Image; Image.new('RGB', (64, 36), (40, 90, 200)).save('$TL2/fondos/azul.jpg')"
+TN() { env -i HOME="$TL2" PATH="$PATH" LANG=C.UTF-8 python3 "$W/repo/config/hypr/UserScripts/thumbnails.py" "$TL2/fondos" "$@" 2>>"$LOG"; }
+check "wallpaper previews show the colors of the current mode" eval 'echo claro > "$TL2/.config/alejodots/mode"; TN --create >/dev/null; TN --json | python3 -c "
+import json,sys,importlib.util as u
+s=u.spec_from_file_location(\"t\", sys.argv[1]); m=u.module_from_spec(s); s.loader.exec_module(m)
+x=json.load(sys.stdin)[0]; p=m.paleta(x[\"ruta\"], \"claro\")
+sys.exit(x[\"colores\"] != [p[k] for k in (\"fondo\", \"fondo2\", \"acento\", \"acento2\", \"texto\")])" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py"'
+
+echo "Light mode apps"
+NC="$W/repo/config/swaync/style.css"
+check "notifications have no fixed white text, which would vanish in light mode" not grep -Eq 'color: *#fff(fff)?\b' "$NC"
+check "the do-not-disturb label takes the palette text color, not the window theme's" python3 -c "import re,sys; b=re.search(r'\.widget-dnd > label \{([^}]*)\}', open(sys.argv[1]).read()); sys.exit(not b or 'color: @texto;' not in b[1])" "$NC"
+
 printf '\n%s passed, %s failed\n' "$OK" "$BAD"; (( BAD == 0 ))

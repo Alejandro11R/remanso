@@ -249,7 +249,8 @@ fi
 # ---------- 5. Servicios ----------
 if [[ -z "${SIN_SERVICIOS:-}" ]]; then
   paso "$(t "Servicios y tema" "Services and theme")"
-  gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
+  esquema=prefer-dark; [[ "$(cat "$CFG/alejodots/mode" 2>/dev/null)" == claro ]] && esquema=prefer-light   # el modo claro sigue al actualizar
+  gsettings set org.gnome.desktop.interface color-scheme "$esquema" 2>/dev/null || true
   if (( PRIMERA )) && hay Flat-Remix-GTK-Blue-Dark; then gsettings set org.gnome.desktop.interface gtk-theme Flat-Remix-GTK-Blue-Dark 2>/dev/null || true; fi
   # Al actualizar no se tocan los iconos ni el tema de ventanas que la persona haya elegido
   if (( PRIMERA )) && hay Flat-Remix-Blue-Dark; then gsettings set org.gnome.desktop.interface icon-theme Flat-Remix-Blue-Dark 2>/dev/null || true; fi

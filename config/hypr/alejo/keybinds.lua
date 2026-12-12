@@ -81,6 +81,7 @@ bind("SUPER", "W", exec_cmd("$HOME/.config/hypr/UserScripts/wallpaper-picker.sh"
 unbind("CTRL ALT", "W")
 bind("CTRL ALT", "W", exec_cmd("$HOME/.config/hypr/UserScripts/wallpaper-picker.sh random"), { description = "Random wallpaper" })
 bind("SUPER", "X", exec_cmd("$HOME/.config/hypr/UserScripts/panel.sh todo"), { description = "Panel: clock, calendar, music and system" })
+bind("SUPER SHIFT", "T", exec_cmd("$HOME/.config/hypr/UserScripts/wallpaper-theme.py --toggle"), { description = "Light or dark mode" })
 
 -- Cruces que faltaban (la revisión anterior distinguía mayúsculas: "Left" y "left" son la misma tecla)
 -- SUPER + ALT + flechas: intercambiar ventanas. Canción anterior/siguiente: teclas multimedia o el panel

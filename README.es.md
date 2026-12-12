@@ -26,6 +26,7 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 - **Aviso de calor:** registra la temperatura y avisa qué programa gasta más. Reporte: `heat-report`.
 - **Niveles de efectos:** Ahorro (sin desenfoque, sombras ni animaciones), Equilibrado (pensado para un Celeron) y Completo (desenfoque fuerte, sombras grandes y animaciones con rebote). El instalador elige uno para tu equipo; lo cambias en el panel o con `alejo efectos`. En el panel, cada nivel se elige con una miniatura que lo muestra.
 - **Barra en islas:** tres islas juntas al centro, colgando del borde de arriba como el notch de un teléfono, con el logo y el botón de apagar en las esquinas. La temperatura y la batería van juntas en su propia cápsula y se pintan de ámbar o rojo cuando hace falta mirarlas.
+- **Modo claro:** `SUPER + SHIFT + T` pone todo el escritorio claro con los mismos colores del fondo, y lo devuelve a oscuro: barra, panel, terminales, menús, notificaciones, ventanas, carpetas y pantalla de bloqueo. Brave y las páginas web también lo siguen. Se mantiene al reiniciar, al cambiar de fondo y al actualizar.
 - **Efectos que siguen el calor:** con 88 °C durante 2 minutos se quitan el desenfoque y las sombras; con 92 °C, también las animaciones. Vuelven cuando el PC se enfría.
 - **Cuidado de la batería:** sin cargador usa el modo Eco; con 20 % pasa a Ligero. Al conectar el cargador vuelve todo.
 - **Modo de trabajo pesado:** quita los efectos. Si usas herdr, también limita sus agentes a un núcleo.
@@ -116,6 +117,7 @@ Tus cambios van en `~/.config/hypr/custom`. Actualizar no toca esa carpeta.
 | `SUPER + Espacio` | Buscador |
 | `SUPER + W` / `CTRL + ALT + W` | Elegir fondo / fondo al azar |
 | `SUPER + X` | Panel |
+| `SUPER + SHIFT + T` | Modo claro u oscuro |
 | `SUPER + A` | Vista de espacios |
 | `SUPER + Y` | Vista previa de archivos |
 | `SUPER + ALT + V` | Portapapeles |
