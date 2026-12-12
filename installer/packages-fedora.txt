@@ -1,0 +1,84 @@
+# Fedora names for every program in packages.txt (Arch name first).
+#   arch fedora [fedora…]   install these with dnf
+#   arch -                  nothing to install in Fedora
+#   arch @descarga          downloaded apart (installer/descargas-fedora.txt)
+#   arch @rpmfusion         from RPM Fusion, only if the person says yes
+# From COPR sdegler/hyprland: hyprland hypridle hyprlock hyprsunset xdg-desktop-portal-hyprland
+# hyprpolkitagent nwg-look. From alebastr/sway-extras: awww. From yselkowitz/nwg-shell: nwg-displays.
+hyprland hyprland
+hypridle hypridle
+hyprlock hyprlock
+hyprsunset hyprsunset
+xdg-desktop-portal-hyprland xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk xdg-desktop-portal-gtk
+waybar waybar
+rofi rofi
+swaync SwayNotificationCenter
+wlogout wlogout
+awww awww
+quickshell quickshell
+kitty kitty
+thunar Thunar
+python python3
+python-pillow python3-pillow
+python-requests python3-requests
+jq jq
+bc bc
+rsync rsync
+git git
+curl curl
+imagemagick ImageMagick
+ffmpeg ffmpeg-free
+lua lua
+grim grim
+slurp slurp
+swappy swappy
+wl-clipboard wl-clipboard
+cliphist cliphist
+wf-recorder wf-recorder
+tesseract tesseract
+tesseract-data-spa tesseract-langpack-spa
+tesseract-data-eng tesseract-langpack-eng
+pipewire-audio pipewire
+pipewire-pulse pipewire-pulseaudio
+wireplumber wireplumber
+pamixer pamixer
+pavucontrol pavucontrol
+playerctl playerctl
+mpv mpv
+networkmanager NetworkManager
+network-manager-applet network-manager-applet
+nm-connection-editor nm-connection-editor
+bluez bluez
+bluez-utils bluez-tools
+blueman blueman
+brightnessctl brightnessctl
+power-profiles-daemon power-profiles-daemon
+lm_sensors lm_sensors
+libnotify libnotify
+polkit polkit
+hyprpolkitagent hyprpolkitagent
+libqalculate libqalculate qalculate
+qt6ct qt6ct
+qt6-5compat qt6-qt5compat
+qt6-svg qt6-qtsvg
+kvantum kvantum
+nwg-displays nwg-displays
+nwg-look nwg-look
+xdg-user-dirs xdg-user-dirs
+xdg-utils xdg-utils
+socat socat
+yad yad
+ttf-jetbrains-mono-nerd @descarga
+ttf-fantasque-nerd @descarga
+noto-fonts google-noto-sans-fonts
+noto-fonts-emoji google-noto-color-emoji-fonts
+cantarell-fonts abattis-cantarell-fonts
+btop btop
+fastfetch fastfetch
+bat bat
+libcanberra libcanberra libcanberra-gtk3
+intel-media-driver @rpmfusion
+bibata-cursor-theme-bin @descarga
+flat-remix @descarga
+flat-remix-gtk @descarga

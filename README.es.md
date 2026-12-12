@@ -38,7 +38,7 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 
 ## Instalar
 
-El instalador automático usa `pacman` y está diseñado para Arch Linux, CachyOS y otros derivados de Arch. La configuración del escritorio requiere Hyprland 0.57 o superior con soporte para Lua.
+El instalador automático funciona en Arch Linux, CachyOS y otros derivados de Arch (con `pacman`), y en Fedora 45 o superior (con `dnf`). La configuración del escritorio requiere Hyprland 0.57 o superior con soporte para Lua.
 
 Con una línea: descarga Remanso en `~/remanso`, muestra lo que cambiaría y pregunta antes de instalar.
 
@@ -70,9 +70,15 @@ Si todo se ve bien, instala:
 
 Probado en simulaciones de equipos Intel y AMD. Con NVIDIA no se ha probado.
 
+### Fedora
+
+Fedora no trae Hyprland 0.57, así que el instalador pregunta antes de activar tres repositorios de la comunidad (COPR): `sdegler/hyprland` (Hyprland y sus herramientas), `alebastr/sway-extras` (`awww`) y `yselkowitz/nwg-shell` (`nwg-displays`). Las fuentes Nerd, el cursor Bibata y el tema Flat-Remix se bajan de sus versiones oficiales y se comprueban antes de usarlos. El controlador de video de Intel está en RPM Fusion y solo se instala si dices que sí. Fedora Atomic (Silverblue, Sway Atomic) no está soportado.
+
+Si usas Sway: Sway y Remanso guardan la barra en la misma carpeta (`~/.config/waybar`), así que después de instalar, la barra de Sway usa la configuración de Remanso. La tuya queda en el respaldo que hace el instalador.
+
 ### Debian, Ubuntu y otras distribuciones
 
-Con Hyprland 0.57 o superior, puedes usar estos dotfiles como base para una instalación manual. Hay que adaptar las dependencias y las integraciones del sistema. El instalador sigue requiriendo `pacman` con `--no-packages` y la compatibilidad de Remanso en estas distribuciones está pendiente de pruebas.
+Con Hyprland 0.57 o superior, puedes usar estos dotfiles como base para una instalación manual. `./install.sh --sin-paquetes` copia la configuración en cualquier distribución; los programas de `installer/packages.txt` los instalas tú. Remanso no se ha probado en estas distribuciones.
 
 ## Primeros pasos
 

@@ -28,6 +28,9 @@ fi
 if command -v paccache >/dev/null 2>&1; then
   # Keeps latest 2 package versions for rollback safety
   paccache -r -k2 >/dev/null 2>&1 || true
+elif command -v dnf >/dev/null 2>&1; then
+  # Fedora keeps no packages by default; this only cleans if that was turned on. -n: a shortcut never asks a password
+  sudo -n dnf clean packages >/dev/null 2>&1 || true
 fi
 
 # 5. Flush file system writes

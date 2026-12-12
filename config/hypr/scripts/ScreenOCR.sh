@@ -12,10 +12,15 @@ trap 'rm -f "$TEMP_IMG"' EXIT
 
 # 1. Check dependencies
 if ! command -v tesseract >/dev/null 2>&1; then
+  if ! command -v pacman >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; then
+    ocr_ins="sudo dnf install tesseract tesseract-langpack-eng tesseract-langpack-spa"
+  else
+    ocr_ins="sudo pacman -S tesseract tesseract-data-eng tesseract-data-spa"
+  fi
   notify-send -u normal -a "Screen OCR" -i "dialog-warning" \
     "$(t "Tesseract OCR no instalado" "Tesseract OCR is not installed")" \
-    "$(t "Para activar el copiado de texto desde pantalla, corre:\nsudo pacman -S tesseract tesseract-data-eng tesseract-data-spa" "To copy text from the screen, run:\nsudo pacman -S tesseract tesseract-data-eng tesseract-data-spa")"
-  echo "sudo pacman -S tesseract tesseract-data-eng tesseract-data-spa" | wl-copy
+    "$(t "Para activar el copiado de texto desde pantalla, corre:\n$ocr_ins" "To copy text from the screen, run:\n$ocr_ins")"
+  echo "$ocr_ins" | wl-copy
   exit 1
 fi
 

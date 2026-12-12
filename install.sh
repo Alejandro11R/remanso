@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==================================================
 #  Remanso: installs the whole desktop (Hyprland 0.57+)
-#  For Arch, CachyOS and similar. Safe to run again.
+#  For Arch, CachyOS and similar, and Fedora 45+. Safe to run again.
 #
 #    ./install.sh                  install everything
 #    ./install.sh --no-packages    configuration only
@@ -24,7 +24,15 @@ paso() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 ojo()  { printf '\033[1;33m  ! %s\033[0m\n' "$*"; AVISOS+=("$*"); }
 pregunta() { local r=""; [[ -t 0 ]] && read -rp "$1 [$(t s y)/N] " r; [[ "$r" == [sSyY]* ]]; }
 [[ $EUID -ne 0 ]] || { echo "$(t "No lo corras con sudo: el script lo pide cuando haga falta." "Do not run it with sudo: it asks when needed.")"; exit 1; }
-command -v pacman >/dev/null || { echo "$(t "Este instalador es para Arch, CachyOS y parecidos." "This installer is for Arch, CachyOS and similar.")"; exit 1; }
+# El camino depende del programa de paquetes: pacman (Arch, CachyOS…) o dnf (Fedora)
+if command -v pacman >/dev/null; then GESTOR=pacman
+elif command -v rpm-ostree >/dev/null; then GESTOR=ostree
+elif command -v dnf >/dev/null; then GESTOR=dnf
+else GESTOR=ninguno; fi
+if (( PAQ )); then case $GESTOR in
+  ostree) echo "$(t "Fedora Atomic (Silverblue, Sway Atomic…) instala programas con rpm-ostree y este instalador no sabe hacerlo. Instala tú los programas de installer/packages.txt y corre: ./install.sh --sin-paquetes" "Fedora Atomic (Silverblue, Sway Atomic…) installs programs with rpm-ostree and this installer cannot do that. Install the programs of installer/packages.txt yourself and run: ./install.sh --no-packages")"; exit 1 ;;
+  ninguno) echo "$(t "Este instalador sabe instalar programas en Arch, CachyOS y Fedora. En otra distribución instala tú los programas de installer/packages.txt (con Hyprland 0.57 o más nuevo) y corre: ./install.sh --sin-paquetes" "This installer can install programs on Arch, CachyOS and Fedora. On another distribution install the programs of installer/packages.txt yourself (with Hyprland 0.57 or newer) and run: ./install.sh --no-packages")"; exit 1 ;;
+esac; fi
 
 perfil="${PERFIL:-}"
 if [[ -z "$perfil" ]]; then
@@ -35,12 +43,13 @@ if [[ $perfil == propio ]]; then echo "$(t "Equipo: el del autor (se conservan s
 
 # ---------- 1. Programas ----------
 mapfile -t lista < <(grep -v '^#' "$AQUI/installer/packages.txt" | tr ' ' '\n' | grep .)
-if grep -qs 0x8086 /sys/class/drm/card*/device/vendor; then lista+=(intel-media-driver); fi
+if grep -qs 0x8086 "${SYSFS:-/sys}"/class/drm/card*/device/vendor; then lista+=(intel-media-driver); fi
 # Temas: solo si no están ya copiados en la carpeta personal
 hay() { [[ -d "$HOME/.icons/$1" || -d "$HOME/.themes/$1" || -d "/usr/share/icons/$1" || -d "/usr/share/themes/$1" ]]; }
 hay Bibata-Modern-Ice || lista+=(bibata-cursor-theme-bin)
 hay Flat-Remix-Blue-Dark || lista+=(flat-remix)
 hay Flat-Remix-GTK-Blue-Dark || lista+=(flat-remix-gtk)
+programas_arch() {
 falta=(); for p in "${lista[@]}"; do pacman -T "$p" >/dev/null 2>&1 || falta+=("$p"); done
 if (( PAQ )); then
   paso "$(t "Programas que faltan: ${#falta[@]}" "Missing programs: ${#falta[@]}")"
@@ -61,10 +70,18 @@ if (( PAQ )); then
     fi
   fi
 fi
+}
+# shellcheck source=installer/fedora.sh
+source "$AQUI/installer/fedora.sh"
+case $GESTOR in
+  pacman) programas_arch ;;
+  dnf) if (( PAQ )); then programas_fedora; fi ;;
+esac
+if [[ $GESTOR == dnf ]]; then ACTUALIZA="sudo dnf upgrade --refresh"; else ACTUALIZA="sudo pacman -Syu"; fi
 if command -v Hyprland >/dev/null; then
   v="$(Hyprland --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true)"
   if [[ -n "$v" && "$(printf '%s\n0.57.0\n' "$v" | sort -V | head -1)" != 0.57.0 ]]; then
-    echo "$(t "Tienes Hyprland $v y hace falta 0.57 o más nuevo. Actualiza con: sudo pacman -Syu" "You have Hyprland $v and 0.57 or newer is needed. Update with: sudo pacman -Syu")"; exit 1
+    echo "$(t "Tienes Hyprland $v y hace falta 0.57 o más nuevo. Actualiza con: $ACTUALIZA" "You have Hyprland $v and 0.57 or newer is needed. Update with: $ACTUALIZA")"; exit 1
   fi
 fi
 for c in python3 rsync; do command -v $c >/dev/null || { echo "$(t "Falta $c. Corre el instalador sin --no-packages." "$c is missing. Run the installer without --no-packages.")"; exit 1; }; done
@@ -264,12 +281,16 @@ if [[ -z "${SIN_SERVICIOS:-}" ]]; then
   red=0; for s in NetworkManager systemd-networkd iwd dhcpcd; do if systemctl is-active -q $s 2>/dev/null; then red=1; fi; done
   if (( ! red )); then sudo systemctl enable NetworkManager || ojo "$(t "No se activó NetworkManager" "Could not enable NetworkManager")"; fi
   if ! systemctl is-enabled -q display-manager 2>/dev/null && pregunta "$(t "No hay pantalla de inicio de sesión. ¿Instalo SDDM?" "There is no login screen. Install SDDM?")"; then
-    if ! { sudo pacman -S --needed sddm && sudo systemctl enable sddm; }; then ojo "$(t "SDDM no quedó activo" "SDDM was not enabled")"; fi
+    if [[ $GESTOR == dnf ]]; then sddm_ins=(sudo dnf install sddm); else sddm_ins=(sudo pacman -S --needed sddm); fi
+    if ! { "${sddm_ins[@]}" && sudo systemctl enable sddm; }; then ojo "$(t "SDDM no quedó activo" "SDDM was not enabled")"; fi
   fi
 fi
 
 # ---------- 6. Revisión ----------
 paso "$(t "Revisión" "Checks")"
+if [[ $GESTOR == dnf ]] && command -v sway >/dev/null; then
+  ojo "$(t "Sway usa la misma carpeta de la barra (~/.config/waybar): ahora tiene la de Remanso. La tuya quedó en $R" "Sway uses the same bar folder (~/.config/waybar): it now has Remanso's. Yours is in $R")"
+fi
 mal=0; conf_mal=0
 if command -v Hyprland >/dev/null; then
   if Hyprland --verify-config --config "$CFG/hypr/hyprland.lua" >"$T/v.log" 2>&1; then echo "$(t "  Hyprland: configuración correcta" "  Hyprland: configuration is valid")"

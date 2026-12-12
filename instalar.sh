@@ -38,7 +38,11 @@ principal() {
   hay_teclado() { [[ -r "$TTY" ]] && { : < "$TTY"; } 2>/dev/null; }
 
   [[ $EUID -ne 0 ]] || { echo "$(t "No lo corras con sudo: el instalador lo pide cuando haga falta." "Do not run it with sudo: the installer asks when needed.")"; exit 1; }
-  command -v pacman >/dev/null || { echo "$(t "Remanso es para Arch, CachyOS y parecidos (hace falta pacman)." "Remanso is for Arch, CachyOS and similar (it needs pacman).")"; exit 1; }
+  if command -v pacman >/dev/null; then ins_git=(sudo pacman -S --needed --noconfirm git)
+  elif command -v rpm-ostree >/dev/null; then
+    echo "$(t "Fedora Atomic (Silverblue, Sway Atomic…) instala programas con rpm-ostree y el instalador de Remanso no sabe hacerlo." "Fedora Atomic (Silverblue, Sway Atomic…) installs programs with rpm-ostree and the Remanso installer cannot do that.")"; exit 1
+  elif command -v dnf >/dev/null; then ins_git=(sudo dnf install -y git)
+  else echo "$(t "Remanso se instala solo en Arch, CachyOS y Fedora." "Remanso installs itself on Arch, CachyOS and Fedora only.")"; exit 1; fi
 
   if [[ -d "$CFG/alejodots" ]]; then
     echo "$(t "Remanso ya está instalado aquí. Para traer la versión nueva usa: alejo actualizar" "Remanso is already installed here. To get the new version use: alejo update")"
@@ -47,7 +51,7 @@ principal() {
 
   if ! command -v git >/dev/null; then
     paso "$(t "Instalo git, que hace falta para descargar Remanso" "Installing git, needed to download Remanso")"
-    if hay_teclado; then sudo pacman -S --needed --noconfirm git < "$TTY"; else sudo pacman -S --needed --noconfirm git; fi
+    if hay_teclado; then "${ins_git[@]}" < "$TTY"; else "${ins_git[@]}"; fi
   fi
 
   if [[ -e "$DEST" ]]; then

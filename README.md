@@ -39,7 +39,7 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 
 ## Install
 
-The automatic installer uses `pacman` and is designed for Arch Linux, CachyOS, and other Arch-based distributions. The desktop configuration requires Hyprland 0.57 or later with Lua support.
+The automatic installer works on Arch Linux, CachyOS, and other Arch-based distributions (with `pacman`), and on Fedora 45 or later (with `dnf`). The desktop configuration requires Hyprland 0.57 or later with Lua support.
 
 With one line: it downloads Remanso to `~/remanso`, shows what would change and asks before installing.
 
@@ -71,9 +71,15 @@ If it looks right, install everything:
 
 Tested by simulating Intel and AMD machines. Not tested on NVIDIA.
 
+### Fedora
+
+Fedora does not ship Hyprland 0.57, so the installer asks before enabling three community repositories (COPR): `sdegler/hyprland` (Hyprland and its tools), `alebastr/sway-extras` (`awww`), and `yselkowitz/nwg-shell` (`nwg-displays`). The Nerd fonts, the Bibata cursor, and the Flat-Remix theme are downloaded from their official releases and checked before they are used. The Intel video driver is in RPM Fusion and is only installed if you say yes. Fedora Atomic (Silverblue, Sway Atomic) is not supported.
+
+If you use Sway: Sway and Remanso keep the bar in the same folder (`~/.config/waybar`), so after installing, Sway's bar uses Remanso's configuration. Yours stays in the backup the installer makes.
+
 ### Debian, Ubuntu, and other distributions
 
-With Hyprland 0.57 or later, you can use these dotfiles as a starting point for a manual setup. Dependencies and system integrations need adapting. The installer still requires `pacman` with `--no-packages`, and Remanso compatibility on these distributions still needs testing.
+With Hyprland 0.57 or later, you can use these dotfiles as a starting point for a manual setup. `./install.sh --no-packages` copies the configuration on any distribution; you install the programs in `installer/packages.txt` yourself. Remanso has not been tested on these distributions.
 
 ## Getting started
 

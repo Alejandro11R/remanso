@@ -922,4 +922,118 @@ WB="$W/repo/config/waybar/style/Catppuccin-Pills.css"
 check "the heat and battery capsule is soft and its text dark" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not (re.search(r'#isla-der #vitales \{[^}]*background: alpha\(@acento, 0\.1\d\)', q) and re.search(r'#vitales #temperature, #vitales #battery \{ color: @texto; \}', q)))" "$WB"
 check "empty workspace dots can be seen" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'#workspaces button\.empty \{ background: alpha\(@texto2, 0\.\d+\); \}', q))" "$WB"
 
+
+echo "Fedora"
+NH=500   # "Calendar notes" reuses NH as a folder: nhome needs a number again
+FT="$W/repo/installer/packages-fedora.txt"
+check "every program has a Fedora name" eval 'ok=1; for p in $(grep -v "^#" "$W/repo/installer/packages.txt") intel-media-driver bibata-cursor-theme-bin flat-remix flat-remix-gtk; do
+  [[ "$(grep -v "^#" "$FT" | awk -v p="$p" "\$1 == p" | wc -l)" == 1 ]] || { echo "sin nombre: $p" >> "$W/fedora-nombres.log"; ok=0; }; done; (( ok ))'
+# A Fedora: the real programs without pacman (nor dnf, rpm, rpm-ostree), the fakes of $W/bin, and
+# $W/fd with a dnf and an rpm that only know the packages listed in $HOME/.rpm. Its sudo says yes.
+mkdir -p "$W/fb" "$W/fd" "$W/fs" "$W/fo" "$W/fa" "$W/fw"
+IFS=: read -ra _dirs <<< "$PATH"
+for d in "${_dirs[@]}"; do for x in "$d"/*; do n="${x##*/}"
+  [[ -x "$x" && ! -e "$W/fb/$n" && $n != pacman* && $n != dnf* && $n != rpm* && $n != yay && $n != paru ]] && ln -s "$x" "$W/fb/$n"; done; done
+for x in "$W/bin"/*; do [[ ${x##*/} == pacman ]] || ln -sf "$x" "$W/fb/"; done
+printf '#!/bin/bash\necho "$*" >> "$HOME/sudo.log"\n' > "$W/fs/sudo"
+cat > "$W/fd/rpm" <<'S'
+#!/bin/bash
+[[ $1 == -q ]] || exit 0; shift; r=0
+for p in "$@"; do [[ $p == -* ]] && continue; grep -qx -- "$p" "$HOME/.rpm" 2>/dev/null || { echo "package $p is not installed"; r=1; }; done; exit $r
+S
+printf '#!/bin/bash\necho "$*" >> "$HOME/dnf.log"\n[[ $1 == copr && -e "$HOME/.sin-copr" ]] && exit 1\nexit 0\n' > "$W/fd/dnf"
+printf '#!/bin/bash\nexit 0\n' > "$W/fo/rpm-ostree"; printf '#!/bin/bash\nexit 0\n' > "$W/fw/sway"
+cat > "$W/fa/pacman" <<'S'
+#!/bin/bash
+case "$1" in -T) [[ $2 == swaync ]] && { echo swaync; exit 127; }; exit 0 ;; *) exit 0 ;; esac
+S
+chmod +x "$W/fd"/* "$W/fs"/* "$W/fo"/* "$W/fw"/* "$W/fa"/*
+# shellcheck disable=SC2034  # used inside the eval strings below
+FEDPATH="$W/fs:$W/fd:$W/fb"
+# Downloads: small archives in $W/dl served by a fake curl (no network), with their own table
+mkdir -p "$W/dl/src/jb" "$W/dl/src/fq" "$W/dl/src/bi/Bibata-Modern-Ice" "$W/dl/src/fr/flat-remix-1/Flat-Remix-Blue-Dark" "$W/dl/src/fr/flat-remix-1/Flat-Remix-Blue-Light" \
+  "$W/dl/src/gt/flat-remix-gtk-1/themes/Flat-Remix-GTK-Blue-Dark" "$W/dl/src/gt/flat-remix-gtk-1/themes/Flat-Remix-GTK-Blue-Light"
+echo f > "$W/dl/src/jb/JetBrainsMonoNerdFont-Regular.ttf"; echo f > "$W/dl/src/fq/FantasqueSansMNerdFontMono-Regular.ttf"
+for d in bi/Bibata-Modern-Ice fr/flat-remix-1/Flat-Remix-Blue-Dark fr/flat-remix-1/Flat-Remix-Blue-Light gt/flat-remix-gtk-1/themes/Flat-Remix-GTK-Blue-Dark gt/flat-remix-gtk-1/themes/Flat-Remix-GTK-Blue-Light; do echo t > "$W/dl/src/$d/index.theme"; done
+tar -cJf "$W/dl/jb.tar.xz" -C "$W/dl/src/jb" .; tar -cJf "$W/dl/fq.tar.xz" -C "$W/dl/src/fq" .; tar -cJf "$W/dl/bi.tar.xz" -C "$W/dl/src/bi" .
+tar -czf "$W/dl/fr.tar.gz" -C "$W/dl/src/fr" .; tar -czf "$W/dl/gt.tar.gz" -C "$W/dl/src/gt" .
+sm() { sha256sum "$W/dl/$1" | cut -c1-64; }
+{ echo "ttf-jetbrains-mono-nerd https://x.invalid/jb.tar.xz $(sm jb.tar.xz) fonts JetBrainsMonoNerdFont*.ttf"
+  echo "ttf-fantasque-nerd https://x.invalid/fq.tar.xz $(sm fq.tar.xz) fonts FantasqueSansMNerdFont*.ttf"
+  echo "bibata-cursor-theme-bin https://x.invalid/bi.tar.xz $(sm bi.tar.xz) icons Bibata-Modern-Ice"
+  echo "flat-remix https://x.invalid/fr.tar.gz $(sm fr.tar.gz) icons Flat-Remix-Blue-Dark Flat-Remix-Blue-Light"
+  echo "flat-remix-gtk https://x.invalid/gt.tar.gz $(sm gt.tar.gz) themes Flat-Remix-GTK-Blue-Dark Flat-Remix-GTK-Blue-Light"; } > "$W/dl/tabla.txt"
+sed "s/^bibata-cursor-theme-bin \(\S*\) \S*/bibata-cursor-theme-bin \1 $(printf '0%.0s' {1..64})/" "$W/dl/tabla.txt" > "$W/dl/tabla-mala.txt"
+cat > "$W/fd/curl" <<S
+#!/bin/bash
+echo "\$*" >> "\$HOME/curl.log"; [[ -e "\$HOME/sin-red" ]] && exit 6
+o=""; while (( \$# )); do [[ \$1 == -o ]] && { o="\$2"; shift; }; u="\$1"; shift; done
+[[ -n "\$o" && -f "$W/dl/\${u##*/}" ]] && cp "$W/dl/\${u##*/}" "\$o"
+S
+printf '#!/bin/bash\nexit 0\n' > "$W/fd/fc-list"; printf '#!/bin/bash\nexit 0\n' > "$W/fd/fc-cache"; chmod +x "$W/fd/curl" "$W/fd/fc-list" "$W/fd/fc-cache"
+DESC() { local tabla="$1"; shift; env -i HOME="$H" PATH="$FEDPATH" LANG=C.UTF-8 DESCARGAS_FEDORA="$tabla" bash -c 'set -euo pipefail; AQUI="$1"; shift; source "$AQUI/installer/fedora.sh"
+  t() { printf "%s" "$2"; }; paso() { :; }; ojo() { echo "! $*"; }; desc=("$@"); fedora_descargas' _ "$W/repo" "$@" >"$LOG" 2>&1; }
+fed()  { local p="$1"; shift; env -i HOME="$H" PATH="$p" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="${FSYS:-$W/sys}" DESCARGAS_FEDORA="$W/dl/tabla.txt" VCONSOLE="$H/.vconsole" bash "$W/repo/install.sh" "$@" </dev/null >"$LOG" 2>&1; }
+fedt() { local w="$1" p="$2"; shift 2; printf '%s\n' "$w" | env -i HOME="$H" PATH="$p" LANG=C.UTF-8 USER=tester TERM=dumb SHELL=/bin/bash XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="${FSYS:-$W/sys}" DESCARGAS_FEDORA="$W/dl/tabla.txt" script -qec "bash $W/repo/install.sh $*" /dev/null >"$LOG" 2>&1; }
+todos() { grep -v '^#' "$FT" | awk 'NF > 1 { for (i = 2; i <= NF; i++) print $i }' | grep -v '^[-@]'; }
+linea() { grep -m1 "^dnf install" "$H/sudo.log" 2>/dev/null; }
+nhome
+check "Fedora asks for the Fedora names of what is missing" eval 'fedt s "$FEDPATH" --lang en; l="$(linea)"; c=1; for r in sdegler/hyprland alebastr/sway-extras yselkowitz/nwg-shell; do grep -qx "dnf copr enable -y $r" "$H/sudo.log" 2>/dev/null || c=0; done
+  (( c )) && [[ " $l " == *" python3-pillow "* && " $l " == *" SwayNotificationCenter "* && " $l " != *" python-pillow "* && " $l " != *" swaync "* && $l != *@* ]]'
+nhome; touch "$H/.sin-copr"
+check "a Fedora without the COPR plugin gets it before the repos" eval 'fedt s "$FEDPATH" --lang en; [[ "$(grep -nE "^dnf (install dnf5-plugins|copr enable)" "$H/sudo.log" | head -2 | cut -d: -f2 | tr "\n" "|")" == "dnf install dnf5-plugins|dnf copr enable -y sdegler/hyprland|" ]]'
+nhome; todos | grep -vx SwayNotificationCenter > "$H/.rpm"
+check "Fedora only asks for what is missing" eval 'fed "$FEDPATH" --lang en; [[ "$(linea)" == "dnf install SwayNotificationCenter" ]] && ! grep -q copr "$H/sudo.log"'
+nhome; todos > "$H/.rpm"
+check "Fedora with everything installed asks nothing and installs" eval 'fed "$FEDPATH" --lang en && ! grep -q "^dnf" "$H/sudo.log" 2>/dev/null && [[ -f "$C/hypr/hyprland.lua" ]]'
+check "Fedora does not upgrade the whole system" eval '! grep -qE "^(dnf (upgrade|update)|pacman)" "$H/sudo.log" 2>/dev/null'
+nhome
+check "saying no to the extra repos stops before touching home" eval 'fedt n "$FEDPATH" --lang en; [[ ! -s "$H/sudo.log" ]] && grep -q "sdegler/hyprland" "$LOG" && [[ ! -e "$C/hypr" ]]'
+nhome
+check "without a terminal the extra repos are not enabled" eval '! fed "$FEDPATH" --lang en && ! grep -q copr "$H/sudo.log" 2>/dev/null && [[ ! -e "$C/hypr" ]]'
+nhome
+check "Fedora dry run calls no sudo" eval 'fed "$FEDPATH" --dry-run --lang en; [[ ! -e "$H/sudo.log" ]] && grep -q SwayNotificationCenter "$LOG"'
+FSYS="$W/intel-sys"; mkdir -p "$FSYS/class/drm/card0/device"; echo 0x8086 > "$FSYS/class/drm/card0/device/vendor"
+nhome; todos > "$H/.rpm"
+check "RPM Fusion only after its own yes" eval 'fedt "" "$FEDPATH" --lang en; ! grep -q rpmfusion "$H/sudo.log" 2>/dev/null && grep -q "RPM Fusion" "$LOG"'
+nhome; todos > "$H/.rpm"
+check "a yes to RPM Fusion installs the Intel video driver" eval 'fedt s "$FEDPATH" --lang en; grep -q "rpmfusion-nonfree-release" "$H/sudo.log" && grep -qx "dnf install intel-media-driver" "$H/sudo.log"'
+unset FSYS
+nhome
+check "Fedora Atomic is refused clearly" eval '! fed "$W/fo:$FEDPATH" --lang en && grep -q rpm-ostree "$LOG" && [[ ! -e "$H/sudo.log" && ! -e "$C/hypr" ]]'
+nhome
+check "an unknown distribution is refused, naming the ones that work" eval '! fed "$W/fs:$W/fb" --lang en && grep -q Fedora "$LOG" && grep -q CachyOS "$LOG" && [[ ! -e "$C/hypr" ]]'
+nhome
+check "--no-packages works on any distribution" eval 'fed "$W/fs:$W/fb" --no-packages --lang en && [[ -f "$C/hypr/hyprland.lua" ]]'
+nhome; todos > "$H/.rpm"
+check "Fedora Sway users are told about the bar" eval 'fed "$W/fw:$FEDPATH" --lang en && grep -qi "sway" "$LOG" && grep -q waybar "$LOG"'
+nhome
+check "downloads land in the home folder" eval 'DESC "$W/dl/tabla.txt" ttf-jetbrains-mono-nerd ttf-fantasque-nerd bibata-cursor-theme-bin flat-remix flat-remix-gtk &&
+  [[ -f "$H/.icons/Bibata-Modern-Ice/index.theme" && -f "$H/.icons/Flat-Remix-Blue-Light/index.theme" && -f "$H/.themes/Flat-Remix-GTK-Blue-Dark/index.theme" ]] &&
+  [[ -f "$H/.local/share/fonts/JetBrainsMonoNerdFont-Regular.ttf" && -f "$H/.local/share/fonts/FantasqueSansMNerdFontMono-Regular.ttf" ]]'
+nhome
+check "a wrong checksum installs nothing of it" eval 'DESC "$W/dl/tabla-mala.txt" bibata-cursor-theme-bin flat-remix && [[ ! -e "$H/.icons/Bibata-Modern-Ice" && -d "$H/.icons/Flat-Remix-Blue-Dark" ]] && grep -q "bibata-cursor-theme-bin" "$LOG"'
+nhome; touch "$H/sin-red"
+check "no network warns and goes on" eval 'DESC "$W/dl/tabla.txt" bibata-cursor-theme-bin flat-remix && [[ ! -e "$H/.icons" || -z "$(ls -A "$H/.icons")" ]] && [[ $(grep -c "^!" "$LOG") == 2 ]]'
+nhome; mkdir -p "$H/.local/share/fonts"; echo mia > "$H/.local/share/fonts/JetBrainsMonoNerdFont-Bold.ttf"
+check "fonts already there are not downloaded again" eval 'DESC "$W/dl/tabla.txt" ttf-jetbrains-mono-nerd && [[ ! -e "$H/curl.log" ]]'
+# One-line installer on Fedora: no git yet, so it asks dnf for it
+mkdir -p "$W/fbn"; for x in "$W/fb"/*; do [[ ${x##*/} == git ]] || ln -s "$(readlink "$x")" "$W/fbn/${x##*/}"; done
+nhome; echo s > "$H/yes"
+check "the one-line installer runs on Fedora" eval 'env -i HOME="$H" PATH="$W/fs:$W/fd:$W/fbn" LANG=C.UTF-8 REMANSO_TTY="$H/yes" bash -c "bash -s < \"\$0\"" "$W/repo/instalar.sh" >"$LOG" 2>&1
+  grep -qx "dnf install -y git" "$H/sudo.log" && ! grep -q "pacman" "$LOG"'
+nhome
+check "the one-line installer refuses Fedora Atomic" eval '! env -i HOME="$H" PATH="$W/fo:$W/ib:$W/fs:$W/fd:$W/fb" LANG=C.UTF-8 REMANSO_TTY="$H/yes" bash -c "bash -s < \"\$0\"" "$W/repo/instalar.sh" >"$LOG" 2>&1 && grep -q rpm-ostree "$LOG" && [[ ! -e "$H/calls" ]]'
+check "cleaning on Fedora uses dnf without asking a password, and pacman's cleaner stays" eval 'grep -q "sudo -n dnf clean packages" "$W/repo/config/hypr/scripts/SystemClean.sh" && grep -q "paccache -r -k2" "$W/repo/config/hypr/scripts/SystemClean.sh"'
+check "the shortcut help does not say pacman" not grep -qi pacman "$W/repo/config/hypr/scripts/KeyHints.sh"
+OH="$W/ocr"; mkdir -p "$OH/cfg/hypr/UserScripts" "$OH/arch" "$OH/fed"; cp "$W/repo/config/hypr/UserScripts/lang.sh" "$OH/cfg/hypr/UserScripts/"
+for d in arch fed; do printf '#!/bin/bash\nexit 0\n' > "$OH/$d/notify-send"; printf '#!/bin/bash\nread -r l; printf "%%s" "$l" > "$HOME/copiado"\n' > "$OH/$d/wl-copy"; ln -s "$(command -v rm)" "$OH/$d/rm"; done
+printf '#!/bin/bash\n' > "$OH/arch/pacman"; printf '#!/bin/bash\n' > "$OH/fed/dnf"; chmod +x "$OH"/*/*
+OCR() { rm -f "$OH/copiado"; env -i HOME="$OH" XDG_CONFIG_HOME="$OH/cfg" PATH="$OH/$1" LANG=C.UTF-8 "$BASH" "$W/repo/config/hypr/scripts/ScreenOCR.sh" </dev/null >"$LOG" 2>&1; cat "$OH/copiado" 2>/dev/null; }
+check "the OCR hint gives the dnf command on Fedora" eval '[[ "$(OCR fed)" == "sudo dnf install tesseract tesseract-langpack-eng tesseract-langpack-spa" ]]'
+check "the OCR hint keeps the pacman command on Arch" eval '[[ "$(OCR arch)" == "sudo pacman -S tesseract tesseract-data-eng tesseract-data-spa" ]]'
+nhome
+check "Arch asks the same as before" eval 'env -i HOME="$H" PATH="$W/fa:$W/fs:$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" VCONSOLE="$H/.vconsole" bash "$W/repo/install.sh" --lang en </dev/null >"$LOG" 2>&1
+  [[ "$(grep pacman "$H/sudo.log" | tr "\n" "|")" == "pacman -Syu|pacman -S --needed swaync|" ]]'
+
 printf '\n%s passed, %s failed\n' "$OK" "$BAD"; (( BAD == 0 ))

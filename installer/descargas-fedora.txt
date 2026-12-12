@@ -1,0 +1,9 @@
+# What Fedora lacks as a package, downloaded from its official releases (Fedora path of install.sh).
+#   name url sha256 where keep…
+# where: fonts → ~/.local/share/fonts (keep = file patterns), icons → ~/.icons, themes → ~/.themes
+# (keep = folder names inside the archive). A new version needs its new sha256.
+ttf-jetbrains-mono-nerd https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.tar.xz 04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf fonts JetBrainsMonoNerdFont*.ttf
+ttf-fantasque-nerd https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/FantasqueSansMono.tar.xz e7e0d7bd558a4e1cc0b448b8dfc6ae0bb7977683aaab6ddab24761e274d0a3dc fonts FantasqueSansMNerdFont*.ttf
+bibata-cursor-theme-bin https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Ice.tar.xz a68cae60c4dc706350e194ebc91c5fe48bc7bc9d59e119555834a2a7ee5078ef icons Bibata-Modern-Ice
+flat-remix https://github.com/daniruiz/flat-remix/archive/refs/tags/20261116.tar.gz df2891481f72ea73f5951aee55878324556f886c16ce4d2008b5703acf4a5c09 icons Flat-Remix-Blue-Dark Flat-Remix-Blue-Light
+flat-remix-gtk https://github.com/daniruiz/flat-remix-gtk/archive/refs/tags/20240730.tar.gz 622ea576999bbdd5c76faa685dd58fff6a34cf3d7d6939a94b3742ed8cfd37ba themes Flat-Remix-GTK-Blue-Dark Flat-Remix-GTK-Blue-Light

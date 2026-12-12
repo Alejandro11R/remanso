@@ -30,3 +30,12 @@ jobs:
         run: runuser -u tester -- bash /home/tester/repo/tests/test_install.sh
       - name: Programs in packages.txt exist
         run: runuser -u tester -- bash /home/tester/repo/tests/packages.sh
+  fedora:
+    if: ${{ !endsWith(github.repository, '-private') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: fedora:45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Fedora names, downloads, and Hyprland reading the configuration
+        run: bash tests/packages-fedora.sh

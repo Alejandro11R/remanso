@@ -59,7 +59,7 @@ if [[ "$ALEJO_LANG" == es* ]]; then filas=(
   "SUPER + SHIFT + P" "Pomodoro y reloj" "Pomodoro, temporizador y cronómetro en una pestaña lateral"
   "SUPER + SHIFT + Z" "Perfil de estudio" "Espacio 3, modo Zen y Pomodoro"
   "SUPER + SHIFT + R" "Grabador de Pantalla (MP4)" "wf-recorder con selección de región"
-  "SUPER + SHIFT + C" "Limpieza del Sistema" "Purga de caché pacman, logs y memoria"
+  "SUPER + SHIFT + C" "Limpieza del Sistema" "Purga de caché de paquetes, logs y memoria"
   "SUPER + F1" "Modo Rendimiento / Game Mode" "Apaga animaciones/blur para máxima CPU"
   "SUPER + F2" "Alternar Perfil de Energía" "Modo Ahorro 🌱 ↔ Equilibrado ⚡"
   "SUPER + F3" "Modo de trabajo pesado" "Apaga efectos y limita agentes"
