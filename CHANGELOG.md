@@ -41,6 +41,7 @@
 - Light mode: `SUPER + SHIFT + T` (`wallpaper-theme.py --toggle`) switches the whole desktop between the dark palette and a light one with the same wallpaper hue. Windows and folders use the Flat-Remix Light themes, apps get `prefer-light`, the lock screen brightens its picture instead of darkening it. The mode is saved in `~/.config/alejodots/mode` and kept on a new wallpaper and on `install.sh`. Dark mode is unchanged.
 - Calendar notes: tap a day in the panel calendar to write a short note (up to 80 characters); days with a note get a dot and today's note shows when the panel opens. `alejo note [date] [text]` reads and writes them in `~/.config/alejodots/notes.json`; a damaged file is kept aside as `notes.json.roto`. Nothing runs in the background.
 - The workspace overview takes the wallpaper colors and follows light and dark mode, instead of fixed purple colors.
+- Light mode bar: the heat and battery capsule is softer with dark text, empty workspace dots can be seen, and an almost grey wallpaper still gives the light accent a little of its color instead of a dull grey. Dark mode colors do not change.
 - Install with one line: `curl -fsSL https://alejandro11r.github.io/remanso/instalar | bash`. It downloads Remanso to `~/remanso`, shows what would change and asks before installing.
 - Fixed: on a laptop the installer stopped with "adapt.py: no encontré lo que debía cambiar en AutoPowerProfile.sh". The power script already finds the charger by itself.
 - `install.sh --dry-run` lists each configuration file it would copy, replace or keep.

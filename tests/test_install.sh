@@ -908,4 +908,18 @@ check "the overview reads the wallpaper palette and follows its changes" python3
 check "the overview accent and surfaces come from the palette" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not all(re.search(p, q) for p in (r'm3primary: [^\n]*acento', r'm3background: [^\n]*fondo', r'm3onSurface: [^\n]*texto')))" "$OA"
 check "the overview keeps working colors if the palette is missing" python3 -c "import sys; q=open(sys.argv[1]).read(); sys.exit('#E5B6F2' not in q or '#161217' not in q)" "$OA"
 
+
+echo "Light bar"
+LB() { python3 -I -c "
+import importlib.util as u, sys
+s = u.spec_from_file_location('t', sys.argv[1]); t = u.module_from_spec(s); s.loader.exec_module(t)
+cr = lambda x: t.oklch([int(x[i:i+2], 16) for i in (1, 3, 5)])[1]
+$1" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py"; }
+check "a grey wallpaper still gets a colored accent in light mode" LB "sys.exit(not (cr(t.paleta_hc(267, .02, 'claro')['acento']) >= .07 and cr(t.paleta_hc(267, .02, 'claro')['acento2']) >= .06))"
+check "a grey wallpaper keeps its grey accent in dark mode" LB "sys.exit(not cr(t.paleta_hc(267, .02)['acento']) < .03)"
+check "a colorful wallpaper keeps its own light accent" LB "sys.exit(t.paleta_hc(145, .11, 'claro')['acento'] != t.rgb(.50, .11, 145))"
+WB="$W/repo/config/waybar/style/Catppuccin-Pills.css"
+check "the heat and battery capsule is soft and its text dark" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not (re.search(r'#isla-der #vitales \{[^}]*background: alpha\(@acento, 0\.1\d\)', q) and re.search(r'#vitales #temperature, #vitales #battery \{ color: @texto; \}', q)))" "$WB"
+check "empty workspace dots can be seen" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'#workspaces button\.empty \{ background: alpha\(@texto2, 0\.\d+\); \}', q))" "$WB"
+
 printf '\n%s passed, %s failed\n' "$OK" "$BAD"; (( BAD == 0 ))

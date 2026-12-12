@@ -91,10 +91,11 @@ def paleta_hc(h, c, m="oscuro"):
     c = min(0.13, max(0.02, c))
     t = min(c, 0.022)
     if m == "claro":                      # los mismos papeles al revés: fondo claro, texto y acento oscuros
+        ca = max(c, 0.075)                # con un fondo casi gris el acento oscuro quedaba gris sucio: le da un poco de su color
         return {
             "fondo": rgb(0.97, t*.5, h), "fondo2": rgb(0.93, t*.7, h), "fondo3": rgb(0.87, t*.9, h),
             "texto": rgb(0.25, t*.8, h), "texto2": rgb(0.42, t, h), "tenue": rgb(0.56, t, h),
-            "acento": rgb(0.50, c, h), "acento2": rgb(0.48, c*.9, (h + 35) % 360),
+            "acento": rgb(0.50, ca, h), "acento2": rgb(0.48, ca*.9, (h + 35) % 360),
             "sobre_acento": rgb(0.98, t*.3, h),
             "alerta": "#c0304a", "aviso": "#94630a", "bien": "#2e7a3a",   # los mismos avisos, oscuros para leerse
         }
