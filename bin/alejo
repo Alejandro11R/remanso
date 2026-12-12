@@ -606,6 +606,43 @@ def c_actualizar(args):
     return 1
 
 
+def c_nota(args):
+    """Notas del calendario del panel: una corta por día en ~/.config/alejodots/notes.json."""
+    import datetime
+    f = CFG / "alejodots/notes.json"
+    try:
+        notas = json.loads(f.read_text())
+        roto = not isinstance(notas, dict)
+    except FileNotFoundError:
+        notas, roto = {}, False
+    except (OSError, ValueError):
+        notas, roto = {}, True
+    if roto:
+        notas = {}
+    if not args:
+        print(json.dumps(notas, ensure_ascii=False))
+        return 0
+    try:
+        dia = datetime.date.fromisoformat(args[0]).isoformat()
+    except ValueError:
+        print(t("Uso: alejo nota [AAAA-MM-DD] [texto]", "Usage: alejo note [YYYY-MM-DD] [text]"))
+        return 2
+    if len(args) == 1:
+        print(notas.get(dia, ""))
+        return 0
+    texto = " ".join(args[1:]).strip()[:80]
+    if roto and f.exists():                  # un archivo dañado se aparta, no se pierde
+        os.replace(f, f.with_name(f.name + ".roto"))
+    if texto:
+        notas[dia] = texto
+    else:
+        notas.pop(dia, None)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_name(f.name + ".tmp")
+    tmp.write_text(json.dumps(dict(sorted(notas.items())), ensure_ascii=False, indent=1))
+    os.replace(tmp, f)
+    return 0
+
 def c_ayuda(_=None):
     print(pinta("1;36", "Remanso") + "\n")
     for es, en, des, den in (("alejo revisar", "alejo check", "dice si algo está mal y cómo arreglarlo", "says if something is wrong and how to fix it"),
@@ -615,13 +652,14 @@ def c_ayuda(_=None):
                              ("alejo efectos [nivel]", "alejo effects [level]", "ahorro, equilibrado o completo, según tu equipo", "saver, balanced or full, to suit your computer"),
                              ("alejo calor [apagar|encender]", "alejo heat [off|on]", "quita efectos si el PC se calienta", "turns effects off when the PC gets hot"),
                              ("alejo bateria [apagar|encender]", "alejo battery [off|on]", "pasa a Ligero con batería baja", "switches to Light with low battery"),
+                             ("alejo nota [fecha] [texto]", "alejo note [date] [text]", "notas del calendario del panel; texto vacío la borra", "notes in the panel calendar; empty text deletes one"),
                              ("alejo actualizar", "alejo update", "busca una versión nueva y pregunta antes de instalarla", "looks for a new version and asks before installing it")):
         print(f"  {pinta('1', f'{t(es, en):<31}')} {t(des, den)}")
     return 0
 
 
 ORDENES = {"revisar": c_revisar, "check": c_revisar, "atajos": c_atajos, "keys": c_atajos, "fondo": c_fondo, "wallpaper": c_fondo,
-           "calor": c_calor, "heat": c_calor, "bateria": c_bateria, "batería": c_bateria, "battery": c_bateria, "ambiente": c_ambiente, "mode": c_ambiente, "efectos": c_efectos, "effects": c_efectos, "actualizar": c_actualizar, "update": c_actualizar, "ayuda": c_ayuda, "help": c_ayuda, "-h": c_ayuda, "--help": c_ayuda}
+           "calor": c_calor, "heat": c_calor, "bateria": c_bateria, "batería": c_bateria, "battery": c_bateria, "ambiente": c_ambiente, "mode": c_ambiente, "efectos": c_efectos, "effects": c_efectos, "actualizar": c_actualizar, "update": c_actualizar, "nota": c_nota, "note": c_nota, "ayuda": c_ayuda, "help": c_ayuda, "-h": c_ayuda, "--help": c_ayuda}
 
 if __name__ == "__main__":
     orden = sys.argv[1] if len(sys.argv) > 1 else "ayuda"

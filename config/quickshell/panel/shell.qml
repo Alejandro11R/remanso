@@ -39,6 +39,31 @@ ShellRoot {
     Process { id: orden; onExited: leerEstado.running = true }
     function hacer(cmd) { if (!orden.running) { orden.command = cmd; orden.running = true; } }
     function t(a, b) { return es ? a : b; }
+
+    // Notas del calendario: las guarda `alejo nota` (pruebas y escritura segura); aquí solo se leen
+    property var notas: ({})
+    function leerNotas(txt) {
+        try { const d = JSON.parse(txt); raiz.notas = (d && typeof d === "object" && !Array.isArray(d)) ? d : {}; }
+        catch (e) { raiz.notas = {}; }
+    }
+    FileView {
+        path: raiz.casa + "/.config/alejodots/notes.json"; blockLoading: true; printErrors: false; watchChanges: true
+        onFileChanged: reload()
+        onLoaded: raiz.leerNotas(text())
+        Component.onCompleted: raiz.leerNotas(text())
+    }
+    Process {
+        id: guardaNota
+        property string dia
+        property string texto
+        command: [raiz.casa + "/.local/bin/alejo", "nota", dia, texto]
+    }
+    function guardarNota(dia, texto) {
+        const n = Object.assign({}, raiz.notas);          // se ve al instante; el archivo llega enseguida
+        if (texto.trim()) n[dia] = texto.trim(); else delete n[dia];
+        raiz.notas = n;
+        guardaNota.dia = dia; guardaNota.texto = texto; guardaNota.running = true;
+    }
     FileView {
         path: raiz.casa + "/.config/alejodots/language"; blockLoading: true; printErrors: false
         Component.onCompleted: { const l = text().trim() || Quickshell.env("LC_ALL") || Quickshell.env("LANG") || "en"; raiz.es = l.startsWith("es"); }
@@ -280,6 +305,11 @@ ShellRoot {
         property int salto: 0
         readonly property date mes: new Date(raiz.ahora.getFullYear(), raiz.ahora.getMonth() + salto, 1)
         readonly property int hueco: (mes.getDay() + 6) % 7
+        property string elegido: Qt.formatDate(raiz.ahora, "yyyy-MM-dd")
+        readonly property date diaElegido: new Date(+elegido.slice(0, 4), +elegido.slice(5, 7) - 1, +elegido.slice(8, 10))
+        function refrescar() { if (!campo.activeFocus) campo.text = raiz.notas[elegido] ?? ""; }
+        onElegidoChanged: { campo.focus = false; refrescar(); }
+        Connections { target: raiz; function onNotasChanged() { ca.refrescar(); } }
         implicitHeight: hoja.implicitHeight + 24
         ColumnLayout {
             id: hoja
@@ -300,11 +330,33 @@ ShellRoot {
                         required property int index
                         readonly property date d: new Date(ca.mes.getFullYear(), ca.mes.getMonth(), index - ca.hueco + 1)
                         readonly property bool hoy: d.toDateString() === raiz.ahora.toDateString()
-                        Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.fillHeight: true; implicitHeight: 25
-                        Rectangle { anchors.centerIn: parent; width: 26; height: 24; radius: 9; visible: parent.hoy; color: raiz.c.acento }
-                        Txt { anchors.centerIn: parent; text: parent.d.getDate(); font.bold: parent.hoy
+                        readonly property string iso: Qt.formatDate(d, "yyyy-MM-dd")
+                        Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.fillHeight: true; implicitHeight: 22
+                        Rectangle { anchors.centerIn: parent; width: 26; height: 22; radius: 9; visible: parent.hoy; color: raiz.c.acento }
+                        Rectangle { anchors.centerIn: parent; width: 26; height: 22; radius: 9; color: "transparent"; border.width: 1
+                                    border.color: raiz.c.acento; visible: !parent.hoy && parent.iso === ca.elegido }
+                        Txt { anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: parent.d.getDate(); font.bold: parent.hoy
                               color: parent.hoy ? raiz.c.sobre_acento : parent.d.getMonth() === ca.mes.getMonth() ? raiz.c.texto : raiz.c.tenue }
+                        Rectangle { width: 4; height: 4; radius: 2; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom
+                                    anchors.bottomMargin: 2; color: parent.hoy ? raiz.c.sobre_acento : raiz.c.acento; visible: !!raiz.notas[parent.iso] }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ca.elegido = parent.iso }
                     }
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true; Layout.topMargin: 2; spacing: 6
+                Txt { text: "✎ " + ca.diaElegido.getDate() + " " + raiz.meses[ca.diaElegido.getMonth()].slice(0, 3); color: raiz.c.acento
+                      font.pixelSize: 12; font.bold: true }
+                TextInput {
+                    id: campo
+                    maximumLength: 80
+                    Layout.fillWidth: true; clip: true; selectByMouse: true
+                    color: raiz.c.texto; selectionColor: raiz.c.acento; selectedTextColor: raiz.c.sobre_acento
+                    font.family: "Cantarell"; font.pixelSize: 12
+                    Component.onCompleted: ca.refrescar()
+                    onAccepted: { raiz.guardarNota(ca.elegido, text); focus = false; }
+                    Txt { anchors.fill: parent; visible: !campo.text && !campo.activeFocus; font.pixelSize: 12; color: raiz.c.tenue
+                          text: raiz.t("Escribe una nota", "Write a note") }
                 }
             }
         }

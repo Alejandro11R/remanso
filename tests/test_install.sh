@@ -883,4 +883,22 @@ NC="$W/repo/config/swaync/style.css"
 check "notifications have no fixed white text, which would vanish in light mode" not grep -Eq 'color: *#fff(fff)?\b' "$NC"
 check "the do-not-disturb label takes the palette text color, not the window theme's" python3 -c "import re,sys; b=re.search(r'\.widget-dnd > label \{([^}]*)\}', open(sys.argv[1]).read()); sys.exit(not b or 'color: @texto;' not in b[1])" "$NC"
 
+echo "Calendar notes"
+NH="$W/notas"; mkdir -p "$NH/cfg/alejodots"; NF="$NH/cfg/alejodots/notes.json"; LOG="$NH/log"
+NOTA() { env -i HOME="$NH" XDG_CONFIG_HOME="$NH/cfg" PATH="$PATH" LANG=C.UTF-8 python3 "$W/repo/bin/alejo" nota "$@" 2>>"$LOG"; }
+nota_es() { python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(d.get(sys.argv[2]) != (sys.argv[3] if len(sys.argv) > 3 else None))' "$NF" "$@"; }
+check "a note is saved for its day" eval 'NOTA 2026-12-24 Cumple de mamá && nota_es 2026-12-24 "Cumple de mamá"'
+check "a second day keeps the first" eval 'NOTA 2026-12-31 Fin de año && nota_es 2026-12-24 "Cumple de mamá" && nota_es 2026-12-31 "Fin de año"'
+check "quotes, accents and emoji survive" eval 'NOTA 2026-12-25 "Cena \"en casa\" 🎄 ñandú" && [[ "$(NOTA 2026-12-25)" == "Cena \"en casa\" 🎄 ñandú" ]]'
+check "long notes are cut to 80 characters" eval 'NOTA 2026-12-26 "$(printf "a%.0s" {1..100})" && nota_es 2026-12-26 "$(printf "a%.0s" {1..80})"'
+check "empty text deletes the note" eval 'NOTA 2026-12-24 "" && nota_es 2026-12-24 && nota_es 2026-12-31 "Fin de año"'
+check "a date that does not exist is refused" eval 'antes="$(cat "$NF")"; NOTA 2026-02-30 hola; r1=$?; NOTA mañana hola; r2=$?; (( r1 == 2 && r2 == 2 )) && [[ "$(cat "$NF")" == "$antes" ]]'
+check "a broken notes file is kept aside, not lost" eval 'printf "{roto" > "$NF"; NOTA 2026-12-24 Otra vez && [[ "$(cat "$NF.roto")" == "{roto" ]] && nota_es 2026-12-24 "Otra vez"'
+
+PQ="$W/repo/config/quickshell/panel/shell.qml"
+check "the calendar reads the notes file and follows its changes" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'FileView \{[^}]*alejodots/notes\.json[^}]*watchChanges: true', q, re.S))" "$PQ"
+check "a note is saved through alejo nota" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'command: \[[^\]]*\.local/bin/alejo\"?, \"nota\"', q))" "$PQ"
+check "days with a note get a dot" python3 -c "import re,sys; q=open(sys.argv[1]).read(); c=q[q.index('component Calendario'):]; sys.exit(not re.search(r'visible: [^\n]*raiz\.notas\[', c))" "$PQ"
+check "the note line is a text field limited to 80 characters" python3 -c "import re,sys; q=open(sys.argv[1]).read(); c=q[q.index('component Calendario'):]; sys.exit(not re.search(r'(TextInput|TextField) \{[^}]*maximumLength: 80', c, re.S))" "$PQ"
+
 printf '\n%s passed, %s failed\n' "$OK" "$BAD"; (( BAD == 0 ))

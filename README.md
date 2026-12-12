@@ -21,7 +21,7 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 
 - **Colors from your wallpaper:** bar, borders, menus, terminal, folders, windows, notifications, panel, power menu and lock screen.
 - **Wallpaper picker** (`SUPER + W`): your wallpapers in an arc, search by name, filter by color with `Tab`, and the colors your desktop will take before you apply it. It closes completely when you pick one. The change animation follows the effects level.
-- **Panel** with clock, weather, music, calendar and system status. It closes completely when hidden.
+- **Panel** with clock, weather, music, calendar and system status. It closes completely when hidden. Tap a day to write a short note for it (`Enter` saves, empty deletes); days with a note get a dot. Also from the terminal: `alejo note 2026-12-24 Dinner`.
 - **Modes** in the panel: Study, Night (warm light, lower brightness) and Light (no effects, Eco). Normal brings everything back.
 - **Heat alert:** logs the temperature and tells you which program uses the most CPU. Report: `heat-report`.
 - **Effects levels:** Saver (no blur, shadows or animations), Balanced (made for a Celeron) and Full (strong blur, big shadows, bouncy animations). The installer picks one for your computer; change it in the panel or with `alejo effects`. In the panel, each level is picked from a small picture that shows it.

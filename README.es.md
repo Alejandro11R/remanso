@@ -21,7 +21,7 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 
 - **Colores según el fondo:** barra, bordes, menús, terminal, carpetas, ventanas, notificaciones, panel, menú de apagado y bloqueo.
 - **Selector de fondos** (`SUPER + W`): tus fondos en un arco, búsqueda por nombre, filtro por color con `Tab` y los colores que tomará el escritorio antes de aplicarlo. Se cierra del todo al elegir uno. La animación del cambio sigue el nivel de efectos.
-- **Panel** con reloj, clima, música, calendario y estado del PC. Se cierra del todo al ocultarlo.
+- **Panel** con reloj, clima, música, calendario y estado del PC. Se cierra del todo al ocultarlo. Toca un día para escribirle una nota corta (`Enter` guarda, vacía la borra); los días con nota llevan un punto. También desde la terminal: `alejo nota 2026-12-24 Cena`.
 - **Ambientes** en el panel: Estudio, Noche (luz cálida y menos brillo) y Ligero (sin efectos, modo Eco). Normal lo devuelve todo.
 - **Aviso de calor:** registra la temperatura y avisa qué programa gasta más. Reporte: `heat-report`.
 - **Niveles de efectos:** Ahorro (sin desenfoque, sombras ni animaciones), Equilibrado (pensado para un Celeron) y Completo (desenfoque fuerte, sombras grandes y animaciones con rebote). El instalador elige uno para tu equipo; lo cambias en el panel o con `alejo efectos`. En el panel, cada nivel se elige con una miniatura que lo muestra.
