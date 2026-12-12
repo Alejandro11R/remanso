@@ -31,12 +31,14 @@ ambiente() { sed -n 's/.*"ambiente": *"\([a-z]*\)".*/\1/p' "$RUN/alejodots-ambie
 # El desenfoque no vuelve si lo quitó el cuidado del calor o el modo de trabajo pesado, ni en el nivel Ahorro
 blur_libre() { [[ "$(nivel)" != ahorro && ! -e "$RUN/heavy-work-mode" ]] && ! grep -q '"blur"' "$RUN/alejodots-heat.json" 2>/dev/null; }
 
+PERFIL="$(dirname "$(readlink -f "$0")")/../UserScripts/perfil-energia.sh"   # powerprofilesctl o tuned-ppd
+
 set_profile() (
   local profile="$1" previous blur fps title icon result
   exec 9>"$RUN/hypr-power-profile.lock" || return 1
   flock -w 3 9 || return 1
 
-  previous=$(powerprofilesctl get) || return 1
+  previous=$("$PERFIL" get) || return 1
   if [[ "$profile" == toggle ]]; then
     if [[ "$previous" == power-saver ]]; then
       profile=balanced
@@ -59,13 +61,13 @@ set_profile() (
       ;;
   esac
 
-  if ! powerprofilesctl set "$profile"; then
+  if ! "$PERFIL" set "$profile"; then
     notify-send -u normal -a "Power Manager" "$(t "No se pudo cambiar el perfil de energía" "Could not change the power profile")"
     return 1
   fi
 
   if ! result=$(hyprctl eval "hl.config({ decoration = { blur = { enabled = $blur } }, misc = { render_unfocused_fps = $fps } })") || [[ "$result" != ok ]]; then
-    powerprofilesctl set "$previous" || true
+    "$PERFIL" set "$previous" || true
     notify-send -u normal -a "Power Manager" "$(t "No se pudo aplicar el perfil en Hyprland" "Could not apply the profile in Hyprland")"
     return 1
   fi

@@ -14,12 +14,32 @@ for p in "${arch[@]}"; do
   n="$(grep -v '^#' "$T" | awk -v p="$p" '$1 == p' | wc -l)"
   (( n == 1 )) || fail "$p has $n lines in $T"
 done
-mapfile -t fed < <(grep -v '^#' "$T" | awk 'NF > 1 { for (i = 2; i <= NF; i++) print $i }' | grep -v '^[-@]' | sort -u)
+mapfile -t fed < <(grep -v '^#' "$T" | awk 'NF > 1 { for (i = 2; i <= NF; i++) print $i }' | grep -v '^[-@]' | cut -d'|' -f1 | sort -u)
 
 dnf -q -y install dnf5-plugins >/dev/null 2>&1 || dnf -q -y install 'dnf-command(copr)' >/dev/null 2>&1 || fail "no copr plugin"
 for r in sdegler/hyprland alebastr/sway-extras yselkowitz/nwg-shell; do
   dnf -q -y copr enable "$r" >/dev/null 2>&1 || fail "could not enable COPR $r"
 done
+# A desktop Fedora already has tuned-ppd, and many have RPM Fusion's ffmpeg: installing what is
+# missing (the installer's way, "a|b" alternatives included) must not clash with them
+dnf -q -y install tuned-ppd >/dev/null 2>&1 || fail "could not install tuned-ppd"
+v="$(rpm -E %fedora)"
+dnf -q -y install "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$v.noarch.rpm" >/dev/null 2>&1 \
+  && dnf -q -y install ffmpeg >/dev/null 2>&1 || fail "could not install RPM Fusion's ffmpeg"
+falta=()
+while read -r p; do
+  IFS='|' read -ra alts <<< "$p"; ok=0
+  for x in "${alts[@]}"; do if rpm -q "$x" >/dev/null 2>&1; then ok=1; fi; done
+  (( ok )) || falta+=("${alts[0]}")
+done < <(grep -v '^#' "$T" | awk 'NF > 1 { for (i = 2; i <= NF; i++) print $i }' | grep -v '^[-@]')
+sim="$(dnf install --assumeno "${falta[@]}" 2>&1 || true)"
+# dnf does not stop on these: it leaves the package out (quickshell, once) and goes on
+if grep -qiE '^ *problem|conflicts with|^Skipping packages' <<< "$sim"; then
+  fail "installing what is missing clashes or leaves packages out"; grep -iE -A2 'problem|conflicts|^Skipping' <<< "$sim" | head -8
+fi
+# The password window: Polkit.sh must find the one Fedora installs
+agente="$(dnf -q repoquery -l mate-polkit 2>/dev/null | grep -E 'polkit-mate-authentication-agent-1$' | head -n1)"
+[[ -n "$agente" ]] && grep -qF "\"$agente\"" config/hypr/scripts/Polkit.sh || fail "Polkit.sh does not know where mate-polkit is (${agente:-not found})"
 mapfile -t hay < <(dnf -q repoquery --available --qf '%{name}\n' "${fed[@]}" 2>/dev/null | sort -u)
 for p in "${fed[@]}"; do grep -qx -- "$p" <<< "$(printf '%s\n' "${hay[@]}")" || fail "$p does not exist in Fedora"; done
 

@@ -933,7 +933,7 @@ check "every program has a Fedora name" eval 'ok=1; for p in $(grep -v "^#" "$W/
 mkdir -p "$W/fb" "$W/fd" "$W/fs" "$W/fo" "$W/fa" "$W/fw"
 IFS=: read -ra _dirs <<< "$PATH"
 for d in "${_dirs[@]}"; do for x in "$d"/*; do n="${x##*/}"
-  [[ -x "$x" && ! -e "$W/fb/$n" && $n != pacman* && $n != dnf* && $n != rpm* && $n != yay && $n != paru ]] && ln -s "$x" "$W/fb/$n"; done; done
+  [[ -x "$x" && ! -e "$W/fb/$n" && $n != pacman* && $n != dnf* && $n != rpm* && $n != yay && $n != paru && $n != powerprofilesctl ]] && ln -s "$x" "$W/fb/$n"; done; done
 for x in "$W/bin"/*; do [[ ${x##*/} == pacman ]] || ln -sf "$x" "$W/fb/"; done
 printf '#!/bin/bash\necho "$*" >> "$HOME/sudo.log"\n' > "$W/fs/sudo"
 cat > "$W/fd/rpm" <<'S'
@@ -975,7 +975,7 @@ DESC() { local tabla="$1"; shift; env -i HOME="$H" PATH="$FEDPATH" LANG=C.UTF-8 
   t() { printf "%s" "$2"; }; paso() { :; }; ojo() { echo "! $*"; }; desc=("$@"); fedora_descargas' _ "$W/repo" "$@" >"$LOG" 2>&1; }
 fed()  { local p="$1"; shift; env -i HOME="$H" PATH="$p" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="${FSYS:-$W/sys}" DESCARGAS_FEDORA="$W/dl/tabla.txt" VCONSOLE="$H/.vconsole" bash "$W/repo/install.sh" "$@" </dev/null >"$LOG" 2>&1; }
 fedt() { local w="$1" p="$2"; shift 2; printf '%s\n' "$w" | env -i HOME="$H" PATH="$p" LANG=C.UTF-8 USER=tester TERM=dumb SHELL=/bin/bash XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="${FSYS:-$W/sys}" DESCARGAS_FEDORA="$W/dl/tabla.txt" script -qec "bash $W/repo/install.sh $*" /dev/null >"$LOG" 2>&1; }
-todos() { grep -v '^#' "$FT" | awk 'NF > 1 { for (i = 2; i <= NF; i++) print $i }' | grep -v '^[-@]'; }
+todos() { grep -v '^#' "$FT" | awk 'NF > 1 { for (i = 2; i <= NF; i++) print $i }' | grep -v '^[-@]' | cut -d'|' -f1; }
 linea() { grep -m1 "^dnf install" "$H/sudo.log" 2>/dev/null; }
 nhome
 check "Fedora asks for the Fedora names of what is missing" eval 'fedt s "$FEDPATH" --lang en; l="$(linea)"; c=1; for r in sdegler/hyprland alebastr/sway-extras yselkowitz/nwg-shell; do grep -qx "dnf copr enable -y $r" "$H/sudo.log" 2>/dev/null || c=0; done
@@ -984,6 +984,27 @@ nhome; touch "$H/.sin-copr"
 check "a Fedora without the COPR plugin gets it before the repos" eval 'fedt s "$FEDPATH" --lang en; [[ "$(grep -nE "^dnf (install dnf5-plugins|copr enable)" "$H/sudo.log" | head -2 | cut -d: -f2 | tr "\n" "|")" == "dnf install dnf5-plugins|dnf copr enable -y sdegler/hyprland|" ]]'
 nhome; todos | grep -vx SwayNotificationCenter > "$H/.rpm"
 check "Fedora only asks for what is missing" eval 'fed "$FEDPATH" --lang en; [[ "$(linea)" == "dnf install SwayNotificationCenter" ]] && ! grep -q copr "$H/sudo.log"'
+nhome; todos | grep -vxE "ffmpeg-free|power-profiles-daemon" > "$H/.rpm"; printf 'ffmpeg\ntuned-ppd\n' >> "$H/.rpm"
+check "an installed alternative counts (RPM Fusion's ffmpeg, Fedora's tuned-ppd)" eval 'fed "$FEDPATH" --lang en; [[ -z "$(linea)" ]] && [[ -f "$C/hypr/hyprland.lua" ]]'
+mkdir -p "$W/fsv"; printf '#!/bin/bash\necho "$*" >> "$HOME/systemctl.log"\n[[ $1 == is-enabled || $1 == is-active || $2 == is-enabled || $2 == is-active ]] && exit 1\nexit 0\n' > "$W/fsv/systemctl"; chmod +x "$W/fsv/systemctl"
+nhome; todos | grep -vx power-profiles-daemon > "$H/.rpm"; echo tuned-ppd >> "$H/.rpm"
+check "Fedora with tuned-ppd turns tuned-ppd on, not power-profiles-daemon" eval 'fed "$W/fsv:$FEDPATH" --lang en; grep -qx "systemctl enable --now tuned-ppd" "$H/sudo.log" && ! grep -q power-profiles-daemon "$H/sudo.log"'
+nhome; todos > "$H/.rpm"
+check "Fedora with power-profiles-daemon keeps turning it on" eval 'fed "$W/fsv:$FEDPATH" --lang en; grep -qx "systemctl enable --now power-profiles-daemon" "$H/sudo.log" && ! grep -q tuned-ppd "$H/sudo.log"'
+nhome
+check "Fedora gets mate-polkit, not the COPR password window that needs an old Qt" eval 'fedt s "$FEDPATH" --lang en; l="$(linea)"; [[ " $l " == *" mate-polkit "* && " $l " != *" hyprpolkitagent "* ]]'
+AGP() { env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/am" PATH="$PATH" LANG=C.UTF-8 python3 - "$W/repo/bin/alejo" "$1" >"$LOG" 2>&1 <<'S'
+import importlib.machinery, sys
+m = importlib.machinery.SourceFileLoader("alejo", sys.argv[1]).load_module()
+m.corre = lambda *a, limite=8: "" if a[0] == "pgrep" and a[-1] == sys.argv[2][:15] else None
+sys.exit(0 if m.agente_polkit() else 1)
+S
+}
+check "alejo doctor sees Fedora's password window running" AGP polkit-mate-authentication-agent-1
+check "alejo doctor still sees hyprpolkitagent" AGP hyprpolkitagent
+check "alejo doctor says so when no password window runs" eval '! AGP nada'
+nhome
+check "nothing installed asks for the first alternative" eval 'fedt s "$FEDPATH" --lang en; l="$(linea)"; [[ " $l " == *" ffmpeg-free "* && " $l " == *" power-profiles-daemon "* && $l != *"|"* ]]'
 nhome; todos > "$H/.rpm"
 check "Fedora with everything installed asks nothing and installs" eval 'fed "$FEDPATH" --lang en && ! grep -q "^dnf" "$H/sudo.log" 2>/dev/null && [[ -f "$C/hypr/hyprland.lua" ]]'
 check "Fedora does not upgrade the whole system" eval '! grep -qE "^(dnf (upgrade|update)|pacman)" "$H/sudo.log" 2>/dev/null'
@@ -1032,6 +1053,22 @@ printf '#!/bin/bash\n' > "$OH/arch/pacman"; printf '#!/bin/bash\n' > "$OH/fed/dn
 OCR() { rm -f "$OH/copiado"; env -i HOME="$OH" XDG_CONFIG_HOME="$OH/cfg" PATH="$OH/$1" LANG=C.UTF-8 "$BASH" "$W/repo/config/hypr/scripts/ScreenOCR.sh" </dev/null >"$LOG" 2>&1; cat "$OH/copiado" 2>/dev/null; }
 check "the OCR hint gives the dnf command on Fedora" eval '[[ "$(OCR fed)" == "sudo dnf install tesseract tesseract-langpack-eng tesseract-langpack-spa" ]]'
 check "the OCR hint keeps the pacman command on Arch" eval '[[ "$(OCR arch)" == "sudo pacman -S tesseract tesseract-data-eng tesseract-data-spa" ]]'
+# Power profile: powerprofilesctl when there is one, the same D-Bus interface (tuned-ppd) when not
+PE="$W/pe"; mkdir -p "$PE/con" "$PE/sin" "$PE/h"
+printf '#!/bin/bash\necho "$*" >> "$HOME/ppc.log"; [[ $1 == get ]] && echo balanced; exit 0\n' > "$PE/con/powerprofilesctl"
+cat > "$PE/sin/busctl" <<'S'
+#!/bin/bash
+echo "$*" >> "$HOME/busctl.log"; [[ -e "$HOME/sin-dbus" ]] && exit 1
+[[ $1 == get-property ]] && echo 's "power-saver"'; exit 0
+S
+chmod +x "$PE"/*/*
+PERF() { local d="$1"; shift; env -i HOME="$PE/h" PATH="$PE/$d:$W/fb" LANG=C.UTF-8 bash "$W/repo/config/hypr/UserScripts/perfil-energia.sh" "$@" 2>>"$LOG"; }
+check "power profile: powerprofilesctl is used when there is one" eval 'rm -f "$PE/h/"*.log; [[ "$(PERF con get)" == balanced ]] && PERF con set power-saver && grep -qx "set power-saver" "$PE/h/ppc.log"'
+check "power profile: without it, tuned-ppd is read and set over D-Bus" eval 'rm -f "$PE/h/"*.log; [[ "$(PERF sin get)" == power-saver ]] && PERF sin set balanced &&
+  grep -qx "set-property org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles ActiveProfile s balanced" "$PE/h/busctl.log"'
+check "power profile: no service gives no answer and an error" eval 'touch "$PE/h/sin-dbus"; o="$(PERF sin get)"; r=$?; rm -f "$PE/h/sin-dbus"; [[ -z "$o" && $r != 0 ]]'
+check "the four that use the power profile go through perfil-energia.sh" eval 'c=1; for f in config/hypr/scripts/AutoPowerProfile.sh config/hypr/UserScripts/heavy-work-mode.sh config/hypr/UserScripts/heat-monitor.py bin/alejo; do grep -q "perfil-energia.sh" "$W/repo/$f" || c=0; done
+  (( ${c:-1} )) && ! grep -qE "^[^#]*powerprofilesctl (get|set)" "$W/repo/config/hypr/scripts/AutoPowerProfile.sh" "$W/repo/config/hypr/UserScripts/heavy-work-mode.sh"'
 nhome
 check "Arch asks the same as before" eval 'env -i HOME="$H" PATH="$W/fa:$W/fs:$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" VCONSOLE="$H/.vconsole" bash "$W/repo/install.sh" --lang en </dev/null >"$LOG" 2>&1
   [[ "$(grep pacman "$H/sudo.log" | tr "\n" "|")" == "pacman -Syu|pacman -S --needed swaync|" ]]'

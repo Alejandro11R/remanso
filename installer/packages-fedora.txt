@@ -1,10 +1,12 @@
 # Fedora names for every program in packages.txt (Arch name first).
 #   arch fedora [fedora…]   install these with dnf
+#   arch a|b                if a or b is installed it counts; if not, install a
 #   arch -                  nothing to install in Fedora
 #   arch @descarga          downloaded apart (installer/descargas-fedora.txt)
 #   arch @rpmfusion         from RPM Fusion, only if the person says yes
 # From COPR sdegler/hyprland: hyprland hypridle hyprlock hyprsunset xdg-desktop-portal-hyprland
-# hyprpolkitagent nwg-look. From alebastr/sway-extras: awww. From yselkowitz/nwg-shell: nwg-displays.
+# nwg-look. The password window is Fedora's mate-polkit: the COPR hyprpolkitagent needs an older Qt
+# than Fedora's quickshell, and dnf would quietly leave quickshell out. From alebastr/sway-extras: awww. From yselkowitz/nwg-shell: nwg-displays.
 hyprland hyprland
 hypridle hypridle
 hyprlock hyprlock
@@ -28,7 +30,7 @@ rsync rsync
 git git
 curl curl
 imagemagick ImageMagick
-ffmpeg ffmpeg-free
+ffmpeg ffmpeg-free|ffmpeg
 lua lua
 grim grim
 slurp slurp
@@ -53,11 +55,11 @@ bluez bluez
 bluez-utils bluez-tools
 blueman blueman
 brightnessctl brightnessctl
-power-profiles-daemon power-profiles-daemon
+power-profiles-daemon power-profiles-daemon|tuned-ppd
 lm_sensors lm_sensors
 libnotify libnotify
 polkit polkit
-hyprpolkitagent hyprpolkitagent
+hyprpolkitagent mate-polkit|hyprpolkitagent
 libqalculate libqalculate qalculate
 qt6ct qt6ct
 qt6-5compat qt6-qt5compat

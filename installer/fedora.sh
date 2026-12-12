@@ -7,7 +7,7 @@
 declare -A COPR_DE=(
   [hyprland]=sdegler/hyprland [hypridle]=sdegler/hyprland [hyprlock]=sdegler/hyprland
   [hyprsunset]=sdegler/hyprland [xdg-desktop-portal-hyprland]=sdegler/hyprland
-  [hyprpolkitagent]=sdegler/hyprland [nwg-look]=sdegler/hyprland
+  [nwg-look]=sdegler/hyprland
   [awww]=alebastr/sway-extras [nwg-displays]=yselkowitz/nwg-shell
 )
 COPR_TODOS="sdegler/hyprland alebastr/sway-extras yselkowitz/nwg-shell"
@@ -29,10 +29,15 @@ fedora_traduce() {
   done
 }
 
-# falta[]: the names of fed[] that rpm does not have
+# falta[]: the names of fed[] that rpm does not have. "a|b": either one counts (Fedora's tuned-ppd,
+# RPM Fusion's ffmpeg); if neither is there, a is installed.
 fedora_faltan() {
-  falta=(); local p
-  for p in "${fed[@]}"; do rpm -q "$p" >/dev/null 2>&1 || falta+=("$p"); done
+  falta=(); local p a hay alts
+  for p in "${fed[@]}"; do
+    IFS='|' read -ra alts <<< "$p"; hay=0
+    for a in "${alts[@]}"; do if rpm -q "$a" >/dev/null 2>&1; then hay=1; fi; done
+    (( hay )) || falta+=("${alts[0]}")
+  done
 }
 
 # Downloads apart (fonts, cursor, themes): installer/descargas-fedora.txt. Each file is checked
