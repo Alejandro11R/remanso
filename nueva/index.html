@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="es" data-wallpaper="07-sea" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Remanso: escritorio Hyprland para Arch y CachyOS</title>
+<meta name="description" content="Configuración de Hyprland 0.57 que toma los colores de tu fondo en modo oscuro o claro, incluye notas en el calendario y baja los efectos cuando el PC se calienta.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Remanso: escritorio Hyprland para Arch y CachyOS">
+<meta property="og:description" content="Toma los colores de tu fondo en modo oscuro o claro y se ajusta a tu equipo. Probado a diario en un Celeron N4020.">
+<meta property="og:image" content="https://alejandro11r.github.io/remanso/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#071215">
+<link rel="canonical" href="https://alejandro11r.github.io/remanso/">
+<link rel="alternate" hreflang="es" href="https://alejandro11r.github.io/remanso/">
+<link rel="alternate" hreflang="en" href="https://alejandro11r.github.io/remanso/en.html">
+<script>try{var i=localStorage.getItem('idioma');if(!navigator.webdriver&&(i==='en'||(!i&&!/^es/i.test(navigator.language||''))))location.replace('en.html'+location.hash)}catch(e){}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-idioma]');if(a)try{localStorage.setItem('idioma',a.dataset.idioma)}catch(_){}});</script>
+<link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/remanso.css">
+</head>
+<body>
+<a class="skip-link" href="#top">Ir al contenido</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <div class="topbar__pill">
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 240 240" aria-hidden="true">
+          <path d="M30 142 C62 92 98 92 122 128 C146 164 174 166 190 136" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round"/>
+          <circle class="brand__dot" cx="212" cy="104" r="19"/>
+        </svg>
+        <span>Remanso</span>
+      </a>
+
+      <nav class="topbar__nav" aria-label="Principal">
+        <a href="#escritorio">Escritorio</a>
+        <a href="#colores">Capturas</a>
+        <a href="#isla">La Isla y notas</a>
+        <a href="#rendimiento">Rendimiento</a>
+        <a href="#instalar">Instalar</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Cambiar entre modo oscuro y claro">
+          <svg data-icon-moon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          <svg data-icon-sun viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+          <span data-theme-label>Oscuro</span>
+        </button>
+        <a class="lang-link" href="en.html" hreflang="en" lang="en" data-idioma="en">English</a>
+        <a class="btn btn--primary btn--sm btn--nav" href="#instalar">Instalar</a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="mobile-drawer" aria-label="Abrir menú">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 5.5h13M2.5 12.5h13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="topbar__drawer" id="mobile-drawer" data-nav-drawer hidden>
+      <a href="#escritorio">Escritorio en movimiento</a>
+      <a href="#colores">Capturas reales</a>
+      <a href="#isla">La Isla y notas</a>
+      <a href="#rendimiento">Rendimiento</a>
+      <a href="#atajos">Atajos</a>
+      <a href="#preguntas">Preguntas</a>
+      <div class="topbar__drawer-foot">
+        <a class="lang-link" href="en.html" hreflang="en" lang="en" data-idioma="en">English</a>
+        <a class="btn btn--primary btn--sm" href="#instalar">Instalar Remanso</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero__head">
+        <div class="hero__title-col">
+          <h1 id="hero-h">Escritorio Hyprland para Arch</h1>
+        </div>
+        <div class="hero__meta-col">
+          <p class="hero__lead">Toma los colores de tu fondo en modo oscuro o claro, guarda notas en el calendario y baja los efectos si el PC se calienta. Probado a diario en un Celeron N4020.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="#instalar">Instalar Remanso</a>
+            <a class="btn btn--outline" href="https://github.com/Alejandro11R/remanso">Código en GitHub</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo hero-demo" data-demo style="--d-fondo:#071215;--d-fondo2:#0f1d21;--d-fondo3:#172a2f;--d-texto:#e4eef0;--d-texto2:#8ea4aa;--d-tenue:#55676b;--d-acento:#95cfde;--d-acento2:#84a2c1;--d-sobre_acento:#061418;--d-c1:#f28788;--d-c2:#82bc83;--d-c3:#c3a85d;--d-c4:#95cfde;--d-c5:#cb95ce;--d-c6:#6cbcb2">
+          <div class="demo__screen" aria-hidden="true">
+            <img class="demo__wall" fetchpriority="high" data-id="07-sea" src="img/fondos/07-sea.webp" srcset="img/fondos/07-sea-480.webp 480w, img/fondos/07-sea.webp 960w" sizes="(max-width: 767px) calc(100vw - 80px), 1130px" width="960" height="540" alt="" decoding="async">
+            <img class="demo__wall is-off" data-id="07-sea" src="img/fondos/07-sea.webp" srcset="img/fondos/07-sea-480.webp 480w, img/fondos/07-sea.webp 960w" sizes="(max-width: 767px) calc(100vw - 80px), 1130px" width="960" height="540" alt="" decoding="async">
+            <div class="demo__bar">
+              <span class="demo__pill"><i class="demo__ws is-on"></i><i class="demo__ws"></i><i class="demo__ws"></i></span>
+              <span class="demo__pill"><b>10:24</b> 11/12</span>
+              <span class="demo__pill">62°C · <b>100%</b></span>
+            </div>
+            <div class="demo__win">
+              <p><span class="d-p">❯</span> alejo</p>
+              <p class="d-t">Remanso</p>
+              <p><span class="d-cmd">alejo revisar</span><span class="d-c">dice si algo está mal y cómo arreglarlo</span></p>
+              <p><span class="d-cmd">alejo fondo</span><span class="d-c">abre el selector de fondos</span></p>
+              <p><span class="d-cmd">alejo nota</span><span class="d-c">una nota corta en el calendario</span></p>
+              <p><span class="d-cmd">alejo efectos</span><span class="d-c">ahorro, equilibrado o completo</span></p>
+              <div class="demo__sw"><i style="background:var(--d-c1)"></i><i style="background:var(--d-c2)"></i><i style="background:var(--d-c3)"></i><i style="background:var(--d-c4)"></i><i style="background:var(--d-c5)"></i><i style="background:var(--d-c6)"></i></div>
+            </div>
+          </div>
+          <div class="demo__dock">
+            <p class="demo__hint">Toca un fondo: la página toma sus colores, igual que tu escritorio.</p>
+            <div class="demo__pick" role="radiogroup" aria-label="Fondos de Remanso">
+              <button type="button" role="radio" aria-checked="true" tabindex="0" data-fondo="07-sea" title="Mar"><img src="img/fondos/07-sea-mini.webp" width="96" height="96" alt="Mar" decoding="async"></button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fondo="01-sunset" title="Atardecer"><img src="img/fondos/01-sunset-mini.webp" width="96" height="96" alt="Atardecer" decoding="async"></button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fondo="02-night" title="Noche"><img src="img/fondos/02-night-mini.webp" width="96" height="96" alt="Noche" decoding="async"></button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fondo="03-forest" title="Bosque"><img src="img/fondos/03-forest-mini.webp" width="96" height="96" alt="Bosque" decoding="async"></button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fondo="04-lavender" title="Lavanda"><img src="img/fondos/04-lavender-mini.webp" width="96" height="96" alt="Lavanda" decoding="async"></button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fondo="05-sand" title="Arena"><img src="img/fondos/05-sand-mini.webp" width="96" height="96" alt="Arena" decoding="async"></button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fondo="06-city" title="Ciudad"><img src="img/fondos/06-city-mini.webp" width="96" height="96" alt="Ciudad" decoding="async"></button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fondo="08-pines" title="Pinos"><img src="img/fondos/08-pines-mini.webp" width="96" height="96" alt="Pinos" decoding="async"></button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fondo="09-mountains" title="Montañas"><img src="img/fondos/09-mountains-mini.webp" width="96" height="96" alt="Montañas" decoding="async"></button>
+            </div>
+            <div class="mode-switch" role="radiogroup" aria-label="Modo de color">
+            <button type="button" role="radio" aria-checked="true" data-mode-btn="dark">Oscuro</button>
+            <button type="button" role="radio" aria-checked="false" data-mode-btn="light">Claro</button>
+          </div>
+            <div class="token-readout">
+              <span data-active-name>Mar · Oscuro</span>
+              <span class="token-chip"><i data-dot-bg style="background:#071215"></i><span data-hex-bg>#071215</span></span>
+              <span class="token-chip"><i data-dot-accent style="background:#95cfde"></i><span data-hex-accent>#95cfde</span></span>
+            </div>
+          </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="sec" id="escritorio" aria-labelledby="escritorio-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-head__title">
+          <h2 id="escritorio-h">El escritorio en movimiento</h2>
+        </div>
+        <p class="sec-head__copy">Grabado directamente en la misma laptop, un Celeron de 2 núcleos, sin acelerar ni editar el video.</p>
+      </div>
+
+      <div class="theater__controls">
+        <div class="tab-row" role="tablist" aria-label="Qué ver" data-tabs>
+          <button class="tab-btn" role="tab" id="t-fondo" aria-selected="true" aria-controls="p-fondo v-fondo">Cambiar el fondo</button>
+          <button class="tab-btn" role="tab" id="t-ventanas" aria-selected="false" aria-controls="p-ventanas v-ventanas" tabindex="-1">Ordenar ventanas</button>
+          <button class="tab-btn" role="tab" id="t-panel" aria-selected="false" aria-controls="p-panel v-panel" tabindex="-1">Abrir el panel</button>
+        </div>
+        <div class="theater__note">
+          <p id="p-fondo" role="tabpanel" aria-labelledby="t-fondo"><kbd class="kbd">SUPER + W</kbd> abre los fondos. Al elegir uno, la terminal, los bordes, la barra y los menús toman su paleta.</p>
+          <p id="p-ventanas" role="tabpanel" aria-labelledby="t-ventanas" hidden><kbd class="kbd">SUPER + Enter</kbd> abre una terminal. Las ventanas se acomodan solas, sin arrastrarlas con el mouse.</p>
+          <p id="p-panel" role="tabpanel" aria-labelledby="t-panel" hidden><kbd class="kbd">SUPER + X</kbd> abre la hora, el clima en Bogotá, el calendario con notas y el estado del equipo. Al cerrarlo deja de gastar memoria.</p>
+        </div>
+      </div>
+
+      <div class="theater__stage">
+        <video id="v-fondo" role="tabpanel" aria-labelledby="t-fondo" controls muted playsinline preload="none" poster="video/fondo.jpg">
+          <source src="video/fondo.webm" type="video/webm">
+          <source src="video/fondo.mp4" type="video/mp4">
+        </video>
+        <video id="v-ventanas" role="tabpanel" aria-labelledby="t-ventanas" hidden controls muted playsinline preload="none" poster="video/ventanas.jpg">
+          <source src="video/ventanas.webm" type="video/webm">
+          <source src="video/ventanas.mp4" type="video/mp4">
+        </video>
+        <video id="v-panel" role="tabpanel" aria-labelledby="t-panel" hidden controls muted playsinline preload="none" poster="video/panel.jpg">
+          <source src="video/panel.webm" type="video/webm">
+          <source src="video/panel.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="colores" aria-labelledby="colores-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-head__title">
+          <h2 id="colores-h">Así se ve de verdad</h2>
+        </div>
+        <p class="sec-head__copy">Capturas sin retoques de la laptop con Celeron. Arriba juegas con los colores; aquí ves el escritorio real.</p>
+      </div>
+
+      <div class="hero-stage">
+        <div class="hero-stage__frame">
+          <img class="hero-stage__img is-active" data-stage-img="terminal" width="1280" height="720" src="img/shot-laptop.webp" srcset="img/shot-laptop-400.webp 400w, img/shot-laptop-640.webp 640w, img/shot-laptop.webp 1280w" sizes="(max-width: 767px) calc(100vw - 40px), 1220px" alt="Escritorio Remanso con la barra superior renovada y dos terminales sobre el fondo de ciudad" loading="lazy" decoding="async">
+          <img class="hero-stage__img" data-stage-img="panel" width="1280" height="720" src="img/shot-panel.webp" srcset="img/shot-panel-400.webp 400w, img/shot-panel-640.webp 640w, img/shot-panel.webp 1280w" sizes="(max-width: 767px) calc(100vw - 40px), 1220px" alt="Panel rápido de Remanso con reloj, clima en Bogotá, calendario y medidores del sistema" decoding="async">
+          <img class="hero-stage__img" data-stage-img="fondos" width="1280" height="720" src="img/shot-selector.webp" srcset="img/shot-selector-400.webp 400w, img/shot-selector-640.webp 640w, img/shot-selector.webp 1280w" sizes="(max-width: 767px) calc(100vw - 40px), 1220px" alt="Carrusel del selector de fondos con filtro por color" decoding="async">
+          <img class="hero-stage__img" data-stage-img="pomodoro" width="1280" height="720" src="img/shot-pestana.webp" srcset="img/shot-pestana-400.webp 400w, img/shot-pestana-640.webp 640w, img/shot-pestana.webp 1280w" sizes="(max-width: 767px) calc(100vw - 40px), 1220px" alt="Temporizador Pomodoro y cronómetro integrado en el escritorio" decoding="async">
+        </div>
+
+        <div class="hero-stage__switch" role="group" aria-label="Vistas reales del escritorio">
+          <button class="stage-pill" type="button" data-stage-btn="terminal" aria-pressed="true">Escritorio y barra</button>
+          <button class="stage-pill" type="button" data-stage-btn="panel" aria-pressed="false">Panel y calendario</button>
+          <button class="stage-pill" type="button" data-stage-btn="fondos" aria-pressed="false">Selector de fondos</button>
+          <button class="stage-pill" type="button" data-stage-btn="pomodoro" aria-pressed="false">Pomodoro</button>
+        </div>
+      </div>
+
+      <div class="workbench__specs">
+          <div><strong>Cualquier imagen propia</strong>Calcula la paleta OKLCH desde tus propios fondos sin editar archivos a mano.</div>
+          <div><strong>Oscuro o claro al vuelo</strong>Cambia barra, terminal, ventanas GTK, panel e iconos de carpetas con un clic.</div>
+          <div><strong>Cero procesos fijos</strong>El cálculo corre únicamente cuando cambias de fondo o de modo.</div>
+        </div>
+    </div>
+  </section>
+
+  <section class="sec" id="isla" aria-labelledby="isla-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-head__title">
+          <h2 id="isla-h">La Isla, los widgets y las notas del calendario</h2>
+        </div>
+        <p class="sec-head__copy">Avisos breves arriba al centro, la hora sobre el fondo y una nota corta para cada día del calendario.</p>
+      </div>
+
+      <div class="isla-bento">
+        <article class="frame-box isla-main">
+          <div class="isla-shot">
+            <img width="1280" height="720" src="img/shot-isla-es.webp" srcset="img/shot-isla-es-400.webp 400w, img/shot-isla-es-640.webp 640w, img/shot-isla-es.webp 1280w" sizes="(max-width: 960px) calc(100vw - 40px), 700px" alt="La Isla arriba con la canción en reproducción y los widgets de hora, fecha y clima abajo a la izquierda" decoding="async">
+          </div>
+        </article>
+
+        <article class="frame-box isla-side">
+          <div class="isla-shot">
+            <img width="683" height="545" src="img/shot-isla-volumen.webp" srcset="img/shot-isla-volumen-400.webp 400w, img/shot-isla-volumen.webp 683w" sizes="(max-width: 960px) calc(100vw - 40px), 480px" alt="La Isla mostrando el indicador de volumen al 62 por ciento arriba al centro" decoding="async">
+          </div>
+        </article>
+
+        <div class="notes-card" id="notas">
+          <div class="notes-card__copy">
+            <h3>Notas directo en el calendario</h3>
+            <p>Abre el panel con <kbd class="kbd">SUPER + X</kbd>, toca un día, escribe y pulsa <kbd class="kbd">Enter</kbd>. Una nota corta por día, sin cuentas y sin nada corriendo en segundo plano.</p>
+            <ul class="notes-list">
+              <li>Hasta 80 letras por día; si la dejas vacía, se borra</li>
+              <li>Un punto marca los días que tienen nota</li>
+              <li>Toca un día de esta muestra para probarlo</li>
+            </ul>
+          </div>
+
+          <div class="notes-card__ui">
+            <div class="cal-widget" data-calendar-notes data-month-label="dic">
+              <div class="cal-widget__top">
+                <div class="cal-widget__clock">
+                  <span class="cal-widget__time">8:10 am</span>
+                  <span class="cal-widget__date">viernes, 4 de diciembre</span>
+                </div>
+                <div class="cal-widget__weather">
+                  <strong>16° Nublado</strong>
+                  <span>Bogotá</span>
+                </div>
+              </div>
+
+              <div class="cal-widget__body">
+                <div class="cal-grid-wrap">
+                  <div class="cal-month">diciembre 2026</div>
+                  <div class="cal-weekdays" aria-hidden="true">
+                    <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+                  </div>
+                  <div class="cal-days" role="group" aria-label="Días de diciembre 2026">
+                    <span class="cal-day is-muted">30</span>
+                    <button type="button" class="cal-day" data-day="1" aria-pressed="false">1</button>
+                    <button type="button" class="cal-day" data-day="2" aria-pressed="false">2</button>
+                    <button type="button" class="cal-day" data-day="3" aria-pressed="false">3</button>
+                    <button type="button" class="cal-day" data-day="4" aria-pressed="true">4</button>
+                    <button type="button" class="cal-day" data-day="5" aria-pressed="false">5</button>
+                    <button type="button" class="cal-day" data-day="6" aria-pressed="false">6</button>
+                    <button type="button" class="cal-day" data-day="7" aria-pressed="false">7</button>
+                    <button type="button" class="cal-day" data-day="8" aria-pressed="false">8</button>
+                    <button type="button" class="cal-day" data-day="9" aria-pressed="false">9</button>
+                    <button type="button" class="cal-day" data-day="10" aria-pressed="false">10</button>
+                    <button type="button" class="cal-day" data-day="11" aria-pressed="false">11</button>
+                    <button type="button" class="cal-day" data-day="12" aria-pressed="false">12</button>
+                    <button type="button" class="cal-day" data-day="13" aria-pressed="false">13</button>
+                    <button type="button" class="cal-day" data-day="14" aria-pressed="false">14</button>
+                    <button type="button" class="cal-day" data-day="15" aria-pressed="false">15</button>
+                    <button type="button" class="cal-day" data-day="16" aria-pressed="false">16</button>
+                    <button type="button" class="cal-day" data-day="17" aria-pressed="false">17</button>
+                    <button type="button" class="cal-day" data-day="18" aria-pressed="false">18</button>
+                    <button type="button" class="cal-day" data-day="19" aria-pressed="false">19</button>
+                    <button type="button" class="cal-day" data-day="20" aria-pressed="false">20</button>
+                    <button type="button" class="cal-day" data-day="21" aria-pressed="false">21</button>
+                    <button type="button" class="cal-day" data-day="22" aria-pressed="false">22</button>
+                    <button type="button" class="cal-day" data-day="23" aria-pressed="false">23</button>
+                    <button type="button" class="cal-day" data-day="24" aria-pressed="false">24</button>
+                    <button type="button" class="cal-day" data-day="25" aria-pressed="false">25</button>
+                    <button type="button" class="cal-day" data-day="26" aria-pressed="false">26</button>
+                    <button type="button" class="cal-day" data-day="27" aria-pressed="false">27</button>
+                    <button type="button" class="cal-day" data-day="28" aria-pressed="false">28</button>
+                    <button type="button" class="cal-day" data-day="29" aria-pressed="false">29</button>
+                    <button type="button" class="cal-day" data-day="30" aria-pressed="false">30</button>
+                    <button type="button" class="cal-day" data-day="31" aria-pressed="false">31</button>
+                    <span class="cal-day is-muted">1</span>
+                    <span class="cal-day is-muted">2</span>
+                    <span class="cal-day is-muted">3</span>
+                  </div>
+                </div>
+
+                <form class="cal-line" data-cal-form>
+                  <label class="cal-line__day" for="cal-in"><span aria-hidden="true">✎</span> <span data-cal-selected>4 dic</span></label>
+                  <input id="cal-in" type="text" maxlength="80" enterkeyhint="done" autocomplete="off" placeholder="Escribe una nota" aria-label="Nota del día elegido" data-cal-input>
+                </form>
+                <p class="cal-term" data-cal-term><span class="cal-term__p">❯</span> <span data-cal-typed data-note-day="24" data-note-text="Cena de Navidad">alejo nota 2026-12-24 Cena de Navidad</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band" id="rendimiento" aria-labelledby="rendimiento-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-head__title">
+          <h2 id="rendimiento-h">Medido en un Celeron N4020</h2>
+        </div>
+        <p class="sec-head__copy">Tres niveles de efectos: Ahorro, Equilibrado y Completo. El instalador elige uno según tus núcleos y memoria, y lo cambias desde el panel.</p>
+      </div>
+
+      <dl class="metrics-bar">
+        <div class="metric">
+          <dd class="metric__val">360 MB</dd>
+          <dt class="metric__lbl">memoria de todo el escritorio</dt>
+        </div>
+        <div class="metric">
+          <dd class="metric__val">&lt; 8 %</dd>
+          <dt class="metric__lbl">de un núcleo con ventanas abiertas</dt>
+        </div>
+        <div class="metric">
+          <dd class="metric__val">12 MB</dd>
+          <dt class="metric__lbl">para vigilar calor y batería</dt>
+        </div>
+        <div class="metric">
+          <dd class="metric__val">88 °C</dd>
+          <dt class="metric__lbl">durante 2 min desactiva el desenfoque</dt>
+        </div>
+      </dl>
+
+      <div class="profile-bar">
+        <div class="tab-row" role="group" aria-label="Niveles de efectos">
+          <button class="stage-pill" type="button" data-profile-btn data-profile-text="Ahorro: sin desenfoque ni sombras, animaciones mínimas y máximo tiempo de batería." aria-pressed="true">Ahorro</button>
+          <button class="stage-pill" type="button" data-profile-btn data-profile-text="Equilibrado: desenfoque ligero en paneles, transiciones suaves y protección térmica automática." aria-pressed="false">Equilibrado</button>
+          <button class="stage-pill" type="button" data-profile-btn data-profile-text="Completo: desenfoque completo en capas, animaciones fluidas y sombras suaves en GPU." aria-pressed="false">Completo</button>
+        </div>
+        <p class="profile-spec" data-profile-spec>Ahorro: sin desenfoque ni sombras, animaciones mínimas y máximo tiempo de batería.</p>
+      </div>
+
+      <div class="frame-box">
+        <img width="1280" height="720" src="img/shot-panel.webp" srcset="img/shot-panel-640.webp 640w, img/shot-panel.webp 1280w" sizes="(max-width: 767px) calc(100vw - 40px), 1220px" alt="Panel completo de Remanso con uso de procesador, memoria, calor en Bogotá, batería y calendario" decoding="async">
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="atajos" aria-labelledby="atajos-h">
+    <div class="wrap">
+      <div class="split-12">
+        <div class="split-12__left">
+          <h2 id="atajos-h">Atajos de teclado del escritorio</h2>
+          <ul class="shortcut-rows">
+            <li><span>Elegir un fondo</span><span class="kbd-combo"><kbd class="kbd">SUPER</kbd><kbd class="kbd">W</kbd></span></li>
+            <li><span>Abrir el panel</span><span class="kbd-combo"><kbd class="kbd">SUPER</kbd><kbd class="kbd">X</kbd></span></li>
+            <li><span>Abrir una terminal</span><span class="kbd-combo"><kbd class="kbd">SUPER</kbd><kbd class="kbd">Enter</kbd></span></li>
+            <li><span>Portapapeles con imágenes</span><span class="kbd-combo"><kbd class="kbd">SUPER</kbd><kbd class="kbd">ALT</kbd><kbd class="kbd">V</kbd></span></li>
+            <li><span>Pomodoro y temporizador</span><span class="kbd-combo"><kbd class="kbd">SUPER</kbd><kbd class="kbd">SHIFT</kbd><kbd class="kbd">P</kbd></span></li>
+            <li><span>Modo de trabajo pesado</span><span class="kbd-combo"><kbd class="kbd">SUPER</kbd><kbd class="kbd">F3</kbd></span></li>
+            <li><span>Ver todos los atajos</span><span class="kbd-combo"><kbd class="kbd">SUPER</kbd><kbd class="kbd">H</kbd></span></li>
+          </ul>
+        </div>
+        <div class="split-12__right">
+          <div class="frame-box">
+            <img width="1280" height="720" src="img/ventanas.webp" srcset="img/ventanas-640.webp 640w, img/ventanas.webp 1280w" sizes="(max-width: 960px) calc(100vw - 40px), 680px" alt="Lista de atajos abierta con SUPER + H sobre la terminal" decoding="async">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="instalar" aria-labelledby="instalar-h">
+    <div class="wrap">
+      <div class="split-12">
+        <div class="split-12__left">
+          <h2 id="instalar-h">Instalar en Arch y CachyOS</h2>
+          <p class="hero__lead">Necesita Hyprland 0.57 o superior. Antes de modificar cualquier archivo, el instalador respalda tu configuración actual.</p>
+
+          <div class="cmd-box">
+            <code id="cmd-curl">curl -fsSL https://alejandro11r.github.io/remanso/instalar | bash</code>
+            <button class="btn btn--outline btn--sm" type="button" data-copiar="cmd-curl" data-listo="Copiado">Copiar</button>
+          </div>
+
+          <ul class="spec-lines">
+            <li>Respaldo automático en ~/.config/_alejodots_backup_FECHA</li>
+            <li>Probado en gráficas Intel y AMD; en NVIDIA todavía no</li>
+          </ul>
+
+          <div>
+            <a class="inline-link" href="https://github.com/Alejandro11R/remanso/blob/main/README.es.md#instalar">Instalar paso a paso, sin curl</a>
+          </div>
+        </div>
+
+        <div class="split-12__right">
+          <div class="kitty">
+            <div class="kitty__bar">
+              <div class="kitty__dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="kitty__tabs" role="tablist" aria-label="Comandos" data-tabs>
+                <button class="kitty__tab" role="tab" id="t-inst" aria-selected="true" aria-controls="c-inst">Instalar</button>
+                <button class="kitty__tab" role="tab" id="t-act" aria-selected="false" aria-controls="c-act" tabindex="-1">Actualizar</button>
+                <button class="kitty__tab" role="tab" id="t-quitar" aria-selected="false" aria-controls="c-quitar" tabindex="-1">Desinstalar</button>
+              </div>
+            </div>
+
+            <pre class="kitty__pre" role="tabpanel" id="c-inst" aria-labelledby="t-inst"><span class="p">❯</span> <span data-typed>curl -fsSL https://alejandro11r.github.io/remanso/instalar | bash</span>
+<span class="ln" data-wait="450"><span class="o-h">==&gt; Descargo Remanso en ~/remanso</span>
+</span><span class="ln">Clonando en '~/remanso'...
+</span><span class="ln" data-wait="400"><span class="o-h">==&gt; Esto es lo que cambiaría (todavía no se instala nada)</span>
+</span><span class="ln">Equipo: otro PC (se adapta solo)
+</span><span class="ln"><span class="o-h">==&gt; Plan de archivos de configuración</span>
+</span><span class="ln">  Copiar           hypr/hyprland.lua
+</span><span class="ln">  Copiar           waybar/configs/Catppuccin-Pills.jsonc
+</span><span class="ln">  Copiar           quickshell/alejo/shell.qml
+</span><span class="ln"><span class="c">  … y unos 300 archivos más</span>
+</span><span class="ln"><span class="o-h">==&gt; Simulación terminada: no se cambió nada</span>
+</span><span class="ln">
+</span><span class="ln" data-wait="350">¿Instalo Remanso? Antes se hace un respaldo de tu configuración. <span class="cur">▍</span></span></pre>
+
+            <pre class="kitty__pre" role="tabpanel" id="c-act" aria-labelledby="t-act" hidden><span class="p">❯</span> cd ~/remanso
+<span class="p">❯</span> ./update.sh --dry-run    <span class="c"># qué archivos cambiarían</span>
+<span class="p">❯</span> ./update.sh
+<span class="c"># Si editaste un archivo que también cambió, la versión nueva queda al lado con .new</span></pre>
+
+            <pre class="kitty__pre" role="tabpanel" id="c-quitar" aria-labelledby="t-quitar" hidden><span class="p">❯</span> cd ~/remanso
+<span class="p">❯</span> ./uninstall.sh
+<span class="c"># Devuelve la configuración que tenías antes de instalar</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="preguntas" aria-labelledby="preguntas-h">
+    <div class="wrap">
+      <div class="split-12 split-12--wide-left">
+        <div class="split-12__left">
+          <h2 id="preguntas-h">Preguntas sobre el escritorio</h2>
+
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>¿Borra mi configuración actual de Hyprland?</summary>
+              <p>No. Mueve todo lo que reemplaza a una carpeta de respaldo con fecha, y al correr ./uninstall.sh vuelve a dejar tu configuración anterior.</p>
+            </details>
+            <details class="faq-item">
+              <summary>¿Cómo funciona el modo claro?</summary>
+              <p>Con <kbd class="kbd">SUPER + SHIFT + T</kbd>. Cambia la barra, la terminal, las ventanas GTK, los iconos, el panel y la pantalla de bloqueo, todo con los colores de tu fondo. Otra vez el atajo y vuelve a oscuro.</p>
+            </details>
+            <details class="faq-item">
+              <summary>¿Dónde se guardan las notas del calendario?</summary>
+              <p>En un solo archivo de tu PC, <code>~/.config/alejodots/notes.json</code>. También puedes escribirlas desde la terminal: <code>alejo nota 2026-12-24 Cena</code>.</p>
+            </details>
+            <details class="faq-item">
+              <summary>¿Puedo tener más efectos en el escritorio?</summary>
+              <p>Sí. Elige Completo en el panel con SUPER + X, o escribe alejo efectos completo en la terminal.</p>
+            </details>
+            <details class="faq-item">
+              <summary>¿Hay instalador para Ubuntu o Debian?</summary>
+              <p>No. El instalador usa pacman de Arch. Si ya tienes Hyprland 0.57 en otra distribución, puedes adaptar la configuración manualmente.</p>
+            </details>
+            <details class="faq-item">
+              <summary>¿Funciona con tarjetas NVIDIA?</summary>
+              <p>Todavía no se ha probado con NVIDIA. En equipos con Intel y AMD funciona a diario.</p>
+            </details>
+          </div>
+
+          <div>
+            <a class="inline-link" href="https://github.com/Alejandro11R/remanso/issues">Reportar un problema en GitHub</a>
+          </div>
+        </div>
+
+        <div class="split-12__right">
+          <div class="portrait-card">
+            <img width="720" height="1280" src="img/shot-monitor.webp" srcset="img/shot-monitor-200.webp 200w, img/shot-monitor-360.webp 360w, img/shot-monitor.webp 720w" sizes="(max-width: 960px) 390px, 390px" alt="Escritorio Remanso en pantalla vertical con el fondo de montañas" decoding="async">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer-sec" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing-card">
+      <div class="closing-card__copy">
+        <h2 id="close-h">Instala Remanso en tu Arch</h2>
+        <p>Gratis, código abierto y con respaldo automático de tu configuración.</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="#instalar">Instalar Remanso</a>
+        <a class="btn btn--outline" href="https://github.com/Alejandro11R/remanso">Ver en GitHub</a>
+      </div>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top">
+          <svg viewBox="0 0 240 240" aria-hidden="true">
+            <path d="M30 142 C62 92 98 92 122 128 C146 164 174 166 190 136" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round"/>
+            <circle class="brand__dot" cx="212" cy="104" r="19"/>
+          </svg>
+          <span>Remanso</span>
+        </a>
+        <p class="hero__lead" style="margin-top: 10px; font-size: 0.94rem;">Escritorio Hyprland para Arch y CachyOS.</p>
+      </div>
+
+      <div class="footer-col">
+        <h3>Escritorio</h3>
+        <ul>
+          <li><a href="#escritorio">En movimiento</a></li>
+          <li><a href="#isla">La Isla</a></li>
+          <li><a href="#notas">Notas del calendario</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Apariencia</h3>
+        <ul>
+          <li><a href="#top">Paleta del fondo</a></li>
+          <li><a href="#top">Modo claro</a></li>
+          <li><a href="#atajos">Atajos</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Sistema</h3>
+        <ul>
+          <li><a href="#rendimiento">Niveles de efectos</a></li>
+          <li><a href="#instalar">Instalar</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Proyecto</h3>
+        <ul>
+          <li><a href="#preguntas">Preguntas</a></li>
+          <li><a href="https://github.com/Alejandro11R/remanso">Código en GitHub</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-legal">
+      <span>&copy; 2026 Remanso · Licencia GPL v3 · Basado en <a href="https://github.com/LinuxBeginnings/Hyprland-Dots">Hyprland-Dots</a></span>
+      <a href="en.html" hreflang="en" lang="en" data-idioma="en">English</a>
+    </div>
+  </div>
+</footer>
+
+<script type="application/json" id="notas-iniciales">{
+  "4": "Probar el perfil Ahorro con batería",
+  "11": "Respaldar antes de actualizar",
+  "18": "Revisar los atajos nuevos"
+}</script>
+<script src="js/remanso.js" defer></script>
+</body>
+</html>
