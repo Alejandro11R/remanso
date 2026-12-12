@@ -275,7 +275,9 @@ if [[ -z "${SIN_SERVICIOS:-}" ]]; then
   "$CFG/hypr/UserScripts/wallpaper-theme.py" --windows >/dev/null 2>&1 || ojo "$(t "No se pudieron pintar las ventanas" "Could not color the windows")"
   systemctl --user daemon-reload 2>/dev/null || true
   systemctl --user enable heat-monitor.service hypr-auto-power.service >/dev/null 2>&1 || ojo "$(t "Activa luego: systemctl --user enable --now heat-monitor hypr-auto-power" "Enable later: systemctl --user enable --now heat-monitor hypr-auto-power")"
-  for s in bluetooth power-profiles-daemon; do
+  energia=power-profiles-daemon   # Fedora trae tuned-ppd en su lugar: se respeta
+  if [[ $GESTOR == dnf ]] && rpm -q tuned-ppd >/dev/null 2>&1; then energia=tuned-ppd; fi
+  for s in bluetooth $energia; do
     systemctl is-enabled -q $s 2>/dev/null || sudo systemctl enable --now $s || ojo "$(t "No se activó $s" "Could not enable $s")"
   done
   red=0; for s in NetworkManager systemd-networkd iwd dhcpcd; do if systemctl is-active -q $s 2>/dev/null; then red=1; fi; done

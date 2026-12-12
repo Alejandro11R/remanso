@@ -131,7 +131,7 @@ def cuidar(temps, est):
     elif est["quitados"]:
         # Lo que se puso a mano manda: modo trabajo pesado (SUPER+F3), modo juego (sin bordes redondos) y Eco (sin desenfoque)
         pesado, juego = (RUN / "heavy-work-mode").exists(), opcion("decoration:rounding", "int") == 0
-        eco = (subprocess.run(["powerprofilesctl", "get"], capture_output=True, text=True).stdout.strip() if shutil.which("powerprofilesctl") else "") == "power-saver"
+        eco = subprocess.run([str(Path(__file__).resolve().parent / "perfil-energia.sh"), "get"], capture_output=True, text=True).stdout.strip() == "power-saver"
         vuelven = [e for e in est["quitados"] if not (pesado or juego or (e == "blur" and eco)) and poner(e, True)]
         if vuelven:
             avisa(tr("Ya se enfrió", "Cooled down"), tr(f"Volvieron {lista(vuelven)}.", f"{lista(vuelven).capitalize()} came back."))

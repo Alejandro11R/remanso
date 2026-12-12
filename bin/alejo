@@ -31,6 +31,8 @@ def pinta(c, s):
 
 def corre(*a, limite=8):
     """Salida de un programa, o None si no existe o falla."""
+    if a and a[0] == "powerprofilesctl" and (HYPR / "UserScripts/perfil-energia.sh").exists():
+        a = (str(HYPR / "UserScripts/perfil-energia.sh"),) + a[1:]   # también con tuned-ppd (Fedora)
     try:
         r = subprocess.run(a, capture_output=True, text=True, timeout=limite)
     except (OSError, subprocess.TimeoutExpired):
@@ -155,6 +157,12 @@ def abierto(nombre):
     return corre("pgrep", "-u", str(os.getuid()), "-x", nombre[:15]) is not None
 
 
+def agente_polkit():
+    """La ventana de contraseña: hyprpolkitagent o la que traiga el sistema (Fedora: mate-polkit)."""
+    return any(abierto(n) for n in ("hyprpolkitagent", "polkit-mate-authentication-agent-1", "polkit-kde-authentication-agent-1",
+                                    "polkit-gnome-authentication-agent-1", "xfce-polkit", "lxpolkit"))
+
+
 def rutas_lua():
     """Scripts de ~/.config/hypr que nombran los ajustes: [(archivo, línea, ruta)]."""
     for d in ("base", "alejo", "custom"):
@@ -203,8 +211,8 @@ def c_revisar(_):
     else:
         i.bien(t("Están todos los necesarios", "All the needed ones are installed"))
     for c, es, en, arr in (("waybar", "Barra", "Bar", "waybar &"), ("swaync", "Notificaciones", "Notifications", "swaync &"), ("hypridle", "Bloqueo por inactividad", "Idle lock", "hypridle &"),
-                           ("awww-daemon", "Fondo de pantalla", "Wallpaper", "~/.config/hypr/scripts/WallpaperDaemon.sh"), ("hyprpolkitagent", "Ventana de contraseña", "Password window", "systemctl --user start hyprpolkitagent")):
-        if abierto(c):
+                           ("awww-daemon", "Fondo de pantalla", "Wallpaper", "~/.config/hypr/scripts/WallpaperDaemon.sh"), ("polkit", "Ventana de contraseña", "Password window", "~/.config/hypr/scripts/Polkit.sh &")):
+        if (agente_polkit() if c == "polkit" else abierto(c)):
             i.bien(t(es + ": en marcha", en + ": running"))
         else:
             i.aviso(t(es + ": no está en marcha", en + ": not running"), t("Ábrelo con: ", "Start it with: ") + arr)
