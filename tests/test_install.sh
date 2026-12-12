@@ -1022,6 +1022,7 @@ check "a yes to RPM Fusion installs the Intel video driver" eval 'fedt s "$FEDPA
 unset FSYS
 nhome
 check "Fedora Atomic is refused clearly" eval '! fed "$W/fo:$FEDPATH" --lang en && grep -q rpm-ostree "$LOG" && [[ ! -e "$H/sudo.log" && ! -e "$C/hypr" ]]'
+DESCTTY() { local tabla="$1"; shift; printf -v q ' %q' "$W/repo" "$@"; env -i HOME="$H" PATH="$FEDPATH" LANG=C.UTF-8 DESCARGAS_FEDORA="$tabla" script -qec "bash -c 'set -euo pipefail; AQUI=\"\$1\"; shift; source \"\$AQUI/installer/fedora.sh\"; t() { printf \"%s\" \"\$2\"; }; paso() { :; }; ojo() { echo \"! \$*\"; }; desc=(\"\$@\"); fedora_descargas' _$q" /dev/null >"$LOG" 2>&1; }
 nhome
 check "an unknown distribution is refused, naming the ones that work" eval '! fed "$W/fs:$W/fb" --lang en && grep -q Fedora "$LOG" && grep -q CachyOS "$LOG" && [[ ! -e "$C/hypr" ]]'
 nhome
@@ -1038,6 +1039,12 @@ nhome; touch "$H/sin-red"
 check "no network warns and goes on" eval 'DESC "$W/dl/tabla.txt" bibata-cursor-theme-bin flat-remix && [[ ! -e "$H/.icons" || -z "$(ls -A "$H/.icons")" ]] && [[ $(grep -c "^!" "$LOG") == 2 ]]'
 nhome; mkdir -p "$H/.local/share/fonts"; echo mia > "$H/.local/share/fonts/JetBrainsMonoNerdFont-Bold.ttf"
 check "fonts already there are not downloaded again" eval 'DESC "$W/dl/tabla.txt" ttf-jetbrains-mono-nerd && [[ ! -e "$H/curl.log" ]]'
+nhome
+check "each download says what it brings and how many are left" eval 'mkdir -p "$H/.local/share/fonts"; : > "$H/.local/share/fonts/JetBrainsMonoNerdFont-Regular.ttf"; DESC "$W/dl/tabla.txt" ttf-jetbrains-mono-nerd bibata-cursor-theme-bin flat-remix && grep -q "(1/2) bibata-cursor-theme-bin" "$LOG" && grep -q "(2/2) flat-remix" "$LOG" && ! grep -q "ttf-jetbrains" "$LOG"'
+nhome
+check "downloads show a progress bar in a terminal" eval 'DESCTTY "$W/dl/tabla.txt" bibata-cursor-theme-bin && grep -q -- "--progress-bar" "$H/curl.log"'
+nhome
+check "without a terminal downloads stay quiet" eval 'DESC "$W/dl/tabla.txt" bibata-cursor-theme-bin && grep -q -- "-fsSL" "$H/curl.log" && ! grep -q -- "--progress-bar" "$H/curl.log"'
 # One-line installer on Fedora: no git yet, so it asks dnf for it
 mkdir -p "$W/fbn"; for x in "$W/fb"/*; do [[ ${x##*/} == git ]] || ln -s "$(readlink "$x")" "$W/fbn/${x##*/}"; done
 nhome; echo s > "$H/yes"

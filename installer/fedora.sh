@@ -44,19 +44,28 @@ fedora_faltan() {
 # against its sha256 and only then extracted and copied; a failure skips that item with a warning.
 fedora_descargas() {
   (( ${#desc[@]} )) || return 0
-  local tabla="${DESCARGAS_FEDORA:-$AQUI/installer/descargas-fedora.txt}" n url sum dest keep k d dst tmp fuente=0
+  local tabla="${DESCARGAS_FEDORA:-$AQUI/installer/descargas-fedora.txt}" n url sum dest keep k d dst tmp fuente=0 i=0
+  local -a baja=() modo=(-fsSL)
+  [[ -t 2 ]] && modo=(-fL --progress-bar)   # en una terminal se ve cuánto falta; en un registro, nada
   paso "$(t "Descargas (fuentes, cursor y tema)" "Downloads (fonts, cursor and theme)")"
-  for n in "${desc[@]}"; do
+  for n in "${desc[@]}"; do   # las fuentes están siempre en la lista: solo las que no están ya
+    read -r _ _ dest keep < <(grep -v '^#' "$tabla" | awk -v n="$n" '$1 == n { $1 = ""; print; exit }') || true
+    if [[ $dest == fonts ]]; then
+      for k in $keep; do if compgen -G "$HOME/.local/share/fonts/$k" >/dev/null || fc-list : file 2>/dev/null | grep -q "/${k%%\**}"; then continue 2; fi; done
+    fi
+    baja+=("$n")
+  done
+  (( ${#baja[@]} )) || return 0
+  printf '  %s\n' "$(t "Puede tardar unos minutos, según tu internet." "It can take a few minutes, depending on your internet.")"
+  for n in "${baja[@]}"; do
     read -r url sum dest keep < <(grep -v '^#' "$tabla" | awk -v n="$n" '$1 == n { $1 = ""; print; exit }') || true
     case "$dest" in
       fonts) dst="$HOME/.local/share/fonts" ;; icons) dst="$HOME/.icons" ;; themes) dst="$HOME/.themes" ;;
       *) ojo "$(t "No sé de dónde bajar $n" "I do not know where to download $n from")"; continue ;;
     esac
-    if [[ $dest == fonts ]]; then   # las fuentes están siempre en la lista: solo si no están ya
-      for k in $keep; do if compgen -G "$dst/$k" >/dev/null || fc-list : file 2>/dev/null | grep -q "/${k%%\**}"; then continue 2; fi; done
-    fi
+    printf '  \342\206\223 (%d/%d) %s\n' "$((++i))" "${#baja[@]}" "$n"
     tmp="$(mktemp -d)"
-    if ! curl -fsSL --retry 2 --max-time 600 -o "$tmp/a" "$url"; then
+    if ! curl "${modo[@]}" --retry 2 --max-time 600 -o "$tmp/a" "$url"; then
       ojo "$(t "No se pudo bajar $n (¿hay internet?). Corre el instalador otra vez más tarde." "Could not download $n (is there internet?). Run the installer again later.")"; rm -rf "$tmp"; continue
     fi
     if [[ "$(sha256sum "$tmp/a" | cut -c1-64)" != "$sum" ]]; then
