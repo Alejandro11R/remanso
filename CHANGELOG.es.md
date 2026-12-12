@@ -6,6 +6,7 @@
 
 ### Nuevo
 
+- Etapa 1 del nuevo estilo (dreamcore calmado): la barra en dos islas de vidrio, la hora en Instrument Serif y la fecha corta en el idioma de Remanso, letras Inter e Instrument Serif incluidas, ventanas con aire y borde fino también cuando están solas, aparecer suave, y el escritorio vacío con el nombre del mundo y su frase en vez de repetir la hora.
 - `update.sh`: muestra qué hay de nuevo, hace un respaldo y conserva los archivos que hayas cambiado.
 - `uninstall.sh`: devuelve lo que tenías antes y no borra nada.
 - Pruebas automáticas, guía para colaborar y formularios para avisar de problemas.

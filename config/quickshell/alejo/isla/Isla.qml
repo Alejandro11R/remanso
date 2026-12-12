@@ -54,8 +54,8 @@ PanelWindow {
         width: Math.min(parent.width - 16, contenido.implicitWidth + 36)
         height: isla.tipo === "musica" || isla.tipo === "reloj" ? 56 : 44
         radius: height / 2
-        color: isla.c.fondo
-        border.width: 1; border.color: isla.c.fondo3
+        color: Tema.vidrio
+        border.width: 1; border.color: Tema.bordeVidrio
         clip: true
         Behavior on y { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
         Behavior on opacity { NumberAnimation { duration: 200 } }

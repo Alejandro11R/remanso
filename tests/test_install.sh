@@ -738,10 +738,32 @@ echo "Bar"
 WC="$W/repo/config/waybar/configs/Catppuccin-Pills.jsonc"
 # shellcheck disable=SC2034
 WS="$W/repo/config/waybar/style/Catppuccin-Pills.css"
-check "three islands together in the center, logo and power in the corners" eval '[[ $(grep -c "\"modules-center\": \[\"group/isla-izq\", \"group/isla-centro\", \"group/isla-der\"\]" "$WC") == 2 && $(grep -c "\"modules-left\": \[\"custom/arch\"\]" "$WC") == 2 && $(grep -c "\"modules-right\": \[\"custom/power\"\]" "$WC") == 2 ]]'
-check "the islands hang from the top edge like a notch" eval 'grep -q "\"margin-top\": 0" "$WC" && grep -q "radial-gradient(circle 10px at 0% 100%, transparent" "$WS" && grep -q "radial-gradient(circle 14px at 100% 0%" "$WS"'
+check "two islands: the center and the right, nothing on the left" eval '[[ $(grep -c "\"modules-center\": \[\"group/isla-centro\"\]" "$WC") == 2 && $(grep -c "\"modules-right\": \[\"group/isla-der\"\]" "$WC") == 2 && $(grep -c "\"modules-left\": \[\]" "$WC") == 2 ]]'
+check "the center island: workspaces, hour, date, song and timer" eval '[[ $(grep -c "\"group/isla-centro\": { \"orientation\": \"horizontal\", \"modules\": \[\"hyprland/workspaces\", \"clock\", \"custom/fecha\", \"mpris\", \"custom/reloj\"\] }" "$WC") == 2 ]]'
+check "the right island ends with the power button" eval '[[ $(grep -cE "\"group/isla-der\": \{ \"orientation\": \"horizontal\", \"modules\": \[.*\"custom/notification\", \"custom/power\"\] \}" "$WC") == 2 ]]'
+check "no window title and no logo in the bar" eval '! grep -qE "\"(hyprland/window|custom/arch)\"" "$WC"'
+check "the islands float a little below the edge" eval '[[ $(grep -c "\"margin-top\": 6" "$WC") == 2 ]]'
+# shellcheck disable=SC2034  # se usa dentro de eval
+WM="$W/repo/config/waybar/configs/Catppuccin-Pills.modules.jsonc"
+check "the hour in the serif, without AM/PM" eval 'grep -A3 "^  \"clock\": {" "$WM" | grep -q "font_family=.Instrument Serif" && ! grep -A3 "^  \"clock\": {" "$WM" | grep -qE "%p|%A"'
+check "the short date comes from Remanso, in its language" eval 'grep -A3 "^  \"custom/fecha\": {" "$WM" | grep -q "lockscreen-info.sh fecha-corta"'
+FC() { mkdir -p "$W/fc/hypr/UserScripts" "$W/fc/alejodots"; cp "$W/repo/config/hypr/UserScripts/lang.sh" "$W/fc/hypr/UserScripts/"; echo "$1" > "$W/fc/alejodots/language"
+  env -i HOME="$W/fc" PATH="$PATH" XDG_CONFIG_HOME="$W/fc" LC_ALL=en_US.UTF-8 bash "$W/repo/config/hypr/UserScripts/lockscreen-info.sh" fecha-corta; }
+check "the short date is Spanish when Remanso speaks Spanish, whatever LC_ALL says" eval '[[ "$(FC es)" =~ ^(domingo|lunes|martes|miércoles|jueves|viernes|sábado)\ [0-9]{1,2}$ ]]'
+check "and English in English" eval '[[ "$(FC en)" =~ ^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\ [0-9]{1,2}$ ]]'
+check "every clock format uses the one time Waybar gives it" python3 -c "
+import re, sys
+fs = [m for p in sys.argv[1:] for m in re.findall(r'\"format\": \"(.*?)\",', open(p).read()) if '%I' in m or '%A' in m or '%H' in m]
+sys.exit(not fs or any(len(re.findall(r'\{(\d*):', f)) > 1 and set(re.findall(r'\{(\d*):', f)) != {'0'} for f in fs))" "$WC" "$WM"
+check "the heat shows only when it is hot" eval 'grep -A10 "^  \"temperature\": {" "$WM" | grep -q "\"format\": \"\"," && grep -A10 "^  \"temperature\": {" "$WM" | grep -q "\"format-warning\": \".*{temperatureC}"'
+check "the CPU shows only when it is busy (vertical monitor)" eval 'b="$(grep -A12 "^  \"cpu\": {" "$WM")"; grep -q "\"format\": \"\"," <<< "$b" && grep -q "\"warning\": 70" <<< "$b" && grep -q "\"critical\": 90" <<< "$b" && grep -q "\"format-warning\": \".*{usage}%\"" <<< "$b" && grep -q "\"format-critical\": \".*{usage}%\"" <<< "$b"'
+check "a busy CPU wears the same capsule as the heat" eval 'grep -q "#hardware #cpu.warning { background: @aviso;" "$WS" && grep -q "#hardware #cpu.critical { background: @alerta;" "$WS"'
+check "the numbers keep their width when they change" python3 -c "import re,sys; q=open(sys.argv[1]).read(); b=re.search(r'#vitales > widget > \*,\s*#hardware > widget > \* \{([^}]*)\}', q); sys.exit(not (b and 'font-feature-settings: \"tnum\"' in b[1]))" "$WS"
+check "fake glass, no blur" python3 -c "import re,sys; q=open(sys.argv[1]).read(); b=re.search(r'#isla-centro,\s*#isla-der \{([^}]*)\}', q); sys.exit(not (b and 'background-color: alpha(@fondo, 0.' in b[1] and 'border: 1px solid alpha(@texto, 0.' in b[1] and 'box-shadow: inset 0 1px' in b[1] and 'border-radius' in b[1]) or 'blur' in q or 'backdrop' in q)" "$WS"
+check "the islands use only palette colors" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(bool(re.search(r'#[0-9a-fA-F]{6}\b|rgba?\(', q)))" "$WS"
+check "workspaces are dots, the active one longer and without number" eval 'grep -q "#workspaces button label { font-size: 1px; color: transparent;" "$WS" && grep -q "#workspaces button.active { background: @acento; min-width: 2" "$WS" && ! grep -q "#workspaces button.active label" "$WS"'
 check "heat and battery share their own capsule" eval 'grep -q "\"group/vitales\"" "$W/repo/config/waybar/configs/Catppuccin-Pills.modules.jsonc" && grep -q "#vitales #temperature.warning" "$WS"'
-check "the bar answers the pointer, with nothing running on its own" eval 'grep -q "transition: background-color 180ms" "$WS" && grep -q "#custom-arch:hover { color: @texto; text-shadow" "$WS" && ! grep -q "animation:" "$WS"'
+check "the bar answers the pointer, with nothing running on its own" eval 'grep -q "transition: background-color 180ms" "$WS" && grep -q "#custom-power:hover" "$WS" && ! grep -q "animation:" "$WS"'
 check "the logo opens one launcher: a second click closes it" grep -q '"on-click": "pkill -x rofi || {' "$W/repo/config/waybar/configs/Catppuccin-Pills.modules.jsonc"
 
 echo "Name"
@@ -922,6 +944,53 @@ WB="$W/repo/config/waybar/style/Catppuccin-Pills.css"
 check "the heat and battery capsule is soft and its text dark" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not (re.search(r'#isla-der #vitales \{[^}]*background: alpha\(@acento, 0\.1\d\)', q) and re.search(r'#vitales #temperature, #vitales #battery \{ color: @texto; \}', q)))" "$WB"
 check "empty workspace dots can be seen" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'#workspaces button\.empty \{ background: alpha\(@texto2, 0\.\d+\); \}', q))" "$WB"
 
+
+echo "Remanso look"
+NH=600   # "Calendar notes" reuses NH as a folder: nhome needs a number again
+# Letters: they travel with Remanso (Arch and Fedora have no package) and live in the home
+# shellcheck disable=SC2034  # se usa dentro de eval
+FT1="$W/repo/assets/fonts"
+check "the fonts travel with Remanso, with their licence" eval 'v=1; for f in InstrumentSerif-Regular.ttf InstrumentSerif-Italic.ttf InterVariable.ttf OFL-InstrumentSerif.txt OFL-Inter.txt; do test -s "$FT1/$f" || v=0; done; (( v ))'
+check "the interface knows the serif" grep -q 'serif: "Instrument Serif"' "$W/repo/config/quickshell/alejo/comunes/Tema.qml"
+check "the interface writes in Inter" grep -q 'letra: "Inter"' "$W/repo/config/quickshell/alejo/comunes/Tema.qml"
+nhome
+check "install puts the fonts in the home folder" eval 'setup && [[ $(find "$H/.local/share/fonts/remanso" -name "*.ttf" | wc -l) == 3 ]]'
+check "fonts are installed once" eval 'setup && [[ $(find "$H/.local/share/fonts" -name "*.ttf" | wc -l) == 3 ]]'
+check "uninstall puts the fonts aside" eval 'run uninstall.sh --yes && [[ ! -e "$H/.local/share/fonts/remanso" ]] && one "$C/_alejodots_removed_*/fonts/InterVariable.ttf"'
+# Windows: air and a thin border of light also with one window; they appear softly
+HA="$W/repo/config/hypr/alejo"
+check "one window keeps its air and its border" eval '! grep -q "w\[tv1\]" "$HA/workspaces.lua" && grep -q "workspace = \"f\[1\]\"" "$HA/workspaces.lua"'
+check "a thin border of light" grep -q "border_size = 1," "$HA/decorations.lua"
+check "windows appear softly" eval '[[ $(grep -cE "leaf = \"windows(In|Out)\".*style = \"popin 90%\"" "$HA/animations.lua") == 2 ]]'
+nhome
+check "the Lua config still loads" eval 'setup && env -i HOME="$H" PATH="$W/bin:$PATH" XDG_RUNTIME_DIR="$W/run" Hyprland --verify-config --config "$C/hypr/hyprland.lua" >"$LOG" 2>&1 && ! grep -qi "error" "$LOG"'
+# Worlds: each Remanso wallpaper has a name and a phrase, in both languages
+MT="$W/repo/config/alejodots/mundos.json"
+MU() { env -i HOME="$W/mu" XDG_CONFIG_HOME="$W/mu/cfg" XDG_CACHE_HOME="$W/mu/cache" PYTHONDONTWRITEBYTECODE=1 python3 -I -c "
+import importlib.util as u, json, sys; from pathlib import Path
+s = u.spec_from_file_location('t', sys.argv[1]); t = u.module_from_spec(s); s.loader.exec_module(t)
+$1" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" "$MT" "$W/repo/assets/wallpapers"; }
+mkdir -p "$W/mu/cfg/alejodots" "$W/mu/cache"
+check "every Remanso wallpaper has a world in both languages" MU "
+tabla = json.load(open(sys.argv[2])); fondos = sorted(p.name for p in Path(sys.argv[3]).glob('*.jpg'))
+sys.exit(not (fondos and all(f in tabla and all(tabla[f][l]['nombre'].strip() and 0 < len(tabla[f][l]['frase']) <= 60 for l in ('es', 'en')) for f in fondos)))"
+check "the world of a known wallpaper" MU "sys.exit(t.mundo('/x/y/01-sunset.jpg', Path(sys.argv[2]))['es']['nombre'] != json.load(open(sys.argv[2]))['01-sunset.jpg']['es']['nombre'])"
+check "an unknown wallpaper has no world" MU "sys.exit(t.mundo('/x/mio.png', Path(sys.argv[2])) is not None)"
+check "a broken or missing table gives no world" eval 'echo "{ roto" > "$W/mu/roto.json"; MU "sys.exit(not (t.mundo(\"/x/01-sunset.jpg\", Path(\"$W/mu/roto.json\")) is None and t.mundo(\"/x/01-sunset.jpg\", Path(\"$W/mu/no-existe.json\")) is None))"'
+check "colors.json always says the world, also when there is none" MU "
+t.generar(t.paleta_hc(267, .05), '/x/mio.png'); j = json.load(open(t.TEMA / 'colors.json'))
+sys.exit(not ('mundo' in j and j['mundo'] is None))"
+check "colors.json carries the world of a Remanso wallpaper" MU "
+import shutil; shutil.copy(sys.argv[2], t.TEMA / 'mundos.json'); t.generar(t.paleta_hc(267, .05), '/x/07-sea.jpg')
+sys.exit(json.load(open(t.TEMA / 'colors.json'))['mundo']['en']['nombre'] != json.load(open(sys.argv[2]))['07-sea.jpg']['en']['nombre'])"
+# shellcheck disable=SC2034  # se usa dentro de eval
+QE="$W/repo/config/quickshell/alejo/escritorio/Escritorio.qml"
+check "the desktop shows the world, not the clock" eval 'grep -q "mundo" "$QE" && grep -q "Tema.serif" "$QE" && ! grep -q "horaGrande" "$QE" && ! grep -q "weather.json" "$QE"'
+check "the island wears the glass" eval 'grep -q "Tema.vidrio" "$W/repo/config/quickshell/alejo/isla/Isla.qml" && grep -q "Tema.bordeVidrio" "$W/repo/config/quickshell/alejo/isla/Isla.qml"'
+nhome
+check "install brings the world table" eval 'setup && test -s "$C/alejodots/mundos.json"'
+nhome
+check "a dry run installs no fonts" eval 'run install.sh --dry-run --no-packages --lang en && [[ ! -e "$H/.local/share/fonts" ]]'
 
 echo "Fedora"
 NH=500   # "Calendar notes" reuses NH as a folder: nhome needs a number again

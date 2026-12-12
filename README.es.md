@@ -25,14 +25,16 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 - **Ambientes** en el panel: Estudio, Noche (luz cálida y menos brillo) y Ligero (sin efectos, modo Eco). Normal lo devuelve todo.
 - **Aviso de calor:** registra la temperatura y avisa qué programa gasta más. Reporte: `heat-report`.
 - **Niveles de efectos:** Ahorro (sin desenfoque, sombras ni animaciones), Equilibrado (pensado para un Celeron) y Completo (desenfoque fuerte, sombras grandes y animaciones con rebote). El instalador elige uno para tu equipo; lo cambias en el panel o con `alejo efectos`. En el panel, cada nivel se elige con una miniatura que lo muestra.
-- **Barra en islas:** tres islas juntas al centro, colgando del borde de arriba como el notch de un teléfono, con el logo y el botón de apagar en las esquinas. La temperatura y la batería van juntas en su propia cápsula y se pintan de ámbar o rojo cuando hace falta mirarlas.
+- **Barra en dos islas de vidrio:** al centro los espacios, la hora en letra con serifa, la fecha corta y la canción; a la derecha el estado y el botón de apagar. El vidrio toma el color del fondo. La temperatura solo aparece cuando hace calor (ámbar o roja), junto a la batería.
+- **Letras de Remanso:** Instrument Serif para la hora y las frases, Inter para lo demás. Las dos son libres (OFL) y el instalador las copia a `~/.local/share/fonts/remanso`.
+- **Ventanas con aire:** también con una sola ventana hay espacio alrededor, esquinas suaves y un borde fino del color del fondo; solo la pantalla completa los quita. Las ventanas aparecen creciendo un poquito.
 - **Modo claro:** `SUPER + SHIFT + T` pone todo el escritorio claro con los mismos colores del fondo, y lo devuelve a oscuro: barra, panel, terminales, menús, notificaciones, ventanas, carpetas y pantalla de bloqueo. Brave y las páginas web también lo siguen. Se mantiene al reiniciar, al cambiar de fondo y al actualizar.
 - **Efectos que siguen el calor:** con 88 °C durante 2 minutos se quitan el desenfoque y las sombras; con 92 °C, también las animaciones. Vuelven cuando el PC se enfría.
 - **Cuidado de la batería:** sin cargador usa el modo Eco; con 20 % pasa a Ligero. Al conectar el cargador vuelve todo.
 - **Modo de trabajo pesado:** quita los efectos. Si usas herdr, también limita sus agentes a un núcleo.
 - **Pantalla de bloqueo** con el fondo y los colores del escritorio, y la canción que suena con su carátula. Las teclas de música funcionan sin desbloquear.
 - **La Isla:** una píldora arriba al centro que muestra el volumen, el brillo, la canción nueva y el Pomodoro, cambia de forma si llega otro aviso y se recoge sola. Solo existe mientras se ve. Con el nivel Ahorro quedan las notificaciones de siempre.
-- **Widgets del escritorio:** hora, fecha, clima y la canción que suena, abajo a la izquierda, solo cuando el escritorio está vacío; al abrir una ventana se cierran y no gastan memoria. Para quitarlos: `echo no > ~/.config/alejodots/widgets`.
+- **Mundos:** con el escritorio vacío, abajo a la izquierda aparece el nombre del mundo (el fondo de Remanso que tienes puesto) y su frase, en tu idioma. Un fondo tuyo no muestra nada. Al abrir una ventana se va y no gasta memoria. Para quitarlo: `echo no > ~/.config/alejodots/widgets`.
 - **Pomodoro, temporizador y cronómetro** (`SUPER + SHIFT + P`) en una pestaña lateral, con pausa. El tiempo sigue corriendo al cerrarla. Mientras corre una cuenta atrás, una línea fina arriba de la pantalla se va llenando; con el nivel Ahorro el tiempo se ve en la barra.
 - Vista de espacios, portapapeles con miniaturas, terminal desplegable, notas y grabador.
 

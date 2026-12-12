@@ -1,18 +1,10 @@
 -- ==================================================
---  Sin bordes ni huecos cuando hay una sola ventana
+--  Pantalla completa sin huecos ni bordes
 -- ==================================================
 
--- Smart Gaps: No gaps or borders when only 1 tiled window is visible (w[tv1])
--- Maximizes screen real estate on 1366x768 laptop & vertical display
-hl.workspace_rule({
-    workspace = "w[tv1]",
-    gaps_out = 0,
-    gaps_in = 0,
-    no_border = true,
-    no_rounding = true,
-})
-
--- Fullscreen/maximized windows (f[1]) also lose gaps and borders
+-- Una sola ventana ya no pierde el aire, el borde de luz ni las esquinas: con ellos el
+-- escritorio sigue viéndose como Remanso mientras trabajas (cuesta unos 9 px por lado, gaps_out).
+-- Solo la pantalla completa de verdad (F11, juegos, videos: f[1]) los quita.
 hl.workspace_rule({
     workspace = "f[1]",
     gaps_out = 0,
