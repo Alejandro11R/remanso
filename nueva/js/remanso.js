@@ -141,7 +141,7 @@
     }
   };
 
-  const lang = document.documentElement.lang === 'en' ? 'en' : 'es';
+  let lang = document.documentElement.lang === 'en' ? 'en' : 'es';
   const root = document.documentElement;
   const metaTheme = document.querySelector('meta[name="theme-color"]');
 
@@ -162,6 +162,7 @@
   let frontWall = 0;
 
   function applyTheme(wallpaperId, mode) {
+    lang = document.documentElement.lang === 'en' ? 'en' : 'es';   // la página de tips cambia de idioma sin recargar
     const entry = PALETTES[wallpaperId] || PALETTES['07-sea'];
     const p = entry[mode] || entry.dark;
 
