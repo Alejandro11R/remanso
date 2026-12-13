@@ -11,3 +11,4 @@
 @define-color alerta #f38ba8;
 @define-color aviso #f9c77e;
 @define-color bien #a6d9a0;
+@define-color vidrio alpha(@fondo, 0.55);

@@ -759,7 +759,7 @@ check "the heat shows only when it is hot" eval 'grep -A10 "^  \"temperature\": 
 check "the CPU shows only when it is busy (vertical monitor)" eval 'b="$(grep -A12 "^  \"cpu\": {" "$WM")"; grep -q "\"format\": \"\"," <<< "$b" && grep -q "\"warning\": 70" <<< "$b" && grep -q "\"critical\": 90" <<< "$b" && grep -q "\"format-warning\": \".*{usage}%\"" <<< "$b" && grep -q "\"format-critical\": \".*{usage}%\"" <<< "$b"'
 check "a busy CPU wears the same capsule as the heat" eval 'grep -q "#hardware #cpu.warning { background: @aviso;" "$WS" && grep -q "#hardware #cpu.critical { background: @alerta;" "$WS"'
 check "the numbers keep their width when they change" python3 -c "import re,sys; q=open(sys.argv[1]).read(); b=re.search(r'#vitales > widget > \*,\s*#hardware > widget > \* \{([^}]*)\}', q); sys.exit(not (b and 'font-feature-settings: \"tnum\"' in b[1]))" "$WS"
-check "fake glass, no blur" python3 -c "import re,sys; q=open(sys.argv[1]).read(); b=re.search(r'#isla-centro,\s*#isla-der \{([^}]*)\}', q); sys.exit(not (b and 'background-color: alpha(@fondo, 0.' in b[1] and 'border: 1px solid alpha(@texto, 0.' in b[1] and 'box-shadow: inset 0 1px' in b[1] and 'border-radius' in b[1]) or 'blur' in q or 'backdrop' in q)" "$WS"
+check "fake glass, no blur" python3 -c "import re,sys; q=open(sys.argv[1]).read(); b=re.search(r'#isla-centro,\s*#isla-der \{([^}]*)\}', q); sys.exit(not (b and 'background-color: @vidrio;' in b[1] and 'border: 1px solid alpha(@texto, 0.' in b[1] and 'box-shadow: inset 0 1px' in b[1] and 'border-radius' in b[1]) or 'blur' in q or 'backdrop' in q)" "$WS"
 check "the islands use only palette colors" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(bool(re.search(r'#[0-9a-fA-F]{6}\b|rgba?\(', q)))" "$WS"
 check "workspaces are dots, the active one longer and without number" eval 'grep -q "#workspaces button label { font-size: 1px; color: transparent;" "$WS" && grep -q "#workspaces button.active { background: @acento; min-width: 2" "$WS" && ! grep -q "#workspaces button.active label" "$WS"'
 check "heat and battery share their own capsule" eval 'grep -q "\"group/vitales\"" "$W/repo/config/waybar/configs/Catppuccin-Pills.modules.jsonc" && grep -q "#vitales #temperature.warning" "$WS"'
@@ -987,6 +987,12 @@ sys.exit(json.load(open(t.TEMA / 'colors.json'))['mundo']['en']['nombre'] != jso
 QE="$W/repo/config/quickshell/alejo/escritorio/Escritorio.qml"
 check "the desktop shows the world, not the clock" eval 'grep -q "mundo" "$QE" && grep -q "Tema.serif" "$QE" && ! grep -q "horaGrande" "$QE" && ! grep -q "weather.json" "$QE"'
 check "the island wears the glass" eval 'grep -q "Tema.vidrio" "$W/repo/config/quickshell/alejo/isla/Isla.qml" && grep -q "Tema.bordeVidrio" "$W/repo/config/quickshell/alejo/isla/Isla.qml"'
+check "the glass is 55% in dark mode and 82% in light mode" MU "
+t.generar(t.paleta_hc(267, .05), '/x/mio.png', 'oscuro'); o = (t.TEMA / 'colors.css').read_text()
+t.generar(t.paleta_hc(267, .05, 'claro'), '/x/mio.png', 'claro'); c = (t.TEMA / 'colors.css').read_text()
+sys.exit(not ('@define-color vidrio alpha(@fondo, 0.55);' in o and '@define-color vidrio alpha(@fondo, 0.82);' in c))"
+check "the colors that ship with Remanso already have the glass" grep -q "^@define-color vidrio alpha(@fondo, 0.55);$" "$W/repo/config/alejodots/colors.css"
+check "the interface glass follows the mode too" eval 'grep -q "c.mode === \"claro\" ? \"#d1\" : \"#8c\"" "$W/repo/config/quickshell/alejo/comunes/Tema.qml"'
 nhome
 check "install brings the world table" eval 'setup && test -s "$C/alejodots/mundos.json"'
 nhome
