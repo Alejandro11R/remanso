@@ -1029,9 +1029,9 @@ check "notifications write in Inter, the panel title in the serif" eval 'grep -q
 check "notifications only take the Remanso colors" eval '[[ $(grep -c "^@import" "$NS") == 1 ]] && grep -q "^@import .*alejodots/colors.css" "$NS"'
 nhome
 check "GTK reads the notification style without errors" eval 'setup && python3 -c "
-import sys, gi
+import sys
 try:
-    gi.require_version(\"Gtk\", \"4.0\"); from gi.repository import Gtk; p = Gtk.CssProvider()
+    import gi; gi.require_version(\"Gtk\", \"4.0\"); from gi.repository import Gtk; p = Gtk.CssProvider()
 except Exception: print(\"skipped: no GTK 4\"); sys.exit(0)
 e = []; p.connect(\"parsing-error\", lambda a, s, x: e.append(x.message)); p.load_from_path(sys.argv[1]); print(e); sys.exit(bool(e))" "$C/swaync/style.css" >"$LOG" 2>&1'
 NJ() { python3 -c "import json, sys; c = json.load(open(sys.argv[1])); $1" "$W/repo/config/swaync/config.json"; }
