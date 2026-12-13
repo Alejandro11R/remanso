@@ -6,6 +6,7 @@
 
 ### Nuevo
 
+- Etapa 3a del nuevo estilo: el lanzador (`SUPER + D`), el buscador (`SUPER + Espacio`) y todos los menús de rofi en el mismo vidrio que la barra, una sola lista al centro, la búsqueda en Instrument Serif y en tu idioma, Tab para cambiar de modo.
 - Etapa 1 del nuevo estilo (dreamcore calmado): la barra en dos islas de vidrio, la hora en Instrument Serif y la fecha corta en el idioma de Remanso, letras Inter e Instrument Serif incluidas, ventanas con aire y borde fino también cuando están solas, aparecer suave, y el escritorio vacío con el nombre del mundo y su frase en vez de repetir la hora.
 - `update.sh`: muestra qué hay de nuevo, hace un respaldo y conserva los archivos que hayas cambiado.
 - `uninstall.sh`: devuelve lo que tenías antes y no borra nada.

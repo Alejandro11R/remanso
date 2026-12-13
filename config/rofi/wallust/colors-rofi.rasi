@@ -44,4 +44,6 @@ color12: #fdae8b;
 color13: #fdae8b;
 color14: #c39645;
 color15: #efe6e2;
+vidrio: rgba(23, 14, 10, 0.55);
+vidrio-borde: rgba(239, 230, 226, 0.16);
 }

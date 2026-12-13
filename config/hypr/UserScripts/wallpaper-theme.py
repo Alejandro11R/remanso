@@ -181,7 +181,9 @@ def generar(p, imagen, m="oscuro"):
          "alternate-urgent-background": al, "alternate-urgent-foreground": sa,
          "background-color": f, "background": rgba(f, .92), "foreground": t, "border-color": a,
          "acento": a, "acento-suave": rgba(a, .22), "acento-borde": rgba(a, .45), "fondo": rgba(f, .95),
-         "fondo2": p["fondo2"], "texto2": p["texto2"]}
+         "fondo2": p["fondo2"], "texto2": p["texto2"],
+         # El vidrio de la barra, ya con el alfa del modo: rofi no sabe si es claro u oscuro
+         "vidrio": rgba(f, .82 if m == "claro" else .55), "vidrio-borde": rgba(t, .25 if m == "claro" else .16)}
     r.update({f"color{i}": c for i, c in enumerate(rampa)})
     escribir(CFG / "rofi/wallust/colors-rofi.rasi",
              f"/* {aviso} */\n* {{\n" + "".join(f"{k}: {v};\n" for k, v in r.items()) + "}\n")
