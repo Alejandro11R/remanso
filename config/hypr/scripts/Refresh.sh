@@ -82,7 +82,7 @@ restart_waybar
 
 # relaunch swaync
 sleep 0.3
-swaync >/dev/null 2>&1 &
+setsid -f "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/notificaciones.sh" >/dev/null 2>&1
 # reload swaync
 swaync-client --reload-config
 

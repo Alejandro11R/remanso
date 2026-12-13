@@ -6,6 +6,7 @@
 
 ### Added
 
+- Stage 3b of the new look: notifications come out centred under the island, in glass and in Inter; the panel opens on the right with only what arrived and a thin row (volume, brightness, lock, airplane, mute, Bluetooth). The texts are in your language, also when the bar wakes the notifications up. Music and the power buttons stay in the clock panel and the bar.
 - Stage 3a of the new look: the launcher (`SUPER + D`), the finder (`SUPER + Space`) and every rofi menu in the same glass as the bar, a single list in the middle, the search in Instrument Serif and in your language, Tab to change mode.
 - Stage 1 of the new look (calm dreamcore): the bar as two glass islands, the hour in Instrument Serif and the short date in Remanso's language, Inter and Instrument Serif fonts included, windows with air and a thin border also when alone, a soft appearing animation, and the empty desktop showing the world's name and phrase instead of repeating the hour.
 - `update.sh`: shows what is new, makes a backup and keeps the files you edited.

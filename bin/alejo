@@ -210,7 +210,7 @@ def c_revisar(_):
         i.falla(t("Faltan programas: ", "Missing programs: ") + ", ".join(no), t("Corre otra vez install.sh", "Run install.sh again"))
     else:
         i.bien(t("Están todos los necesarios", "All the needed ones are installed"))
-    for c, es, en, arr in (("waybar", "Barra", "Bar", "waybar &"), ("swaync", "Notificaciones", "Notifications", "swaync &"), ("hypridle", "Bloqueo por inactividad", "Idle lock", "hypridle &"),
+    for c, es, en, arr in (("waybar", "Barra", "Bar", "waybar &"), ("swaync", "Notificaciones", "Notifications", "~/.config/hypr/UserScripts/notificaciones.sh &"), ("hypridle", "Bloqueo por inactividad", "Idle lock", "hypridle &"),
                            ("awww-daemon", "Fondo de pantalla", "Wallpaper", "~/.config/hypr/scripts/WallpaperDaemon.sh"), ("polkit", "Ventana de contraseña", "Password window", "~/.config/hypr/scripts/Polkit.sh &")):
         if (agente_polkit() if c == "polkit" else abierto(c)):
             i.bien(t(es + ": en marcha", en + ": running"))

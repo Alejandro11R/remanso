@@ -6,6 +6,7 @@
 
 ### Nuevo
 
+- Etapa 3b del nuevo estilo: las notificaciones salen centradas debajo de la isla, en vidrio y con Inter; el panel se abre a la derecha con solo lo que llegó y una fila delgada (volumen, brillo, bloquear, avión, silenciar, Bluetooth). Los textos salen en tu idioma, también cuando la barra despierta las notificaciones. La música y los botones de apagar quedan en el panel del reloj y en la barra.
 - Etapa 3a del nuevo estilo: el lanzador (`SUPER + D`), el buscador (`SUPER + Espacio`) y todos los menús de rofi en el mismo vidrio que la barra, una sola lista al centro, la búsqueda en Instrument Serif y en tu idioma, Tab para cambiar de modo.
 - Etapa 1 del nuevo estilo (dreamcore calmado): la barra en dos islas de vidrio, la hora en Instrument Serif y la fecha corta en el idioma de Remanso, letras Inter e Instrument Serif incluidas, ventanas con aire y borde fino también cuando están solas, aparecer suave, y el escritorio vacío con el nombre del mundo y su frase en vez de repetir la hora.
 - `update.sh`: muestra qué hay de nuevo, hace un respaldo y conserva los archivos que hayas cambiado.
