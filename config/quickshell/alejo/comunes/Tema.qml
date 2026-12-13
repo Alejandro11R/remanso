@@ -18,7 +18,7 @@ Singleton {
     readonly property string letra: "Inter"
     readonly property string serif: "Instrument Serif"
     // Vidrio falso (sin desenfoque): el fondo del tema translúcido y un borde claro fino
-    readonly property string vidrio: "#8c" + String(c.fondo).replace("#", "")
+    readonly property string vidrio: (c.mode === "claro" ? "#d1" : "#8c") + String(c.fondo).replace("#", "")   // 82 % / 55 %
     readonly property string bordeVidrio: "#40" + String(c.texto).replace("#", "")
     readonly property string iconos: "JetBrainsMono Nerd Font"
     function t(a, b) { return es ? a : b; }

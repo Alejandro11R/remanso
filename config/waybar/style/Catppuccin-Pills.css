@@ -23,7 +23,7 @@ window#waybar { background: transparent; color: @texto; }
  * paleta del fondo, así que en modo claro el vidrio es claro y la letra oscura. */
 #isla-centro,
 #isla-der {
-  background-color: alpha(@fondo, 0.55);
+  background-color: @vidrio;   /* 55 % en oscuro, 82 % en claro (wallpaper-theme.py) */
   border: 1px solid alpha(@texto, 0.16);
   box-shadow: inset 0 1px alpha(@texto, 0.22);
   border-radius: 99px;
