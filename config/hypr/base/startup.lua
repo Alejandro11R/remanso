@@ -32,7 +32,7 @@ local startup_commands = {
   "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP || systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP",
   "@HOME@/.config/hypr/scripts/Polkit.sh",
   "nm-applet",
-  "swaync",
+  "@HOME@/.config/hypr/UserScripts/notificaciones.sh",
   "@HOME@/.config/hypr/scripts/PortalHyprland.sh",
   "sh @HOME@/.config/hypr/scripts/WaybarStartup.sh",
   "sh -c 'sleep 0.3; hyprctl setcursor \"${HYPRCURSOR_THEME:-Bibata-Modern-Ice}\" \"${HYPRCURSOR_SIZE:-24}\"'",

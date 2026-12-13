@@ -1,0 +1,19 @@
+# Notificaciones de Remanso: el mismo servicio de swaync, pero arrancado con notificaciones.sh
+# para que los textos salgan en el idioma del sistema. D-Bus lo despierta (la campanita de la
+# barra, una notificación) pidiendo swaync.service; esta copia del usuario manda sobre la del paquete.
+[Unit]
+Description=Swaync notification daemon (Remanso)
+Documentation=https://github.com/ErikReider/SwayNotificationCenter
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.Notifications
+ExecStart=%h/.config/hypr/UserScripts/notificaciones.sh
+ExecReload=swaync-client --reload-config ; swaync-client --reload-css
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

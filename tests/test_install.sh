@@ -1021,6 +1021,57 @@ check "and in English" eval 'LANZ en && grep -q "placeholder: \"What shall we op
 check "the shortcut closes any open menu and opens the launcher, as before" eval 'LANZ es && grep -qx "rofi" "$LZ/pkill" && test -s "$LZ/rofi-args"'
 check "SUPER + D opens the Remanso launcher" grep -q "bind(\"SUPER\", \"D\", exec_cmd(\"\$HOME/.config/hypr/UserScripts/lanzador.sh\")" "$W/repo/config/hypr/base/keybinds.lua"
 check "the finder (SUPER + Space) wears the same glass" eval 'q="$W/repo/config/rofi/config-spotlight.rasi"; grep -q "@vidrio;" "$q" && grep -q "@vidrio-borde;" "$q" && grep -q "Instrument Serif Italic" "$q" && ! grep -qE "JetBrainsMono|rgba?\(" "$q"'
+# Notifications: the same glass, letters and language as the bar
+# shellcheck disable=SC2034  # se usa dentro de eval
+NS="$W/repo/config/swaync/style.css"
+check "notifications wear the glass, with palette colors only" eval '[[ $(grep -c "background: alpha(@fondo, 0.92);" "$NS") == 2 ]] && grep -q "inset 0 1px alpha(@texto, 0.22)" "$NS" && ! grep -qE "#[0-9a-fA-F]{3,6}\b|rgba?\(" "$NS"'
+check "notifications write in Inter, the panel title in the serif" eval 'grep -q "font-family: \"Inter\", \"JetBrainsMono Nerd Font\", sans-serif;" "$NS" && grep -q "Instrument Serif" "$NS" && ! grep -q "JetBrains Mono Nerd Font" "$NS"'
+check "notifications only take the Remanso colors" eval '[[ $(grep -c "^@import" "$NS") == 1 ]] && grep -q "^@import .*alejodots/colors.css" "$NS"'
+nhome
+check "GTK reads the notification style without errors" eval 'setup && python3 -c "
+import sys, gi
+try:
+    gi.require_version(\"Gtk\", \"4.0\"); from gi.repository import Gtk; p = Gtk.CssProvider()
+except Exception: print(\"skipped: no GTK 4\"); sys.exit(0)
+e = []; p.connect(\"parsing-error\", lambda a, s, x: e.append(x.message)); p.load_from_path(sys.argv[1]); print(e); sys.exit(bool(e))" "$C/swaync/style.css" >"$LOG" 2>&1'
+NJ() { python3 -c "import json, sys; c = json.load(open(sys.argv[1])); $1" "$W/repo/config/swaync/config.json"; }
+check "a notification comes out under the island in the middle" NJ "sys.exit(not (c['positionX'] == 'center' and c['positionY'] == 'top' and c['notification-window-width'] == 380))"
+check "the panel opens on the right, under the bell" NJ "sys.exit(not (c['control-center-positionX'] == 'right' and c['fit-to-screen'] is True))"
+check "the panel holds only what arrived, with a thin row" NJ "sys.exit(c['widgets'] != ['title', 'dnd', 'volume', 'backlight', 'buttons-grid', 'notifications'])"
+check "four small buttons: lock, airplane, mute, Bluetooth" NJ "
+a = [b['command'] for b in c['widget-config']['buttons-grid']['actions']]
+sys.exit(not (len(a) == 4 and 'LockScreen.sh' in a[0] and 'AirplaneMode.sh' in a[1] and 'set-sink-mute' in a[2] and 'blueman-manager' in a[3]))"
+check "the base texts stay in English" NJ "w = c['widget-config']; sys.exit((c['text-empty'], w['title']['text'], w['title']['button-text'], w['dnd']['text']) != ('All is calm.', 'Notifications', 'Clear', 'Do not disturb'))"
+check "notifications do not show an English \"Now\" or a raw date" eval 'grep -qE "^\.time \{[^}]*font-size: 0;" "$NS"'
+check "the notification config follows the rules of swaync" NJ "
+try:
+    import jsonschema; jsonschema.validate(c, json.load(open('/etc/xdg/swaync/configSchema.json')))
+except (ImportError, FileNotFoundError): print('skipped: no swaync schema')"
+# The notifications speak the language of Remanso: a small script translates a copy of the config
+NT="$W/nt"; mkdir -p "$NT/bin" "$NT/cfg/hypr/UserScripts" "$NT/cfg/alejodots" "$NT/cfg/swaync"
+cp "$W/repo/config/hypr/UserScripts/lang.sh" "$NT/cfg/hypr/UserScripts/"; cp "$W/repo/config/swaync/config.json" "$W/repo/config/swaync/style.css" "$NT/cfg/swaync/"
+cat > "$NT/bin/swaync" <<'S'
+#!/bin/bash
+printf '%s\n' "$@" > "$HOME/swaync-args"
+while (( $# )); do [[ $1 == -c ]] && cp "$2" "$HOME/swaync-config.json"; shift; done
+S
+chmod +x "$NT/bin/swaync"
+NOTI() { echo "$1" > "$NT/cfg/alejodots/language"; rm -f "$NT/swaync-args" "$NT/swaync-config.json"; env -i HOME="$NT" PATH="$NT/bin:$PATH" XDG_CONFIG_HOME="$NT/cfg" bash "$W/repo/config/hypr/UserScripts/notificaciones.sh" </dev/null >"$NT/log" 2>&1; }
+NTX() { python3 -c "import json, sys; c = json.load(open(sys.argv[1])); w = c['widget-config']; sys.exit((c['text-empty'], w['title']['text'], w['title']['button-text'], w['dnd']['text']) != tuple(sys.argv[2:]))" "$NT/swaync-config.json" "$@"; }
+check "the notifications speak Spanish" eval 'NOTI es && NTX "Todo en calma." Notificaciones Limpiar "No molestar"'
+check "and English" eval 'NOTI en && NTX "All is calm." Notifications Clear "Do not disturb"'
+check "the rest of the panel stays as it is" eval 'NOTI es && python3 -c "import json,sys; a,b=(json.load(open(f)) for f in sys.argv[1:]); sys.exit(a[\"widgets\"] != b[\"widgets\"] or a[\"positionX\"] != b[\"positionX\"])" "$NT/swaync-config.json" "$NT/cfg/swaync/config.json"'
+check "swaync gets the Remanso style" eval 'NOTI es && grep -qx -- "-s" "$NT/swaync-args" && grep -qx "$NT/cfg/swaync/style.css" "$NT/swaync-args"'
+check "a broken config still starts the notifications" eval 'cp "$NT/cfg/swaync/config.json" "$NT/bueno"; echo "{ roto" > "$NT/cfg/swaync/config.json"; NOTI es; r=$?; mv "$NT/bueno" "$NT/cfg/swaync/config.json"; (( r == 0 )) && grep -qx "$NT/cfg/swaync/config.json" "$NT/swaync-args"'
+check "Hyprland starts the notifications in the system language" eval 'grep -q "UserScripts/notificaciones.sh\"," "$W/repo/config/hypr/base/startup.lua" && ! grep -qE "^ *\"swaync\",$" "$W/repo/config/hypr/base/startup.lua"'
+check "the doctor says how to start them" grep -q '"~/.config/hypr/UserScripts/notificaciones.sh &"' "$W/repo/bin/alejo"
+check "refreshing the bar brings the notifications back in the system language" eval 'grep -q "UserScripts/notificaciones.sh" "$W/repo/config/hypr/scripts/Refresh.sh" && ! grep -qE "^ *swaync( |$)" "$W/repo/config/hypr/scripts/Refresh.sh"'
+# The bar's bell can wake swaync up through D-Bus (systemd starts swaync.service): that one speaks the language too
+# shellcheck disable=SC2034  # se usa dentro de eval
+NU="$W/repo/config/systemd/user/swaync.service"
+check "notifications woken up by the bar also speak the system language" eval 'grep -qx "ExecStart=%h/.config/hypr/UserScripts/notificaciones.sh" "$NU" && grep -qx "Type=dbus" "$NU" && grep -qx "BusName=org.freedesktop.Notifications" "$NU"'
+nhome
+check "install brings the notifications service, without turning it on by hand" eval 'setup && test -s "$C/systemd/user/swaync.service" && ! grep -q "enable.*swaync" "$W/repo/install.sh"'
 nhome
 check "install brings the world table" eval 'setup && test -s "$C/alejodots/mundos.json"'
 nhome
