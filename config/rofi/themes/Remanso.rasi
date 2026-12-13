@@ -1,0 +1,136 @@
+/* ==================================================
+ *  Remanso — el lanzador y los menús de rofi
+ *  Una sola lista al centro en vidrio (el mismo de la barra: 55 % en oscuro,
+ *  82 % en claro). La búsqueda en Instrument Serif itálica, la lista en Inter.
+ *  Todos los colores salen de wallust/colors-rofi.rasi (wallpaper-theme.py).
+ *  Tab cambia de modo: apps → archivos → terminal → ventanas.
+ *  La frase de búsqueda en tu idioma la pone UserScripts/lanzador.sh.
+ * ================================================== */
+
+configuration {
+    modi:                       "drun,filebrowser,run,window";
+    show-icons:                 true;
+    display-drun:               "apps";
+    display-filebrowser:        "files";
+    display-run:                "terminal";
+    display-window:             "windows";
+    drun-display-format:        "{name}";
+    window-format:              "{w} · {c} · {t}";
+    hover-select:               true;
+    me-select-entry:            "MouseSecondary";
+    me-accept-entry:            "MousePrimary";
+    kb-mode-next:               "Tab";
+    kb-mode-previous:           "ISO_Left_Tab";
+    kb-element-next:            "";
+    kb-element-prev:            "";
+}
+
+@import "~/.config/rofi/wallust/colors-rofi.rasi"
+
+* {
+    background-color:            transparent;
+    text-color:                  @foreground;
+}
+
+window {
+    transparency:                "real";
+    location:                    north;
+    anchor:                      north;
+    fullscreen:                  false;
+    width:                       560px;
+    y-offset:                    170px;
+    border-radius:               20px;
+    border:                      1px;
+    border-color:                @vidrio-borde;
+    background-color:            @vidrio;
+    cursor:                      "default";
+}
+
+mainbox {
+    spacing:                     6px;
+    padding:                     14px;
+    children:                    [ "inputbar", "message", "listview" ];
+}
+
+/* La búsqueda: frase grande, una línea fina debajo y el modo actual tenue a la derecha */
+inputbar {
+    spacing:                     12px;
+    padding:                     4px 6px 12px 6px;
+    border:                      0px 0px 1px 0px;
+    border-color:                @vidrio-borde;
+    children:                    [ "entry", "prompt" ];
+}
+
+entry {
+    font:                        "Instrument Serif Italic 22";
+    cursor:                      text;
+    placeholder:                 "What shall we open?";
+    placeholder-color:           @texto2;
+    vertical-align:              0.5;
+}
+
+prompt {
+    text-color:                  @texto2;
+    vertical-align:              0.5;
+}
+
+message {
+    padding:                     8px 10px;
+    border-radius:               10px;
+    background-color:            @acento-suave;
+}
+
+textbox {
+    text-color:                  @foreground;
+}
+
+listview {
+    columns:                     1;
+    lines:                       6;
+    cycle:                       true;
+    dynamic:                     true;
+    scrollbar:                   false;
+    layout:                      vertical;
+    fixed-height:                false;
+    spacing:                     2px;
+    margin:                      4px 0px 0px 0px;
+}
+
+element {
+    spacing:                     12px;
+    padding:                     8px 10px;
+    border-radius:               10px;
+    cursor:                      pointer;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color:            transparent;
+    text-color:                  @foreground;
+}
+
+element selected.normal {
+    background-color:            @acento-suave;
+    text-color:                  @foreground;
+}
+
+element normal.urgent,
+element selected.urgent {
+    text-color:                  @urgent-background;
+}
+
+element normal.active,
+element selected.active {
+    text-color:                  @acento;
+}
+
+element-icon {
+    size:                        24px;
+    cursor:                      inherit;
+}
+
+element-text {
+    text-color:                  inherit;
+    cursor:                      inherit;
+    vertical-align:              0.5;
+}

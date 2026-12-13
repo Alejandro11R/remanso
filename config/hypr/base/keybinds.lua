@@ -221,7 +221,7 @@ local function unbind(mods, key)
 end
 
 -- Converted from configs/Keybinds.conf
-bind("SUPER", "D", exec_cmd("pkill rofi || true; $HOME/.config/hypr/scripts/RofiFocusedWallpaperLink.sh >/dev/null 2>&1 || true; rofi -show drun -modi drun, filebrowser, run, window"), { description = "App launcher" })
+bind("SUPER", "D", exec_cmd("$HOME/.config/hypr/UserScripts/lanzador.sh"), { description = "App launcher" })
 bind("SUPER", "B", exec_cmd("xdg-open \"https://\""), { description = "Open default browser" })
 bind("SUPER", "A", exec_cmd("$HOME/.config/hypr/scripts/OverviewToggle.sh"), { description = "Desktop overview" })
 bind("SUPER", "Return", exec_cmd("$HOME/.config/hypr/scripts/LaunchTerminal.sh \"kitty\""), { description = "Open terminal" })

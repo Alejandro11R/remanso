@@ -993,6 +993,34 @@ t.generar(t.paleta_hc(267, .05, 'claro'), '/x/mio.png', 'claro'); c = (t.TEMA / 
 sys.exit(not ('@define-color vidrio alpha(@fondo, 0.55);' in o and '@define-color vidrio alpha(@fondo, 0.82);' in c))"
 check "the colors that ship with Remanso already have the glass" grep -q "^@define-color vidrio alpha(@fondo, 0.55);$" "$W/repo/config/alejodots/colors.css"
 check "the interface glass follows the mode too" eval 'grep -q "c.mode === \"claro\" ? \"#d1\" : \"#8c\"" "$W/repo/config/quickshell/alejo/comunes/Tema.qml"'
+# Rofi: the same glass as the bar, already with the alpha of the mode (rofi does not know the mode)
+check "rofi gets the glass of the mode" MU "
+import re
+t.generar(t.paleta_hc(267, .05), '/x/mio.png', 'oscuro'); o = (t.CFG / 'rofi/wallust/colors-rofi.rasi').read_text()
+t.generar(t.paleta_hc(267, .05, 'claro'), '/x/mio.png', 'claro'); c = (t.CFG / 'rofi/wallust/colors-rofi.rasi').read_text()
+v = lambda q, a: re.search(r'^vidrio: rgba\(\d+, \d+, \d+, ' + a + r'\);$', q, re.M) and re.search(r'^vidrio-borde: rgba\(\d+, \d+, \d+, 0\.\d+\);$', q, re.M)
+sys.exit(not (v(o, '0.55') and v(c, '0.82')))"
+check "the rofi colors that ship already have the glass" eval 'grep -q "^vidrio: rgba(" "$W/repo/config/rofi/wallust/colors-rofi.rasi" && grep -q "^vidrio-borde: rgba(" "$W/repo/config/rofi/wallust/colors-rofi.rasi"'
+# shellcheck disable=SC2034  # se usa dentro de eval
+RT="$W/repo/config/rofi/themes/Remanso.rasi"
+check "Remanso is the default rofi theme" eval '[[ $(grep -c "^@theme " "$W/repo/config/rofi/config.rasi") == 1 ]] && grep -qx "@theme \"~/.config/rofi/themes/Remanso.rasi\"" "$W/repo/config/rofi/config.rasi"'
+check "the rofi theme uses only palette colors" eval 'test -s "$RT" && ! grep -qE "#[0-9a-fA-F]{6}\b|rgba?\(" "$RT" && grep -q "@vidrio;" "$RT" && grep -q "@vidrio-borde;" "$RT" && grep -q "@acento-suave;" "$RT"'
+check "one list in the middle, no boxes inside boxes" eval 'grep -q "children: *\[ \"inputbar\", \"message\", \"listview\" \];" "$RT" && ! grep -q "custombox" "$RT"'
+check "the search in the serif, the list in Inter" eval 'grep -q "font: *\"Instrument Serif Italic" "$RT" && grep -q "font: \"Inter" "$W/repo/config/rofi/0-shared-fonts.rasi" && ! grep -q "JetBrainsMono" "$W/repo/config/rofi/0-shared-fonts.rasi"'
+check "Tab changes mode and nothing else uses it" eval 'grep -q "kb-mode-next: *\"Tab\";" "$RT" && grep -q "kb-element-next: *\"\";" "$RT" && grep -q "kb-mode-previous: *\"ISO_Left_Tab\";" "$RT"'
+nhome
+check "rofi accepts the theme" eval 'setup && { r="$(type -P rofi)"; [[ -z "$r" || "$r" == "$W/bin/"* ]] && echo "skipped: no real rofi" > "$LOG" || env -i HOME="$H" PATH="$PATH" "$r" -theme "$C/rofi/themes/Remanso.rasi" -dump-theme >"$LOG" 2>&1; } && ! grep -qiE "failed to parse|error" "$LOG"'
+# The launcher speaks the language of Remanso
+LZ="$W/lz"; mkdir -p "$LZ/bin" "$LZ/cfg/hypr/UserScripts" "$LZ/cfg/alejodots"
+cp "$W/repo/config/hypr/UserScripts/lang.sh" "$LZ/cfg/hypr/UserScripts/"
+printf '#!/bin/bash\nprintf "%%s\\n" "$@" > "$HOME/rofi-args"\n' > "$LZ/bin/rofi"
+printf '#!/bin/bash\necho "$*" >> "$HOME/pkill"\n' > "$LZ/bin/pkill"; chmod +x "$LZ/bin"/*
+LANZ() { echo "$1" > "$LZ/cfg/alejodots/language"; rm -f "$LZ/rofi-args" "$LZ/pkill"; env -i HOME="$LZ" PATH="$LZ/bin:$PATH" XDG_CONFIG_HOME="$LZ/cfg" bash "$W/repo/config/hypr/UserScripts/lanzador.sh" </dev/null >"$LZ/log" 2>&1; }
+check "the launcher asks in Spanish" eval 'LANZ es && grep -q "placeholder: \"¿Qué abrimos?\"" "$LZ/rofi-args" && grep -qx "archivos" "$LZ/rofi-args" && grep -qx "ventanas" "$LZ/rofi-args" && grep -qx "drun" "$LZ/rofi-args"'
+check "and in English" eval 'LANZ en && grep -q "placeholder: \"What shall we open?\"" "$LZ/rofi-args" && grep -qx "files" "$LZ/rofi-args" && grep -qx "windows" "$LZ/rofi-args"'
+check "the shortcut closes any open menu and opens the launcher, as before" eval 'LANZ es && grep -qx "rofi" "$LZ/pkill" && test -s "$LZ/rofi-args"'
+check "SUPER + D opens the Remanso launcher" grep -q "bind(\"SUPER\", \"D\", exec_cmd(\"\$HOME/.config/hypr/UserScripts/lanzador.sh\")" "$W/repo/config/hypr/base/keybinds.lua"
+check "the finder (SUPER + Space) wears the same glass" eval 'q="$W/repo/config/rofi/config-spotlight.rasi"; grep -q "@vidrio;" "$q" && grep -q "@vidrio-borde;" "$q" && grep -q "Instrument Serif Italic" "$q" && ! grep -qE "JetBrainsMono|rgba?\(" "$q"'
 nhome
 check "install brings the world table" eval 'setup && test -s "$C/alejodots/mundos.json"'
 nhome

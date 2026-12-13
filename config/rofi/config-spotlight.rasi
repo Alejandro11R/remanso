@@ -1,6 +1,6 @@
 /* ==================================================
- *  Remanso (2026) - Cyber-Spotlight Rofi Theme
- *  Mac-inspired floating search & calculation capsule
+ *  Remanso (2026) - El buscador (SUPER + Espacio)
+ *  El mismo vidrio y las mismas letras que el lanzador (themes/Remanso.rasi)
  * ================================================== */
 
 configuration {
@@ -16,7 +16,7 @@ configuration {
 @import "~/.config/rofi/wallust/colors-rofi.rasi"
 
 * {
-    font:                        "JetBrainsMono Nerd Font 13";
+    font:                        "Inter Medium 12";
     background:                  @fondo;
     background-alt:              @fondo2;
     
@@ -35,9 +35,9 @@ window {
     y-offset:                    140px;
     enabled:                     true;
     border-radius:               20px;
-    border:                      2px;
-    border-color:                @border-color;
-    background-color:            @background;
+    border:                      1px;
+    border-color:                @vidrio-borde;
+    background-color:            @vidrio;
     cursor:                      "default";
 }
 
@@ -54,11 +54,10 @@ mainbox {
 inputbar {
     enabled:                     true;
     spacing:                     12px;
-    padding:                     10px 14px;
-    border-radius:               14px;
-    background-color:            @fondo2;
-    border:                      1px;
-    border-color:                rgba(255, 255, 255, 0.12);
+    padding:                     4px 6px 12px 6px;
+    background-color:            transparent;
+    border:                      0px 0px 1px 0px;
+    border-color:                @vidrio-borde;
     text-color:                  @foreground;
     children:                    [ "prompt", "entry" ];
 }
@@ -66,15 +65,17 @@ inputbar {
 prompt {
     enabled:                     true;
     background-color:            transparent;
-    text-color:                  @selected;
-    font:                        "JetBrainsMono Nerd Font Bold 14";
+    text-color:                  @texto2;
+    vertical-align:              0.5;
 }
 
 entry {
     enabled:                     true;
     background-color:            transparent;
     text-color:                  @foreground;
+    font:                        "Instrument Serif Italic 22";
     cursor:                      text;
+    vertical-align:              0.5;
     placeholder:                 "Spotlight (Escribe para buscar o calcular)...";
     placeholder-color:           @texto2;
 }
@@ -101,7 +102,7 @@ element {
     enabled:                     true;
     spacing:                     10px;
     padding:                     8px 12px;
-    border-radius:               12px;
+    border-radius:               10px;
     background-color:            transparent;
     text-color:                  @foreground;
     cursor:                      pointer;
@@ -114,9 +115,7 @@ element normal.normal {
 
 element selected.normal {
     background-color:            @acento-suave;
-    border:                      1px;
-    border-color:                @acento-borde;
-    text-color:                  #ffffff;
+    text-color:                  @foreground;
 }
 
 element-icon {

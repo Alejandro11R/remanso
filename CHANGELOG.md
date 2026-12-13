@@ -6,6 +6,7 @@
 
 ### Added
 
+- Stage 3a of the new look: the launcher (`SUPER + D`), the finder (`SUPER + Space`) and every rofi menu in the same glass as the bar, a single list in the middle, the search in Instrument Serif and in your language, Tab to change mode.
 - Stage 1 of the new look (calm dreamcore): the bar as two glass islands, the hour in Instrument Serif and the short date in Remanso's language, Inter and Instrument Serif fonts included, windows with air and a thin border also when alone, a soft appearing animation, and the empty desktop showing the world's name and phrase instead of repeating the hour.
 - `update.sh`: shows what is new, makes a backup and keeps the files you edited.
 - `uninstall.sh`: brings back what you had before and deletes nothing.
