@@ -174,6 +174,9 @@ copia_directorio() {
 copia_dotfiles() {
   local d f
   local -a ex
+  # Un Remanso anterior dejaba el overview corriendo (qs -c overview): con los archivos nuevos se recargaría
+  # y se abriría solo. El de ahora se cierra del todo al ocultarlo.
+  if (( ! SIM )); then pkill -u "$(id -u)" -f '^qs -c overview$' 2>/dev/null || true; fi
   for d in "${carpetas[@]}"; do
     ex=()
     if [[ $d == hypr && ! -L "$CFG/$d" && -e "$CFG/$d/monitors.lua" ]]; then

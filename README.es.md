@@ -38,7 +38,8 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 - **La Isla:** una píldora arriba al centro que muestra el volumen, el brillo, la canción nueva y el Pomodoro, cambia de forma si llega otro aviso y se recoge sola. Solo existe mientras se ve. Con el nivel Ahorro quedan las notificaciones de siempre.
 - **Mundos:** con el escritorio vacío, abajo a la izquierda aparece el nombre del mundo (el fondo de Remanso que tienes puesto) y su frase, en tu idioma. Un fondo tuyo no muestra nada. Al abrir una ventana se va y no gasta memoria. Para quitarlo: `echo no > ~/.config/alejodots/widgets`.
 - **Pomodoro, temporizador y cronómetro** (`SUPER + SHIFT + P`) en una pestaña lateral, con pausa. El tiempo sigue corriendo al cerrarla. Mientras corre una cuenta atrás, una línea fina arriba de la pantalla se va llenando; con el nivel Ahorro el tiempo se ve en la barra.
-- Vista de espacios, portapapeles con miniaturas, terminal desplegable, notas y grabador.
+- **Overview** (`SUPER + A`): solo los escritorios en uso, grandes, cada uno con la forma y el fondo de su pantalla, y "+" para uno nuevo, bajo el mundo del fondo. Abre en la pantalla donde estás y se cierra del todo. ← → y `Enter` para ir, `Esc` para cerrar; arrastra una ventana a otro escritorio o a "+", el botón central la cierra.
+- Portapapeles con miniaturas, terminal desplegable, notas y grabador.
 
 ## Instalar
 

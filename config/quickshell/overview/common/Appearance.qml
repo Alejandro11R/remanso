@@ -29,6 +29,20 @@ Singleton {
         onLoaded: root.leerPaleta(text())
     }
 
+    // Remanso: modo, mundo del fondo, idioma y efectos, para el overview de calma
+    readonly property bool claro: root.pal.mode === "claro"
+    readonly property var mundo: (root.pal.mundo && root.pal.mundo[root.es ? "es" : "en"]) || null
+    property bool es: false
+    property bool ahorro: false
+    FileView {
+        path: Quickshell.env("HOME") + "/.config/alejodots/language"; blockLoading: true; printErrors: false
+        Component.onCompleted: { const l = text().trim() || Quickshell.env("LC_ALL") || Quickshell.env("LANG") || "en"; root.es = l.startsWith("es"); }
+    }
+    FileView {
+        path: Quickshell.env("HOME") + "/.config/alejodots/effects"; blockLoading: true; printErrors: false
+        Component.onCompleted: root.ahorro = text().trim().startsWith("ahorro")
+    }
+
     m3colors: QtObject {
         property bool darkmode: true
         property color m3primary: root.pal.acento ?? "#E5B6F2"

@@ -38,7 +38,8 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 - **The Island:** a pill at the top center that shows the volume, the brightness, the new song and the Pomodoro, changes shape when another notice arrives and tucks itself away. It only exists while you see it. On the Saver level the usual notifications stay.
 - **Worlds:** while the desktop is empty, the name of the world (the Remanso wallpaper you have on) and its phrase show at the bottom left, in your language. A wallpaper of your own shows nothing. When a window opens it goes away and uses no memory. To turn it off: `echo no > ~/.config/alejodots/widgets`.
 - **Pomodoro, timer and stopwatch** (`SUPER + SHIFT + P`) in a side tab, with pause. Time keeps running when you close it. While a countdown runs, a thin line at the top of the screen fills up; on the Saver level the time shows in the bar instead.
-- Workspace overview, clipboard with images, dropdown terminal, notes and screen recorder.
+- **Overview** (`SUPER + A`): only the desktops in use, big, each with its screen's shape and wallpaper, plus "+" for a new one, under the wallpaper's world. It opens on the screen you are on and closes completely. ← → and `Enter` to go, `Esc` to close; drag a window to another desktop or to "+", middle click closes it.
+- Clipboard with images, dropdown terminal, notes and screen recorder.
 - Main messages in English and Spanish.
 
 ## Install
