@@ -691,15 +691,97 @@ esac
 S
 printf '#!/bin/bash\nwhile (( $# )); do [[ $1 == -o ]] && { cp "$HOME/arte/tapa.jpg" "$2"; exit 0; }; shift; done\nexit 1\n' > "$LH/bin/curl"
 chmod +x "$LH/bin"/*
-LOCK() { env -i HOME="$LH" PATH="$LH/bin:$PATH" XDG_CONFIG_HOME="$LH/cfg" LANG=C.UTF-8 bash "$LU/lockscreen-info.sh" "$@" </dev/null 2>/dev/null; }
+LOCK() { env -i HOME="$LH" PATH="$LH/bin:$PATH" XDG_CONFIG_HOME="$LH/cfg" LANG=C.UTF-8 SYSFS="$LH/sys" bash "$LU/lockscreen-info.sh" "$@" </dev/null 2>/dev/null; }
 LLIMPIO() { rm -rf "$LH/sin-musica" "$LH/estado" "$LH/arte-url" "$LH/.cache"; }
 check "lock screen: the song that plays, with title and artist" eval 'LLIMPIO; [[ $(LOCK music) == *"Olas de la tarde"*"Remanso Trío"* ]]'
 check "lock screen: paused shows it is paused" eval 'LLIMPIO; echo Paused > "$LH/estado"; m="$(LOCK music)"; [[ $m == *"Olas de la tarde"* && $m != "$(LLIMPIO; LOCK music)" ]]'
 check "lock screen: no music, no line" eval 'LLIMPIO; touch "$LH/sin-musica"; [[ -z $(LOCK music) ]]'
 check "lock screen: a cover on disk is used as it is" eval 'LLIMPIO; echo "file://$LH/arte/tapa.jpg" > "$LH/arte-url"; [[ $(LOCK cover) == "$LH/arte/tapa.jpg" ]]'
 check "lock screen: a cover from the internet is saved once" eval 'LLIMPIO; echo "https://example.com/a.jpg" > "$LH/arte-url"; c="$(LOCK cover)"; [[ $c == "$LH/.cache/alejodots/"* && -s $c ]]'
-check "lock screen: no music, an empty picture (not the last cover)" eval 'LLIMPIO; touch "$LH/sin-musica"; c="$(LOCK cover)"; [[ -s $c && $c != *tapa* && $(magick identify -format %w "$c" 2>/dev/null || echo 1) == 1 ]]'
+check "lock screen: no music, an empty picture (not the last cover)" eval 'LLIMPIO; touch "$LH/sin-musica"; c="$(LOCK cover)"; [[ -s $c && $c != *tapa* ]]'
+# A 1x1 picture stretched by hyprlock shows a blue square: the empty one is big and fully transparent
+vacia() { python3 -c "import sys; from PIL import Image; im=Image.open(sys.argv[1]).convert('RGBA'); sys.exit(not (im.width >= 44 and im.height >= 44 and im.getchannel('A').getextrema()[1] == 0))" "$1"; }
+check "lock screen: the empty picture shows nothing (no square)" vacia "$W/repo/config/hypr/bloqueo-vacia.png"
+check "lock screen: the empty picture made on the spot shows nothing either" eval 'LLIMPIO; touch "$LH/sin-musica"; rm -f "$LH/cfg/hypr/bloqueo-vacia.png"; vacia "$(LOCK cover)"'
 check "the lock screen shows the music" eval 'grep -q "\$s music" "$W/repo/config/hypr/hyprlock.conf" && grep -q "reload_cmd = \$s cover" "$W/repo/config/hypr/hyprlock.conf" && test -s "$W/repo/config/hypr/bloqueo-vacia.png"'
+# Battery: only when it is low and not charging
+LB="$LH/sys/class/power_supply/BAT0"; mkdir -p "$LB"
+check "lock screen: a low battery is shown" eval 'echo 15 > "$LB/capacity"; echo Discharging > "$LB/status"; [[ $(LOCK battery-low) == *"15 %"* ]]'
+check "lock screen: a battery above 20 % says nothing" eval 'echo 21 > "$LB/capacity"; echo Discharging > "$LB/status"; [[ -z $(LOCK battery-low) ]]'
+check "lock screen: a low battery that is charging says nothing" eval 'echo 10 > "$LB/capacity"; echo Charging > "$LB/status"; [[ -z $(LOCK battery-low) ]]'
+check "lock screen: no battery, no line" eval 'mv "$LB" "$LB.x"; o="$(LOCK battery-low)"; mv "$LB.x" "$LB"; [[ -z $o ]]'
+check "lock screen: the world and its phrase for the fallback" eval 'mkdir -p "$LH/cfg/alejodots"; echo es > "$LH/cfg/alejodots/language"; echo "{\"mundo\": {\"es\": {\"nombre\": \"El mar\", \"frase\": \"Sal & sol\"}, \"en\": {\"nombre\": \"The sea\", \"frase\": \"x\"}}}" > "$LH/cfg/alejodots/colors.json"; [[ $(LOCK mundo) == "El mar" && $(LOCK frase) == "Sal &amp; sol" ]]'
+check "lock screen: an own wallpaper has no world for the fallback" eval 'echo "{\"mundo\": null}" > "$LH/cfg/alejodots/colors.json"; [[ -z $(LOCK mundo) && -z $(LOCK frase) ]]'
+
+echo "Lock screen"
+# Picture: the world sharp, a fog of the theme colour rising from the bottom
+LKD="$W/lk"; mkdir -p "$LKD/cfg/alejodots" "$LKD/cache"
+python3 - "$LKD" <<'PY'
+import sys; from PIL import Image
+d = sys.argv[1]
+Image.new("RGB", (320, 180), (128, 128, 128)).save(f"{d}/gris.jpg")
+im = Image.new("RGB", (320, 180), (0, 0, 0)); im.paste((255, 255, 255), (0, 0, 160, 180)); im.save(f"{d}/borde.png")
+PY
+LK() { env -i HOME="$LKD" XDG_CONFIG_HOME="$LKD/cfg" XDG_CACHE_HOME="$LKD/cache" PYTHONDONTWRITEBYTECODE=1 python3 -I -c "
+import importlib.util as u, re, sys; from PIL import Image
+s = u.spec_from_file_location('t', sys.argv[1]); t = u.module_from_spec(s); s.loader.exec_module(t); d = sys.argv[2]
+$1" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" "$LKD" >>"$LKD/log" 2>&1; }
+check "lock picture: the world stays sharp at the top" LK "
+t.foto_bloqueo(d+'/borde.png', ['lock'], 'oscuro', '#000000'); im=Image.open(t.CACHE/'lock.jpg').convert('L'); w,h=im.size
+sys.exit(not (im.getpixel((w//2-3, h//5)) > 200 and im.getpixel((w//2+3, h//5)) < 30))"
+check "lock picture: only a little darker at the top (not 38 %)" LK "
+t.foto_bloqueo(d+'/gris.jpg', ['lock'], 'oscuro', '#000000'); im=Image.open(t.CACHE/'lock.jpg').convert('L'); w,h=im.size
+sys.exit(abs(im.getpixel((w//2, h//10)) - 113) > 6)"
+check "lock picture: the fog at the bottom is the theme colour" LK "
+t.foto_bloqueo(d+'/gris.jpg', ['lock'], 'oscuro', '#0a1418'); im=Image.open(t.CACHE/'lock.jpg').convert('RGB'); w,h=im.size
+r,g,b=im.getpixel((w//2, h-2)); sys.exit(not (abs(r-(.88*10+.12*113))<8 and abs(b-(.88*24+.12*113))<8))"
+check "lock picture: in light mode the fog is light" LK "
+t.foto_bloqueo(d+'/gris.jpg', ['lock'], 'claro', '#f2f0ec'); im=Image.open(t.CACHE/'lock.jpg').convert('L'); w,h=im.size
+sys.exit(not (im.getpixel((w//2, h-2)) > 215 and im.getpixel((w//2, h//10)) >= 128))"
+check "lock screen colours carry the glass" LK "
+t.bloqueo(t.paleta(d+'/gris.jpg'), d+'/gris.jpg', 'eDP-1'); c=(t.TEMA/'lockscreen.conf').read_text()
+sys.exit(not (re.search(r'^\\\$vidrio = rgba\([0-9a-f]{6}8c\)$', c, re.M) and '\$bordeVidrio = rgba(' in c))"
+
+# The script that locks: the password on the main screen, the world on the others
+BH="$W/bloquear"; LC="$BH/.cache/alejodots"; BU="$BH/cfg/hypr/UserScripts"
+mkdir -p "$BH/bin" "$BU" "$BH/cfg/alejodots" "$LC" "$BH/vacio" "$BH/solo-hyprlock"; mkdir -m 700 "$BH/run"
+cp "$W/repo/config/hypr/UserScripts/bloquear.sh" "$W/repo/config/hypr/UserScripts/lockscreen-info.sh" "$W/repo/config/hypr/UserScripts/lang.sh" "$BU/" 2>/dev/null
+cp "$W/repo/config/alejodots/mundos.json" "$BH/cfg/alejodots/"; echo es > "$BH/cfg/alejodots/language"; echo equilibrado > "$BH/cfg/alejodots/effects"
+printf '#!/bin/bash\n[[ "$*" == "monitors -j" ]] && cat "$HOME/monitores.json"\n' > "$BH/bin/hyprctl"
+printf '#!/bin/bash\necho "$*" > "$HOME/hyprlock.log"\n' > "$BH/bin/hyprlock"
+cp "$BH/bin/hyprlock" "$BH/solo-hyprlock/"; ln -s "$(command -v bash)" "$BH/solo-hyprlock/bash"; chmod +x "$BH/bin"/* "$BH/solo-hyprlock/hyprlock"
+BLQ() { env -i HOME="$BH" XDG_CONFIG_HOME="$BH/cfg" XDG_RUNTIME_DIR="$BH/run" PATH="$BH/bin:$PATH" LANG=C.UTF-8 bash "$BU/bloquear.sh" "$@" 2>>"$BH/log"; }
+GEN() { BLQ --generar "$BH/g.conf" && cat "$BH/g.conf"; }
+bloque() { awk -v m="monitor = $1" 'BEGIN{RS=""} index($0, m)' "$BH/g.conf"; }
+fs() { bloque "$1" | grep -A12 "^# $2$" | grep -m1 -o "font_size = [0-9]*" | grep -o "[0-9]*$"; }
+# shellcheck disable=SC2034  # se usa dentro de eval
+MON2='[{"name":"eDP-1","width":1366,"height":768,"scale":1,"transform":0,"focused":false},{"name":"HDMI-A-1","width":1920,"height":1080,"scale":1,"transform":1,"focused":true}]'
+echo /x/07-sea.jpg > "$LC/lock-eDP-1.src"; echo /x/02-night.jpg > "$LC/lock-HDMI-A-1.src"
+check "lock: the password only on the laptop screen" eval 'echo "$MON2" > "$BH/monitores.json"; g="$(GEN)"; [[ $(grep -c "^input-field" <<<"$g") == 1 ]] && bloque eDP-1 | grep -q "^input-field" && ! bloque HDMI-A-1 | grep -qE "^input-field|TIME"'
+check "lock: each screen shows its own world" eval 'GEN >/dev/null; bloque eDP-1 | grep -q "El mar" && bloque HDMI-A-1 | grep -q "La noche" && bloque HDMI-A-1 | grep -q "El silencio también tiene movimiento."'
+check "lock: in English" eval 'echo en > "$BH/cfg/alejodots/language"; g="$(GEN)"; echo es > "$BH/cfg/alejodots/language"; grep -q "The sea" <<<"$g" && grep -q "placeholder_text = Password" <<<"$g"'
+check "lock: without an inside screen the password goes where the focus is" eval 'echo "[{\"name\":\"DP-1\",\"width\":1920,\"height\":1080,\"scale\":1,\"transform\":0,\"focused\":false},{\"name\":\"HDMI-A-1\",\"width\":1920,\"height\":1080,\"scale\":1,\"transform\":0,\"focused\":true}]" > "$BH/monitores.json"; GEN >/dev/null; bloque HDMI-A-1 | grep -q "^input-field" && ! bloque DP-1 | grep -q "^input-field"'
+# Lid closed with a monitor plugged in: the laptop screen stays on but nobody sees it
+mkdir -p "$BH/tapa/LID0"; echo "state:      closed" > "$BH/tapa/LID0/state"
+GENT() { env -i HOME="$BH" XDG_CONFIG_HOME="$BH/cfg" XDG_RUNTIME_DIR="$BH/run" PATH="$BH/bin:$PATH" LANG=C.UTF-8 REMANSO_TAPA="$BH/tapa" bash "$BU/bloquear.sh" --generar "$BH/g.conf" 2>>"$BH/log"; }
+check "lock: with the lid closed the password goes to the monitor, even if the laptop had the focus" eval 'echo "[{\"name\":\"eDP-1\",\"width\":1366,\"height\":768,\"scale\":1,\"transform\":0,\"focused\":true},{\"name\":\"HDMI-A-1\",\"width\":1920,\"height\":1080,\"scale\":1,\"transform\":1,\"focused\":false}]" > "$BH/monitores.json"; GENT; bloque HDMI-A-1 | grep -q "^input-field" && ! bloque eDP-1 | grep -q "^input-field"'
+check "lock: with the lid closed and no other screen, the laptop keeps the password" eval 'echo "[{\"name\":\"eDP-1\",\"width\":1366,\"height\":768,\"scale\":1,\"transform\":0,\"focused\":true}]" > "$BH/monitores.json"; GENT; bloque eDP-1 | grep -q "^input-field"'
+check "lock: with the lid open the laptop keeps the password" eval 'echo "state:      open" > "$BH/tapa/LID0/state"; echo "$MON2" > "$BH/monitores.json"; GENT; bloque eDP-1 | grep -q "^input-field"'
+check "lock: an own wallpaper shows no world, the laptop keeps the password" eval 'echo "$MON2" > "$BH/monitores.json"; echo /x/mio.png > "$LC/lock-eDP-1.src"; GEN >/dev/null; r=0; bloque eDP-1 | grep -q "^# mundo" && r=1; echo /x/07-sea.jpg > "$LC/lock-eDP-1.src"; (( r == 0 )) && bloque eDP-1 | grep -q "^input-field"'
+check "lock: a screen without its picture keeps lock.jpg and no world" eval 'rm -f "$LC/lock-HDMI-A-1.src"; GEN >/dev/null; r=0; bloque HDMI-A-1 | grep -q "^# mundo" && r=1; echo /x/02-night.jpg > "$LC/lock-HDMI-A-1.src"; (( r == 0 )) && bloque eDP-1 | grep -q "^input-field"'
+check "lock: the hour in 12 h without AM/PM, on time every second" eval 'GEN >/dev/null; h="$(bloque eDP-1 | grep -A3 "^# hora$")"; grep -q "text = cmd\[update:1000\] date +%-I:%M$" <<<"$h" && ! grep -rq "TIME12" "$BH/g.conf" "$W/repo/config/hypr/hyprlock.conf"'
+check "lock: sizes follow the screen" eval 'GEN >/dev/null; (( $(fs HDMI-A-1 mundo) > $(fs eDP-1 mundo) ))'
+check "lock: the song and the battery keep a halo of the theme colour (readable on any sky)" eval 'GEN >/dev/null; r=0; for p in musica bateria; do bloque eDP-1 | grep -A16 "^# $p$" | grep -q "shadow_color = \$fondo" || r=1; done; (( r == 0 )) && ! bloque eDP-1 | grep -A16 "^# bateria$" | grep -q "color = \$aviso"'
+check "lock: phrases cannot break the config" eval 'cp "$BH/cfg/alejodots/mundos.json" "$BH/m.bak"; jq ".\"07-sea.jpg\".es.frase = \"Sal & <sol> #1\"" "$BH/m.bak" > "$BH/cfg/alejodots/mundos.json"; g="$(GEN)"; mv "$BH/m.bak" "$BH/cfg/alejodots/mundos.json"; grep -q "Sal &amp; &lt;sol&gt; ##1" <<<"$g"'
+check "lock: with everything fine it opens the generated config" eval 'rm -f "$BH/hyprlock.log"; BLQ; [[ $(cat "$BH/hyprlock.log") == "-c $BH/run/remanso-bloqueo.conf" ]] && grep -q "^source = .*hyprlock-base.conf" "$BH/run/remanso-bloqueo.conf"'
+check "lock: Ahorro opens without the fade" eval 'rm -f "$BH/hyprlock.log"; echo ahorro > "$BH/cfg/alejodots/effects"; BLQ; echo equilibrado > "$BH/cfg/alejodots/effects"; grep -q -- "--no-fade-in" "$BH/hyprlock.log"'
+check "lock: always opens hyprlock, even when everything fails" eval 'rm -f "$BH/vacio/hyprlock.log"; env -i HOME="$BH/vacio" PATH="$BH/solo-hyprlock" bash "$BU/bloquear.sh" 2>/dev/null; [[ -e "$BH/vacio/hyprlock.log" ]]'
+check "lock: without a runtime folder the config stays in the own cache, not in /tmp" eval 'rm -f "$BH/hyprlock.log"; env -i HOME="$BH" XDG_CONFIG_HOME="$BH/cfg" PATH="$BH/bin:$PATH" LANG=C.UTF-8 bash "$BU/bloquear.sh" 2>/dev/null; [[ $(cat "$BH/hyprlock.log") == "-c $LC/remanso-bloqueo.conf" ]]'
+check "lock: the fallback in hyprlock.conf is the one the script knows" eval 'r="$(BLQ --respaldo)"; grep -q "^input-field" <<<"$r" && [[ "$(sed "1,/^source = .*hyprlock-base.conf/d" "$W/repo/config/hypr/hyprlock.conf")" == "$r" ]]'
+check "hypridle locks through the script, and with plain hyprlock if the script cannot run" grep -q "^ *lock_cmd = pidof hyprlock || bash \$HOME/.config/hypr/UserScripts/bloquear.sh || hyprlock" "$W/repo/config/hypr/hypridle.conf"
+check "the lock screen writes in Remanso's letters" eval '! grep -qi "JetBrains" "$W/repo/config/hypr/hyprlock.conf" "$W/repo/config/hypr/hyprlock-base.conf" && grep -q "Instrument Serif" "$W/repo/config/hypr/hyprlock-base.conf"'
+nhome
+check "install brings the lock script" eval 'setup && test -x "$C/hypr/UserScripts/bloquear.sh" && test -s "$C/hypr/hyprlock-base.conf"'
 
 echo "Desktop widgets"
 EH="$W/escritorio"; EU="$EH/cfg/hypr/UserScripts"; mkdir -p "$EH/bin" "$EU" "$EH/cfg/alejodots" "$EH/run"

@@ -7,7 +7,7 @@ Solo trabaja al cambiar de fondo; no deja ningún proceso abierto.
 """
 import colorsys, json, math, os, re, signal, subprocess, sys
 from pathlib import Path
-from PIL import Image, ImageEnhance, ImageFilter
+from PIL import Image, ImageEnhance
 
 CFG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
 TEMA = CFG / "alejodots"
@@ -199,30 +199,60 @@ def generar(p, imagen, m="oscuro"):
     return lua
 
 
-def foto_bloqueo(imagen, nombres, m):
-    """Fondo de bloqueo ya desenfocado (oscurecido, o aclarado en modo claro): así hyprlock no lo calcula cada vez."""
+NIEBLA = ((0.0, 0.88), (0.28, 0.55), (0.58, 0.0))   # (alto desde abajo, opacidad de la niebla)
+LUZ_OSCURO = 0.88                                    # el mundo casi tal cual: apenas más oscuro
+LUZ_CLARO = 0.15                                     # en claro, apenas más claro
+
+
+def niebla_mascara(alto):
+    """Una columna de opacidades (0-255) de arriba abajo, lineal entre los puntos de NIEBLA."""
+    col = []
+    for y in range(alto):
+        f = 1 - (y + 0.5) / alto                     # 0 abajo, 1 arriba
+        a = 0.0
+        for (f0, a0), (f1, a1) in zip(NIEBLA, NIEBLA[1:]):
+            if f0 <= f <= f1:
+                a = a0 + (a1 - a0) * (f - f0) / (f1 - f0)
+                break
+        col.append(round(a * 255))
+    m = Image.new("L", (1, alto)); m.putdata(col)
+    return m
+
+
+def foto_bloqueo(imagen, nombres, m, fondo=None):
+    """Fondo de bloqueo nítido con una niebla del color del tema que sube desde abajo (ahí van las letras).
+    Se hace una vez al cambiar de fondo: hyprlock no calcula nada al bloquear."""
     try:
+        if fondo is None:
+            fondo = paleta(imagen, m)["fondo"]
         im = Image.open(imagen)
         im.draft("RGB", (1920, 1920))
         im = im.convert("RGB")
         im.thumbnail((1920, 1920))
-        im = im.filter(ImageFilter.GaussianBlur(8))
-        im = Image.blend(im, Image.new("RGB", im.size, (255, 255, 255)), 0.62) if m == "claro" else ImageEnhance.Brightness(im).enhance(0.38)
+        if m == "claro":
+            im = Image.blend(im, Image.new("RGB", im.size, (255, 255, 255)), LUZ_CLARO)
+        else:
+            im = ImageEnhance.Brightness(im).enhance(LUZ_OSCURO)
+        color = tuple(int(fondo[i:i + 2], 16) for i in (1, 3, 5))
+        im = Image.composite(Image.new("RGB", im.size, color), im, niebla_mascara(im.height).resize(im.size))
+        CACHE.mkdir(parents=True, exist_ok=True)
         for n in nombres:
             tmp = CACHE / (n + ".tmp")
             im.save(tmp, "JPEG", quality=88)
             os.replace(tmp, CACHE / (n + ".jpg"))
-    except (OSError, ValueError):
+    except (OSError, ValueError, KeyError):
         pass                              # sin imagen, el bloqueo usa el color de fondo
 
 
 def bloqueo(p, imagen, monitor, m="oscuro"):
     CACHE.mkdir(parents=True, exist_ok=True)
-    foto_bloqueo(imagen, ["lock"] + (["lock-" + monitor] if monitor else []), m)
+    foto_bloqueo(imagen, ["lock"] + (["lock-" + monitor] if monitor else []), m, p["fondo"])
     if monitor:                           # al cambiar de modo, cada pantalla se rehace con su propio fondo
         escribir(CACHE / f"lock-{monitor}.src", str(Path(imagen).resolve()))
     c = "".join(f"${k} = rgb({v[1:]})\n" for k, v in p.items())
     c += f"$campo = rgba({p['fondo'][1:]}d9)\n"
+    c += f"$vidrio = rgba({p['fondo'][1:]}{'d1' if m == 'claro' else '8c'})\n"   # 82 % en claro, 55 % en oscuro, como la barra
+    c += f"$bordeVidrio = rgba({p['texto'][1:]}29)\n"
     bl = lambda m, f, z: f"background {{\n    monitor = {m}\n    path = {f}\n    color = $fondo\n    zindex = {z}\n}}\n"
     c += bl("", "$HOME/.cache/alejodots/lock.jpg", -2)
     for f in sorted(CACHE.glob("lock-*.jpg")):
