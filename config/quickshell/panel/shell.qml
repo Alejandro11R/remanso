@@ -4,6 +4,7 @@
 //@ pragma Env QSG_RENDER_LOOP=basic
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
@@ -18,6 +19,12 @@ ShellRoot {
     readonly property string casa: Quickshell.env("HOME")
     property var c: ({ fondo: "#110f17", fondo2: "#1f1c28", fondo3: "#322f3e", texto: "#e8e6ef", texto2: "#aba8b8",
                        tenue: "#64616f", acento: "#c8b8fe", sobre_acento: "#12101a", alerta: "#f38ba8", aviso: "#f9c77e" })
+    // El vidrio del panel: misma fórmula que Tema.qml (Quickshell no deja importar ese singleton desde aquí; una prueba las compara)
+    readonly property string vidrioDenso: (c.mode === "claro" ? "#f0" : "#eb") + String(c.fondo).replace("#", "")   // 94 % / 92 %: el panel lleva letra chica
+    readonly property string bordeVidrio: "#40" + String(c.texto).replace("#", "")
+    readonly property string serif: "Instrument Serif"
+    readonly property string letra: "Inter"
+    readonly property int altoMusica: 112
     property date ahora: new Date()
     property real cpu: 0
     property real ram: 0
@@ -27,6 +34,7 @@ ShellRoot {
     property var cpuPrev: null
     property var clima: null
     property bool es: true
+    property bool verEfectos: false   // la fila de efectos (⚙) empieza cerrada cada vez
     // Ambiente y ajustes rápidos: los lee y cambia el comando alejo
     property var estado: ({ ambiente: "normal", luz: false, dnd: false, calor: true, efectos: "equilibrado" })
     readonly property string alejo: casa + "/.local/bin/alejo"
@@ -39,6 +47,8 @@ ShellRoot {
     Process { id: orden; onExited: leerEstado.running = true }
     function hacer(cmd) { if (!orden.running) { orden.command = cmd; orden.running = true; } }
     function t(a, b) { return es ? a : b; }
+    // Segundos → "m:ss" (los tiempos de la canción en solo música)
+    function mmss(seg) { const s = Math.max(0, Math.floor(seg)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
 
     // Notas del calendario: las guarda `alejo nota` (pruebas y escritura segura); aquí solo se leen
     property var notas: ({})
@@ -62,7 +72,7 @@ ShellRoot {
         const n = Object.assign({}, raiz.notas);          // se ve al instante; el archivo llega enseguida
         if (texto.trim()) n[dia] = texto.trim(); else delete n[dia];
         raiz.notas = n;
-        guardaNota.dia = dia; guardaNota.texto = texto; guardaNota.running = true;
+        guardaNota.dia = dia; guardaNota.texto = texto; guardaNota.startDetached();   // suelto: si el panel se cierra enseguida, la nota igual se guarda
     }
     FileView {
         path: raiz.casa + "/.config/alejodots/language"; blockLoading: true; printErrors: false
@@ -70,6 +80,8 @@ ShellRoot {
     }
     readonly property var meses: !es ? ["January","February","March","April","May","June","July","August","September","October","November","December"] : ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"]
     readonly property var dias: !es ? ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"] : ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"]
+    // El mundo del fondo (colors.json lo trae desde wallpaper-theme.py; un fondo propio deja null)
+    readonly property var mundo: (c.mundo && c.mundo[es ? "es" : "en"]) || null
     readonly property var player: {
         const l = Mpris.players.values;
         return l.find(p => p.isPlaying) ?? l.find(p => p.trackTitle) ?? null;
@@ -77,7 +89,8 @@ ShellRoot {
 
     FileView {
         path: raiz.casa + "/.config/alejodots/colors.json"; blockLoading: true; printErrors: false
-        Component.onCompleted: { try { raiz.c = JSON.parse(text()); } catch (e) {} }
+        // Sobre los colores de respaldo: un colors.json viejo sin "aviso" o "alerta" no deja el panel sin ellos
+        Component.onCompleted: { try { raiz.c = Object.assign({}, raiz.c, JSON.parse(text())); } catch (e) {} }
     }
     // Un solo proceso liviano cada 3 s, únicamente con el panel abierto
     Process {
@@ -95,7 +108,8 @@ ShellRoot {
         cpuPrev = [total, libre];
         const mt = Number(l[1].match(/\d+/)[0]), ma = Number(l[2].match(/\d+/)[0]);
         ram = 1 - ma / mt;
-        ramTxt = ((mt - ma) / 1048576).toFixed(1) + " GB";
+        const gb = ((mt - ma) / 1048576).toFixed(1);
+        ramTxt = (raiz.es ? gb.replace(".", ",") : gb) + " GB";
         temp = Number(l[3]) / 1000;
         bateria = Number(l[4]) / 100;
     }
@@ -111,10 +125,11 @@ ShellRoot {
         stdout: StdioCollector { onStreamFinished: { try { raiz.clima = JSON.parse(text); } catch (e) {} } }
     }
 
-    component Txt: Text { color: raiz.c.texto; font.family: "Cantarell"; font.pixelSize: 13; elide: Text.ElideRight; textFormat: Text.PlainText }
+    component Txt: Text { color: raiz.c.texto; font.family: raiz.letra; font.pixelSize: 13; elide: Text.ElideRight; textFormat: Text.PlainText }
     component Ico: Text { color: raiz.c.texto; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 15
                           horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-    component Caja: Rectangle { color: raiz.c.fondo2; radius: 16 }
+    // Velo apenas más claro que el vidrio, con un borde fino
+    component Caja: Rectangle { radius: 14; color: Qt.alpha(raiz.c.texto, 0.045); border.width: 1; border.color: Qt.alpha(raiz.c.texto, 0.07) }
     component Boton: Rectangle {
         id: b
         property alias icono: ic.text
@@ -213,26 +228,48 @@ ShellRoot {
         }
         MouseArea { id: mm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mu.pulsado() }
     }
-    component Ajustes: Caja {
-        implicitHeight: rejilla.implicitHeight + 24
-        GridLayout {
-            id: rejilla
-            anchors.fill: parent; anchors.margins: 12; columns: 5; rowSpacing: 8; columnSpacing: 8
-            Txt { text: raiz.t("Ambiente", "Mode"); color: raiz.c.texto2; Layout.preferredWidth: 78 }
-            Repeater {
-                model: [["normal", "\uf015", raiz.t("Normal", "Normal")], ["estudio", "\uf02d", raiz.t("Estudio", "Study")],
-                        ["noche", "\uf186", raiz.t("Noche", "Night")], ["ligero", "\uf06c", raiz.t("Ligero", "Light")]]
-                Chip { required property var modelData; icono: modelData[1]; texto: modelData[2]
-                       encendido: raiz.estado.ambiente === modelData[0]; onPulsado: raiz.hacer([raiz.alejo, "ambiente", modelData[0]]) }
-            }
-            Txt { text: raiz.t("Rápido", "Quick"); color: raiz.c.texto2; Layout.preferredWidth: 78 }
-            Chip { icono: "\uf0eb"; texto: raiz.t("Luz cálida", "Warm light"); encendido: raiz.estado.luz
-                   onPulsado: raiz.hacer([raiz.casa + "/.config/hypr/scripts/Hyprsunset.sh", "toggle"]) }
-            Chip { icono: "\uf1f6"; texto: raiz.t("No molestar", "Do not disturb"); encendido: raiz.estado.dnd
-                   onPulsado: raiz.hacer(["swaync-client", "--toggle-dnd"]) }
-            Chip { icono: "\uf2c9"; texto: raiz.t("Cuidar calor", "Heat care"); encendido: raiz.estado.calor
-                   onPulsado: raiz.hacer([raiz.alejo, "calor", raiz.estado.calor ? "apagar" : "encender"]) }
-            Item { Layout.fillWidth: true }
+    // El equipo en una línea tenue: solo un valor alto cambia de color. Sin batería o sin sensor, esa parte no sale.
+    component Parte: RowLayout {
+        id: pa
+        property string texto
+        property color tono: raiz.c.tenue
+        property bool primera: false
+        spacing: 0
+        Txt { visible: !pa.primera; text: " · "; color: raiz.c.tenue; font.pixelSize: 12 }
+        Txt { text: pa.texto; color: pa.tono; font.pixelSize: 12 }
+    }
+    component Estado: RowLayout {
+        spacing: 0
+        Parte { primera: true; texto: raiz.t("Procesador", "CPU") + " " + Math.round(raiz.cpu * 100) + " %"
+                tono: raiz.cpu >= .85 ? raiz.c.aviso : raiz.c.tenue }
+        Parte { texto: raiz.t("Memoria", "Memory") + " " + raiz.ramTxt
+                tono: raiz.ram >= .85 ? raiz.c.aviso : raiz.c.tenue }
+        Parte { visible: raiz.temp > 0; texto: raiz.t("Calor", "Heat") + " " + Math.round(raiz.temp) + "°"
+                tono: raiz.temp >= 90 ? raiz.c.alerta : raiz.temp >= 80 ? raiz.c.aviso : raiz.c.tenue }
+        Parte { visible: raiz.bateria >= 0; texto: raiz.t("Batería", "Battery") + " " + Math.round(raiz.bateria * 100) + " %"
+                tono: raiz.bateria < .2 ? raiz.c.alerta : raiz.c.tenue }
+        Item { Layout.fillWidth: true }
+    }
+    // Botoncito redondeado con su nombre al pasar el mouse
+    component Botoncito: Rectangle {
+        id: bo
+        property string icono
+        property string nombre
+        property bool encendido: false
+        signal pulsado()
+        implicitWidth: 34; implicitHeight: 34; radius: 11
+        color: encendido ? raiz.c.acento : (mb.containsMouse ? Qt.alpha(raiz.c.texto, 0.08) : "transparent")
+        border.width: encendido ? 0 : 1; border.color: Qt.alpha(raiz.c.texto, 0.12)
+        Ico { anchors.centerIn: parent; text: bo.icono; font.pixelSize: 14; color: bo.encendido ? raiz.c.sobre_acento : raiz.c.texto2 }
+        MouseArea { id: mb; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: bo.pulsado() }
+        ToolTip.visible: mb.containsMouse; ToolTip.delay: 400; ToolTip.text: bo.nombre
+    }
+    // Los tres niveles de efectos, detrás de ⚙
+    component Efectos: Caja {
+        implicitHeight: filaEfectos.implicitHeight + 24
+        RowLayout {
+            id: filaEfectos
+            anchors.fill: parent; anchors.margins: 12; spacing: 8
             Txt { text: raiz.t("Efectos", "Effects"); color: raiz.c.texto2; Layout.preferredWidth: 78 }
             Repeater {
                 model: [["ahorro", raiz.t("Ahorro", "Saver")], ["equilibrado", raiz.t("Equilibrado", "Balanced")],
@@ -243,53 +280,52 @@ ShellRoot {
             Item { Layout.fillWidth: true }
         }
     }
-    component Anillo: ColumnLayout {
-        id: an
-        property real valor: 0
-        property string icono: ""
-        property string nombre: ""
-        property string detalle: ""
-        property color tinte: raiz.c.acento
-        spacing: 3
-        Item {
-            implicitWidth: 54; implicitHeight: 54; Layout.alignment: Qt.AlignHCenter
-            Shape {
-                anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
-                ShapePath { strokeColor: raiz.c.fondo3; strokeWidth: 5; fillColor: "transparent"
-                    PathAngleArc { centerX: 27; centerY: 27; radiusX: 23; radiusY: 23; startAngle: 0; sweepAngle: 360 } }
-                ShapePath { strokeColor: an.tinte; strokeWidth: 5; fillColor: "transparent"; capStyle: ShapePath.RoundCap
-                    PathAngleArc { centerX: 27; centerY: 27; radiusX: 23; radiusY: 23; startAngle: -90
-                                   sweepAngle: 360 * Math.max(0.005, Math.min(1, an.valor)) } }
+    // Las cuatro fichas de ambiente
+    component Ambiente: Caja {
+        implicitHeight: fichas.implicitHeight + 20
+        RowLayout {
+            id: fichas
+            anchors.fill: parent; anchors.margins: 10; spacing: 6
+            Repeater {
+                model: [["normal", "\uf015", raiz.t("Normal", "Normal")], ["estudio", "\uf02d", raiz.t("Estudio", "Study")],
+                        ["noche", "\uf186", raiz.t("Noche", "Night")], ["ligero", "\uf06c", raiz.t("Ligero", "Light")]]
+                Chip { required property var modelData; icono: modelData[1]; texto: modelData[2]
+                       encendido: raiz.estado.ambiente === modelData[0]; onPulsado: raiz.hacer([raiz.alejo, "ambiente", modelData[0]]) }
             }
-            Ico { anchors.centerIn: parent; text: an.icono; color: raiz.c.texto2 }
         }
-        Txt { text: an.detalle; font.bold: true; Layout.alignment: Qt.AlignHCenter }
-        Txt { text: an.nombre; color: raiz.c.texto2; font.pixelSize: 11; Layout.alignment: Qt.AlignHCenter }
     }
     component Musica: Caja {
         id: mu
         readonly property var p: raiz.player
         readonly property bool conTiempo: p && p.positionSupported && p.length > 0
-        implicitHeight: 148
+        implicitHeight: raiz.altoMusica
         Timer { interval: 1000; repeat: true; running: mu.p?.isPlaying ?? false; onTriggered: mu.p?.positionChanged() }
-        Txt { anchors.centerIn: parent; visible: !mu.p; text: raiz.t("No hay nada sonando", "Nothing playing"); color: raiz.c.texto2 }
+        Txt { anchors.centerIn: parent; visible: !mu.p; text: raiz.t("No suena nada", "Nothing playing"); color: raiz.c.tenue
+              font.family: raiz.serif; font.pixelSize: 20 }
         RowLayout {
             anchors.fill: parent; anchors.margins: 14; spacing: 16; visible: !!mu.p
             ClippingRectangle {
-                implicitWidth: 120; implicitHeight: 120; radius: 14; color: raiz.c.fondo3
+                implicitWidth: raiz.soloMusica ? 110 : 72; implicitHeight: implicitWidth; radius: 10; color: raiz.c.fondo3
                 Ico { anchors.centerIn: parent; text: ""; font.pixelSize: 34; color: raiz.c.tenue }
                 Image { anchors.fill: parent; source: mu.p?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop
                         sourceSize: Qt.size(240, 240); asynchronous: true; cache: false }
             }
             ColumnLayout {
                 Layout.fillWidth: true; spacing: 4
-                Txt { Layout.fillWidth: true; text: mu.p?.trackTitle || raiz.t("Sin título", "Untitled"); font.pixelSize: 16; font.bold: true; maximumLineCount: 2; wrapMode: Text.Wrap }
+                Txt { Layout.fillWidth: true; text: mu.p?.trackTitle || raiz.t("Sin título", "Untitled")
+                      font.family: raiz.serif; font.pixelSize: raiz.soloMusica ? 24 : 20; maximumLineCount: raiz.soloMusica ? 1 : 2; wrapMode: Text.Wrap; elide: Text.ElideRight }
                 Txt { Layout.fillWidth: true; text: mu.p?.trackArtist || mu.p?.identity || ""; color: raiz.c.texto2 }
                 Item { Layout.fillHeight: true }
                 Rectangle {
-                    Layout.fillWidth: true; implicitHeight: 5; radius: 3; color: raiz.c.fondo3; visible: mu.conTiempo
-                    Rectangle { height: 5; radius: 3; color: raiz.c.acento
+                    Layout.fillWidth: true; implicitHeight: 4; radius: 2; color: Qt.alpha(raiz.c.texto, 0.12); visible: mu.conTiempo
+                    Rectangle { height: 4; radius: 2; color: raiz.c.acento
                         width: mu.conTiempo ? parent.width * Math.max(0, Math.min(1, mu.p.position / mu.p.length)) : 0 }
+                }
+                RowLayout {
+                    Layout.fillWidth: true; visible: raiz.soloMusica && mu.conTiempo
+                    Txt { text: mu.conTiempo ? raiz.mmss(mu.p.position) : ""; color: raiz.c.tenue; font.pixelSize: 11 }
+                    Item { Layout.fillWidth: true }
+                    Txt { text: mu.conTiempo ? raiz.mmss(mu.p.length) : ""; color: raiz.c.tenue; font.pixelSize: 11 }
                 }
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter; spacing: 8
@@ -300,6 +336,20 @@ ShellRoot {
             }
         }
     }
+    // Sin música: el mundo y su frase, como el escritorio vacío; con un fondo propio, "No suena nada"
+    component Lugar: Caja {
+        implicitHeight: raiz.altoMusica
+        ColumnLayout {
+            anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+            anchors.margins: 18; spacing: 2
+            Txt { visible: !!raiz.mundo; Layout.fillWidth: true; text: raiz.mundo?.nombre ?? ""
+                  font.family: raiz.serif; font.italic: true; font.pixelSize: 26 }
+            Txt { visible: !!raiz.mundo; Layout.fillWidth: true; text: raiz.mundo?.frase ?? ""; color: raiz.c.texto2
+                  font.family: raiz.serif; font.pixelSize: 17; wrapMode: Text.Wrap; maximumLineCount: 2 }
+            Txt { visible: !raiz.mundo; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
+                  text: raiz.t("No suena nada", "Nothing playing"); color: raiz.c.tenue; font.family: raiz.serif; font.pixelSize: 20 }
+        }
+    }
     component Calendario: Caja {
         id: ca
         property int salto: 0
@@ -307,6 +357,9 @@ ShellRoot {
         readonly property int hueco: (mes.getDay() + 6) % 7
         property string elegido: Qt.formatDate(raiz.ahora, "yyyy-MM-dd")
         readonly property date diaElegido: new Date(+elegido.slice(0, 4), +elegido.slice(5, 7) - 1, +elegido.slice(8, 10))
+        readonly property bool esHoy: elegido === Qt.formatDate(raiz.ahora, "yyyy-MM-dd")
+        readonly property string corto: raiz.es ? diaElegido.getDate() + " " + raiz.meses[diaElegido.getMonth()].slice(0, 3)
+                                                : raiz.meses[diaElegido.getMonth()].slice(0, 3) + " " + diaElegido.getDate()
         function refrescar() { if (!campo.activeFocus) campo.text = raiz.notas[elegido] ?? ""; }
         onElegidoChanged: { campo.focus = false; refrescar(); }
         Connections { target: raiz; function onNotasChanged() { ca.refrescar(); } }
@@ -316,13 +369,13 @@ ShellRoot {
             anchors.fill: parent; anchors.margins: 12; spacing: 4
             RowLayout {
                 Boton { icono: ""; implicitHeight: 26; onPulsado: ca.salto-- }
-                Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; font.bold: true
+                Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; font.family: raiz.serif; font.pixelSize: 17
                       text: raiz.meses[ca.mes.getMonth()] + " " + ca.mes.getFullYear() }
                 Boton { icono: ""; implicitHeight: 26; onPulsado: ca.salto++ }
             }
             GridLayout {
                 columns: 7; rowSpacing: 0; columnSpacing: 0; Layout.fillWidth: true; Layout.fillHeight: true
-                Repeater { model: ["L","M","M","J","V","S","D"]
+                Repeater { model: raiz.es ? ["L","M","M","J","V","S","D"] : ["M","T","W","T","F","S","S"]
                     Txt { required property string modelData; text: modelData; color: raiz.c.tenue; font.pixelSize: 11; font.bold: true
                           Layout.fillWidth: true; Layout.preferredWidth: 1; horizontalAlignment: Text.AlignHCenter } }
                 Repeater { model: 42
@@ -345,18 +398,19 @@ ShellRoot {
             }
             RowLayout {
                 Layout.fillWidth: true; Layout.topMargin: 2; spacing: 6
-                Txt { text: "✎ " + ca.diaElegido.getDate() + " " + raiz.meses[ca.diaElegido.getMonth()].slice(0, 3); color: raiz.c.acento
+                Txt { text: "✎ " + ca.corto; color: raiz.c.acento
                       font.pixelSize: 12; font.bold: true }
                 TextInput {
                     id: campo
                     maximumLength: 80
                     Layout.fillWidth: true; clip: true; selectByMouse: true
                     color: raiz.c.texto; selectionColor: raiz.c.acento; selectedTextColor: raiz.c.sobre_acento
-                    font.family: "Cantarell"; font.pixelSize: 12
+                    font.family: raiz.letra; font.pixelSize: 12
                     Component.onCompleted: ca.refrescar()
                     onAccepted: { raiz.guardarNota(ca.elegido, text); focus = false; }
                     Txt { anchors.fill: parent; visible: !campo.text && !campo.activeFocus; font.pixelSize: 12; color: raiz.c.tenue
-                          text: raiz.t("Escribe una nota", "Write a note") }
+                          text: ca.esHoy ? raiz.t("Escribe una nota para hoy", "Write a note for today")
+                                         : raiz.t("Escribe una nota para " + ca.corto, "Write a note for " + ca.corto) }
                 }
             }
         }
@@ -401,9 +455,9 @@ ShellRoot {
             y: 47
             width: raiz.soloMusica ? 440 : 700
             // El alto sale del contenido: con una altura fija, al sumar una fila el reloj quedaba aplastado
-            height: raiz.soloMusica ? 172 : contenido.implicitHeight + 24
-            radius: 24; color: raiz.c.fondo
-            border.width: 1; border.color: raiz.c.fondo3
+            height: raiz.soloMusica ? 172 : contenido.implicitHeight + 28
+            radius: 22; color: raiz.vidrioDenso
+            border.width: 1; border.color: raiz.bordeVidrio
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }   // dentro no cierra
 
             Musica { visible: raiz.soloMusica; anchors.fill: parent; anchors.margins: 12 }
@@ -411,53 +465,41 @@ ShellRoot {
             ColumnLayout {
                 id: contenido
                 visible: !raiz.soloMusica
-                anchors.fill: parent; anchors.margins: 12; spacing: 12
+                anchors.fill: parent; anchors.margins: 14; spacing: 12
+                // Arriba: la fecha en serif y el clima en tenue (la hora ya está en la isla)
                 RowLayout {
-                    Layout.fillWidth: true; Layout.fillHeight: true; spacing: 12
-                    ColumnLayout {
-                        Layout.fillWidth: true; Layout.preferredWidth: 10; Layout.fillHeight: true; spacing: 12
-                        Caja {
-                            Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: filaReloj.implicitHeight + 32
-                            RowLayout {
-                                id: filaReloj
-                                anchors.fill: parent; anchors.margins: 16
-                                ColumnLayout {
-                                    spacing: 0; Layout.fillWidth: true
-                                    Txt { text: (raiz.ahora.getHours() % 12 || 12) + ":" + String(raiz.ahora.getMinutes()).padStart(2, "0") + (raiz.ahora.getHours() < 12 ? " am" : " pm"); font.pixelSize: 50; font.bold: true; color: raiz.c.acento }
-                                    Txt { text: raiz.es ? raiz.dias[raiz.ahora.getDay()] + ", " + raiz.ahora.getDate() + " de " + raiz.meses[raiz.ahora.getMonth()] : raiz.dias[raiz.ahora.getDay()] + ", " + raiz.meses[raiz.ahora.getMonth()] + " " + raiz.ahora.getDate(); color: raiz.c.texto2 }
-                                }
-                                ColumnLayout {
-                                    visible: !!raiz.clima?.temp; spacing: 0; Layout.alignment: Qt.AlignVCenter
-                                    RowLayout { Layout.alignment: Qt.AlignRight
-                                        Ico { text: raiz.clima?.icono ?? ""; font.pixelSize: 24; color: raiz.c.acento }
-                                        Txt { text: raiz.clima?.temp ?? ""; font.pixelSize: 24; font.bold: true } }
-                                    Txt { text: raiz.clima?.estado ?? ""; color: raiz.c.texto2; Layout.alignment: Qt.AlignRight }
-                                    Txt { text: raiz.clima?.ciudad ?? ""; color: raiz.c.tenue; font.pixelSize: 11; Layout.alignment: Qt.AlignRight }
-                                }
-                            }
-                        }
-                        Caja {
-                            Layout.fillWidth: true; implicitHeight: 122
-                            RowLayout {
-                                anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8; spacing: 0
-                                Item { Layout.fillWidth: true }
-                                Anillo { nombre: raiz.t("Procesador", "CPU"); icono: ""; valor: raiz.cpu; detalle: Math.round(raiz.cpu * 100) + "%" }
-                                Item { Layout.fillWidth: true }
-                                Anillo { nombre: raiz.t("Memoria", "Memory"); icono: ""; valor: raiz.ram; detalle: raiz.ramTxt }
-                                Item { Layout.fillWidth: true }
-                                Anillo { nombre: raiz.t("Calor", "Heat"); icono: ""; valor: raiz.temp / 105; detalle: Math.round(raiz.temp) + "°"
-                                         tinte: raiz.temp >= 90 ? raiz.c.alerta : raiz.temp >= 80 ? raiz.c.aviso : raiz.c.acento }
-                                Item { Layout.fillWidth: true }
-                                Anillo { visible: raiz.bateria >= 0; nombre: raiz.t("Batería", "Battery"); icono: ""; valor: raiz.bateria; detalle: Math.round(raiz.bateria * 100) + "%"
-                                         tinte: raiz.bateria < .2 ? raiz.c.alerta : raiz.c.acento }
-                                Item { Layout.fillWidth: true }
-                            }
-                        }
-                    }
-                    Calendario { Layout.fillWidth: true; Layout.preferredWidth: 8; Layout.fillHeight: true }
+                    id: encabezado
+                    Layout.fillWidth: true; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.topMargin: 2
+                    Txt { Layout.fillWidth: true; font.family: raiz.serif; font.pixelSize: 30
+                          text: raiz.es ? raiz.dias[raiz.ahora.getDay()].charAt(0).toUpperCase() + raiz.dias[raiz.ahora.getDay()].slice(1) + " " + raiz.ahora.getDate() + " de " + raiz.meses[raiz.ahora.getMonth()]
+                                        : raiz.dias[raiz.ahora.getDay()] + ", " + raiz.meses[raiz.ahora.getMonth()] + " " + raiz.ahora.getDate() }
+                    Txt { visible: !!raiz.clima?.temp; color: raiz.c.texto2; Layout.alignment: Qt.AlignVCenter
+                          text: (raiz.clima?.temp ?? "") + " · " + (raiz.clima?.estado ?? "") }
                 }
-                Musica { Layout.fillWidth: true; visible: !!raiz.player }
-                Ajustes { Layout.fillWidth: true }
+                RowLayout {
+                    Layout.fillWidth: true; spacing: 12
+                    Calendario { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.fillHeight: true }
+                    ColumnLayout {
+                        Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.fillHeight: true; spacing: 12
+                        Musica { visible: !!raiz.player; Layout.fillWidth: true; Layout.fillHeight: true }
+                        Lugar { visible: !raiz.player; Layout.fillWidth: true; Layout.fillHeight: true }
+                        Ambiente { Layout.fillWidth: true }
+                    }
+                }
+                // Abajo: el equipo en una línea y los botoncitos
+                RowLayout {
+                    Layout.fillWidth: true; Layout.leftMargin: 6; spacing: 6
+                    Estado { Layout.fillWidth: true }
+                    Botoncito { icono: "\uf0eb"; nombre: raiz.t("Luz cálida", "Warm light"); encendido: raiz.estado.luz
+                                onPulsado: raiz.hacer([raiz.casa + "/.config/hypr/scripts/Hyprsunset.sh", "toggle"]) }
+                    Botoncito { icono: "\uf1f6"; nombre: raiz.t("No molestar", "Do not disturb"); encendido: raiz.estado.dnd
+                                onPulsado: raiz.hacer(["swaync-client", "--toggle-dnd"]) }
+                    Botoncito { icono: "\uf2c9"; nombre: raiz.t("Cuidar calor", "Heat care"); encendido: raiz.estado.calor
+                                onPulsado: raiz.hacer([raiz.alejo, "calor", raiz.estado.calor ? "apagar" : "encender"]) }
+                    Botoncito { icono: "\uf013"; nombre: raiz.t("Efectos", "Effects"); encendido: raiz.verEfectos
+                                onPulsado: raiz.verEfectos = !raiz.verEfectos }
+                }
+                Efectos { visible: raiz.verEfectos; Layout.fillWidth: true }
             }
         }
     }
