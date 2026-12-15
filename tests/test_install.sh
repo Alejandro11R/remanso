@@ -1042,6 +1042,55 @@ check "the overview accent and surfaces come from the palette" python3 -c "impor
 check "the overview keeps working colors if the palette is missing" python3 -c "import sys; q=open(sys.argv[1]).read(); sys.exit('#E5B6F2' not in q or '#161217' not in q)" "$OA"
 
 
+echo "Calm overview"
+CJ="$W/repo/config/quickshell/overview/modules/overview/calma.js"
+# calma.js empieza con ".pragma library" (QML); para node se quita esa línea
+CALMA() { node -e "$(sed 1d "$CJ"); $1"; }
+M2='[{"name":"eDP-1","width":1366,"height":768,"scale":1,"transform":0,"focused":true,"activeWorkspace":{"id":1}},{"name":"HDMI-A-1","width":1920,"height":1080,"scale":1,"transform":1,"focused":false,"activeWorkspace":{"id":3}}]'
+E2='[{"id":1,"monitor":"eDP-1","windows":1},{"id":3,"monitor":"HDMI-A-1","windows":3},{"id":-98,"monitor":"eDP-1","windows":2}]'
+check "node can run the overview logic" eval 'command -v node >/dev/null'
+check "the overview shows the desktops in use and a new one" CALMA "const c=cuadros($E2,$M2); process.exit(JSON.stringify(c.map(x=>[x.id,x.nuevo]))==='[[1,false],[3,false],[2,true]]'?0:1)"
+check "the empty desktop shown on the other screen is not offered as new" CALMA "const m=$M2; m[1].activeWorkspace.id=2; const e=[{id:1,monitor:'eDP-1',windows:1},{id:2,monitor:'HDMI-A-1',windows:0}]; const c=cuadros(e,m); process.exit(JSON.stringify(c.map(x=>x.id))==='[1,2,3]' && libre(e,m)===3 ? 0 : 1)"
+check "special desktops (scratchpads) do not show" CALMA "process.exit(cuadros($E2,$M2).some(x=>x.id<0)?1:0)"
+check "a vertical screen has a tall shape" CALMA "const m=$M2; process.exit(Math.abs(aspecto(m[1])-1080/1920)<1e-6 && Math.abs(aspecto(m[0])-1366/768)<1e-6 ? 0 : 1)"
+check "a few desktops fit in one row at 30 % of the screen height" CALMA "const r=medidas([1366/768,1080/1920,0.5],1366,768); process.exit(r.alto===230 && r.filas.length===1 ? 0 : 1)"
+check "many desktops go to rows of three" CALMA "const a=Array(5).fill(1366/768).concat([0.5]); const r=medidas(a,1366,768); process.exit(r.alto===169 && JSON.stringify(r.filas)==='[[0,1,2],[3,4,5]]' ? 0 : 1)"
+check "labels say laptop or monitor, in both languages" CALMA "const ok=etiqueta('eDP-1',1,true,false)==='Laptop · 1 ventana' && etiqueta('HDMI-A-1',3,false,false)==='Monitor · 3 windows' && etiqueta('eDP-1',0,true,false)==='Laptop · sin ventanas' && etiqueta('eDP-1',0,false,true)==='New'; process.exit(ok?0:1)"
+check "a single screen still picks the first free desktop" CALMA "const m=[{name:'eDP-1',width:1366,height:768,scale:1,transform:0,focused:true,activeWorkspace:{id:2}}]; const e=[{id:1,monitor:'eDP-1',windows:2},{id:2,monitor:'eDP-1',windows:0}]; process.exit(libre(e,m)===3?0:1)"
+check "the tests machine installs node" grep -q 'pacman -Syu --noconfirm --needed .*nodejs' "$W/repo/.github/workflows/tests.yml"
+OT="$W/repo/config/hypr/scripts/OverviewToggle.sh"; OQ="$W/repo/config/quickshell/overview"
+OB="$W/ovbin"; mkdir -p "$OB"; OL="$W/ov.log"
+printf '#!/bin/sh\necho "[{\\"name\\":\\"HDMI-A-1\\",\\"focused\\":true}]"\n' > "$OB/hyprctl"
+printf '#!/bin/sh\necho "qs $* MON=$OVERVIEW_MON" >> "%s"\n' "$OL" > "$OB/qs"
+printf '#!/bin/sh\n[ "$1" = -f ] && shift; exec "$@"\n' > "$OB/setsid"
+printf '#!/bin/sh\n[ -n "$OVPID" ] && echo "$OVPID"\n' > "$OB/pgrep"
+chmod +x "$OB"/*
+OVT() { env -i HOME="$W" PATH="$OB:/usr/bin:/bin" OVPID="${1:-}" bash "$OT" >/dev/null 2>&1; }
+check "SUPER+A opens the overview already visible on the focused screen" eval ': > "$OL"; OVT && grep -q "^qs -p .*/quickshell/overview MON=HDMI-A-1$" "$OL"'
+check "SUPER+A again closes it, and does not open a second one" eval ': > "$OL"; sleep 30 & sp=$!; OVT "$sp"; sleep 0.3; ! kill -0 $sp 2>/dev/null && [[ ! -s "$OL" ]]'
+check "the overview opens open and quits when it closes" python3 -c "import re,sys; g=open(sys.argv[1]).read(); o=open(sys.argv[2]).read(); sys.exit(not ('property bool overviewOpen: true' in g and re.search(r'onOverviewOpenChanged[^}]*Qt\.quit\(\)', o, re.S)))" "$OQ/services/GlobalStates.qml" "$OQ/modules/overview/Overview.qml"
+check "the overview shows only on the screen where it was opened" python3 -c "import re,sys; o=open(sys.argv[1]).read(); sys.exit(not re.search(r'Quickshell\.env\(\"OVERVIEW_MON\"\)\)? \?\? Quickshell\.screens\[0\]', o))" "$OQ/modules/overview/Overview.qml"
+check "every folder the overview imports has QML in it" python3 -c "import re,sys,pathlib; r=pathlib.Path(sys.argv[1]); d=re.findall(r'^import \"\./([^\"]+)\"', (r/'shell.qml').read_text(), re.M); sys.exit(not d or any(not list((r/x).glob('*.qml')) for x in d))" "$OQ"
+check "the hot corner is gone" eval '[[ ! -e "$OQ/modules/HotCorners.qml" ]] && ! grep -q HotCorners "$OQ/shell.qml"'
+check "no blur behind the overview" python3 -c "import re,sys; l=open(sys.argv[1]).read(); b=re.search(r'namespace = \"quickshell:overview\",[^}]*\},([^}]*)\}', l, re.S); sys.exit(not (b and 'blur' not in b.group(1)))" "$W/repo/config/hypr/base/layer_rules.lua"
+OW="$OQ/modules/overview/OverviewWidget.qml"
+check "the overview grid comes from the calm logic" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not (re.search(r'import \"calma\.js\" as Calma', q) and 'Calma.cuadros(' in q and 'Calma.medidas(' in q and 'Calma.etiqueta(' in q))" "$OW"
+check "the overview speaks to Hyprland in Lua, not the old way" eval 'r=1; grep -rqE "dispatch\(\`?\"?(workspace |movetoworkspace|focuswindow|closewindow)" "$OQ" && r=0; for f in "hl.dsp.focus({ workspace" "hl.dsp.window.move({ workspace" "hl.dsp.focus({ window" "hl.dsp.window.close({ window"; do grep -rqF "$f" "$OQ" || r=0; done; (( r ))'
+check "each desktop shows its own screen wallpaper, small and without blocking" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not (re.search(r'lock-\" \+ [^\n]*\+ \"\.src', q) and re.search(r'Image \{[^}]*asynchronous: true[^}]*sourceSize', q, re.S)))" "$OW"
+check "a missing wallpaper leaves the desktop plain" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'status === Image\.Error|status == Image\.Error|Image\.Ready', q))" "$OW"
+check "dropping a window outside a desktop moves nothing" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'destino !== -1 && destino !== ', q))" "$OW"
+check "the overview veil is the theme background, 55 % dark and 82 % light" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'\"claro\" \? \"#d1\" : \"#8c\"', q))" "$OQ/modules/overview/Overview.qml"
+check "the overview writes in Inter, numbers and the world in the serif" eval '! grep -rq "Appearance.font.family.expressive" "$OQ/modules" && grep -rq "Instrument Serif" "$OQ/modules" && grep -rq "\"Inter\"" "$OQ/modules"'
+check "the world and its phrase sit on top" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not (re.search(r'mundo\?\.nombre', q) and re.search(r'mundo\?\.frase', q)))" "$OQ/modules/overview/Overview.qml"
+check "the overview help speaks both languages" eval 'grep -rqF "← → elegir · Enter ir · Esc cerrar" "$OQ/modules" && grep -rqF "← → choose · Enter go · Esc close" "$OQ/modules" && ! grep -rqF "Mover a workspace" "$OQ/modules"'
+check "arrows choose a desktop and Enter goes there" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not (re.search(r'Key_Left[\s\S]{0,300}elegido', q) and re.search(r'Key_Return[\s\S]{0,200}ir\(', q)))" "$OQ/modules/overview/Overview.qml"
+check "in Saver the windows are a still picture" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'live: !\w+\.ahorro|live: !ahorro', q))" "$OQ/modules/overview/OverviewWindow.qml"
+check "a vertical screen keeps the overview letters at a sane size" python3 -c "import re,sys; ok=all(re.search(r'property real k: Math\.min\([^)]*width[^)]*height[^)]*\) / 768', open(f).read()) for f in sys.argv[1:]); sys.exit(not ok)" "$OQ/modules/overview/Overview.qml" "$OW"
+check "the overview keeps its desktops and windows while Hyprland changes" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not (re.search(r'model: root\.medidas\.filas\.length', q) and re.search(r'model: fila\.lista\.length', q) and re.search(r'ScriptModel \{[^}]*ToplevelManager\.toplevels\.values', q, re.S) and 'model: HyprlandData.windowList' not in q and 'model: cuadro.datos.nuevo ? []' not in q))" "$OW"
+check "SUPER+A also closes the overview an older Remanso left running" grep -qF 'pgrep -f "^qs (-p $P|-c overview)$"' "$OT"
+check "installing closes the overview an older Remanso left running" grep -qE "pkill -u \"\\\$\(id -u\)\" -f '\^qs -c overview\\\$'" "$W/repo/install.sh"
+check "clicking a window focuses it once the overview is gone" python3 -c "import re,sys; q=open(sys.argv[1]).read(); f=re.search(r'function enfocar\(direccion\) \{(.*?)\n    \}', q, re.S); sys.exit(not (f and 'sleep' in f.group(1) and 'hl.dsp.focus({ window' in f.group(1)))" "$OW"
+
 echo "Light bar"
 LB() { python3 -I -c "
 import importlib.util as u, sys

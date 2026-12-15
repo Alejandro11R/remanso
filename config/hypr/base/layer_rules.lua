@@ -46,7 +46,7 @@ apply_layer_rule({
   match = {
     namespace = "quickshell:overview",
   },
-  blur = true,
+  -- Remanso: sin desenfoque (pesa en el Celeron); el velo del tema basta
   ignore_alpha = 0.5,
 })
 

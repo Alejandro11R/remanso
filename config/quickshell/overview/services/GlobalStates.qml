@@ -6,6 +6,6 @@ import Quickshell
 
 Singleton {
     id: root
-    property bool overviewOpen: false
+    property bool overviewOpen: true
     property bool superReleaseMightTrigger: true
 }

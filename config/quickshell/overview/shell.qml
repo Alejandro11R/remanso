@@ -1,7 +1,6 @@
 //@ pragma UseQApplication
 //@ pragma Env QT_QUICK_CONTROLS_STYLE=Basic
 
-import "./modules/"
 import "./modules/overview/"
 import "./services/"
 import "./common/"
@@ -14,5 +13,4 @@ import Quickshell.Hyprland
 
 ShellRoot {
     Overview {}
-    HotCorners {}
 }
