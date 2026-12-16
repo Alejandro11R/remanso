@@ -1,11 +1,5 @@
 -- Auto-generated from 01-default - v2.conf
 
-hl.config({
-  animations = {
-    enabled = true,
-  },
-})
-
 hl.curve("myBezier", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.00 } } })
 hl.curve("linear", { type = "bezier", points = { { 0.0, 0.0 }, { 1.0, 1.0 } } })
 hl.curve("wind", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.00 } } })
@@ -21,7 +15,7 @@ hl.animation({ leaf = "windowsIn", enabled = true, speed = 5, bezier = "slow", s
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 5, bezier = "winOut", style = "popin" })
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 5, bezier = "wind", style = "slide" })
 hl.animation({ leaf = "border", enabled = true, speed = 10, bezier = "linear" })
-hl.animation({ leaf = "borderangle", enabled = true, speed = 180, bezier = "linear", style = "loop" })
+hl.animation({ leaf = "borderangle", enabled = true, speed = 100, bezier = "linear", style = "loop" })
 hl.animation({ leaf = "fade", enabled = true, speed = 5, bezier = "overshot" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "wind" })
 hl.animation({ leaf = "windows", enabled = true, speed = 5, bezier = "bounce", style = "popin" })

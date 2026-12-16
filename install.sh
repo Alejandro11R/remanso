@@ -199,6 +199,34 @@ copia_dotfiles() {
     if (( SIM )); then plan "$(t 'Reemplazar' 'Replace')" hypr/custom/animations.lua
     else mkdir -p "$R/replaced/hypr/custom" && mv "$f" "$R/replaced/hypr/custom/"; fi
   fi
+  # Un preset del menú de Animaciones copiado con una versión anterior: se cambia por el mismo preset arreglado
+  # (ya no prende las animaciones en Ahorro, y tres giraban el borde más rápido de lo que Hyprland 0.57 acepta).
+  declare -A presets_viejos=(
+  [a48215aea40f9d5302741026bb516040f392995c20aa96e0ded090087aa2b410]="00-default"
+  [3187148d81bd2eab772b280dcc4cf1ba888ad9b49ba6b213db55a680e8bdbefe]="01-default - v2"
+  [80e2410328ab555a2fde6720620ecc2da1cdb8a522df89c45d68eaa55e594c64]="END-4"
+  [5b2159bb9386981b7ffe718529fabb02ec46f0274e0eb353850b58ba9354b261]="HYDE - Vertical"
+  [2e7fc2a4ef61446e8ae92b5e87fc81ed0e4e112ed4b16aaa8db83715baee154d]="HYDE - default"
+  [164f4297a8da43f5a78c14fb7e5aaefe6cea42a037bd5df6508b1ce086b97a87]="HYDE - minimal-1"
+  [e726665130daa7ca2a28240eac857f52fc2815712a67ead6fcca3684760b12a8]="HYDE - minimal-2"
+  [0a9d9c8ce1a93590122d70b3027ab7244a773a9a2c499a5018333264deb24c93]="HYDE - optimized"
+  [7979c4369d163b9a9d025c8b1871f26e39ef295459ed10f90c468d90ce1c8df2]="ML4W - classic"
+  [ed4283b34ed38bb5dd0f793ec9f846d1d76e9d1dcdc2335f6773e287464fcc46]="ML4W - dynamic"
+  [59c013eaa2fa911913f1e7dcaacb25397cd5ebb01b29042fafb1aa14c582b703]="ML4W - fast"
+  [49819d58aa431e34b53131d01925f3670468f4b26f68566d4bfd5561e37fe979]="ML4W - high"
+  [85d1519c6b193f37990a613b786ab291e29d729a5b906f747107067de1e86a84]="ML4W - moving"
+  [fe4e032f4f25c3df73356daadbb5fba524f5404257493e116a0738e065d999a0]="ML4W - standard"
+  [f0f2ab6951f01517679bc6d7afa37d3765cf384731275fe862b41fdb3bbec942]="Mahaveer - me-1"
+  [87551e3ed96d753f06522ebae393b5b3bf94c10f65af72d5512f3c9ec29f466f]="Mahaveer - me-2"
+  [8f62ec996d39fd4757091e11b48823ff028d7bca180f4556ca887558e2797fe2]="amitpadhan"
+  )
+  if [[ -f "$f" ]]; then
+    h="$(sha256sum < "$f")"; h="${h%% *}"; nombre="${presets_viejos[$h]:-}"
+    if [[ -n "$nombre" && -f "$CFG/hypr/animations/$nombre.lua" ]]; then
+      if (( SIM )); then plan "$(t 'Actualizar' 'Update')" "hypr/custom/animations.lua ($nombre)"
+      else mkdir -p "$R/replaced/hypr/custom" && mv "$f" "$R/replaced/hypr/custom/" && cp "$CFG/hypr/animations/$nombre.lua" "$f"; fi
+    fi
+  fi
   for d in hypr/custom waybar/wallust rofi/wallust alejodots; do copia_directorio "$d" 1; done
 }
 

@@ -1,11 +1,5 @@
 -- Auto-generated from HYDE - optimized.conf
 
-hl.config({
-  animations = {
-    enabled = true,
-  },
-})
-
 hl.curve("wind", { type = "bezier", points = { { 0.05, 0.85 }, { 0.03, 0.97 } } })
 hl.curve("winIn", { type = "bezier", points = { { 0.07, 0.88 }, { 0.04, 0.99 } } })
 hl.curve("winOut", { type = "bezier", points = { { 0.20, 0.00 }, { 0, 1 } } })
