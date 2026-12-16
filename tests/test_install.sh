@@ -1114,8 +1114,8 @@ check "full: the same fog, slower, with no bounce" eval 'AN completo && ANI wind
 check "nothing slides sideways or pops anymore" eval 'AN completo && ! grep -qE "slidefade|popin (8|9[0-7])" "$W/an.out"'
 check "menus and notifications fade in, the bar keeps its slide" python3 -c "import re,sys; t=open(sys.argv[1]).read()+open(sys.argv[2]).read(); r=re.findall(r'namespace = \"([^\"]+)\"[^}]*\}[^)]*?animation = \"([^\"]+)\"', t, re.S); sys.exit(not (r and all(a == ('slide' if n == 'waybar' else 'fade') for n, a in r)))" "$W/repo/config/hypr/base/layer_rules.lua" "$HA/layer_rules.lua"
 # Cada corrida copia la config a una carpeta nueva y le pregunta a Hyprland si la acepta con cada nivel
-VC() { VCH="$(mktemp -d "$W/vc.XXXXXX")"; mkdir -p "$VCH/home/.config/alejodots" "$VCH/run"; chmod 700 "$VCH/run"; cp -r "${1:-$W/repo/config/hypr}" "$VCH/home/.config/hypr"; }
-VOK() { local nv; for nv in completo equilibrado ahorro; do echo "$nv" > "$VCH/home/.config/alejodots/effects"; env -i HOME="$VCH/home" PATH="$PATH" XDG_RUNTIME_DIR="$VCH/run" Hyprland --verify-config --config "$VCH/home/.config/hypr/hyprland.lua" 2>&1 | grep -q "config ok" || return 1; done; }
+VC() { VCH="$(mktemp -d "$W/vc.XXXXXX")"; mkdir -p "$VCH/home/.config/alejodots" "$VCH/run"; chmod 700 "$VCH/run"; cp -R "${1:-$W/repo/config/hypr}" "$VCH/home/.config/hypr"; }
+VOK() { local nv; for nv in completo equilibrado ahorro; do echo "$nv" > "$VCH/home/.config/alejodots/effects"; grep -q "config ok" < <(env -i HOME="$VCH/home" PATH="$PATH" XDG_RUNTIME_DIR="$VCH/run" Hyprland --verify-config --config "$VCH/home/.config/hypr/hyprland.lua" 2>&1) || return 1; done; }
 check "Hyprland accepts the fog on every effects level" eval 'VC && VOK'
 check "nobody promises bouncy animations anymore" eval '! grep -rqiE "con rebote|bouncy" "$W/repo/README.md" "$W/repo/README.es.md" "$W/repo/bin/alejo" && grep -qF "animaciones suaves y largas" "$W/repo/bin/alejo" && grep -qF "long, soft animations" "$W/repo/README.md"'
 check "the full level preview in the panel does not bounce either" eval '! grep -q "Easing.OutBack" "$W/repo/config/quickshell/panel/shell.qml"'
