@@ -35,12 +35,159 @@
     <script>(function(){var s=document.getElementById('llegada'),m;try{m=JSON.parse(document.getElementById('mundos').textContent)}catch(e){return}var k=Object.keys(m),id=k[Math.floor(Math.random()*k.length)],i=document.createElement('img'),b='img/fondos/'+id;i.className='llegada__fondo';i.alt='';i.width=1600;i.height=900;i.decoding='async';i.setAttribute('fetchpriority','high');i.sizes="(max-aspect-ratio: 16/9) 178vh, 100vw";i.srcset=b+'-480.webp 480w, '+b+'.webp 960w, '+b+'-1600.webp 1600w';i.src=b+'-1600.webp';s.insertBefore(i,s.firstChild);s.dataset.mundo=id;s.querySelector('.llegada__frase').textContent=m[id].frase})();</script>
   </section>
 
+  <section id="barra" class="pantalla">
+    <div class="pantalla__texto">
+      <h2>La barra son dos islas.</h2>
+      <p>La hora, tus escritorios y la canción al centro. Lo demás solo aparece cuando hace falta.</p>
+    </div>
+    <figure class="captura"><img src="img/portada/barra-es.webp" srcset="img/portada/barra-es-640.webp 640w, img/portada/barra-es.webp 1366w" sizes="(min-width: 1180px) 1100px, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="El escritorio vacío: el mar de noche, la barra en dos islas arriba y abajo «El mar · Siempre hay algo más allá.»"></figure>
+  </section>
+
+  <section id="ventanas" class="pantalla">
+    <div class="pantalla__texto">
+      <h2>Las ventanas entran despacio.</h2>
+      <p>Se acomodan solas, con aire entre ellas. Con SUPER + A ves todos tus escritorios de un vistazo.</p>
+    </div>
+    <div class="capturas-dos">
+      <figure class="captura"><img src="img/portada/ventanas-es.webp" srcset="img/portada/ventanas-es-640.webp 640w, img/portada/ventanas-es.webp 1366w" sizes="(min-width: 900px) 46vw, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="Tres ventanas ordenadas: los comandos de alejo, una nota y un calendario."></figure>
+      <figure class="captura"><img src="img/portada/overview-es.webp" srcset="img/portada/overview-es-640.webp 640w, img/portada/overview-es.webp 1366w" sizes="(min-width: 900px) 46vw, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="El overview: los escritorios en pequeño sobre un velo oscuro."></figure>
+    </div>
+  </section>
+
+  <section id="panel" class="pantalla">
+    <div class="pantalla__texto">
+      <h2>El panel, cuando lo llamas.</h2>
+      <p>Con SUPER + X: la música, el clima, el calendario con tus notas y los ambientes normal, estudio, noche y ligero. Rofi y los avisos hablan tu idioma, español o inglés.</p>
+    </div>
+    <figure class="captura"><img src="img/portada/panel-es.webp" srcset="img/portada/panel-es-640.webp 640w, img/portada/panel-es.webp 1366w" sizes="(min-width: 1180px) 1100px, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="El panel abierto: fecha, clima, calendario con notas, la canción y los ambientes."></figure>
+  </section>
+
+  <section id="colores" class="pantalla" data-demo style="--d-fondo:#071215;--d-fondo2:#0f1d21;--d-fondo3:#172a2f;--d-texto:#e4eef0;--d-texto2:#8ea4aa;--d-tenue:#55676b;--d-acento:#95cfde;--d-acento2:#84a2c1;--d-sobre_acento:#061418;--d-c1:#f28788;--d-c2:#82bc83;--d-c3:#c3a85d;--d-c4:#95cfde;--d-c5:#cb95ce;--d-c6:#6cbcb2">
+    <div class="pantalla__texto">
+      <h2>Cambia el fondo, cambia todo.</h2>
+      <p>La barra, la terminal y las ventanas toman los colores de tu fondo. Pruébalo aquí con los nueve de Remanso.</p>
+    </div>
+    <div class="demo">
+      <div class="demo__pantalla" aria-hidden="true">
+        <img class="demo__fondo" src="img/fondos/07-sea.webp" srcset="img/fondos/07-sea-480.webp 480w, img/fondos/07-sea.webp 960w" sizes="(min-width: 1000px) 900px, 92vw" width="960" height="540" alt="" loading="lazy" decoding="async">
+        <div class="demo__barra"><span class="demo__isla"><i class="on"></i><i></i><i></i><b>10:42</b></span><span class="demo__isla"><b>100%</b></span></div>
+        <div class="demo__ventana">
+          <p><span class="d-a">❯</span> alejo fondo</p>
+          <p class="d-t2">Colores sacados del fondo:</p>
+          <p class="demo__muestras"><i style="background:var(--d-c1)"></i><i style="background:var(--d-c2)"></i><i style="background:var(--d-c3)"></i><i style="background:var(--d-c4)"></i><i style="background:var(--d-c5)"></i><i style="background:var(--d-c6)"></i></p>
+        </div>
+      </div>
+      <div class="demo__elige" role="group" aria-label="Elige un fondo">
+        <button type="button" data-fondo="01-sunset" aria-pressed="false" aria-label="El atardecer"><img src="img/fondos/01-sunset-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="02-night" aria-pressed="false" aria-label="La noche"><img src="img/fondos/02-night-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="03-forest" aria-pressed="false" aria-label="El bosque"><img src="img/fondos/03-forest-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="04-lavender" aria-pressed="false" aria-label="El campo"><img src="img/fondos/04-lavender-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="05-sand" aria-pressed="false" aria-label="La arena"><img src="img/fondos/05-sand-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="06-city" aria-pressed="false" aria-label="La ciudad"><img src="img/fondos/06-city-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="07-sea" aria-pressed="true" aria-label="El mar"><img src="img/fondos/07-sea-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="08-pines" aria-pressed="false" aria-label="Los pinos"><img src="img/fondos/08-pines-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="09-mountains" aria-pressed="false" aria-label="La montaña"><img src="img/fondos/09-mountains-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" class="demo__modo" data-modo="dark" aria-pressed="false">Claro</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="bloqueo" class="pantalla">
+    <div class="pantalla__texto">
+      <h2>Al bloquear, el mismo mundo.</h2>
+      <p>La hora, la fecha, la canción que suena y la frase del lugar. Nada más.</p>
+    </div>
+    <figure class="captura"><img src="img/portada/bloqueo-es.webp" srcset="img/portada/bloqueo-es-640.webp 640w, img/portada/bloqueo-es.webp 1366w" sizes="(min-width: 1180px) 1100px, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="La pantalla de bloqueo: la hora grande, la fecha, «El mar» y su frase, y la canción arriba."></figure>
+  </section>
+
+  <section id="liviano" class="pantalla">
+    <div class="pantalla__texto">
+      <h2>Liviano de verdad.</h2>
+      <p>Medido en una laptop con Celeron N4020. El instalador elige el nivel de efectos (Ahorro, Equilibrado o Completo) según tus núcleos y tu memoria, y lo cambias cuando quieras.</p>
+    </div>
+    <dl class="cifras">
+      <div><dt>580 MB</dt><dd>de memoria para todo el escritorio</dd></div>
+      <div><dt>&lt; 8 %</dt><dd>de un núcleo con ventanas abiertas</dd></div>
+      <div><dt>12 MB</dt><dd>para cuidar el calor y la batería</dd></div>
+      <div><dt>88 °C</dt><dd>durante 2 minutos y se apaga el desenfoque</dd></div>
+    </dl>
+  </section>
+
   <section id="instalar" class="final">
-    <h2>Quédate</h2>
-    <pre class="comando"><code id="comando">curl -fsSL https://alejandro11r.github.io/remanso/instalar | bash</code></pre>
+    <div class="pantalla__texto">
+      <h2>Quédate.</h2>
+      <p>Funciona en Arch, CachyOS y Fedora 45 o más nuevo, con Hyprland 0.57 o superior. Antes de cambiar un solo archivo guarda tu configuración en <code>~/.config/_alejodots_backup_FECHA</code>.</p>
+    </div>
+    <div class="comando">
+      <code id="comando">curl -fsSL https://alejandro11r.github.io/remanso/instalar | bash</code>
+      <button type="button" data-copiar="comando" data-listo="Copiado">Copiar</button>
+    </div>
+    <pre class="term" id="c-inst" aria-label="Lo que muestra la terminal al instalar"><span class="p">❯</span> <span data-typed>curl -fsSL https://alejandro11r.github.io/remanso/instalar | bash</span>
+<span class="ln" data-wait="450"><span class="o-h">==&gt; Descargo Remanso en ~/remanso</span>
+</span><span class="ln">Clonando en '~/remanso'...
+</span><span class="ln" data-wait="400"><span class="o-h">==&gt; Esto es lo que cambiaría (todavía no se instala nada)</span>
+</span><span class="ln">Equipo: otro PC (se adapta solo)
+</span><span class="ln"><span class="o-h">==&gt; Plan de archivos de configuración</span>
+</span><span class="ln">  Copiar           hypr/hyprland.lua
+</span><span class="ln">  Copiar           waybar/configs/Catppuccin-Pills.jsonc
+</span><span class="ln">  Copiar           quickshell/alejo/shell.qml
+</span><span class="ln"><span class="c">  … y unos 300 archivos más</span>
+</span><span class="ln"><span class="o-h">==&gt; Simulación terminada: no se cambió nada</span>
+</span><span class="ln">
+</span><span class="ln" data-wait="350">¿Instalo Remanso? Antes se hace un respaldo de tu configuración. <span class="cur">▍</span></span></pre>
+    <div class="plegados">
+      <details>
+        <summary>Actualizar y desinstalar</summary>
+        <pre class="term term--quieta"><span class="p">❯</span> cd ~/remanso
+<span class="p">❯</span> ./update.sh --dry-run   <span class="c"># qué archivos cambiarían</span>
+<span class="p">❯</span> ./update.sh             <span class="c"># si editaste un archivo que también cambió, la versión nueva queda al lado con .new</span>
+<span class="p">❯</span> ./uninstall.sh          <span class="c"># devuelve la configuración que tenías antes de instalar</span></pre>
+      </details>
+      <details>
+        <summary>Atajos</summary>
+        <ul class="atajos">
+          <li><span>Elegir un fondo</span><span><kbd>SUPER</kbd><kbd>W</kbd></span></li>
+          <li><span>Abrir el panel</span><span><kbd>SUPER</kbd><kbd>X</kbd></span></li>
+          <li><span>Abrir una terminal</span><span><kbd>SUPER</kbd><kbd>Enter</kbd></span></li>
+          <li><span>Portapapeles con imágenes</span><span><kbd>SUPER</kbd><kbd>ALT</kbd><kbd>V</kbd></span></li>
+          <li><span>Pomodoro y temporizador</span><span><kbd>SUPER</kbd><kbd>SHIFT</kbd><kbd>P</kbd></span></li>
+          <li><span>Modo de trabajo pesado</span><span><kbd>SUPER</kbd><kbd>F3</kbd></span></li>
+          <li><span>Ver todos los atajos</span><span><kbd>SUPER</kbd><kbd>H</kbd></span></li>
+        </ul>
+      </details>
+      <details>
+        <summary>Preguntas</summary>
+        <dl class="preguntas">
+          <dt>¿Borra mi configuración actual de Hyprland?</dt>
+          <dd>No. Mueve todo lo que reemplaza a una carpeta de respaldo con fecha, y <code>./uninstall.sh</code> vuelve a dejar tu configuración anterior.</dd>
+          <dt>¿Cómo funciona el modo claro?</dt>
+          <dd>Con SUPER + SHIFT + T. Cambia la barra, la terminal, las ventanas GTK, los iconos, el panel y la pantalla de bloqueo, todo con los colores de tu fondo. Otra vez el atajo y vuelve a oscuro.</dd>
+          <dt>¿Dónde se guardan las notas del calendario?</dt>
+          <dd>En un solo archivo de tu PC, <code>~/.config/alejodots/notes.json</code>. También puedes escribirlas desde la terminal: <code>alejo nota 2026-12-24 Cena</code>.</dd>
+          <dt>¿Puedo tener más efectos en el escritorio?</dt>
+          <dd>Sí. Elige Completo en el panel con SUPER + X, o escribe <code>alejo efectos completo</code> en la terminal.</dd>
+          <dt>¿Hay instalador para Ubuntu o Debian?</dt>
+          <dd>No. Instala con pacman (Arch, CachyOS) o con dnf (Fedora 45 o más nuevo). Si tienes Hyprland 0.57 en otra distribución, puedes copiar y adaptar los archivos a mano.</dd>
+          <dt>¿Funciona con tarjetas NVIDIA?</dt>
+          <dd>Todavía no se ha probado con NVIDIA. En equipos con Intel y AMD funciona a diario.</dd>
+        </dl>
+      </details>
+    </div>
   </section>
 </main>
 
+<footer class="pie">
+  <p class="pie__marca">Remanso</p>
+  <nav aria-label="Enlaces">
+    <a href="/remanso/tips.html">Tips de terminal</a>
+    <a href="https://github.com/Alejandro11R/remanso">GitHub</a>
+    <a href="https://www.youtube.com/@contentlinux">YouTube</a>
+    <a href="en.html" hreflang="en" lang="en" data-idioma="en">English</a>
+  </nav>
+  <p class="pie__nota">Hecho sobre <a href="https://github.com/LinuxBeginnings/Hyprland-Dots">Hyprland-Dots</a>. Software libre.</p>
+</footer>
+
+<script src="js/paletas.js" defer></script>
 <script src="js/portada.js" defer></script>
 </body>
 </html>

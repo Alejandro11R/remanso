@@ -33,4 +33,79 @@
     setTimeout(ponHora, 60000 - (d.getSeconds() * 1000 + d.getMilliseconds()) + 50);
   }
   ponHora();
+
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hayIO = 'IntersectionObserver' in window;
+
+  // ------------------------------------------------------------ Cada pantalla aparece una vez
+  const pantallas = document.querySelectorAll('.pantalla, .final');
+  if (hayIO && !quieto) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('vista'); io.unobserve(e.target); }
+    }), { threshold: 0.12 });
+    pantallas.forEach(s => io.observe(s));
+  } else pantallas.forEach(s => s.classList.add('vista'));
+
+  // ------------------------------------------------------------ Cambia el fondo, cambia todo (solo esta pantalla)
+  const demo = document.querySelector('[data-demo]');
+  const PAL = window.REMANSO_PALETAS;
+  if (demo && PAL) {
+    const img = demo.querySelector('.demo__fondo');
+    const botones = demo.querySelectorAll('button[data-fondo]');
+    const modo = demo.querySelector('button[data-modo]');
+    let fondo = '07-sea', claro = false;
+    const pinta = () => {
+      const p = (PAL[fondo] || PAL['07-sea'])[claro ? 'light' : 'dark'];
+      for (const k in p) demo.style.setProperty('--d-' + k, p[k]);
+      if (img && !img.src.includes(`/${fondo}.webp`)) {
+        img.srcset = `img/fondos/${fondo}-480.webp 480w, img/fondos/${fondo}.webp 960w`; img.src = `img/fondos/${fondo}.webp`;
+      }
+      botones.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fondo === fondo)));
+      if (modo) {
+        modo.dataset.modo = claro ? 'light' : 'dark'; modo.setAttribute('aria-pressed', String(claro));
+        modo.textContent = claro ? (lang === 'en' ? 'Dark' : 'Oscuro') : (lang === 'en' ? 'Light' : 'Claro');
+      }
+    };
+    botones.forEach(b => b.addEventListener('click', () => { fondo = b.dataset.fondo; pinta(); }));
+    if (modo) modo.addEventListener('click', () => { claro = !claro; pinta(); });
+  }
+
+  // ------------------------------------------------------------ Copiar el comando
+  document.querySelectorAll('[data-copiar]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const target = document.getElementById(btn.dataset.copiar);
+      if (!target) return;
+      const original = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(target.textContent.trim());
+        btn.textContent = btn.dataset.listo || 'Copied';
+      } catch (_) {
+        const range = document.createRange(); range.selectNodeContents(target);
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      }
+      setTimeout(() => { btn.textContent = original; }, 1800);
+    });
+  });
+
+  // ------------------------------------------------------------ La terminal que se escribe sola (la salida es la real)
+  const pre = document.getElementById('c-inst');
+  const typed = pre && pre.querySelector('[data-typed]');
+  if (typed && hayIO && !quieto) {
+    const full = typed.textContent;
+    const vis = document.createElement('span');
+    const hid = document.createElement('span');
+    hid.className = 't-h'; hid.textContent = full;
+    typed.replaceChildren(vis, hid);
+    const lines = [...pre.querySelectorAll('.ln')];
+    pre.classList.add('is-armed');
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const io = new IntersectionObserver(async entries => {
+      if (!entries.some(e => e.isIntersecting)) return;
+      io.disconnect();
+      await wait(300);
+      for (let i = 1; i <= full.length; i++) { vis.textContent = full.slice(0, i); hid.textContent = full.slice(i); await wait(16); }
+      for (const line of lines) { await wait(line.dataset.wait ? Number(line.dataset.wait) : 140); line.classList.add('is-on'); }
+    }, { threshold: 0.45 });
+    io.observe(pre);
+  }
 })();
