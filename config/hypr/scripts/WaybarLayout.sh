@@ -14,7 +14,9 @@ waybar_layouts="${XDG_CONFIG_HOME:-$HOME/.config}/waybar/configs"
 waybar_config="${XDG_CONFIG_HOME:-$HOME/.config}/waybar/config"
 SCRIPTSDIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts"
 rofi_config="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-waybar-layout.rasi"
-msg=' 🎌 NOTE: Some waybar LAYOUT NOT fully compatible with some STYLES'
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
+msg="$(t "Algunas disposiciones no combinan con todos los estilos" "Some layouts don't suit every style")"
+busca="$(t "Elige una disposición…" "Choose a layout…")"
 
 # Apply selected configuration
 apply_config() {
@@ -34,7 +36,7 @@ main() {
 
     # Mark and locate the active layout
     default_row=0
-    MARKER="👉"
+    MARKER="•"
     for i in "${!options[@]}"; do
         if [[ "${options[i]}" == "$current_name" ]]; then
             options[i]="$MARKER ${options[i]}"
@@ -45,9 +47,10 @@ main() {
 
     # Launch rofi with the annotated list, pre‑selecting the active row
     choice=$(printf '%s\n' "${options[@]}" \
-        | rofi -i -dmenu \
+        | rofi -i -dmenu -p "$(t "disposición" "layout")" \
                -config "$rofi_config" \
                -mesg "$msg" \
+               -theme-str "entry { placeholder: \"$busca\"; }" \
                -selected-row "$default_row"
     )
 

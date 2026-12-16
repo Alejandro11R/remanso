@@ -10,6 +10,7 @@
 # --- Configuration ---
 ROFI_THEMES_DIR_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/themes"
 ROFI_THEMES_DIR_LOCAL="$HOME/.local/share/rofi/themes"
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 ROFI_CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config.rasi"
 ROFI_THEME_FOR_THIS_SCRIPT="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-rofi-theme.rasi" # A separate rofi theme for the picker itself
 IDIR="${XDG_CONFIG_HOME:-$HOME/.config}/swaync/images"                                     # For notifications
@@ -32,7 +33,7 @@ apply_rofi_theme_to_config() {
   elif [[ -f "$ROFI_THEMES_DIR_LOCAL/$theme_name_to_apply" ]]; then
     theme_path="$ROFI_THEMES_DIR_LOCAL/$theme_name_to_apply"
   else
-    notify_user "$IDIR/error.png" "Error" "Theme file not found: $theme_name_to_apply"
+    notify_user "$IDIR/error.png" "$(t "No encontré el tema" "Couldn't find the theme")" "$theme_name_to_apply"
     return 1
   fi
 
@@ -71,12 +72,12 @@ apply_rofi_theme_to_config() {
 
 # Check for required directories and files
 if [ ! -d "$ROFI_THEMES_DIR_CONFIG" ] && [ ! -d "$ROFI_THEMES_DIR_LOCAL" ]; then
-  notify_user "$IDIR/error.png" "E-R-R-O-R" "No Rofi themes directory found."
+  notify_user "$IDIR/error.png" "$(t "No hay carpeta de temas de rofi" "No rofi themes folder")" ""
   exit 1
 fi
 
 if [ ! -f "$ROFI_CONFIG_FILE" ]; then
-  notify_user "$IDIR/error.png" "E-R-R-O-R" "Rofi config file not found: $ROFI_CONFIG_FILE"
+  notify_user "$IDIR/error.png" "$(t "No encontré la configuración de rofi" "Couldn't find the rofi config")" "$ROFI_CONFIG_FILE"
   exit 1
 fi
 
@@ -90,7 +91,7 @@ mapfile -t available_theme_names < <((
 ) | sort -V -u)
 
 if [ ${#available_theme_names[@]} -eq 0 ]; then
-  notify_user "$IDIR/error.png" "No Rofi Themes" "No .rasi files found in theme directories."
+  notify_user "$IDIR/error.png" "$(t "No hay temas de rofi" "No rofi themes")" "$(t "No encontré archivos .rasi" "No .rasi files found")"
   exit 1
 fi
 
@@ -114,7 +115,7 @@ while true; do
   # Apply the theme for preview
   if ! apply_rofi_theme_to_config "$theme_to_preview_now"; then
     echo "$original_rofi_config_content_backup" >"$ROFI_CONFIG_FILE"
-    notify_user "$IDIR/error.png" "Preview Error" "Failed to apply $theme_to_preview_now. Reverted."
+    notify_user "$IDIR/error.png" "$(t "No se pudo probar" "Couldn't preview")" "$(t "Volví al tema de antes" "Went back to the previous theme")"
     exit 1
   fi
 
@@ -129,8 +130,9 @@ while true; do
   chosen_index_from_rofi=$(echo -e "$rofi_input_list_trimmed" |
     rofi -dmenu -i \
       -format 'i' \
-      -p "Rofi Theme" \
-      -mesg "‼️ **note** ‼️ Enter: Preview || Ctrl+S: Apply &amp; Exit || Esc: Cancel" \
+      -p "$(t "Tema" "Theme")" \
+      -mesg "$(t "Enter lo prueba · Ctrl+S lo aplica · Esc cancela" "Enter previews it · Ctrl+S applies it · Esc cancels")" \
+      -theme-str "entry { placeholder: \"$(t "Elige un tema…" "Choose a theme…")\"; }" \
       -config "$ROFI_THEME_FOR_THIS_SCRIPT" \
       -selected-row "$current_selection_index" \
       -kb-custom-1 "Control+s")
@@ -143,14 +145,14 @@ while true; do
       current_selection_index="$chosen_index_from_rofi"
     fi
   elif [ $rofi_exit_code -eq 1 ]; then # Escape
-    notify_user "$IDIR/note.png" "Rofi Theme" "Selection cancelled. Reverting to original theme."
+    notify_user "$IDIR/note.png" "$(t "Sin cambios" "No changes")" "$(t "Quedó el tema de antes" "The previous theme stays")"
     echo "$original_rofi_config_content_backup" >"$ROFI_CONFIG_FILE"
     break
   elif [ $rofi_exit_code -eq 10 ]; then # Custom bind 1 (Ctrl+S)
-    notify_user "$IDIR/ja.png" "Rofi Theme Applied" "$(basename "$theme_to_preview_now" .rasi)"
+    notify_user "$IDIR/ja.png" "$(t "Tema de rofi aplicado" "Rofi theme applied")" "$(basename "$theme_to_preview_now" .rasi)"
     break
   else # Error or unexpected exit code
-    notify_user "$IDIR/error.png" "Rofi Error" "Unexpected Rofi exit ($rofi_exit_code). Reverting."
+    notify_user "$IDIR/error.png" "$(t "Rofi se cerró de golpe" "Rofi closed unexpectedly")" "$(t "Volví al tema de antes" "Went back to the previous theme")"
     echo "$original_rofi_config_content_backup" >"$ROFI_CONFIG_FILE"
     break
   fi

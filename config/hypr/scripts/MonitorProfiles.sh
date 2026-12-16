@@ -35,6 +35,7 @@ if [[ -z "$hypr_config_mode" ]]; then
 fi
 
 # Variables
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 iDIR="${XDG_CONFIG_HOME:-$HOME/.config}/swaync/images"
 SCRIPTSDIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts"
 monitor_dir="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/Monitor_Profiles"
@@ -45,11 +46,11 @@ rofi_theme="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-Monitors.rasi"
 if [[ "$hypr_config_mode" == "lua" ]]; then
     profile_ext="lua"
     target="$target_lua_user"
-    msg="❗NOTE:❗ This will overwrite ${XDG_CONFIG_HOME:-$HOME/.config}/hypr/custom/monitors.lua"
+    msg="$(t "Reemplaza custom/monitors.lua" "It replaces custom/monitors.lua")"
 else
     profile_ext="conf"
     target="$target_conf"
-    msg="❗NOTE:❗ This will overwrite ${XDG_CONFIG_HOME:-$HOME/.config}/hypr/monitors.conf"
+    msg="$(t "Reemplaza monitors.conf" "It replaces monitors.conf")"
 fi
 
 # Define the list of files to ignore
@@ -65,19 +66,19 @@ for ignored_file in "${ignore_files[@]}"; do
     mon_profiles_list=$(echo "$mon_profiles_list" | grep -v -E "^$ignored_file$")
 done
 if [[ -z "$mon_profiles_list" ]]; then
-    notify-send -u low -i "$iDIR/ja.png" "Monitor Profiles" "No .${profile_ext} profiles found in $monitor_dir"
+    notify-send -u low -i "$iDIR/ja.png" "$(t "Perfiles de monitor" "Monitor profiles")" "$(t "No hay perfiles .${profile_ext} en $monitor_dir" "No .${profile_ext} profiles in $monitor_dir")"
     exit 1
 fi
 
 # Rofi Menu
-chosen_file=$(echo "$mon_profiles_list" | rofi -i -dmenu -config "$rofi_theme" -mesg "$msg")
+chosen_file=$(echo "$mon_profiles_list" | rofi -i -dmenu -p "$(t "monitores" "monitors")" -config "$rofi_theme" -mesg "$msg" -theme-str "entry { placeholder: \"$(t "Elige un perfil de monitor…" "Choose a monitor profile…")\"; }")
 
 if [[ -n "$chosen_file" ]]; then
     full_path="$monitor_dir/$chosen_file.$profile_ext"
     mkdir -p "$(dirname "$target")"
     cp "$full_path" "$target"
     
-    notify-send -u low -i "$iDIR/ja.png" "$chosen_file" "Monitor Profile Loaded"
+    notify-send -u low -i "$iDIR/ja.png" "$chosen_file" "$(t "Perfil de monitor cargado" "Monitor profile loaded")"
 fi
 
 sleep 1

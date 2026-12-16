@@ -8,8 +8,12 @@
 # Visual Clipboard Manager with Image Previews (cliphist + rofi + wl-copy)
 
 rofi_theme="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-clipboard.rasi"
-msg='👀  CTRL DEL = Borrar entrada   |   ALT DEL = Vaciar portapapeles'
-cache_dir="/tmp/cliphist_thumbs"
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
+msg="$(t "Ctrl+Supr borra una entrada · Alt+Supr vacía el portapapeles" "Ctrl+Del removes an entry · Alt+Del clears the clipboard")"
+busca="$(t "Buscar en lo copiado…" "Search what you copied…")"
+IMAGEN="$(t "[Imagen]" "[Image]")"; export IMAGEN
+# Las miniaturas van en la carpeta privada de la sesión, no en /tmp, que comparten todos los usuarios
+cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/cliphist_thumbs"; export cache_dir
 mkdir -p "$cache_dir"
 
 # Kill existing rofi instances
@@ -22,7 +26,7 @@ get_clip_entries() {
   python3 -c '
 import subprocess, os
 
-cache_dir = "/tmp/cliphist_thumbs"
+cache_dir = os.environ["cache_dir"]
 os.makedirs(cache_dir, exist_ok=True)
 
 try:
@@ -44,7 +48,7 @@ for line in raw[:80]:
                     p.communicate(input=(line + "\n").encode("utf-8"), timeout=0.8)
                 except Exception:
                     img_path = "image-x-generic"
-            print(f"{cid}\t🖼️ [Imagen] {content}\0icon\x1f{img_path}")
+            print(f"{cid}\t{os.environ.get("IMAGEN", "[Image]")} {content}\0icon\x1f{img_path}")
         else:
             print(f"{cid}\t{content}\0icon\x1ftext-x-generic")
 '
@@ -52,10 +56,11 @@ for line in raw[:80]:
 
 while true; do
   result=$(
-    get_clip_entries | rofi -i -dmenu -show-icons \
+    get_clip_entries | rofi -i -dmenu -p "$(t "portapapeles" "clipboard")" -show-icons \
       -kb-custom-1 "Control-Delete" \
       -kb-custom-2 "Alt-Delete" \
       -config "$rofi_theme" \
+      -theme-str "entry { placeholder: \"$busca\"; }" \
       -mesg "$msg"
   )
 
