@@ -72,6 +72,107 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 @keyframes asienta { from { transform: scale(1.06); } to { transform: none; } }
 @keyframes aparece { 0%, 72% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: none; } }
 
+/* ------------------------------------------------------------ Una cosa por pantalla */
+.pantalla, .final { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: clamp(22px, 4vh, 48px); padding: clamp(48px, 8vh, 120px) var(--borde); text-align: center; }
+.pantalla__texto { max-width: 36rem; }
+.pantalla__texto h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 4.6vw, 62px); line-height: 1.05; margin: 0 0 .45em;
+  letter-spacing: -.005em; text-wrap: balance; }
+.pantalla__texto p { margin: 0 auto; max-width: 32rem; font-size: clamp(16px, 1.25vw, 18px); color: var(--tenue); text-wrap: pretty; }
+.pantalla__texto code, .preguntas code { font-family: var(--mono); font-size: .86em; color: var(--tinta); }
+/* La captura cabe entera en la pantalla junto con su título */
+.captura { margin: 0; width: min(1100px, 100%, calc((100svh - 290px) * 16 / 9)); }
+.captura img { width: 100%; border-radius: 12px; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .7), 0 0 0 1px var(--linea); background: var(--fondo-2); }
+.capturas-dos { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2vw, 26px); width: min(1180px, 100%); }
+.capturas-dos .captura { width: 100%; }
+@media (max-width: 899px) { .capturas-dos { grid-template-columns: 1fr; } }
+/* De lado en el teléfono no hay altura: manda el ancho */
+@media (max-height: 520px) { .captura, .demo { width: min(1100px, 100%); } }
+
+/* Aparece suave una sola vez; sin JS o con movimiento reducido ya está ahí */
+@media (prefers-reduced-motion: no-preference) {
+  html.con-js .pantalla > *, html.con-js .final > * { transition: opacity 1s ease, transform 1s cubic-bezier(.2, .7, .2, 1); }
+  html.con-js .pantalla:not(.vista) > *, html.con-js .final:not(.vista) > * { opacity: 0; transform: translateY(12px); }
+}
+
+/* ------------------------------------------------------------ Cambia el fondo, cambia todo */
+.demo { width: min(900px, 100%, calc((100svh - 360px) * 16 / 9)); display: grid; gap: 14px; }
+.demo__pantalla { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--d-fondo);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .7), 0 0 0 1px var(--linea); text-align: left; }
+.demo__fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.demo__barra { position: absolute; top: 3%; left: 2%; right: 2%; display: flex; justify-content: center; gap: 8px; font-size: clamp(9px, 1.1vw, 12px); }
+.demo__barra .demo__isla:last-child { position: absolute; right: 0; }
+.demo__isla { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 99px; color: var(--d-texto);
+  background: color-mix(in srgb, var(--d-fondo) 72%, transparent); border: 1px solid color-mix(in srgb, var(--d-texto) 16%, transparent); }
+.demo__isla i { width: 6px; height: 6px; border-radius: 50%; background: var(--d-tenue); }
+.demo__isla i.on { width: 16px; border-radius: 4px; background: var(--d-acento); }
+.demo__isla b { font-family: var(--serif); font-weight: 400; font-size: 1.15em; }
+.demo__ventana { position: absolute; left: 8%; bottom: 10%; width: min(58%, 440px); padding: clamp(10px, 1.6vw, 18px); border-radius: 10px;
+  background: color-mix(in srgb, var(--d-fondo) 88%, transparent); border: 1px solid color-mix(in srgb, var(--d-acento) 45%, transparent);
+  font-family: var(--mono); font-size: clamp(10px, 1.15vw, 13px); color: var(--d-texto); }
+.demo__ventana p { margin: 0 0 .5em; }
+.demo__ventana .d-a { color: var(--d-acento); }
+.demo__ventana .d-t2 { color: var(--d-texto2); }
+.demo__muestras { display: flex; gap: 6px; margin: 0 !important; }
+.demo__muestras i { width: clamp(14px, 2vw, 22px); aspect-ratio: 1; border-radius: 5px; }
+.demo__elige { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.demo__elige button { appearance: none; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 8px; color: inherit; font: inherit; }
+.demo__elige button[data-fondo] { width: 56px; aspect-ratio: 16 / 9; overflow: hidden; opacity: .62; box-shadow: 0 0 0 1px var(--linea); }
+.demo__elige button[data-fondo] img { width: 100%; height: 100%; object-fit: cover; }
+.demo__elige button[data-fondo][aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--d-acento); }
+.demo__elige button[data-fondo]:hover { opacity: 1; }
+.demo__modo { margin-left: 6px; padding: 7px 14px !important; font-size: 14px !important; color: var(--tenue) !important; border: 1px solid var(--linea) !important; border-radius: 99px !important; }
+.demo__modo:hover { color: var(--tinta) !important; }
+
+/* ------------------------------------------------------------ Liviano de verdad */
+.cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(1000px, 100%); margin: 0; border-top: 1px solid var(--linea); }
+.cifras div { padding: 22px 14px 0; }
+.cifras div + div { border-left: 1px solid var(--linea); }
+.cifras dt { font-family: var(--serif); font-size: clamp(30px, 3.6vw, 46px); line-height: 1; font-variant-numeric: tabular-nums; }
+.cifras dd { margin: 10px 0 0; font-size: 14px; color: var(--tenue); }
+@media (max-width: 699px) { .cifras { grid-template-columns: 1fr 1fr; } .cifras div:nth-child(3) { border-left: 0; } .cifras div:nth-child(n+3) { padding-top: 28px; } }
+
+/* ------------------------------------------------------------ Quédate */
+.final { justify-content: flex-start; padding-top: clamp(96px, 16vh, 180px); }
+.comando { display: flex; align-items: center; gap: 10px; width: min(760px, 100%); padding: 10px 10px 10px 18px; border-radius: 12px;
+  background: var(--fondo-2); box-shadow: 0 0 0 1px var(--linea); text-align: left; }
+.comando code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-family: var(--mono); font-size: 14px; scrollbar-width: none; }
+.comando button { flex: none; appearance: none; border: 0; cursor: pointer; padding: 9px 16px; border-radius: 9px; font: 600 14px var(--sans);
+  background: var(--tinta); color: var(--fondo); }
+.term { width: min(760px, 100%); margin: 0; padding: 18px 20px; border-radius: 12px; background: #07090d; box-shadow: 0 0 0 1px var(--linea);
+  font: 13px/1.6 var(--mono); color: #c9cdd4; text-align: left; overflow-x: auto; white-space: pre; }
+.term .p { color: #8fb8c9; }
+.term .o-h { color: #e9e6df; font-weight: 600; }
+.term .c { color: #6b7280; }
+.term .t-h { visibility: hidden; }
+/* Las líneas guardan su lugar mientras esperan: la terminal no crece ni empuja lo de abajo */
+.term.is-armed .ln { visibility: hidden; }
+.term.is-armed .ln.is-on { visibility: visible; }
+.term .cur { animation: respira 1.2s steps(1) infinite; }
+.plegados { width: min(760px, 100%); text-align: left; }
+.plegados details { border-top: 1px solid var(--linea); }
+.plegados details:last-child { border-bottom: 1px solid var(--linea); }
+.plegados summary { cursor: pointer; list-style: none; padding: 18px 2px; font-family: var(--serif); font-size: 22px; display: flex; justify-content: space-between; }
+.plegados summary::-webkit-details-marker { display: none; }
+.plegados summary::after { content: "+"; font-family: var(--sans); color: var(--apagada); }
+.plegados details[open] summary::after { content: "–"; }
+.plegados details > :not(summary) { margin: 0 0 22px; }
+.term--quieta { width: 100%; }
+.atajos { list-style: none; padding: 0; display: grid; gap: 10px; }
+.atajos li { display: flex; justify-content: space-between; gap: 16px; color: var(--tenue); }
+.atajos kbd { font: 12px var(--mono); color: var(--tinta); padding: 3px 7px; margin-left: 4px; border-radius: 6px; box-shadow: 0 0 0 1px var(--linea); }
+.preguntas dt { color: var(--tinta); margin-top: 16px; }
+.preguntas dt:first-child { margin-top: 0; }
+.preguntas dd { margin: 6px 0 0; color: var(--tenue); }
+
+/* ------------------------------------------------------------ El pie */
+.pie { padding: 56px var(--borde) 64px; text-align: center; color: var(--apagada); font-size: 14px; border-top: 1px solid var(--linea); }
+.pie__marca { font-family: var(--serif); font-size: 24px; color: var(--tinta); margin: 0 0 14px; }
+.pie nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; }
+.pie nav a { color: var(--tenue); text-decoration: none; }
+.pie nav a:hover { color: var(--tinta); }
+.pie__nota { margin: 18px 0 0; }
+
 /* ------------------------------------------------------------ Quieto para quien lo pide */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
