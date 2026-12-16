@@ -216,8 +216,9 @@ ShellRoot {
                 SequentialAnimation on scale {
                     running: mm.containsMouse && mu.nivel !== "ahorro"
                     loops: 1; alwaysRunToEnd: true
-                    NumberAnimation { to: mu.vidrio ? 1.1 : 1.04; duration: mu.vidrio ? 160 : 200; easing.type: Easing.OutQuad }
-                    NumberAnimation { to: 1; duration: mu.vidrio ? 420 : 200; easing.type: mu.vidrio ? Easing.OutBack : Easing.InOutQuad; easing.overshoot: 3 }
+                    // Completo (vidrio) sube y vuelve despacio, sin rebote: la misma Niebla del escritorio
+                    NumberAnimation { to: mu.vidrio ? 1.06 : 1.04; duration: mu.vidrio ? 260 : 200; easing.type: Easing.OutQuad }
+                    NumberAnimation { to: 1; duration: mu.vidrio ? 420 : 200; easing.type: Easing.InOutQuad }
                 }
             }
         }

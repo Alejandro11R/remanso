@@ -28,7 +28,7 @@ apply_layer_rule({
   },
   blur = true,
   ignore_alpha = 0,
-  animation = "slide",
+  animation = "fade",
 })
 
 apply_layer_rule({
@@ -38,7 +38,7 @@ apply_layer_rule({
   },
   blur = true,
   ignore_alpha = 0,
-  animation = "slide",
+  animation = "fade",
 })
 
 apply_layer_rule({

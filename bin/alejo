@@ -575,7 +575,7 @@ def c_efectos(args):
         for k, (es, en) in NIVELES.items():
             des = {"ahorro": t("sin desenfoque, sombras ni animaciones", "no blur, shadows or animations"),
                    "equilibrado": t("efectos medidos, pensados para un Celeron", "light effects, made for a Celeron"),
-                   "completo": t("desenfoque fuerte, sombras grandes y animaciones con rebote", "strong blur, big shadows and bouncy animations")}[k]
+                   "completo": t("desenfoque fuerte, sombras grandes y animaciones suaves y largas", "strong blur, big shadows and long, soft animations")}[k]
             print(f"  alejo {t('efectos', 'effects')} {t(k, en.lower()):<12} {des}")
         print(t("El cuidado del calor y de la batería bajan los efectos desde cualquier nivel.", "Heat and battery care turn effects down from any level."))
         return 0

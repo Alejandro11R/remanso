@@ -17,7 +17,7 @@ if nivel == "ahorro" then
     misc = { render_unfocused_fps = 10 },
   })
 elseif nivel == "completo" then
-  -- Para equipos con más fuerza: un desenfoque que deja ver las ventanas de atrás, sombras grandes y animaciones con rebote
+  -- Para equipos con más fuerza: un desenfoque que deja ver las ventanas de atrás, sombras grandes y animaciones suaves y largas
   hl.config({
     decoration = {
       inactive_opacity = 0.94,
@@ -26,13 +26,28 @@ elseif nivel == "completo" then
     },
     misc = { render_unfocused_fps = 30 },
   })
-  hl.curve("rebote", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.05 } } })
-  hl.curve("suave", { type = "bezier", points = { { 0.25, 0.1 }, { 0.25, 1.0 } } })
-  hl.animation({ leaf = "windowsIn", enabled = true, speed = 4, bezier = "rebote", style = "popin 80%" })
-  hl.animation({ leaf = "windowsOut", enabled = true, speed = 4, bezier = "suave", style = "popin 80%" })
-  hl.animation({ leaf = "windowsMove", enabled = true, speed = 4, bezier = "rebote", style = "slide" })
-  for _, leaf in ipairs({ "workspaces", "workspacesIn", "workspacesOut" }) do
-    hl.animation({ leaf = leaf, enabled = true, speed = 5, bezier = "suave", style = "slide" })
+  -- La misma Niebla de Equilibrado, más lenta y amplia. Las curvas se definen otra vez aquí: si
+  -- reemplazaste alejo/animations.lua por el tuyo (custom/replace), Completo sigue cargando.
+  hl.curve("niebla", { type = "bezier", points = { { 0.22, 0.61 }, { 0.36, 1.0 } } })
+  hl.curve("nieblaSale", { type = "bezier", points = { { 0.4, 0.0 }, { 0.2, 1.0 } } })
+  for _, leaf in ipairs({ "windows", "windowsIn" }) do
+    hl.animation({ leaf = leaf, enabled = true, speed = 6, bezier = "niebla", style = "popin 98%" })
   end
-  hl.animation({ leaf = "layersIn", enabled = true, speed = 3.5, bezier = "rebote", style = "popin 85%" })
+  hl.animation({ leaf = "windowsOut", enabled = true, speed = 5.5, bezier = "nieblaSale", style = "popin 98%" })
+  hl.animation({ leaf = "windowsMove", enabled = true, speed = 6, bezier = "niebla", style = "slide" })
+  for _, leaf in ipairs({ "workspaces", "workspacesIn", "specialWorkspace", "specialWorkspaceIn" }) do
+    hl.animation({ leaf = leaf, enabled = true, speed = 6, bezier = "niebla", style = "fade" })
+  end
+  for _, leaf in ipairs({ "workspacesOut", "specialWorkspaceOut" }) do
+    hl.animation({ leaf = leaf, enabled = true, speed = 5.5, bezier = "nieblaSale", style = "fade" })
+  end
+  for _, leaf in ipairs({ "layers", "layersIn" }) do
+    hl.animation({ leaf = leaf, enabled = true, speed = 4.5, bezier = "niebla", style = "fade" })
+  end
+  hl.animation({ leaf = "layersOut", enabled = true, speed = 4, bezier = "nieblaSale", style = "fade" })
+  -- Lo que más se ve es la opacidad de ventanas y capas: también más lenta
+  hl.animation({ leaf = "fadeIn", enabled = true, speed = 6, bezier = "niebla" })
+  hl.animation({ leaf = "fadeOut", enabled = true, speed = 5.5, bezier = "nieblaSale" })
+  hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 4.5, bezier = "niebla" })
+  hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 4, bezier = "nieblaSale" })
 end

@@ -600,12 +600,12 @@ chmod +x "$FH/bin"/* "$FU"/*.py
 FONDO() { rm -f "${FH:?}/awww" "${FH:?}/run"/*; [[ -n "$1" ]] && echo "$1" > "$FH/cfg/alejodots/effects" || rm -f "$FH/cfg/alejodots/effects"
   env -i HOME="$FH" PATH="$FH/bin:$PATH" XDG_CONFIG_HOME="$FH/cfg" XDG_RUNTIME_DIR="$FH/run" LANG=C.UTF-8 "${@:2}" \
     bash "$W/repo/config/hypr/UserScripts/wallpaper-picker.sh" random </dev/null >"$LOG" 2>&1; }
-check "balanced level: the circle that grows, at 30 fps" eval 'FONDO equilibrado && grep -q -- "--transition-type grow .*--transition-fps 30" "$FH/awww"'
-check "no level file yet: the same as balanced" eval 'FONDO "" && grep -q -- "--transition-type grow" "$FH/awww"'
+check "balanced level: the old wallpaper dissolves slowly, at 30 fps" eval 'FONDO equilibrado && grep -q -- "--transition-type fade --transition-duration 1.5 --transition-fps 30 --transition-bezier .4,0,.2,1" "$FH/awww"'
+check "no level file yet: the same as balanced" eval 'FONDO "" && grep -q -- "--transition-type fade --transition-duration 1.5" "$FH/awww"'
 check "saver level: a quick fade" eval 'FONDO ahorro && grep -q -- "--transition-type fade" "$FH/awww" && grep -q -- "--transition-fps 20" "$FH/awww"'
-check "full level: a wave or another big one, at 60 fps" eval 'FONDO completo && grep -qE -- "--transition-type (wave|outer|wipe) .*--transition-fps 60" "$FH/awww"'
-check "a hot PC gets the quick fade even on full" eval 'FONDO completo env; echo "{\"nivel\": \"alto\", \"quitados\": [\"blur\"]}" > "$FH/run/alejodots-heat.json"; env -i HOME="$FH" PATH="$FH/bin:$PATH" XDG_CONFIG_HOME="$FH/cfg" XDG_RUNTIME_DIR="$FH/run" LANG=C.UTF-8 bash "$W/repo/config/hypr/UserScripts/wallpaper-picker.sh" random </dev/null >"$LOG" 2>&1; grep -q -- "--transition-type fade" "$FH/awww"'
-check "heavy work mode gets the quick fade too" eval 'FONDO completo env; : > "$FH/run/heavy-work-mode"; env -i HOME="$FH" PATH="$FH/bin:$PATH" XDG_CONFIG_HOME="$FH/cfg" XDG_RUNTIME_DIR="$FH/run" LANG=C.UTF-8 bash "$W/repo/config/hypr/UserScripts/wallpaper-picker.sh" random </dev/null >"$LOG" 2>&1; grep -q -- "--transition-type fade" "$FH/awww"'
+check "full level: a longer dissolve, at 60 fps" eval 'FONDO completo && grep -q -- "--transition-type fade --transition-duration 2 --transition-fps 60" "$FH/awww"'
+check "a hot PC gets the quick fade even on full" eval 'FONDO completo env; echo "{\"nivel\": \"alto\", \"quitados\": [\"blur\"]}" > "$FH/run/alejodots-heat.json"; env -i HOME="$FH" PATH="$FH/bin:$PATH" XDG_CONFIG_HOME="$FH/cfg" XDG_RUNTIME_DIR="$FH/run" LANG=C.UTF-8 bash "$W/repo/config/hypr/UserScripts/wallpaper-picker.sh" random </dev/null >"$LOG" 2>&1; grep -q -- "--transition-type fade --transition-duration 0.4 --transition-fps 20" "$FH/awww"'
+check "heavy work mode gets the quick fade too" eval 'FONDO completo env; : > "$FH/run/heavy-work-mode"; env -i HOME="$FH" PATH="$FH/bin:$PATH" XDG_CONFIG_HOME="$FH/cfg" XDG_RUNTIME_DIR="$FH/run" LANG=C.UTF-8 bash "$W/repo/config/hypr/UserScripts/wallpaper-picker.sh" random </dev/null >"$LOG" 2>&1; grep -q -- "--transition-type fade --transition-duration 0.4 --transition-fps 20" "$FH/awww"'
 
 printf '#!/bin/bash\necho "$*" >> "$HOME/abre"\n' > "$FU/alejo-shell.sh"; chmod +x "$FU/alejo-shell.sh"
 printf '#!/bin/bash\necho rofi >> "$HOME/abre"; cat > /dev/null\n' > "$FH/bin/rofi"; printf '#!/bin/bash\nexit 0\n' > "$FH/bin/qs"; chmod +x "$FH/bin"/*
@@ -1091,6 +1091,58 @@ check "SUPER+A also closes the overview an older Remanso left running" grep -qF 
 check "installing closes the overview an older Remanso left running" grep -qE "pkill -u \"\\\$\(id -u\)\" -f '\^qs -c overview\\\$'" "$W/repo/install.sh"
 check "clicking a window focuses it once the overview is gone" python3 -c "import re,sys; q=open(sys.argv[1]).read(); f=re.search(r'function enfocar\(direccion\) \{(.*?)\n    \}', q, re.S); sys.exit(not (f and 'sleep' in f.group(1) and 'hl.dsp.focus({ window' in f.group(1)))" "$OW"
 
+echo "Fog transitions"
+HA="$W/repo/config/hypr/alejo"
+# Corre animations.lua y effects.lua con un hl falso y escribe lo que quedó: "anim hoja estilo velocidad curva" y "curve nombre x1 y1 x2 y2"
+cat > "$W/an.lua" <<'S'
+local any; any = setmetatable({}, { __index = function() return any end, __call = function() return any end })
+local A, C = {}, {}
+hl = setmetatable({ animation = function(t) A[t.leaf] = t end, curve = function(n, t) C[n] = t end, config = function() end },
+  { __index = function() return any end })
+dofile(arg[1]); dofile(arg[2])
+for l, t in pairs(A) do print("anim", l, tostring(t.style), tostring(t.speed), tostring(t.bezier)) end
+for n, t in pairs(C) do print("curve", n, t.points[1][1], t.points[1][2], t.points[2][1], t.points[2][2]) end
+S
+AN() { mkdir -p "$W/an/alejodots"; echo "$1" > "$W/an/alejodots/effects"; env -i XDG_CONFIG_HOME="$W/an" PATH="$PATH" lua "$W/an.lua" "$HA/animations.lua" "$HA/effects.lua" > "$W/an.out" 2>&1; }
+ANI() { grep -qP "^anim\t$1\t$2\t$3\t$4$" "$W/an.out"; }   # ANI hoja estilo velocidad curva
+check "balanced: windows fade in softly, barely growing" eval 'AN equilibrado && ANI windowsIn "popin 98%" 4 niebla && ANI windowsOut "popin 98%" 3.5 nieblaSale'
+check "balanced: one desktop fades into the other" eval 'AN equilibrado && ANI workspacesIn fade 4 niebla && ANI workspacesOut fade 4 nieblaSale && ANI specialWorkspace fade 4 niebla'
+check "balanced: menus, notifications and panels fade" eval 'AN equilibrado && ANI layersIn fade 3 niebla && ANI layersOut fade 2.5 nieblaSale'
+check "balanced: windows still slide into place when they move" eval 'AN equilibrado && ANI windowsMove slide 4 niebla'
+check "the fog curves stay inside 0 and 1" eval 'AN equilibrado && grep -qP "^curve\tniebla\t0.22\t0.61\t0.36\t1" "$W/an.out" && ! awk -F"\t" "\$1==\"curve\" && (\$4>1 || \$6>1 || \$4<0 || \$6<0)" "$W/an.out" | grep -q .'
+check "full: the same fog, slower, with no bounce" eval 'AN completo && ANI windowsIn "popin 98%" 6 niebla && ANI workspacesIn fade 6 niebla && ANI layersIn fade 4.5 niebla && ! grep -qP "^curve\trebote" "$W/an.out" && ! awk -F"\t" "\$1==\"curve\" && (\$4>1 || \$6>1)" "$W/an.out" | grep -q .'
+check "nothing slides sideways or pops anymore" eval 'AN completo && ! grep -qE "slidefade|popin (8|9[0-7])" "$W/an.out"'
+check "menus and notifications fade in, the bar keeps its slide" python3 -c "import re,sys; t=open(sys.argv[1]).read()+open(sys.argv[2]).read(); r=re.findall(r'namespace = \"([^\"]+)\"[^}]*\}[^)]*?animation = \"([^\"]+)\"', t, re.S); sys.exit(not (r and all(a == ('slide' if n == 'waybar' else 'fade') for n, a in r)))" "$W/repo/config/hypr/base/layer_rules.lua" "$HA/layer_rules.lua"
+# Cada corrida copia la config a una carpeta nueva y le pregunta a Hyprland si la acepta con cada nivel
+VC() { VCH="$(mktemp -d "$W/vc.XXXXXX")"; mkdir -p "$VCH/home/.config/alejodots" "$VCH/run"; chmod 700 "$VCH/run"; cp -r "${1:-$W/repo/config/hypr}" "$VCH/home/.config/hypr"; }
+VOK() { local nv; for nv in completo equilibrado ahorro; do echo "$nv" > "$VCH/home/.config/alejodots/effects"; env -i HOME="$VCH/home" PATH="$PATH" XDG_RUNTIME_DIR="$VCH/run" Hyprland --verify-config --config "$VCH/home/.config/hypr/hyprland.lua" 2>&1 | grep -q "config ok" || return 1; done; }
+check "Hyprland accepts the fog on every effects level" eval 'VC && VOK'
+check "nobody promises bouncy animations anymore" eval '! grep -rqiE "con rebote|bouncy" "$W/repo/README.md" "$W/repo/README.es.md" "$W/repo/bin/alejo" && grep -qF "animaciones suaves y largas" "$W/repo/bin/alejo" && grep -qF "long, soft animations" "$W/repo/README.md"'
+check "the full level preview in the panel does not bounce either" eval '! grep -q "Easing.OutBack" "$W/repo/config/quickshell/panel/shell.qml"'
+check "balanced: menus fade out with the leaving curve" eval 'AN equilibrado && ANI fadeLayersIn nil 3 niebla && ANI fadeLayersOut nil 2.5 nieblaSale'
+check "full: windows and menus also fade slower" eval 'AN completo && ANI fadeIn nil 6 niebla && ANI fadeOut nil 5.5 nieblaSale && ANI fadeLayersIn nil 4.5 niebla && ANI fadeLayersOut nil 4 nieblaSale'
+check "full still loads when you replaced the alejo animations file with your own" eval 'VC && mkdir -p "$VCH/home/.config/hypr/custom/replace/alejo" && echo "hl.config({ animations = { enabled = true } })" > "$VCH/home/.config/hypr/custom/replace/alejo/animations.lua" && VOK'
+# La desplegable con un hyprctl falso: una sola ventana que vive en el escritorio 1 o en el especial
+DT="$W/dt"; mkdir -p "$DT/bin"
+sed "s#/tmp/#$DT/#g" "$W/repo/config/hypr/scripts/Dropterminal.sh" > "$DT/drop.sh"
+cat > "$DT/bin/hyprctl" <<'S'
+#!/bin/bash
+echo "$*" >> "$DT/log"
+ws=$(cat "$DT/ws")
+case "$1" in
+  clients) printf '[{"address":"0xd1","class":"kitty-dropterm","initialClass":"kitty-dropterm","at":[243,77],"size":[880,500],"monitor":0,"floating":true,"workspace":{"id":%s,"name":"%s"}}]\n' "$([[ $ws == 1 ]] && echo 1 || echo -98)" "$ws" ;;
+  monitors) echo '[{"id":0,"name":"eDP-1","x":0,"y":0,"width":1366,"height":768,"scale":1,"transform":0,"focused":true}]' ;;
+  activeworkspace) echo '{"id":1,"name":"1"}' ;;
+  dispatch) case "$2" in *'workspace = "special:scratchpad"'*) echo special:scratchpad > "$DT/ws" ;; *'workspace = 1,'*) echo 1 > "$DT/ws" ;; esac; echo ok ;;
+esac
+S
+chmod +x "$DT/bin/hyprctl"
+DROP() { echo "$1" > "$DT/ws"; echo "0xd1 eDP-1" > "$DT/dropdown_terminal_addr"; echo "$2" > "$DT/dropdown_terminal_state"; rm -f "$DT/dropdown_terminal_last_toggle" "$DT/log"
+  env -i HOME="$DT" PATH="$DT/bin:$PATH" DT="$DT" XDG_CONFIG_HOME="$W/repo/config" bash "$DT/drop.sh" kitty >/dev/null 2>&1; }
+check "the dropdown terminal hides by fading into its special desktop, not sliding up" eval 'DROP 1 shown && grep -qx special:scratchpad "$DT/ws" && ! grep -q "y = -" "$DT/log"'
+check "the dropdown terminal comes back by fading in, not sliding down" eval 'DROP special:scratchpad hidden && grep -qx 1 "$DT/ws" && ! grep -q "y = -" "$DT/log"'
+check "your own custom animations still win" python3 -c "import re,sys; t=open(sys.argv[1]).read(); a=re.search(r'ipairs\(\{[^}]*\"effects\"[^}]*\}\) do\s*load\(\"alejo\"', t); c=re.search(r'ipairs\(\{[^}]*\"animations\"[^}]*\}\) do\s*load\(\"custom\"', t); sys.exit(not (a and c and c.start() > a.start()))" "$W/repo/config/hypr/base/load.lua"
+
 echo "Light bar"
 LB() { python3 -I -c "
 import importlib.util as u, sys
@@ -1121,7 +1173,7 @@ check "uninstall puts the fonts aside" eval 'run uninstall.sh --yes && [[ ! -e "
 HA="$W/repo/config/hypr/alejo"
 check "one window keeps its air and its border" eval '! grep -q "w\[tv1\]" "$HA/workspaces.lua" && grep -q "workspace = \"f\[1\]\"" "$HA/workspaces.lua"'
 check "a thin border of light" grep -q "border_size = 1," "$HA/decorations.lua"
-check "windows appear softly" eval '[[ $(grep -cE "leaf = \"windows(In|Out)\".*style = \"popin 90%\"" "$HA/animations.lua") == 2 ]]'
+check "windows appear softly" eval '[[ $(grep -cE "leaf = \"windows(In|Out)\".*style = \"popin 98%\"" "$HA/animations.lua") == 2 ]]'
 nhome
 check "the Lua config still loads" eval 'setup && env -i HOME="$H" PATH="$W/bin:$PATH" XDG_RUNTIME_DIR="$W/run" Hyprland --verify-config --config "$C/hypr/hyprland.lua" >"$LOG" 2>&1 && ! grep -qi "error" "$LOG"'
 # Worlds: each Remanso wallpaper has a name and a phrase, in both languages
