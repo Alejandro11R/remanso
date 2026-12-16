@@ -1,11 +1,5 @@
 -- Auto-generated from HYDE - Vertical.conf
 
-hl.config({
-  animations = {
-    enabled = true,
-  },
-})
-
 hl.curve("fluent_decel", { type = "bezier", points = { { 0, 0.2 }, { 0.4, 1 } } })
 hl.curve("easeOutCirc", { type = "bezier", points = { { 0, 0.55 }, { 0.45, 1 } } })
 hl.curve("easeOutCubic", { type = "bezier", points = { { 0.33, 1 }, { 0.68, 1 } } })
