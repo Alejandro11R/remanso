@@ -10,7 +10,7 @@
   --fondo-2: #12151c;
   --tinta: #f1efe9;
   --tenue: rgba(241, 239, 233, .64);
-  --apagada: rgba(241, 239, 233, .42);
+  --apagada: rgba(241, 239, 233, .55);
   --linea: rgba(241, 239, 233, .12);
   --niebla: #e9ebf0;
   --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
@@ -38,7 +38,14 @@ a { color: inherit; }
 /* ------------------------------------------------------------ La llegada */
 #llegada { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end;
   align-items: center; text-align: center; padding: 96px 24px clamp(14px, 3vh, 34px); overflow: hidden; isolation: isolate; }
-.llegada__fondo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; z-index: -3; }
+.llegada__fondo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--sol-x, 50%) 50%; z-index: -3; }
+/* En el celular parado se ve un cuarto del ancho: se corre hacia donde está el sol o la luna de cada mundo */
+#llegada[data-mundo="01-sunset"] { --sol-x: 81%; }
+#llegada[data-mundo="02-night"] { --sol-x: 76%; }
+#llegada[data-mundo="03-forest"] { --sol-x: 70%; }
+#llegada[data-mundo="04-lavender"] { --sol-x: 74%; }
+#llegada[data-mundo="05-sand"] { --sol-x: 89%; }
+#llegada[data-mundo="09-mountains"] { --sol-x: 61%; }
 .llegada__velo { position: absolute; inset: 0; z-index: -2;
   background: linear-gradient(180deg, rgba(8, 10, 14, .28), rgba(8, 10, 14, 0) 32%, rgba(8, 10, 14, .08) 55%, rgba(8, 10, 14, .62)); }
 .llegada__niebla { position: absolute; left: -30%; right: -30%; bottom: -8%; height: 48%; z-index: -1; pointer-events: none;
@@ -46,14 +53,14 @@ a { color: inherit; }
     radial-gradient(38% 34% at 28% 70%, rgba(233, 235, 240, .22), transparent 70%),
     radial-gradient(32% 28% at 68% 80%, rgba(233, 235, 240, .18), transparent 70%),
     radial-gradient(48% 40% at 50% 100%, rgba(233, 235, 240, .26), transparent 72%);
-  filter: blur(10px); animation: pasa 26s ease-in-out infinite alternate; }
+  animation: pasa 26s ease-in-out infinite alternate; }   /* sin filter: los degradados ya son suaves y el blur animado cuesta en una GPU chica */
 @keyframes pasa { from { transform: translate3d(-5%, 0, 0); } to { transform: translate3d(5%, 0, 0); } }
 
 .llegada__frase { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(30px, 4.6vw, 64px); line-height: 1.06;
   margin: 0 auto; max-width: 20ch; text-wrap: balance; text-shadow: 0 2px 26px rgba(0, 0, 0, .38); }
 .llegada__hora { margin: clamp(10px, 2vh, 18px) 0 0; font-family: var(--serif); font-size: clamp(16px, 1.45vw, 20px); letter-spacing: .05em;
   color: var(--tenue); font-variant-numeric: tabular-nums; }
-.sin-js .llegada__hora { visibility: hidden; }
+.sin-js .llegada__hora, .llegada__hora:has(.hora:empty) { visibility: hidden; }
 .llegada__baja { margin-top: clamp(12px, 5vh, 54px); display: inline-block; padding: 6px 12px; font-size: 22px; line-height: 1;
   text-decoration: none; color: var(--tinta); opacity: .6; animation: respira 3.6s ease-in-out infinite; }
 @keyframes respira { 50% { opacity: .22; transform: translateY(4px); } }
@@ -168,6 +175,12 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 .preguntas dt { color: var(--tinta); margin-top: 16px; }
 .preguntas dt:first-child { margin-top: 0; }
 .preguntas dd { margin: 6px 0 0; color: var(--tenue); }
+
+.sin-curl { margin: -8px 0 0; font-size: 14px; }
+.sin-curl a { color: var(--tenue); text-underline-offset: 3px; }
+.sin-curl a:hover { color: var(--tinta); }
+/* Sin JS los botones no harían nada: no se muestran */
+.sin-js #colores button, .sin-js [data-copiar] { display: none; }
 
 /* ------------------------------------------------------------ El pie */
 .pie { padding: 56px var(--borde) 64px; text-align: center; color: var(--apagada); font-size: 14px; border-top: 1px solid var(--linea); }
