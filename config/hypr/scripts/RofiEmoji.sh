@@ -8,7 +8,9 @@
 
 # Variables
 rofi_theme="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-emoji.rasi"
-msg='** note ** 👀 Click or Return to choose || Ctrl V to Paste'
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
+msg="$(t "Enter o clic para copiarlo · Ctrl+V para pegarlo" "Enter or click to copy it · Ctrl+V to paste it")"
+busca="$(t "Buscar emoji…" "Search emoji…")"
 
 # Check if rofi is already running
 if pidof rofi > /dev/null; then
@@ -16,7 +18,7 @@ if pidof rofi > /dev/null; then
 fi
 
 sed '1,/^# # DATA # #$/d' "$0" | \
-rofi -i -dmenu -mesg "$msg" -config $rofi_theme | \
+rofi -i -dmenu -p "$(t "emojis" "emoji")" -mesg "$msg" -config "$rofi_theme" -theme-str "entry { placeholder: \"$busca\"; }" | \
 awk '{print $1}' | \
 head -n 1 | \
 tr -d '\n' | \

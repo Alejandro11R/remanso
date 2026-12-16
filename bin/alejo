@@ -113,8 +113,9 @@ def c_atajos(args):
     if menu:
         ancho = max(len(k) for k, _ in filas)
         texto = "\n".join(f"{k:<{ancho}}   {d}" for k, d in filas)
-        subprocess.run(["rofi", "-dmenu", "-i", "-config", str(CFG / "rofi/config-keybinds.rasi"),
+        subprocess.run(["rofi", "-dmenu", "-i", "-p", t("atajos", "shortcuts"), "-config", str(CFG / "rofi/config-keybinds.rasi"),
                         "-theme-str", 'window { width: 920px; } listview { columns: 1; lines: 12; } element-text { font: "JetBrainsMono Nerd Font 11"; }',
+                        "-theme-str", 'entry { placeholder: "%s"; }' % t("Buscar un atajo…", "Search a shortcut…"),
                         "-mesg", t(f"{len(filas)} atajos. Escribe para buscar.", f"{len(filas)} shortcuts. Type to search.")], input=texto, text=True, stdout=subprocess.DEVNULL)
         return 0
     filas = [f for f in filas if all(p in sin_tildes(" ".join(f)) for p in busca.split())]

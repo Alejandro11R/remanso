@@ -20,8 +20,8 @@ if [[ -d "$HOME/.cache/thumbnails" ]]; then
 fi
 
 # 3. Clean temporary cliphist thumbs older than 2 days
-if [[ -d "/tmp/cliphist_thumbs" ]]; then
-  find "/tmp/cliphist_thumbs" -type f -mtime +2 -delete 2>/dev/null || true
+if [[ -d "${XDG_CACHE_HOME:-$HOME/.cache}/cliphist_thumbs" ]]; then
+  find "${XDG_CACHE_HOME:-$HOME/.cache}/cliphist_thumbs" -type f -mtime +2 -delete 2>/dev/null || true
 fi
 
 # 4. Clean Yay / Pacman cached packages if tool is available

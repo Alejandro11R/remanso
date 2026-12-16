@@ -10,19 +10,20 @@
 set -euo pipefail
 
 SSH_CONFIG="${HOME}/.ssh/config"
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 ROFI_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config.rasi"
-MSG='Select a host to connect via SSH'
+MSG="$(t "Elige un equipo para conectarte por SSH" "Choose a host to connect to over SSH")"
 
 notify() {
   if command -v notify-send >/dev/null 2>&1; then
-    notify-send -u low "Rofi SSH" "$1"
+    notify-send -u low "SSH" "$1"
   else
     printf '%s\n' "$1" >&2
   fi
 }
 
 if [[ ! -f "${SSH_CONFIG}" ]]; then
-  notify "SSH config not found: ${SSH_CONFIG}"
+  notify "$(t "No encontré la configuración de SSH: ${SSH_CONFIG}" "Couldn't find the SSH config: ${SSH_CONFIG}")"
   exit 1
 fi
 
@@ -72,7 +73,7 @@ host_entries="$(
 )"
 
 if [[ -z "${host_entries}" ]]; then
-  notify "No SSH hosts found in ${SSH_CONFIG}"
+  notify "$(t "No hay equipos en ${SSH_CONFIG}" "No hosts in ${SSH_CONFIG}")"
   exit 1
 fi
 
@@ -90,7 +91,7 @@ if pgrep -x "rofi" >/dev/null 2>&1; then
   pkill rofi
 fi
 
-selection="$(printf '%s\n' "${menu_entries}" | rofi -dmenu -i -p "SSH" -mesg "${MSG}" -config "${ROFI_CONFIG}")"
+selection="$(printf '%s\n' "${menu_entries}" | rofi -dmenu -i -p "SSH" -mesg "${MSG}" -config "${ROFI_CONFIG}" -theme-str "entry { placeholder: \"$(t "Elige un equipo…" "Choose a host…")\"; }")"
 
 if [[ -z "${selection}" ]]; then
   exit 0
@@ -113,5 +114,5 @@ if command -v alacritty >/dev/null 2>&1; then
   exec alacritty -e sh -lc "ssh ${selected_host}"
 fi
 
-notify "No supported terminal found (kitty, ghostty, alacritty). Unable to start SSH session."
+notify "$(t "No encontré una terminal (kitty, ghostty o alacritty) para abrir la sesión" "Couldn't find a terminal (kitty, ghostty or alacritty) to open the session")"
 exit 1

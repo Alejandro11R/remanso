@@ -14,7 +14,9 @@ waybar_styles="${XDG_CONFIG_HOME:-$HOME/.config}/waybar/style"
 waybar_style="${XDG_CONFIG_HOME:-$HOME/.config}/waybar/style.css"
 SCRIPTSDIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts"
 rofi_config="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-waybar-style.rasi"
-msg=' 🎌 NOTE: Some waybar STYLES NOT fully compatible with some LAYOUTS'
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
+msg="$(t "Algunos estilos no combinan con todas las disposiciones" "Some styles don't suit every layout")"
+busca="$(t "Elige un estilo…" "Choose a style…")"
 
 # Apply selected style
 apply_style() {
@@ -36,7 +38,7 @@ main() {
 
     # mark the active style and record its index
     default_row=0
-    MARKER="👉"
+    MARKER="•"
     for i in "${!options[@]}"; do
         if [[ "${options[i]}" == "$current_name" ]]; then
             options[i]="$MARKER ${options[i]}"
@@ -47,9 +49,10 @@ main() {
 
     # launch rofi with the annotated list and pre‑selected row
     choice=$(printf '%s\n' "${options[@]}" \
-        | rofi -i -dmenu \
+        | rofi -i -dmenu -p "$(t "estilos" "styles")" \
                -config "$rofi_config" \
                -mesg "$msg" \
+               -theme-str "entry { placeholder: \"$busca\"; }" \
                -selected-row "$default_row"
     )
 

@@ -1143,6 +1143,110 @@ check "the dropdown terminal hides by fading into its special desktop, not slidi
 check "the dropdown terminal comes back by fading in, not sliding down" eval 'DROP special:scratchpad hidden && grep -qx 1 "$DT/ws" && ! grep -q "y = -" "$DT/log"'
 check "your own custom animations still win" python3 -c "import re,sys; t=open(sys.argv[1]).read(); a=re.search(r'ipairs\(\{[^}]*\"effects\"[^}]*\}\) do\s*load\(\"alejo\"', t); c=re.search(r'ipairs\(\{[^}]*\"animations\"[^}]*\}\) do\s*load\(\"custom\"', t); sys.exit(not (a and c and c.start() > a.start()))" "$W/repo/config/hypr/base/load.lua"
 
+echo "Rofi speaks Remanso"
+# Una copia de la config, un rofi falso que anota lo que muestra y responde lo que haya en picks, y avisos falsos
+RM="$W/rm"; mkdir -p "$RM/bin" "$RM/cfg/alejodots" "$RM/home" "$RM/run"; chmod 700 "$RM/run"
+for d in hypr rofi swaync; do cp -R "$W/repo/config/$d" "$RM/cfg/$d"; done
+cat > "$RM/bin/rofi" <<'S'
+#!/bin/bash
+{ echo "--- rofi"; printf '%s\n' "$@"; } >> "$HOME/rofi-args"
+prev=""; for a in "$@"; do [[ $prev == -theme-str ]] && printf '%s\n' "$a" >> "$HOME/theme-strs"; prev="$a"; done
+# Un menú sin título propio muestra "dmenu" (o "window"): SIN_INGLES lo cuenta como resto en inglés
+[[ " $* " == *" -dmenu "* && " $* " != *" -p "* ]] && echo "SIN-TITULO dmenu" >> "$HOME/rofi-args"
+[[ " $* " == *" -show window "* && " $* " != *" -display-window "* ]] && echo "SIN-TITULO window" >> "$HOME/rofi-args"
+cat > "$HOME/rofi-in"
+[[ -s "$HOME/picks" ]] || exit 1
+head -n 1 "$HOME/picks"; sed -i 1d "$HOME/picks"
+S
+printf '#!/bin/bash\necho "$*" >> "$HOME/avisos"\n' > "$RM/bin/notify-send"
+printf '#!/bin/bash\nexit 1\n' > "$RM/bin/pidof"; printf '#!/bin/bash\nexit 0\n' > "$RM/bin/pkill"
+printf '#!/bin/bash\nexit 1\n' > "$RM/bin/pgrep"; printf '#!/bin/bash\necho "$*" >> "$HOME/mpv"\n' > "$RM/bin/mpv"   # nunca la música de verdad
+printf '#!/bin/bash\ncat > /dev/null\n' > "$RM/bin/wl-copy"
+printf '#!/bin/bash\n[[ $1 == list ]] && cat "$HOME/clips" 2>/dev/null; exit 0\n' > "$RM/bin/cliphist"
+cat > "$RM/bin/hyprctl" <<'S'
+#!/bin/bash
+case "$1" in
+  binds) cat "$HOME/.binds" ;;
+  monitors) echo '[{"name":"eDP-1","focused":true,"width":1366,"height":768,"scale":1,"transform":0}]' ;;
+esac
+S
+for c in awww swww; do printf '#!/bin/bash\necho "$*" >> "$HOME/fondo"\n' > "$RM/bin/$c"; done   # nunca el fondo de verdad
+printf '#!/bin/bash\necho "$*" >> "$HOME/killall"\n' > "$RM/bin/killall"   # nunca swaybg ni mpvpaper de verdad
+# magick falso: anota sus argumentos y copia la imagen de entrada a la salida (el CI no trae ImageMagick)
+printf '#!/bin/bash\necho "$*" >> "$HOME/magick"\nfor a in "$@"; do [[ -f $a ]] && { cp "$a" "${@: -1}"; break; }; done\n' > "$RM/bin/magick"
+chmod +x "$RM/bin"/*
+# Los menús de ajustes recargan la barra al terminar: en la copia, eso no hace nada
+for r in Refresh RefreshNoWaybar; do printf '#!/bin/bash\nexit 0\n' > "$RM/cfg/hypr/scripts/$r.sh"; done
+# MENU idioma ruta [args…] [-- elecciones…]: la ruta es relativa a $RM/cfg (o "alejo" para bin/alejo)
+MENU() { local idioma="$1" ruta="$2"; shift 2; local args=() picks=()
+  while (( $# )); do [[ $1 == -- ]] && { shift; picks=("$@"); break; }; args+=("$1"); shift; done
+  if [[ -n "$idioma" ]]; then echo "$idioma" > "$RM/cfg/alejodots/language"; else rm -f "$RM/cfg/alejodots/language"; fi
+  rm -f "$RM/home/rofi-args" "$RM/home/rofi-in" "$RM/home/avisos" "$RM/home/picks"; (( ${#picks[@]} )) && printf '%s\n' "${picks[@]}" > "$RM/home/picks"
+  local cmd=(bash "$RM/cfg/$ruta"); [[ $ruta == alejo ]] && cmd=(python3 "$W/repo/bin/alejo")
+  env -i HOME="$RM/home" PATH="$RM/bin:$PATH" XDG_CONFIG_HOME="$RM/cfg" XDG_RUNTIME_DIR="$RM/run" LANG="${MLANG:-C.UTF-8}" USER=tester timeout 10 "${cmd[@]}" "${args[@]}" </dev/null >"$RM/log" 2>&1; return 0; }
+# Cada menú dice su nombre arriba, en tu idioma
+TITULO() { grep -qxF "$1" <<<"$(grep -A1 -x -- "${2:--p}" "$RM/home/rofi-args")"; }
+# Sin restos de KooL en ningún idioma (emojis, "Search / Choose", "NOTE"); en español, además, sin palabras en inglés
+SIN_INGLES() { local todo; todo="$(cat "$RM/home/rofi-args" "$RM/home/avisos" 2>/dev/null)"
+  ! grep -qE "Search /|NOTE|Choose which|Select Which|desired|SIN-TITULO" <<<"$todo" && ! grep -qP "[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{FE0F}]" <<<"$todo" &&
+  { [[ "$(cat "$RM/cfg/alejodots/language" 2>/dev/null)" != es ]] || ! grep -qE "Search|Choose|Select|Enter Music|Online|Applied|Loaded|found" <<<"$todo"; }; }
+PIDE() { grep -qxF "entry { placeholder: \"$1\"; }" "$RM/home/rofi-args"; }
+DICE() { grep -qF -- "$1" "$RM/home/rofi-args"; }
+AVISA() { grep -qF -- "$1" "$RM/home/avisos"; }
+check "the emoji menu searches in your language" eval 'MENU es hypr/scripts/RofiEmoji.sh && PIDE "Buscar emoji…" && SIN_INGLES && MENU en hypr/scripts/RofiEmoji.sh && PIDE "Search emoji…" && SIN_INGLES'
+check "the clipboard searches in your language, and explains its keys" eval 'MENU es hypr/scripts/ClipManager.sh && PIDE "Buscar en lo copiado…" && DICE "Ctrl+Supr borra una entrada" && SIN_INGLES && MENU en hypr/scripts/ClipManager.sh && PIDE "Search what you copied…" && DICE "Ctrl+Del removes an entry" && SIN_INGLES'
+check "a copied picture is labelled in your language" eval 'printf "7\t[[ binary data 2 KiB png 10x10 ]]\n" > "$RM/home/clips"; MENU es hypr/scripts/ClipManager.sh && grep -q "\[Imagen\]" "$RM/home/rofi-in" && MENU en hypr/scripts/ClipManager.sh && grep -q "\[Image\]" "$RM/home/rofi-in" && ! grep -qP "[\x{1F300}-\x{1FAFF}\x{FE0F}]" "$RM/home/rofi-in"'
+rm -f "$RM/home/clips"
+check "the calculator asks for a sum" eval 'MENU es hypr/UserScripts/RofiCalc.sh && PIDE "Escribe una cuenta…" && SIN_INGLES && MENU en hypr/UserScripts/RofiCalc.sh && PIDE "Type a sum…" && SIN_INGLES'
+check "the web search asks in your language, without emojis" eval 'MENU es hypr/scripts/RofiSearch.sh && PIDE "Buscar en la web…" && grep -qx "Búsqueda web" "$RM/home/rofi-args" && SIN_INGLES && MENU en hypr/scripts/RofiSearch.sh && PIDE "Search the web…" && grep -qx "Web search" "$RM/home/rofi-args" && SIN_INGLES'
+check "the window switcher asks in your language" eval 'MENU es hypr/UserScripts/lanzador.sh ventanas && grep -qx -- "-show" "$RM/home/rofi-args" && grep -qx "window" "$RM/home/rofi-args" && PIDE "Buscar una ventana…" && MENU en hypr/UserScripts/lanzador.sh ventanas && PIDE "Search a window…"'
+check "SUPER + Ctrl + S opens the window switcher in your language" grep -qF 'bind("SUPER CTRL", "S", exec_cmd("$HOME/.config/hypr/UserScripts/lanzador.sh ventanas")' "$W/repo/config/hypr/base/keybinds.lua"
+cat > "$RM/home/.binds" <<'S'
+[{"modmask":64,"key":"W","keycode":0,"description":"Wallpaper picker","submap":""}]
+S
+check "the shortcut finder searches in your language" eval 'MENU es alejo atajos --menu && PIDE "Buscar un atajo…" && MENU en alejo atajos --menu && PIDE "Search a shortcut…"'
+check "without a language file, the menus follow LANG" eval 'MLANG=es_CO.UTF-8 MENU "" hypr/scripts/RofiEmoji.sh && PIDE "Buscar emoji…"'
+# Los menús de ajustes
+mkdir -p "$RM/cfg/hypr/wallpaper_effects" "$RM/home/.oh-my-zsh/themes"
+cp "$W/repo/assets/wallpapers/07-sea.jpg" "$RM/cfg/hypr/wallpaper_effects/.wallpaper_base"; cp "$W/repo/assets/wallpapers/07-sea.jpg" "$RM/cfg/hypr/wallpaper_effects/.wallpaper_current"
+: > "$RM/home/.oh-my-zsh/themes/calma.zsh-theme"
+check "the wallpaper effects ask in your language" eval 'MENU es hypr/scripts/WallpaperEffects.sh && PIDE "Elige un efecto…" && grep -qx "Sin efectos" "$RM/home/rofi-in" && SIN_INGLES && MENU es hypr/scripts/WallpaperEffects.sh -- "Sin efectos" && AVISA "Fondo sin efectos" && SIN_INGLES && MENU en hypr/scripts/WallpaperEffects.sh -- "No effects" && PIDE "Choose an effect…" && AVISA "Wallpaper without effects" && SIN_INGLES'
+check "the waybar styles and layouts ask in your language" eval 'MENU es hypr/scripts/WaybarStyles.sh && PIDE "Elige un estilo…" && DICE "Algunos estilos no combinan con todas las disposiciones" && SIN_INGLES && MENU es hypr/scripts/WaybarLayout.sh && PIDE "Elige una disposición…" && DICE "Algunas disposiciones no combinan con todos los estilos" && SIN_INGLES && MENU en hypr/scripts/WaybarStyles.sh && PIDE "Choose a style…" && DICE "Some styles don'"'"'t suit every layout" && MENU en hypr/scripts/WaybarLayout.sh && PIDE "Choose a layout…" && SIN_INGLES'
+check "the current waybar style is marked without an emoji" eval '! grep -qP "[\x{1F300}-\x{1FAFF}]" "$W/repo/config/hypr/scripts/WaybarStyles.sh" "$W/repo/config/hypr/scripts/WaybarLayout.sh"'
+check "the animations menu says what it will replace" eval 'MENU es hypr/scripts/Animations.sh && PIDE "Elige animaciones…" && DICE "Se copian a custom/animations.lua y reemplazan las de Remanso" && SIN_INGLES && p1="$(head -n 1 "$RM/home/rofi-in")" && MENU es hypr/scripts/Animations.sh -- "$p1" && AVISA "Animaciones cargadas" && SIN_INGLES && MENU en hypr/scripts/Animations.sh -- "$p1" && PIDE "Choose animations…" && DICE "They'"'"'re copied to custom/animations.lua and replace Remanso'"'"'s" && AVISA "Animations loaded" && SIN_INGLES'
+mv "$RM/cfg/hypr/animations" "$RM/cfg/hypr/animations.aparte"
+check "with no animation presets, it says so in your language" eval 'MENU es hypr/scripts/Animations.sh && AVISA "No hay presets de animaciones" && SIN_INGLES && MENU en hypr/scripts/Animations.sh && AVISA "No animation presets"'
+mv "$RM/cfg/hypr/animations.aparte" "$RM/cfg/hypr/animations"
+check "the zsh theme menu asks in your language, and Random still picks at random" eval 'MENU es hypr/scripts/ZshChangeTheme.sh && PIDE "Elige un tema de zsh…" && grep -qx "Al azar" "$RM/home/rofi-in" && SIN_INGLES && MENU es hypr/scripts/ZshChangeTheme.sh -- "Al azar" && AVISA "Tema al azar calma" && AVISA "No encontré ~/.zshrc" && SIN_INGLES && MENU en hypr/scripts/ZshChangeTheme.sh -- "Random" && PIDE "Choose a zsh theme…" && AVISA "Random theme calma" && AVISA "Couldn'"'"'t find ~/.zshrc" && SIN_INGLES'
+check "the rofi theme picker speaks your language" eval 'MENU es hypr/scripts/RofiThemeSelector.sh && PIDE "Elige un tema…" && grep -qx "Tema" "$RM/home/rofi-args" && DICE "Enter lo prueba · Ctrl+S lo aplica · Esc cancela" && AVISA "Sin cambios" && SIN_INGLES && MENU en hypr/scripts/RofiThemeSelector.sh && PIDE "Choose a theme…" && DICE "Enter previews it · Ctrl+S applies it · Esc cancels" && AVISA "No changes" && SIN_INGLES'
+check "the rofi theme picker with preview speaks your language" eval 'MENU es hypr/scripts/RofiThemeSelector-modified.sh && TITULO "Tema" && DICE "lo aplica" && SIN_INGLES && MENU en hypr/scripts/RofiThemeSelector-modified.sh && TITULO "Theme" && DICE "applies it" && SIN_INGLES'
+check "the SSH menu explains itself in your language" eval 'rm -rf "$RM/home/.ssh"; MENU es hypr/scripts/rofi-ssh-menu.sh && AVISA "SSH No encontré la configuración de SSH" && SIN_INGLES && mkdir -p "$RM/home/.ssh" && printf "Host calma\n  HostName 10.0.0.9\n" > "$RM/home/.ssh/config" && MENU es hypr/scripts/rofi-ssh-menu.sh && DICE "Elige un equipo para conectarte por SSH" && SIN_INGLES && MENU en hypr/scripts/rofi-ssh-menu.sh && DICE "Choose a host to connect to over SSH" && SIN_INGLES'
+mv "$RM/cfg/hypr/Monitor_Profiles" "$RM/cfg/hypr/Monitor_Profiles.aparte"; mkdir -p "$RM/cfg/hypr/Monitor_Profiles"
+check "with no monitor profiles, it says so in your language" eval 'MENU es hypr/scripts/MonitorProfiles.sh && AVISA "No hay perfiles .lua en" && SIN_INGLES && MENU en hypr/scripts/MonitorProfiles.sh && AVISA "No .lua profiles in"'
+rmdir "$RM/cfg/hypr/Monitor_Profiles"; mv "$RM/cfg/hypr/Monitor_Profiles.aparte" "$RM/cfg/hypr/Monitor_Profiles"
+check "the monitor profiles ask in your language" eval 'MENU es hypr/scripts/MonitorProfiles.sh && PIDE "Elige un perfil de monitor…" && DICE "Reemplaza custom/monitors.lua" && SIN_INGLES && MENU en hypr/scripts/MonitorProfiles.sh && PIDE "Choose a monitor profile…" && DICE "It replaces custom/monitors.lua" && SIN_INGLES'
+# La música: la lista de emisoras vive en la copia de la config
+# shellcheck disable=SC2034  # se usa dentro de eval
+ML="$RM/cfg/rofi/online_music.list"
+check "the music menu asks what is playing" eval ': > "$ML"; MENU es hypr/UserScripts/RofiBeats.sh && PIDE "¿Qué suena?" && grep -qx "Emisoras en línea" "$RM/home/rofi-in" && grep -qx "Música de tu carpeta" "$RM/home/rofi-in" && grep -qx "Tu carpeta, al azar" "$RM/home/rofi-in" && grep -qx "Detener la música" "$RM/home/rofi-in" && grep -qx "Ordenar tu lista" "$RM/home/rofi-in" && SIN_INGLES && MENU en hypr/UserScripts/RofiBeats.sh && PIDE "What'"'"'s playing?" && grep -qx "Online stations" "$RM/home/rofi-in" && SIN_INGLES'
+check "the music menu shows all five options at once" eval 'MENU es hypr/UserScripts/RofiBeats.sh && [[ $(grep -c . "$RM/home/rofi-in") -eq 5 ]] && grep -qE "^\s*lines:\s*5;" "$W/repo/config/rofi/config-rofi-Beats-menu.rasi"'
+check "each music option still does its job, in both languages" eval 'printf "Radio calma|http://ejemplo.test/calma\n" > "$ML"; MENU es hypr/UserScripts/RofiBeats.sh -- "Ordenar tu lista" "Ver la lista" && PIDE "Tu lista" && SIN_INGLES && MENU en hypr/UserScripts/RofiBeats.sh -- "Edit your list" "See the list" && PIDE "Your list" && SIN_INGLES'
+check "with no stations yet, it says so in your language" eval ': > "$ML"; MENU es hypr/UserScripts/RofiBeats.sh -- "Emisoras en línea" && AVISA "Aún no hay emisoras" && SIN_INGLES && MENU en hypr/UserScripts/RofiBeats.sh -- "Online stations" && AVISA "No stations yet" && SIN_INGLES'
+check "adding a station tells you in your language" eval ': > "$ML"; MENU es hypr/UserScripts/RofiBeats.sh -- "Ordenar tu lista" "Agregar" "Radio calma" "http://ejemplo.test/calma" && AVISA "Agregada Radio calma" && grep -qx "Radio calma|http://ejemplo.test/calma" "$ML" && PIDE "Nombre de la canción o emisora…" && PIDE "Su dirección (URL)…" && SIN_INGLES'
+
+check "each menu shows its name in your language" eval 'MENU es hypr/scripts/RofiEmoji.sh && TITULO "emojis" && MENU es hypr/scripts/ClipManager.sh && TITULO "portapapeles" && MENU es hypr/UserScripts/RofiCalc.sh && TITULO "calculadora" && MENU es hypr/UserScripts/lanzador.sh ventanas && TITULO "ventanas" -display-window && MENU es alejo atajos --menu && TITULO "atajos" && MENU es hypr/UserScripts/RofiBeats.sh && TITULO "música" && MENU es hypr/scripts/WallpaperEffects.sh && TITULO "efectos" && MENU es hypr/scripts/WaybarStyles.sh && TITULO "estilos" && MENU es hypr/scripts/WaybarLayout.sh && TITULO "disposición" && MENU es hypr/scripts/Animations.sh && TITULO "animaciones" && MENU es hypr/scripts/ZshChangeTheme.sh && TITULO "zsh" && MENU es hypr/scripts/MonitorProfiles.sh && TITULO "monitores" && MENU en hypr/scripts/ClipManager.sh && TITULO "clipboard" && MENU en hypr/UserScripts/lanzador.sh ventanas && TITULO "windows" -display-window && MENU en hypr/scripts/WallpaperEffects.sh && TITULO "effects"'
+check "the wallpaper effects are named in your language" eval 'MENU es hypr/scripts/WallpaperEffects.sh && grep -qx "Blanco y negro" "$RM/home/rofi-in" && grep -qx "Desenfocado" "$RM/home/rofi-in" && ! grep -qx "Black & White" "$RM/home/rofi-in" && MENU es hypr/scripts/WallpaperEffects.sh -- "Desenfocado" && AVISA "Efecto aplicado Desenfocado" && MENU en hypr/scripts/WallpaperEffects.sh && grep -qx "Black & White" "$RM/home/rofi-in" && ! grep -qx "Blanco y negro" "$RM/home/rofi-in"'
+# Lo que el revisor final encontró
+check "a wallpaper effect runs its picture tool and leaves the real wallpapers alone" eval 'rm -f "$RM/home/magick" "$RM/home/killall"; MENU es hypr/scripts/WallpaperEffects.sh -- "Desenfocado" && grep -q -- "-blur 0x10" "$RM/home/magick" && grep -q -- "-SIGUSR1" "$RM/home/killall" && AVISA "Efecto aplicado Desenfocado"'
+check "SSH and the theme picker with preview search in your language" eval 'mkdir -p "$RM/home/.ssh" && printf "Host calma\n" > "$RM/home/.ssh/config" && MENU es hypr/scripts/rofi-ssh-menu.sh && PIDE "Elige un equipo…" && MENU en hypr/scripts/rofi-ssh-menu.sh && PIDE "Choose a host…" && MENU es hypr/scripts/RofiThemeSelector-modified.sh && PIDE "Elige un tema…" && MENU en hypr/scripts/RofiThemeSelector-modified.sh && PIDE "Choose a theme…"'
+check "the clipboard pictures are cleaned where they live" eval 'd="\${XDG_CACHE_HOME:-\$HOME/.cache}/cliphist_thumbs"; grep -qF "cache_dir=\"$d\"" "$W/repo/config/hypr/scripts/ClipManager.sh" && grep -qF "$d" "$W/repo/config/hypr/scripts/SystemClean.sh" && ! grep -q "/tmp/cliphist_thumbs" "$W/repo/config/hypr/scripts/SystemClean.sh"'
+check "the window switcher only switches windows" eval 'MENU es hypr/UserScripts/lanzador.sh ventanas && TITULO window -modi'
+# Los respaldos de los temas: en inglés calmo y sin emoji, por si alguien abre el menú sin su script
+RESPALDO() { local f="$W/repo/config/rofi/config-$1.rasi" l; l="$(grep "placeholder:" "$f")"
+  grep -qF "placeholder: \"$2\";" <<<"$l" && ! grep -qE "Search /|Choose which|Choose Music|Choose Media|Select Which|desired|Google" <<<"$l" && ! grep -qP "[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{FE0F}]" <<<"$l"; }
+check "no rofi menu falls back to Search / Choose or emojis" eval 'RESPALDO emoji "Search emoji…" && RESPALDO clipboard "Search what you copied…" && RESPALDO keybinds "Search a shortcut…" && RESPALDO calc "Type a sum…" && RESPALDO search "Search the web…" && RESPALDO rofi-Beats "Choose a song…" && RESPALDO rofi-Beats-menu "What'"'"'s playing?" && RESPALDO wallpaper-effect "Choose an effect…" && RESPALDO waybar-style "Choose a style…" && RESPALDO waybar-layout "Choose a layout…" && RESPALDO Animations "Choose animations…" && RESPALDO zsh-theme "Choose a zsh theme…" && RESPALDO rofi-theme "Choose a theme…" && RESPALDO Monitors "Choose a monitor profile…"'
+# Cada -theme-str que los menús le pasaron a rofi en esta sección, leído por el rofi de verdad
+check "rofi reads every theme string the menus pass" eval '[[ $(sort -u "$RM/home/theme-strs" | wc -l) -ge 20 ]] && { r="$(type -P rofi)"; if [[ -z "$r" || "$r" == "$W/bin/"* || "$r" == "$RM/bin/"* ]]; then echo "skipped: no real rofi" > "$RM/log"; else sort -u "$RM/home/theme-strs" | while IFS= read -r ts; do env -i HOME="$RM/home" PATH="$PATH" XDG_CONFIG_HOME="$RM/cfg" "$r" -theme-str "$ts" -dump-theme; done > "$RM/log" 2>&1; fi; } && ! grep -qiE "failed to parse|error" "$RM/log"'
 echo "Light bar"
 LB() { python3 -I -c "
 import importlib.util as u, sys

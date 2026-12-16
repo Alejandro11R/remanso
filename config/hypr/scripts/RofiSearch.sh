@@ -14,14 +14,15 @@ if [[ -f "$config_file" ]]; then
 fi
 
 rofi_theme="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-search.rasi"
-msg="$(t "💡 Prefijos: gh (GitHub) | aw (ArchWiki) | yt (YouTube) | ddg (DuckDuckGo) | O escribe URL" "💡 Prefixes: gh (GitHub) | aw (ArchWiki) | yt (YouTube) | ddg (DuckDuckGo) | Or type a URL")"
+msg="$(t "Prefijos: gh (GitHub) · aw (ArchWiki) · yt (YouTube) · ddg (DuckDuckGo) · o escribe una dirección" "Prefixes: gh (GitHub) · aw (ArchWiki) · yt (YouTube) · ddg (DuckDuckGo) · or type an address")"
+busca="$(t "Buscar en la web…" "Search the web…")"
 
 # Kill Rofi if already running
 if pgrep -x "rofi" >/dev/null; then
   pkill rofi
 fi
 
-query=$(printf '' | rofi -dmenu -config "$rofi_theme" -mesg "$msg" -p "$(t " 🌐 Búsqueda Web " " 🌐 Web search ")")
+query=$(printf '' | rofi -dmenu -config "$rofi_theme" -mesg "$msg" -theme-str "entry { placeholder: \"$busca\"; }" -p "$(t "Búsqueda web" "Web search")")
 
 if [[ -z "$query" ]]; then
   exit 0

@@ -14,7 +14,7 @@ entry {
   expand: false;
   width: 25%;
   width: 25%;
-  placeholder: " 📻 Choose Music Source";
+  placeholder: "What's playing?";
   horizontal-align: 0.5;
   horizontal-align: 0.5;
 }
@@ -30,7 +30,7 @@ listview {
   fixed-columns: false;
   scrollbar: false;
   colums: 1;
-  lines: 4;
+  lines: 5;
   spacing: 6px;
   cycle: true;
 }
