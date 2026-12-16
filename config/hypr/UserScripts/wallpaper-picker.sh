@@ -47,16 +47,16 @@ mon="$(hyprctl monitors -j | jq -r '.[]|select(.focused).name')"
 [[ -n "$mon" ]] || exit 1
 
 awww query >/dev/null 2>&1 || { setsid -f awww-daemon >/dev/null 2>&1; sleep 1; }
-# La transición sigue el nivel de efectos (alejo efectos). Si el PC está caliente o en
-# modo de trabajo pesado, siempre es el fundido corto, que casi no usa la gráfica.
+# La transición sigue el nivel de efectos (alejo efectos): en Niebla, el fondo viejo se disuelve
+# despacio en el nuevo. Si el PC está caliente o en modo de trabajo pesado, siempre es el
+# fundido corto, que casi no usa la gráfica.
 nivel="$(cat "$CFG/alejodots/effects" 2>/dev/null)"
 RUN="${XDG_RUNTIME_DIR:-/run/user/$UID}"
 if [[ -e "$RUN/heavy-work-mode" ]] || jq -e '(.quitados // []) | length > 0' "$RUN/alejodots-heat.json" >/dev/null 2>&1; then nivel=ahorro; fi
 case "$nivel" in
   ahorro)   paso=(--transition-type fade --transition-duration 0.4 --transition-fps 20) ;;
-  completo) tipos=(wave outer wipe)
-            paso=(--transition-type "${tipos[RANDOM % 3]}" --transition-angle $(( RANDOM % 360 )) --transition-pos "0.5,0.5" --transition-duration 1.2 --transition-fps 60) ;;
-  *)        paso=(--transition-type grow --transition-pos "0.5,0.5" --transition-duration 0.8 --transition-fps 30) ;;
+  completo) paso=(--transition-type fade --transition-duration 2 --transition-fps 60 --transition-bezier ".4,0,.2,1") ;;
+  *)        paso=(--transition-type fade --transition-duration 1.5 --transition-fps 30 --transition-bezier ".4,0,.2,1") ;;
 esac
 awww img -o "$mon" --resize crop "${paso[@]}" "$img" || { notify-send "$(t Fondos Wallpapers)" "$(t "No se pudo aplicar" "Could not apply it")"; exit 1; }
 

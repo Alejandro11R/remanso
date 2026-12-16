@@ -130,13 +130,6 @@ WIDTH_PERCENT=65  # Width as percentage of screen width
 HEIGHT_PERCENT=65 # Height as percentage of screen height
 Y_PERCENT=10      # Y position as percentage from top (X is auto-centered)
 
-# Animation settings
-ANIMATION_DURATION=220 # total animation time in milliseconds
-SLIDE_STEPS=12
-SLIDE_DELAY=$((ANIMATION_DURATION / SLIDE_STEPS))
-if [ "$SLIDE_DELAY" -lt 8 ]; then
-  SLIDE_DELAY=8
-fi
 
 # Parse arguments
 STARTUP_MODE=false
@@ -244,12 +237,6 @@ if [ -z "$TERMINAL_CMD" ]; then
   exit 1
 fi
 
-# Function to get window geometry
-get_window_geometry() {
-  local addr="$1"
-  hyprctl clients -j | jq -r --arg ADDR "$addr" '.[] | select(.address == $ADDR) | "\(.at[0]) \(.at[1]) \(.size[0]) \(.size[1])"'
-}
-
 # Function to check if window is currently hidden off-screen
 window_is_hidden() {
   local addr="$1"
@@ -276,34 +263,6 @@ window_is_hidden() {
   return 1
 }
 
-get_window_monitor_top() {
-  local addr="$1"
-  local monitor_id monitor_y
-  monitor_id=$(hyprctl clients -j 2>/dev/null | jq -r --arg ADDR "$addr" '.[] | select(.address == $ADDR) | .monitor' 2>/dev/null | head -1)
-  if [[ "$monitor_id" =~ ^-?[0-9]+$ ]]; then
-    monitor_y=$(hyprctl monitors -j 2>/dev/null | jq -r --argjson MID "$monitor_id" '.[] | select(.id == $MID) | .y' 2>/dev/null | head -1)
-    if [[ "$monitor_y" =~ ^-?[0-9]+$ ]]; then
-      echo "$monitor_y"
-      return 0
-    fi
-  fi
-  echo 0
-}
-
-get_hidden_y_for_window() {
-  local addr="$1"
-  local height="$2"
-  local monitor_top
-  if ! [[ "$height" =~ ^[0-9]+$ ]]; then
-    height=702
-  fi
-  monitor_top=$(get_window_monitor_top "$addr")
-  if ! [[ "$monitor_top" =~ ^-?[0-9]+$ ]]; then
-    monitor_top=0
-  fi
-  echo $((monitor_top - height - 80))
-}
-
 # State helpers
 get_hidden_state() {
   if [ -f "$STATE_FILE" ]; then
@@ -313,73 +272,6 @@ get_hidden_state() {
 
 set_hidden_state() {
   echo "$1" >"$STATE_FILE"
-}
-
-sleep_ms() {
-  local ms="$1"
-  if command -v awk >/dev/null 2>&1; then
-    sleep "$(awk -v value="$ms" 'BEGIN { printf "%.3f", value / 1000 }')"
-  else
-    sleep 0.01
-  fi
-}
-
-# Function to animate window slide down (show)
-animate_slide_down() {
-  local addr="$1"
-  local target_x="$2"
-  local target_y="$3"
-  local width="$4"
-  local height="$5"
-  local start_y="$6"
-
-  debug_echo "Animating slide down for window $addr to position $target_x,$target_y"
-
-  if ! [[ "$start_y" =~ ^-?[0-9]+$ ]]; then
-    start_y=$((target_y - height - 50))
-  fi
-  local total_delta=$((target_y - start_y))
-
-  # Move window to start position instantly (off-screen)
-  move_window_exact "$addr" "$target_x" "$start_y" >/dev/null 2>&1 || return 1
-  sleep_ms "$SLIDE_DELAY"
-
-  # Animate slide down
-  for i in $(seq 1 $SLIDE_STEPS); do
-    local current_y=$((start_y + (total_delta * i / SLIDE_STEPS)))
-    move_window_exact "$addr" "$target_x" "$current_y" >/dev/null 2>&1 || return 1
-    sleep_ms "$SLIDE_DELAY"
-  done
-
-  # Ensure final position is exact
-  move_window_exact "$addr" "$target_x" "$target_y" >/dev/null 2>&1
-}
-
-# Function to animate window slide up (hide)
-animate_slide_up() {
-  local addr="$1"
-  local start_x="$2"
-  local start_y="$3"
-  local width="$4"
-  local height="$5"
-  local end_y="$6"
-
-  debug_echo "Animating slide up for window $addr from position $start_x,$start_y"
-
-  if ! [[ "$end_y" =~ ^-?[0-9]+$ ]]; then
-    end_y=$((start_y - height - 50))
-  fi
-  local total_delta=$((start_y - end_y))
-
-  # Animate slide up
-  for i in $(seq 1 $SLIDE_STEPS); do
-    local current_y=$((start_y - (total_delta * i / SLIDE_STEPS)))
-    move_window_exact "$addr" "$start_x" "$current_y" >/dev/null 2>&1 || return 1
-    sleep_ms "$SLIDE_DELAY"
-  done
-  move_window_exact "$addr" "$start_x" "$end_y" >/dev/null 2>&1
-
-  debug_echo "Slide up animation completed"
 }
 
 # Function to get monitor info including scale and name of focused monitor
@@ -623,7 +515,7 @@ apply_dropdown_layout() {
 show_terminal() {
   local addr="$1"
   local current_ws
-  local pos_info target_x target_y width height hidden_y
+  local pos_info target_x target_y width height
   current_ws=$(get_current_workspace)
   if ! [[ "$current_ws" =~ ^-?[0-9]+$ ]]; then
     current_ws=1
@@ -643,13 +535,11 @@ show_terminal() {
   target_y=$(echo "$pos_info" | cut -d' ' -f2)
   width=$(echo "$pos_info" | cut -d' ' -f3)
   height=$(echo "$pos_info" | cut -d' ' -f4)
-  hidden_y=$(get_hidden_y_for_window "$addr" "$height")
-  if window_is_on_special_workspace "$addr"; then
-    move_window_to_workspace_silent "$current_ws" "$addr" >/dev/null 2>&1 || debug_echo "Failed to move dropdown terminal to workspace $current_ws"
-  fi
+  # Remanso: vuelve desde su escritorio especial y Hyprland la funde (Niebla); sin deslizarla a mano
+  move_window_to_workspace_silent "$current_ws" "$addr" >/dev/null 2>&1 || debug_echo "Failed to move dropdown terminal to workspace $current_ws"
   set_window_floating "$addr" >/dev/null 2>&1 || true
   resize_window_exact "$addr" "$width" "$height" >/dev/null 2>&1 || true
-  animate_slide_down "$addr" "$target_x" "$target_y" "$width" "$height" "$hidden_y" || move_window_exact "$addr" "$target_x" "$target_y" >/dev/null 2>&1
+  move_window_exact "$addr" "$target_x" "$target_y" >/dev/null 2>&1 || true
   focus_window "$addr" >/dev/null 2>&1 || true
   set_hidden_state "shown"
   debug_echo "Dropdown terminal shown"
@@ -658,49 +548,15 @@ show_terminal() {
 
 hide_terminal() {
   local addr="$1"
-  local geometry start_x start_y width height hidden_y
-  if window_is_hidden "$addr" || window_is_on_special_workspace "$addr"; then
+  if window_is_on_special_workspace "$addr"; then
     set_hidden_state "hidden"
     debug_echo "Dropdown terminal already hidden"
     return 0
   fi
-
-  geometry=$(get_window_geometry "$addr")
-  if [ -n "$geometry" ]; then
-    start_x=$(echo "$geometry" | awk '{print $1}')
-    start_y=$(echo "$geometry" | awk '{print $2}')
-    width=$(echo "$geometry" | awk '{print $3}')
-    height=$(echo "$geometry" | awk '{print $4}')
-  else
-    local pos_info
-    pos_info=$(calculate_dropdown_position)
-    start_x=$(echo "$pos_info" | cut -d' ' -f1)
-    start_y=$(echo "$pos_info" | cut -d' ' -f2)
-    width=$(echo "$pos_info" | cut -d' ' -f3)
-    height=$(echo "$pos_info" | cut -d' ' -f4)
-  fi
-
-  if ! [[ "$height" =~ ^[0-9]+$ ]]; then
-    height=702
-  fi
-  hidden_y=$(get_hidden_y_for_window "$addr" "$height")
-  if ! [[ "$start_x" =~ ^-?[0-9]+$ && "$start_y" =~ ^-?[0-9]+$ ]]; then
-    debug_echo "Missing geometry for slide-up animation; moving off-screen directly"
-    move_window_exact "$addr" "$start_x" "$hidden_y" >/dev/null 2>&1 || true
-  else
-    animate_slide_up "$addr" "$start_x" "$start_y" "$width" "$height" "$hidden_y" || true
-  fi
-
-  if ! window_is_hidden "$addr"; then
-    debug_echo "Dropdown not off-screen after slide; trying direct off-screen move"
-    move_window_exact "$addr" "$start_x" "$hidden_y" >/dev/null 2>&1 || true
-  fi
-  if ! window_is_hidden "$addr"; then
-    debug_echo "Off-screen hide failed, falling back to $SPECIAL_WS"
-    if ! move_window_to_workspace_silent "$SPECIAL_WS" "$addr"; then
-      debug_echo "Failed to move dropdown terminal to $SPECIAL_WS"
-      return 1
-    fi
+  # Remanso: se va a su escritorio especial y Hyprland la funde (Niebla); sin deslizarla a mano
+  if ! move_window_to_workspace_silent "$SPECIAL_WS" "$addr"; then
+    debug_echo "Failed to move dropdown terminal to $SPECIAL_WS"
+    return 1
   fi
   set_hidden_state "hidden"
   debug_echo "Dropdown terminal hidden"
@@ -709,20 +565,6 @@ hide_terminal() {
 
 hide_terminal_silent() {
   local addr="$1"
-  local geometry start_x height hidden_y
-  geometry=$(get_window_geometry "$addr")
-  if [ -n "$geometry" ]; then
-    start_x=$(echo "$geometry" | awk '{print $1}')
-    height=$(echo "$geometry" | awk '{print $4}')
-  fi
-  if ! [[ "$height" =~ ^[0-9]+$ ]]; then
-    height=702
-  fi
-  hidden_y=$(get_hidden_y_for_window "$addr" "$height")
-  if ! [[ "$start_x" =~ ^-?[0-9]+$ ]]; then
-    start_x=0
-  fi
-  move_window_exact "$addr" "$start_x" "$hidden_y" >/dev/null 2>&1 || true
   move_window_to_workspace_silent "$SPECIAL_WS" "$addr" >/dev/null 2>&1 || true
   set_hidden_state "hidden"
   debug_echo "Dropdown terminal hidden (silent)"
