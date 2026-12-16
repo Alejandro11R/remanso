@@ -64,8 +64,8 @@
       }
       botones.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fondo === fondo)));
       if (modo) {
+        // El texto queda fijo ("Modo claro"); aria-pressed dice si está puesto
         modo.dataset.modo = claro ? 'light' : 'dark'; modo.setAttribute('aria-pressed', String(claro));
-        modo.textContent = claro ? (lang === 'en' ? 'Dark' : 'Oscuro') : (lang === 'en' ? 'Light' : 'Claro');
       }
     };
     botones.forEach(b => b.addEventListener('click', () => { fondo = b.dataset.fondo; pinta(); }));
