@@ -3,6 +3,8 @@
   'use strict';
 
   const lang = document.documentElement.lang === 'en' ? 'en' : 'es';
+  // Las pantallas se esconden para aparecer solo si este archivo corrió (sin él, todo queda a la vista)
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) document.documentElement.classList.add('revela');
   const DIAS = {
     es: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
     en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
