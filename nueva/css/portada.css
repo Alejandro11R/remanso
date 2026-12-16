@@ -1,0 +1,79 @@
+/* Remanso — la portada: la niebla que se abre y una cosa por pantalla */
+
+@font-face { font-family: "Instrument Serif"; src: url("../fonts/instrument-serif-latin.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("../fonts/instrument-serif-italic-latin.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/inter-latin.woff2") format("woff2"); font-weight: 400 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("../fonts/jetbrains-mono-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+:root {
+  --fondo: #0b0d12;
+  --fondo-2: #12151c;
+  --tinta: #f1efe9;
+  --tenue: rgba(241, 239, 233, .64);
+  --apagada: rgba(241, 239, 233, .42);
+  --linea: rgba(241, 239, 233, .12);
+  --niebla: #e9ebf0;
+  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --borde: clamp(18px, 3.5vw, 48px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--fondo); color: var(--tinta); font-family: var(--sans); font-size: 16px; line-height: 1.55;
+  -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; overflow-x: hidden; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; border-radius: 3px; }
+
+/* ------------------------------------------------------------ Arriba */
+.arriba { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; justify-content: space-between; align-items: baseline;
+  padding: clamp(16px, 3vw, 30px) var(--borde); }
+.marca { font-family: var(--serif); font-size: clamp(19px, 1.7vw, 23px); text-decoration: none; letter-spacing: .01em; }
+.instalar { font-size: 14px; text-decoration: none; color: var(--tenue); border-bottom: 1px solid rgba(241, 239, 233, .3); padding-bottom: 1px; }
+.instalar:hover { color: var(--tinta); }
+
+/* ------------------------------------------------------------ La llegada */
+#llegada { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end;
+  align-items: center; text-align: center; padding: 96px 24px clamp(14px, 3vh, 34px); overflow: hidden; isolation: isolate; }
+.llegada__fondo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; z-index: -3; }
+.llegada__velo { position: absolute; inset: 0; z-index: -2;
+  background: linear-gradient(180deg, rgba(8, 10, 14, .28), rgba(8, 10, 14, 0) 32%, rgba(8, 10, 14, .08) 55%, rgba(8, 10, 14, .62)); }
+.llegada__niebla { position: absolute; left: -30%; right: -30%; bottom: -8%; height: 48%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 34% at 28% 70%, rgba(233, 235, 240, .22), transparent 70%),
+    radial-gradient(32% 28% at 68% 80%, rgba(233, 235, 240, .18), transparent 70%),
+    radial-gradient(48% 40% at 50% 100%, rgba(233, 235, 240, .26), transparent 72%);
+  filter: blur(10px); animation: pasa 26s ease-in-out infinite alternate; }
+@keyframes pasa { from { transform: translate3d(-5%, 0, 0); } to { transform: translate3d(5%, 0, 0); } }
+
+.llegada__frase { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(30px, 4.6vw, 64px); line-height: 1.06;
+  margin: 0 auto; max-width: 20ch; text-wrap: balance; text-shadow: 0 2px 26px rgba(0, 0, 0, .38); }
+.llegada__hora { margin: clamp(10px, 2vh, 18px) 0 0; font-family: var(--serif); font-size: clamp(16px, 1.45vw, 20px); letter-spacing: .05em;
+  color: var(--tenue); font-variant-numeric: tabular-nums; }
+.sin-js .llegada__hora { visibility: hidden; }
+.llegada__baja { margin-top: clamp(12px, 5vh, 54px); display: inline-block; padding: 6px 12px; font-size: 22px; line-height: 1;
+  text-decoration: none; color: var(--tinta); opacity: .6; animation: respira 3.6s ease-in-out infinite; }
+@keyframes respira { 50% { opacity: .22; transform: translateY(4px); } }
+
+/* La niebla que se abre: solo opacity y transform; el CSS la termina aunque el JS falle */
+.llegada__tapa { position: absolute; inset: -10%; z-index: 4; pointer-events: none; display: none;
+  background: radial-gradient(closest-side at 50% 56%, rgba(233, 235, 240, 0) 0, rgba(233, 235, 240, .7) 45%, var(--niebla) 100%); }
+.llegada__tapa::after { content: ""; position: absolute; inset: 0; background: var(--niebla); }
+html.abre .llegada__tapa { display: block; animation: abre 4s cubic-bezier(.45, 0, .25, 1) forwards; }
+html.abre .llegada__tapa::after { animation: blanco 2.6s ease-out forwards; }
+html.abre .llegada__fondo { animation: asienta 4.2s cubic-bezier(.3, 0, .2, 1) both; }
+html.abre .llegada__frase { animation: aparece 4.3s ease-out both; }
+html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
+@keyframes abre { 0%, 12% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(2.4); visibility: hidden; } }
+@keyframes blanco { 0%, 20% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes asienta { from { transform: scale(1.06); } to { transform: none; } }
+@keyframes aparece { 0%, 72% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: none; } }
+
+/* ------------------------------------------------------------ Quieto para quien lo pide */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
