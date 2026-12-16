@@ -63,6 +63,9 @@ else
     # 0 si no hay archivo o solo tiene comentarios y líneas vacías: entonces manda la Niebla de Remanso
     solo_comentarios() { [[ ! -e "$1" ]] || ! grep -qvE '^[[:space:]]*(--.*)?$' "$1"; }
 
+    # Mismo contenido, sin depender de cmp (diffutils no viene en todo Arch)
+    iguales() { [[ -f "$1" && -f "$2" && "$(sha256sum < "$1")" == "$(sha256sum < "$2")" ]]; }
+
     # La plantilla de config/hypr/custom/animations.lua, la misma que instala Remanso
     escribe_plantilla() {
         cat > "$1" <<'PLANTILLA'
@@ -82,7 +85,7 @@ PLANTILLA
         puesta=0
     else
         for i in "${!presets[@]}"; do
-            if cmp -s "$target_animation_file" "$animations_dir/${presets[i]}.$animation_ext"; then
+            if iguales "$target_animation_file" "$animations_dir/${presets[i]}.$animation_ext"; then
                 puesta=$((i + 1))
                 break
             fi
@@ -103,7 +106,7 @@ PLANTILLA
         guardada=""
         if (( puesta < 0 )); then
             # Si ya había una copia distinta, no se pierde: queda con la fecha
-            if [[ -e "$target_animation_file.antes" ]] && ! cmp -s "$target_animation_file" "$target_animation_file.antes"; then
+            if [[ -e "$target_animation_file.antes" ]] && ! iguales "$target_animation_file" "$target_animation_file.antes"; then
                 mv "$target_animation_file.antes" "$target_animation_file.antes.$(date +%Y%m%d-%H%M%S)"
             fi
             cp "$target_animation_file" "$target_animation_file.antes"
