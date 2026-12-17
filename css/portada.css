@@ -114,6 +114,7 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
   html.revela .pantalla > *, html.revela .final > * { transition: opacity 1s ease, transform 1s cubic-bezier(.2, .7, .2, 1); }
   /* .revela la pone portada.js: si no carga, nada se esconde */
   html.revela .pantalla:not(.vista) > *, html.revela .final:not(.vista) > * { opacity: 0; transform: translateY(12px); }
+  html.revela .ya > * { transition: none; }   /* a donde se llega por un enlace: sin entrada */
 }
 
 /* ------------------------------------------------------------ Cambia el fondo, cambia todo */
@@ -144,6 +145,13 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 .demo__elige button[data-fondo]:hover { opacity: 1; }
 .demo__modo { margin-left: 6px; padding: 7px 14px !important; font-size: 14px !important; color: var(--tenue) !important; border: 1px solid var(--linea) !important; border-radius: 99px !important; }
 .demo__modo:hover { color: var(--tinta) !important; }
+
+/* ------------------------------------------------------------ Así se mueve */
+.captura video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .7), 0 0 0 1px var(--linea); background: var(--fondo-2); }
+.videos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.videos button { appearance: none; cursor: pointer; font: 14px var(--sans); padding: 8px 15px; border-radius: 99px; color: var(--tenue); background: none; border: 1px solid var(--linea); }
+.videos button:hover { color: var(--tinta); }
+.videos button[aria-selected="true"] { color: var(--tinta); border-color: var(--tinta); }
 
 /* ------------------------------------------------------------ Liviano de verdad */
 .cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(1000px, 100%); margin: 0; border-top: 1px solid var(--linea); }
@@ -195,7 +203,7 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 .sin-curl a { color: var(--tenue); text-underline-offset: 3px; }
 .sin-curl a:hover { color: var(--tinta); }
 /* Sin JS los botones no harían nada: no se muestran */
-.sin-js #colores button, .sin-js [data-copiar] { display: none; }
+.sin-js #colores button, .sin-js [data-copiar], .sin-js [data-video] { display: none; }
 
 /* ------------------------------------------------------------ El pie */
 .pie { padding: 56px var(--borde) 64px; text-align: center; color: var(--apagada); font-size: 14px; border-top: 1px solid var(--linea); }

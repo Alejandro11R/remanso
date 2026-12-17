@@ -119,6 +119,19 @@
     </dl>
   </section>
 
+  <section id="movimiento" class="pantalla">
+    <div class="pantalla__texto">
+      <h2>Así se mueve.</h2>
+      <p>Grabado en esa misma laptop, sin acelerar.</p>
+      <div class="videos" role="tablist" aria-label="Qué ver">
+        <button type="button" role="tab" data-video="fondo" aria-selected="true" aria-controls="video">Cambiar el fondo</button>
+        <button type="button" role="tab" data-video="ventanas" aria-selected="false" aria-controls="video" tabindex="-1">Ordenar ventanas</button>
+        <button type="button" role="tab" data-video="panel" aria-selected="false" aria-controls="video" tabindex="-1">Abrir el panel</button>
+      </div>
+    </div>
+    <figure class="captura"><video id="video" role="tabpanel" aria-label="Cambiar el fondo" controls muted playsinline preload="none" poster="video/fondo-es.jpg" width="1280" height="720"><source src="video/fondo-es.webm" type="video/webm"><source src="video/fondo-es.mp4" type="video/mp4"></video></figure>
+  </section>
+
   <section id="instalar" class="final">
     <div class="pantalla__texto">
       <h2>Quédate.</h2>
