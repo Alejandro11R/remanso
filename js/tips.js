@@ -3,28 +3,15 @@
 // con ?todos en la dirección se ven también los programados.
 (() => {
   const $ = (s, r = document) => r.querySelector(s), raiz = document.documentElement;
-  const lee = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, guarda = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SHORTS = 'https://www.youtube.com/@contentlinux/shorts';
 
   const TIPS = window.REMANSO_TIPS || [];
 
-  // ---------- Textos ----------
-  const EN = { skip: 'Skip to the terminal', pages: 'Pages', navDesk: 'Desktop', navTips: 'Tips', navAll: 'All tips', h1: 'Terminal tips with', h1b: 'the real output from my Linux',
-    sub: 'Type a command or pick one. The terminal replays what came out on my Celeron N4020 laptop the day I recorded the video: nothing made up, nothing sped up.',
-    dato: 'tested tips · a new one every Tuesday and Thursday', try: 'Try', tryLabel: 'Try a command', termTit: 'REAL TERMINAL · BASH ON CACHYOS', skipDemo: 'Skip', inLabel: 'Type a command',
-    hint1: 'Enter runs it', helpWord: 'help', hint2: 'completes', hint3: 'history', hint4: 'type', copy: 'Copy the command', watch: 'Watch the Short', allT: 'Every tip, newest first',
-    allP: 'Each one was a Short. Tap it and the terminal above replays it.', folT: 'A new tip every Tuesday and Thursday', folP: 'I post them as Shorts on @contentlinux. If a command helped you, tell me in the comments what you got.',
-    yt: 'Follow on YouTube', desk: 'See my Hyprland desktop', links: 'Links', code: 'See the code', leg: 'The outputs come from my computer: on yours the numbers and names may differ.', fon: 'Fonts: Fraunces, Figtree and JetBrains Mono (OFL).',
-    inst: 'Install', instFull: 'Install Remanso', navTerm: 'The terminal', navFollow: 'Follow the channel', menuOpen: 'Open menu', themeLabel: 'Switch between dark and light mode' };
-  const ES = {}; document.querySelectorAll('[data-t]').forEach(e => ES[e.dataset.t] = e.textContent);
-  let idi = lee('idioma') || (/^es/i.test(navigator.language || '') ? 'es' : 'en');
+  // ---------- Idioma: el de la página (tips.html o tips-en.html) ----------
+  const idi = raiz.lang === 'en' ? 'en' : 'es';
   const L = (es, en) => idi === 'es' ? es : en;
   const fechaTxt = f => new Date(f + 'T12:00:00-05:00').toLocaleDateString(L('es-CO', 'en-US'), { day: 'numeric', month: 'short', timeZone: 'America/Bogota' });
-
-  // ---------- Tema de la portada ----------
-  const fondoFoto = () => { const w = raiz.dataset.wallpaper || '07-sea'; const img = $('#t-fondo'); if (!img.src.endsWith(`/${w}.webp`)) img.src = `img/fondos/${w}.webp`; };
-  fondoFoto();
 
   // ---------- Cuáles ya salieron ----------
   const todos = new URLSearchParams(location.search).has('todos'), ahora = Date.now();
@@ -115,49 +102,36 @@
   document.addEventListener('keydown', e => { if (e.target === input || !entrada.hidden || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape' || (e.key === 'Enter' && $('#terminal').contains(document.activeElement))) rapido = true; });
 
   // ---------- Ficha, botones y lista ----------
-  const copiar = $('#copiar'), verShort = $('#ver-short');
+  const copiar = $('#copiar'), verShort = $('#ver-short'), COPIAR = copiar.textContent;
   function ficha(t) {
-    $('#ficha-meta').textContent = `${L('Salió el', 'Posted')} ${fechaTxt(t.fecha)} · ${L('grabado en mi Celeron N4020', 'recorded on my Celeron N4020')}`;
-    $('#ficha-tit').textContent = t.tit; $('#ficha-que').textContent = L(t.es, t.en);
-    copiar.hidden = !t.copia; verShort.href = t.short || SHORTS; $('span', verShort).textContent = t.largo ? L('Ver en el video', 'Watch it in the video') : t.short ? L(ES.watch, EN.watch) : L('Ver los Shorts', 'Watch the Shorts');
+    $('#tip-fecha').textContent = `${L('Tip del', 'Tip from')} ${fechaTxt(t.fecha)}`;
+    $('#tip-nuevo').hidden = !nuevo(t);
+    $('#tip-tit').textContent = t.tit; $('#tip-que').textContent = L(t.es, t.en);
+    $('#tip-cmd').hidden = !t.copia; $('#tip-copia').textContent = t.copia || '';
+    verShort.href = t.short || SHORTS;
+    verShort.textContent = t.largo ? L('Ver en el video', 'Watch it in the video') : t.short ? L('Ver el Short', 'Watch the Short') : L('Ver los Shorts', 'Watch the Shorts');
   }
   copiar.addEventListener('click', async () => {
     const t = actual; if (!t || !t.copia) return; let ok = false;
     try { await navigator.clipboard.writeText(t.copia); ok = true; } catch (e) {}
-    const s = $('span', copiar); s.textContent = ok ? L('Copiado: ', 'Copied: ') + t.copia : t.copia; aviso.textContent = s.textContent;
-    clearTimeout(copiar.t); copiar.t = setTimeout(() => s.textContent = L(ES.copy, EN.copy), 2200);
+    copiar.textContent = ok ? copiar.dataset.listo : COPIAR; aviso.textContent = ok ? `${copiar.dataset.listo}: ${t.copia}` : t.copia;
+    clearTimeout(copiar.t); copiar.t = setTimeout(() => { copiar.textContent = COPIAR; }, 2200);
   });
-  function marca(t) { document.querySelectorAll('.tchip').forEach(c => c.setAttribute('aria-pressed', c.dataset.id === t.id)); document.querySelectorAll('.tip').forEach(c => c.setAttribute('aria-current', c.dataset.id === t.id)); }
+  function marca(t) { document.querySelectorAll('#tgrid button').forEach(c => c.setAttribute('aria-current', c.dataset.id === t.id)); }
   function construye() {
-    const chips = $('#chips'); chips.textContent = '';
-    lista.slice(0, 6).forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tchip'; b.dataset.id = t.id; b.textContent = t.tit; b.setAttribute('aria-pressed', actual === t); b.onclick = () => reproduce(t); chips.append(b); });
     const rej = $('#tgrid'); rej.textContent = '';
     lista.forEach(t => {
-      const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'tip'; b.dataset.id = t.id; b.setAttribute('aria-current', actual === t);
-      const f = document.createElement('span'); f.className = 'tip-fecha'; f.textContent = fechaTxt(t.fecha);
-      if (nuevo(t)) { const n = document.createElement('span'); n.className = 'nuevo'; n.textContent = L('NUEVO', 'NEW'); f.append(n); }
-      if (sale(t) > ahora) { const n = document.createElement('span'); n.className = 'nuevo'; n.textContent = L('PROGRAMADO', 'SCHEDULED'); f.append(n); }
-      const c = document.createElement('span'); c.className = 'tip-cmd'; c.textContent = t.tit;
-      const q = document.createElement('span'); q.className = 'tip-que'; q.textContent = L(t.es, t.en);
-      b.append(f, c, q); b.onclick = () => { $('#terminal').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'center' }); reproduce(t); };
+      const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.dataset.id = t.id; b.setAttribute('aria-current', actual === t);
+      const f = document.createElement('span'); f.className = 'tarjeta__fecha'; f.textContent = fechaTxt(t.fecha);
+      if (nuevo(t)) { const n = document.createElement('b'); n.textContent = L('NUEVO', 'NEW'); f.append(n); }
+      if (sale(t) > ahora) { const n = document.createElement('b'); n.textContent = L('PROGRAMADO', 'SCHEDULED'); f.append(n); }
+      const c = document.createElement('span'); c.className = 'tarjeta__tit'; c.textContent = t.tit;
+      const q = document.createElement('span'); q.className = 'tarjeta__que'; q.textContent = L(t.es, t.en);
+      b.append(f, c, q); b.onclick = () => { $('#tip').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }); reproduce(t); };
       li.append(b); rej.append(li);
     });
-    $('#n-tips').textContent = lista.length;
   }
-  function ponIdioma() {
-    raiz.lang = idi;
-    document.querySelectorAll('[data-t]').forEach(e => e.textContent = (idi === 'es' ? ES : EN)[e.dataset.t] ?? e.textContent);
-    document.querySelectorAll('[data-t-label]').forEach(e => e.setAttribute('aria-label', idi === 'es' ? e.dataset.es : EN[e.dataset.tLabel]));
-    $('#bidi span').textContent = L('English', 'Español'); $('#bidi').setAttribute('aria-label', L('Switch to English', 'Cambiar a español'));
-    document.title = L('Tips de terminal con la salida real de mi Linux · Remanso', 'Terminal tips with the real output from my Linux · Remanso');
-    document.querySelectorAll('[data-home]').forEach(a => a.setAttribute('href', (idi === 'es' ? './' : 'en.html') + a.dataset.home));
-    const tl = $('[data-theme-label]'); if (tl) tl.textContent = raiz.dataset.mode === 'light' ? L('Claro', 'Light') : L('Oscuro', 'Dark');
-    construye(); if (actual) ficha(actual);
-  }
-  $('#bidi').onclick = () => { idi = L('en', 'es'); guarda('idioma', idi); ponIdioma(); };
-
-  document.querySelectorAll('[data-t-label]').forEach(e => e.dataset.es = e.getAttribute('aria-label'));
-  ponIdioma();
+  construye();
   linea([['d', L('# Terminal de tips · escribe un comando, pulsa Tab para completar o escribe ayuda.', '# Tips terminal · type a command, press Tab to complete or type help.')]]);
   if (lista.length) {
     ficha(lista[0]); actual = lista[0]; marca(lista[0]);

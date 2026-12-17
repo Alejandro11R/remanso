@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" class="sin-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminal tips with the real output from my Linux · Remanso</title>
+<meta name="description" content="A terminal to try the tips from the Linux channel (@contentlinux): sudo !!, Ctrl + R, tldr, pacman -Qdt and more, with the real output they gave on a Celeron N4020 laptop.">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://alejandro11r.github.io/remanso/tips-en.html">
+<link rel="alternate" hreflang="es" href="https://alejandro11r.github.io/remanso/tips.html">
+<link rel="alternate" hreflang="en" href="https://alejandro11r.github.io/remanso/tips-en.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Terminal tips with the real output from my Linux">
+<meta property="og:description" content="Type the command and see what really came out on a Celeron N4020. A new tip every Tuesday and Thursday.">
+<meta property="og:image" content="https://alejandro11r.github.io/remanso/share-en.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/portada.css">
+<link rel="stylesheet" href="css/tips.css">
+<script>try{if(!navigator.webdriver&&localStorage.getItem('idioma')==='es')location.replace('tips.html'+location.hash)}catch(e){}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-idioma]');if(a)try{localStorage.setItem('idioma',a.dataset.idioma)}catch(_){}});</script>
+<script>document.documentElement.className = 'con-js';</script>
+</head>
+<body>
+<header class="arriba">
+  <a class="marca" href="en.html" data-idioma="en">Remanso</a>
+  <nav aria-label="Pages">
+    <a href="en.html" data-idioma="en">Desktop</a>
+    <a href="#tip" aria-current="page">Tips</a>
+    <a href="tips.html" hreflang="es" lang="es" data-idioma="es">Español</a>
+  </nav>
+</header>
+
+<main>
+  <section id="tip" aria-labelledby="tip-tit">
+    <img class="tip__fondo" src="img/fondos/07-sea-1600.webp" alt="" width="1600" height="900" fetchpriority="high" decoding="async">
+    <div class="tip__texto">
+      <p class="tip__fecha"><span id="tip-fecha"></span> <b id="tip-nuevo" hidden>NEW</b></p>
+      <h1 id="tip-tit"></h1>
+      <p id="tip-que"></p>
+      <div class="tip__cmd" id="tip-cmd" hidden><code id="tip-copia"></code><button type="button" id="copiar" data-listo="Copied">Copy</button></div>
+      <div class="tip__acciones">
+        <a class="tip__short" id="ver-short" href="https://www.youtube.com/@contentlinux/shorts" rel="noopener">Watch the Shorts</a>
+        <span class="redes">
+          <a href="https://www.youtube.com/@contentlinux/shorts" rel="noopener">YouTube</a>
+          <a href="https://www.tiktok.com/@contentlinux" rel="noopener">TikTok</a>
+          <a href="https://www.instagram.com/contentlinux/" rel="noopener">Instagram</a>
+        </span>
+      </div>
+      <p class="sin-js-aviso">The tips terminal needs JavaScript. Meanwhile, every tip is in <a href="https://www.youtube.com/@contentlinux/shorts">the @contentlinux Shorts</a>.</p>
+    </div>
+    <div class="tip__terminal">
+      <div class="term" id="terminal" tabindex="-1">
+        <div class="term__barra">
+          <span>Real terminal · bash on CachyOS</span>
+          <button class="term__saltar" id="saltar" type="button" hidden>Skip</button>
+        </div>
+        <div class="term__cuerpo" id="cuerpo" aria-hidden="true"></div>
+        <label class="term__entrada" id="entrada">
+          <span class="pr"><span class="cwd" id="cwd">~</span> <b>❯</b> </span>
+          <span class="campo"><input id="cmd-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="pista" aria-label="Type a command"><span class="fantasma" id="fantasma" aria-hidden="true"></span></span>
+        </label>
+      </div>
+      <p class="pista" id="pista">Enter runs it · <kbd>Tab</kbd> completes · <kbd>↑</kbd> history · type <code>help</code></p>
+    </div>
+    <a class="tip__baja" href="#todos">Every tip ↓</a>
+  </section>
+
+  <section id="todos" aria-labelledby="todos-h">
+    <div class="todos__cabeza">
+      <h2 id="todos-h">Every tip</h2>
+      <input type="search" id="buscar" placeholder="Search: grep, pacman, Ctrl…" aria-label="Search for a tip" autocomplete="off" spellcheck="false">
+    </div>
+    <p class="todos__nota">Each one was a Short. Tap it and it goes up to the terminal.</p>
+    <ul class="tarjetas" id="tgrid"></ul>
+    <p id="sin-resultados" hidden>No tips match that. Try another word or clear the search.</p>
+  </section>
+
+  <section id="seguir" aria-labelledby="seguir-h">
+    <h2 id="seguir-h">A new tip every Tuesday and Thursday.</h2>
+    <p>I post them as Shorts on @contentlinux. If a command helped you, tell me in the comments what you got.</p>
+    <span class="redes">
+      <a href="https://www.youtube.com/@contentlinux/shorts" rel="noopener">YouTube</a>
+      <a href="https://www.tiktok.com/@contentlinux" rel="noopener">TikTok</a>
+      <a href="https://www.instagram.com/contentlinux/" rel="noopener">Instagram</a>
+    </span>
+  </section>
+</main>
+
+<footer class="pie">
+  <p class="pie__marca">Remanso</p>
+  <nav aria-label="Links">
+    <a href="en.html" data-idioma="en">The desktop</a>
+    <a href="https://github.com/Alejandro11R/remanso">GitHub</a>
+    <a href="https://www.youtube.com/@contentlinux">YouTube</a>
+    <a href="tips.html" hreflang="es" lang="es" data-idioma="es">Español</a>
+  </nav>
+  <p class="pie__nota">The outputs come from my computer: on yours the numbers and names may differ.</p>
+</footer>
+<div class="oculto" aria-live="polite" id="aviso"></div>
+
+<script src="js/tips-datos.js" defer></script>
+<script src="js/tips.js" defer></script>
+</body>
+</html>
