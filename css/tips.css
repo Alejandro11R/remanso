@@ -21,7 +21,7 @@
 .tip__cmd { display: flex; align-items: center; gap: 10px; max-width: 520px; font: 14px var(--mono); background: rgba(8, 12, 16, .62);
   border: 1px solid var(--linea); border-radius: 10px; padding: 7px 7px 7px 14px; }
 .tip__cmd[hidden] { display: none; }
-.tip__cmd code { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tip__cmd code { flex: 1; min-width: 0; overflow-wrap: anywhere; }   /* el comando se lee entero, aunque baje de línea */
 #copiar { appearance: none; flex: none; cursor: pointer; font: 500 14px var(--sans); border: 0; border-radius: 99px; padding: 8px 16px; background: var(--tinta); color: var(--fondo); }
 .tip__acciones { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-top: 18px; font-size: 14px; }
 .tip__short { text-decoration: none; padding: 8px 16px; border-radius: 99px; border: 1px solid var(--linea); }

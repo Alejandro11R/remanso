@@ -127,7 +127,7 @@
       if (sale(t) > ahora) { const n = document.createElement('b'); n.textContent = L('PROGRAMADO', 'SCHEDULED'); f.append(n); }
       const c = document.createElement('span'); c.className = 'tarjeta__tit'; c.textContent = t.tit;
       const q = document.createElement('span'); q.className = 'tarjeta__que'; q.textContent = L(t.es, t.en);
-      b.append(f, c, q); b.onclick = () => { history.replaceState(null, '', '#' + t.id); elige(t.id); $('#tip').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }); };
+      b.append(f, c, q); b.onclick = () => { history.replaceState(null, '', '#' + t.id); elige(t.id); subir(); };
       li.append(b); rej.append(li);
     });
   }
@@ -153,7 +153,9 @@
     actual = t; ficha(t); marca(t); if (reproducir && arrancada) reproduce(t);
     return true;
   }
-  const delEnlace = () => decodeURIComponent(location.hash.slice(1));
+  // El id del enlace, perdonando lo que le pasa a un enlace copiado: mayúsculas, espacios, ?si=… o un % roto
+  const delEnlace = () => { let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) { return ''; } return h.trim().toLowerCase().split(/[?&/\s]/)[0]; };
+  const subir = () => $('#tip').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' });
   let arrancada = false;
   if (lista.length) {
     if (!elige(delEnlace())) elige(lista[0].id);
@@ -161,7 +163,12 @@
     const ini = () => { arrancada = true; reproduce(actual); };
     if ('IntersectionObserver' in window) { const o = new IntersectionObserver(es => { if (es[0].isIntersecting) { o.disconnect(); setTimeout(ini, quieto ? 0 : 500); } }, { threshold: .4 }); o.observe($('#terminal')); } else ini();
     // Otro enlace con la página abierta (o atrás/adelante en el navegador)
-    window.addEventListener('hashchange', () => { if (!elige(delEnlace())) elige(lista[0].id); });
+    window.addEventListener('hashchange', () => { if (!elige(delEnlace())) elige(lista[0].id); subir(); });
+    // Los enlaces de la misma página (Tips, Todos los tips ↓) solo bajan o suben: el enlace del tip (#id) se queda
+    document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+      const destino = document.getElementById(a.getAttribute('href').slice(1)); if (!destino) return;
+      e.preventDefault(); destino.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' });
+    }));
   }
   window.Tips = { elige, publicados: () => lista.map(t => t.id), normaliza };
 })();
