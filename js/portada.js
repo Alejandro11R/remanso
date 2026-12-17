@@ -26,12 +26,16 @@
   // ------------------------------------------------------------ El color del mundo baja por toda la portada
   // Las variables --m-* salen de la paleta real del mundo (la misma que usa el escritorio)
   const raiz = document.documentElement;
+  const SILUETAS = { '07-sea': 'olas', '02-night': 'olas', '03-forest': 'pinos', '08-pines': 'pinos', '09-mountains': 'pinos',
+    '01-sunset': 'lomas', '04-lavender': 'lomas', '05-sand': 'lomas', '06-city': 'lomas' };
   function ponMundo(id) {
     const P = window.REMANSO_PALETAS && window.REMANSO_PALETAS[id];
     if (!P) return false;
     const d = P.dark;
     for (const [v, k] of [['fondo', 'fondo'], ['fondo2', 'fondo2'], ['acento', 'acento'], ['texto', 'texto'], ['tenue', 'tenue']]) raiz.style.setProperty('--m-' + v, d[k]);
     raiz.dataset.mundo = id; window.Portada.mundo = id;
+    raiz.dataset.silueta = SILUETAS[id] || 'lomas';
+    raiz.style.setProperty('--m-imagen', `url(/remanso/img/fondos/${id}-1600.webp)`);
     return true;
   }
   window.Portada.ponMundo = ponMundo;
