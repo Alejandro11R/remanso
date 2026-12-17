@@ -72,6 +72,18 @@
     if (modo) modo.addEventListener('click', () => { claro = !claro; pinta(); });
   }
 
+  // ------------------------------------------------------------ Los enlaces de la página vieja (README, videos) llegan a su parte
+  const VIEJOS = { escritorio: 'ventanas', isla: 'barra', notas: 'panel', rendimiento: 'liviano', atajos: 'atajos', preguntas: 'preguntas', top: 'llegada' };
+  const irViejo = () => {
+    const id = VIEJOS[decodeURIComponent(location.hash.slice(1))];
+    const el = id && document.getElementById(id);
+    if (!el) return;
+    if (el.tagName === 'DETAILS') el.open = true;
+    el.scrollIntoView({ block: 'start', behavior: 'instant' });
+  };
+  irViejo();
+  window.addEventListener('hashchange', irViejo);
+
   // ------------------------------------------------------------ Copiar el comando
   document.querySelectorAll('[data-copiar]').forEach(btn => {
     btn.addEventListener('click', async () => {
