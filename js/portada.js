@@ -23,6 +23,20 @@
   const llegada = document.getElementById('llegada');
   window.Portada = { hora, fecha, mundo: llegada ? llegada.dataset.mundo : '' };
 
+  // ------------------------------------------------------------ El color del mundo baja por toda la portada
+  // Las variables --m-* salen de la paleta real del mundo (la misma que usa el escritorio)
+  const raiz = document.documentElement;
+  function ponMundo(id) {
+    const P = window.REMANSO_PALETAS && window.REMANSO_PALETAS[id];
+    if (!P) return false;
+    const d = P.dark;
+    for (const [v, k] of [['fondo', 'fondo'], ['fondo2', 'fondo2'], ['acento', 'acento'], ['texto', 'texto'], ['tenue', 'tenue']]) raiz.style.setProperty('--m-' + v, d[k]);
+    raiz.dataset.mundo = id; window.Portada.mundo = id;
+    return true;
+  }
+  window.Portada.ponMundo = ponMundo;
+  ponMundo(window.Portada.mundo);
+
   try { sessionStorage.setItem('niebla-vista', '1'); } catch (_) { /* sin almacenamiento la niebla se abre cada vez */ }
 
   // ------------------------------------------------------------ La hora, alineada al minuto
