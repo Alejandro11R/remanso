@@ -132,6 +132,19 @@
     });
   }
   construye();
+
+  // ---------- El buscador: por comando y por lo que hace, sin importar tildes ni mayúsculas ----------
+  const normaliza = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
+  const buscar = $('#buscar'), sinRes = $('#sin-resultados');
+  buscar.addEventListener('input', () => {
+    const q = normaliza(buscar.value); let hay = 0;
+    document.querySelectorAll('#tgrid li').forEach(li => {
+      const t = lista.find(x => x.id === li.firstChild.dataset.id);
+      const si = !q || normaliza([t.tit, ...t.alias, L(t.es, t.en)].join(' ')).includes(q);
+      li.hidden = !si; if (si) hay++;
+    });
+    sinRes.hidden = hay > 0;
+  });
   linea([['d', L('# Terminal de tips · escribe un comando, pulsa Tab para completar o escribe ayuda.', '# Tips terminal · type a command, press Tab to complete or type help.')]]);
   // ---------- Cuál se ve: el del enlace (tips.html#id) o el más nuevo ----------
   // elige(id) pone ese tip arriba y lo reproduce; da false si no existe o todavía no sale
@@ -150,5 +163,5 @@
     // Otro enlace con la página abierta (o atrás/adelante en el navegador)
     window.addEventListener('hashchange', () => { if (!elige(delEnlace())) elige(lista[0].id); });
   }
-  window.Tips = { elige, publicados: () => lista.map(t => t.id) };
+  window.Tips = { elige, publicados: () => lista.map(t => t.id), normaliza };
 })();
