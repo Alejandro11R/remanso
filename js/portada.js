@@ -107,7 +107,14 @@
     };
 
     // Lo que se abre y se cierra: la fila de fondos (W), el panel (X) y el bloqueo (L)
-    const pon = (k, el, si) => { el.hidden = !si; const t = tecla(k); if (t) t.setAttribute('aria-pressed', String(si)); };
+    const pon = (k, el, si) => {
+      const t = tecla(k);
+      // Si el foco estaba adentro de lo que se cierra, vuelve a su tecla (si no, se perdería en <body>)
+      if (!si && t && el.contains(document.activeElement)) t.focus({ preventScroll: true });
+      el.hidden = !si; if (t) t.setAttribute('aria-pressed', String(si));
+      // Al abrir los fondos, el foco va al que está puesto: con Tab se recorre el selector, como en el escritorio
+      if (si && k === 'w') { const b = el.querySelector('button[aria-pressed="true"]') || el.querySelector('button'); if (b) b.focus({ preventScroll: true }); }
+    };
     const abreCierra = (k, el, llena) => {
       const si = el.hidden;
       if (si && llena) llena();
@@ -141,9 +148,13 @@
       else if (k === 'x') abreCierra('x', panel, llenaPanel);
       else if (k === 'l') abreCierra('l', bloqueo, llenaBloqueo);
       else if (k === 'enter') terminal();
-      else if (k === 'escape') { clearTimeout(cierraElige); pon('w', elige, false); pon('x', panel, false); pon('l', bloqueo, false); avisa(AVISO.esc); }
+      else if (k === 'escape') {
+        clearTimeout(cierraElige); pon('w', elige, false); pon('x', panel, false); pon('l', bloqueo, false);
+        ventanas.replaceChildren(); ventanas.dataset.n = '0'; avisa(AVISO.esc);
+      }
     }
     window.Portada.tecla = pulsa;
+    const hayAbierto = () => !elige.hidden || !panel.hidden || !bloqueo.hidden || ventanas.children.length > 0;
     // El teclado de verdad también, pero solo con Pruébalo aquí a la vista y sin pisar nada:
     // ni atajos del navegador (Ctrl/Alt/Meta), ni campos de texto, ni Enter sobre un enlace o un botón
     const seccion = document.getElementById('prueba');
@@ -155,6 +166,7 @@
       const f = document.activeElement;
       if (f && f.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
       if (k === 'enter' && f && f.closest('a, button')) return;
+      if (k === 'escape' && !hayAbierto()) return;   // sin nada abierto, Escape sigue siendo del navegador
       e.preventDefault(); pulsa(k);
     });
     demo.querySelectorAll('.tecla').forEach(t => t.addEventListener('click', () => pulsa(t.dataset.tecla)));
