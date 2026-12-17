@@ -119,6 +119,19 @@
     </dl>
   </section>
 
+  <section id="movimiento" class="pantalla">
+    <div class="pantalla__texto">
+      <h2>This is how it moves.</h2>
+      <p>Recorded on that same laptop, not sped up.</p>
+      <div class="videos" role="tablist" aria-label="What to watch">
+        <button type="button" role="tab" data-video="fondo" aria-selected="true" aria-controls="video">Change the wallpaper</button>
+        <button type="button" role="tab" data-video="ventanas" aria-selected="false" aria-controls="video" tabindex="-1">Arrange windows</button>
+        <button type="button" role="tab" data-video="panel" aria-selected="false" aria-controls="video" tabindex="-1">Open the panel</button>
+      </div>
+    </div>
+    <figure class="captura"><video id="video" role="tabpanel" aria-label="Change the wallpaper" controls muted playsinline preload="none" poster="video/fondo-en.jpg" width="1280" height="720"><source src="video/fondo-en.webm" type="video/webm"><source src="video/fondo-en.mp4" type="video/mp4"></video></figure>
+  </section>
+
   <section id="instalar" class="final">
     <div class="pantalla__texto">
       <h2>Stay.</h2>

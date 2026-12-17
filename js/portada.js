@@ -72,13 +72,38 @@
     if (modo) modo.addEventListener('click', () => { claro = !claro; pinta(); });
   }
 
+  // ------------------------------------------------------------ Así se mueve: una pestaña por video
+  const video = document.getElementById('video');
+  const pestanas = [...document.querySelectorAll('[data-video]')];
+  const elige = (b, enfocar) => {
+    pestanas.forEach(x => { const si = x === b; x.setAttribute('aria-selected', si); x.tabIndex = si ? 0 : -1; });
+    if (enfocar) b.focus();
+    const n = `video/${b.dataset.video}-${lang}`;
+    video.pause();
+    video.poster = `${n}.jpg`;
+    video.setAttribute('aria-label', b.textContent.trim());
+    video.querySelectorAll('source').forEach(s => { s.src = `${n}.${s.type.split('/')[1]}`; });
+    video.load();
+    video.play().catch(() => {});
+  };
+  pestanas.forEach((b, i) => {
+    b.addEventListener('click', () => elige(b));
+    b.addEventListener('keydown', e => {   // flechas entre pestañas, como en cualquier lista de pestañas
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (d) { e.preventDefault(); elige(pestanas[(i + d + pestanas.length) % pestanas.length], true); }
+    });
+  });
+
   // ------------------------------------------------------------ Los enlaces de la página vieja (README, videos) llegan a su parte
-  const VIEJOS = { escritorio: 'ventanas', isla: 'barra', notas: 'panel', rendimiento: 'liviano', atajos: 'atajos', preguntas: 'preguntas', top: 'llegada' };
+  const VIEJOS = { escritorio: 'movimiento', isla: 'barra', notas: 'panel', rendimiento: 'liviano', atajos: 'atajos', preguntas: 'preguntas', top: 'llegada' };
   const irViejo = () => {
     const id = VIEJOS[decodeURIComponent(location.hash.slice(1))];
     const el = id && document.getElementById(id);
     if (!el) return;
     if (el.tagName === 'DETAILS') el.open = true;
+    // La pantalla de destino aparece ya, sin la entrada de 12 px: con ella el navegador, que también salta al cargar, quedaba corrido
+    const sec = el.closest('.pantalla, .final');
+    if (sec) sec.classList.add('vista', 'ya');
     el.scrollIntoView({ block: 'start', behavior: 'instant' });
   };
   irViejo();
