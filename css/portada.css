@@ -23,6 +23,10 @@
 html { background: var(--fondo); color: var(--tinta); font-family: var(--sans); font-size: 16px; line-height: 1.55;
   -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body { margin: 0; overflow-x: hidden; }
+/* La portada lleva el color del mundo que salió: arriba se nota, abajo vuelve a la noche (sin JS, el mar) */
+:root:has(> body.portada) { --m-fondo: #071215; --m-fondo2: #0f1d21; --m-acento: #95cfde; --m-texto: #e4eef0; --m-tenue: #55676b; }
+body.portada { background-color: var(--m-fondo, #071215);
+  background-image: linear-gradient(color-mix(in oklab, var(--m-acento) 22%, var(--m-fondo)) 0, color-mix(in oklab, var(--m-acento) 9%, var(--m-fondo)) 45%, var(--m-fondo) 100%); }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
