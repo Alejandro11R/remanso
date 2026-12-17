@@ -34,10 +34,66 @@
     <h1 class="oculto">Remanso, un escritorio Hyprland para Arch, CachyOS y Fedora</h1>
     <p class="llegada__frase">Siempre hay algo más allá.</p>
     <p class="llegada__hora"><time class="hora"></time> · <span class="fecha"></span></p>
-    <a class="llegada__baja" href="#barra" aria-label="Bajar">⌄</a>
+    <a class="llegada__baja" href="#prueba" aria-label="Bajar">⌄</a>
     <div class="llegada__tapa" aria-hidden="true"></div>
     <script type="application/json" id="mundos">{"01-sunset":{"nombre":"El atardecer","frase":"Hay luces que solo existen mientras se van."},"02-night":{"nombre":"La noche","frase":"El silencio también tiene movimiento."},"03-forest":{"nombre":"El bosque","frase":"Hay lugares que parecen recordarnos."},"04-lavender":{"nombre":"El campo","frase":"No todos los lugares existen para ser encontrados."},"05-sand":{"nombre":"La arena","frase":"Aquí el tiempo camina más despacio."},"06-city":{"nombre":"La ciudad","frase":"Una ciudad dormida también sueña."},"07-sea":{"nombre":"El mar","frase":"Siempre hay algo más allá."},"08-pines":{"nombre":"Los pinos","frase":"Quédate un rato. Nada se va a mover."},"09-mountains":{"nombre":"La montaña","frase":"A veces, el vacío también tiene respuestas."}}</script>
     <script>(function(){var s=document.getElementById('llegada'),m;try{m=JSON.parse(document.getElementById('mundos').textContent)}catch(e){return}var k=Object.keys(m),id=k[Math.floor(Math.random()*k.length)],i=document.createElement('img'),b='img/fondos/'+id;i.className='llegada__fondo';i.alt='';i.width=1600;i.height=900;i.decoding='async';i.setAttribute('fetchpriority','high');i.sizes="(max-aspect-ratio: 16/9) 178vh, 100vw";i.srcset=b+'-480.webp 480w, '+b+'.webp 960w, '+b+'-1600.webp 1600w';i.src=b+'-1600.webp';s.insertBefore(i,s.firstChild);s.dataset.mundo=id;s.querySelector('.llegada__frase').textContent=m[id].frase})();</script>
+  </section>
+
+  <section id="prueba" class="pantalla prueba" data-demo style="--d-fondo:#071215;--d-fondo2:#0f1d21;--d-fondo3:#172a2f;--d-texto:#e4eef0;--d-texto2:#8ea4aa;--d-tenue:#55676b;--d-acento:#95cfde;--d-acento2:#84a2c1;--d-sobre_acento:#061418;--d-c1:#f28788;--d-c2:#82bc83;--d-c3:#c3a85d;--d-c4:#95cfde;--d-c5:#cb95ce;--d-c6:#6cbcb2">
+    <div class="pantalla__texto">
+      <h2>Pruébalo aquí.</h2>
+      <p>Las mismas teclas que en tu escritorio.</p>
+    </div>
+    <div class="demo">
+      <div class="demo__pantalla" aria-hidden="true">
+        <img class="demo__fondo" src="img/fondos/07-sea.webp" srcset="img/fondos/07-sea-480.webp 480w, img/fondos/07-sea.webp 960w" sizes="(min-width: 1000px) 900px, 92vw" width="960" height="540" alt="" loading="lazy" decoding="async">
+        <div class="demo__barra"><span class="demo__isla"><i class="on"></i><i></i><i></i><b>10:42</b></span><span class="demo__isla"><b>100%</b></span></div>
+        <div class="demo__ventanas" data-n="0"></div>
+        <div class="demo__panel" hidden></div>
+        <div class="demo__bloqueo" hidden></div>
+      </div>
+      <div class="demo__elige" role="group" aria-label="Elige un fondo" hidden>
+        <button type="button" data-fondo="01-sunset" aria-pressed="false" aria-label="El atardecer"><img src="img/fondos/01-sunset-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="02-night" aria-pressed="false" aria-label="La noche"><img src="img/fondos/02-night-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="03-forest" aria-pressed="false" aria-label="El bosque"><img src="img/fondos/03-forest-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="04-lavender" aria-pressed="false" aria-label="El campo"><img src="img/fondos/04-lavender-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="05-sand" aria-pressed="false" aria-label="La arena"><img src="img/fondos/05-sand-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="06-city" aria-pressed="false" aria-label="La ciudad"><img src="img/fondos/06-city-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="07-sea" aria-pressed="true" aria-label="El mar"><img src="img/fondos/07-sea-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="08-pines" aria-pressed="false" aria-label="Los pinos"><img src="img/fondos/08-pines-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="09-mountains" aria-pressed="false" aria-label="La montaña"><img src="img/fondos/09-mountains-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" class="demo__modo" data-modo="dark" aria-pressed="false">Modo claro</button>
+      </div>
+    </div>
+    <div class="teclas" role="group" aria-label="Teclas de Remanso">
+      <button type="button" class="tecla" data-tecla="w" aria-pressed="false"><span class="tecla__combo"><kbd>SUPER</kbd> + <kbd>W</kbd></span> <span class="tecla__que">Fondos</span></button>
+      <button type="button" class="tecla" data-tecla="enter"><span class="tecla__combo"><kbd>SUPER</kbd> + <kbd>Enter</kbd></span> <span class="tecla__que">Terminal</span></button>
+      <button type="button" class="tecla" data-tecla="x" aria-pressed="false"><span class="tecla__combo"><kbd>SUPER</kbd> + <kbd>X</kbd></span> <span class="tecla__que">Panel</span></button>
+      <button type="button" class="tecla" data-tecla="l" aria-pressed="false"><span class="tecla__combo"><kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>L</kbd></span> <span class="tecla__que">Bloquear</span></button>
+    </div>
+    <div class="pantalla__texto prueba__notas">
+      <p class="solo-js">En tu escritorio se usa la combinación completa; aquí basta la última tecla.</p>
+      <p class="sin-js-teclas">SUPER + W abre los fondos, SUPER + Enter una terminal, SUPER + X el panel y CTRL + ALT + L bloquea.</p>
+      <p>También con tus fotos: pon cualquier JPG, PNG o WebP en la carpeta <code>wallpapers</code> de tus imágenes, elígela con SUPER + W y Remanso le saca los colores solo.</p>
+    </div>
+    <p id="prueba-aviso" class="oculto" aria-live="polite"></p>
+    <template id="prueba-ventanas">
+      <div class="demo__ventana">
+        <p><span class="d-a">❯</span> alejo fondo</p>
+        <p class="d-t2">Colores sacados del fondo:</p>
+        <p class="demo__muestras"><i style="background:var(--d-c1)"></i><i style="background:var(--d-c2)"></i><i style="background:var(--d-c3)"></i><i style="background:var(--d-c4)"></i><i style="background:var(--d-c5)"></i><i style="background:var(--d-c6)"></i></p>
+      </div>
+      <div class="demo__ventana">
+        <p><span class="d-a">❯</span> fastfetch</p>
+        <p><b class="d-a">CachyOS</b> · Hyprland · 360 MB</p>
+      </div>
+      <div class="demo__ventana">
+        <p><span class="d-a">❯</span> alejo</p>
+        <p><b>alejo revisar</b> <span class="d-t2">dice si algo está mal y cómo arreglarlo</span></p>
+        <p><b>alejo atajos</b> <span class="d-t2">muestra tus atajos reales</span></p>
+      </div>
+    </template>
   </section>
 
   <section id="barra" class="pantalla">
@@ -67,38 +123,7 @@
     <figure class="captura"><img src="img/portada/panel-es.webp" srcset="img/portada/panel-es-640.webp 640w, img/portada/panel-es.webp 1366w" sizes="(min-width: 1180px) 1100px, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="El panel abierto: fecha, clima, calendario con notas, la canción y los ambientes."></figure>
   </section>
 
-  <section id="colores" class="pantalla pantalla--derecha" data-demo style="--d-fondo:#071215;--d-fondo2:#0f1d21;--d-fondo3:#172a2f;--d-texto:#e4eef0;--d-texto2:#8ea4aa;--d-tenue:#55676b;--d-acento:#95cfde;--d-acento2:#84a2c1;--d-sobre_acento:#061418;--d-c1:#f28788;--d-c2:#82bc83;--d-c3:#c3a85d;--d-c4:#95cfde;--d-c5:#cb95ce;--d-c6:#6cbcb2">
-    <div class="pantalla__texto">
-      <h2>Cambia el fondo, cambia todo.</h2>
-      <p>La barra, la terminal y las ventanas toman los colores de tu fondo. Pruébalo aquí con los nueve de Remanso.</p>
-      <p>También con tus fotos: pon cualquier JPG, PNG o WebP en la carpeta <code>wallpapers</code> de tus imágenes, elígela con SUPER + W y Remanso le saca los colores solo.</p>
-    </div>
-    <div class="demo">
-      <div class="demo__pantalla" aria-hidden="true">
-        <img class="demo__fondo" src="img/fondos/07-sea.webp" srcset="img/fondos/07-sea-480.webp 480w, img/fondos/07-sea.webp 960w" sizes="(min-width: 1000px) 900px, 92vw" width="960" height="540" alt="" loading="lazy" decoding="async">
-        <div class="demo__barra"><span class="demo__isla"><i class="on"></i><i></i><i></i><b>10:42</b></span><span class="demo__isla"><b>100%</b></span></div>
-        <div class="demo__ventana">
-          <p><span class="d-a">❯</span> alejo fondo</p>
-          <p class="d-t2">Colores sacados del fondo:</p>
-          <p class="demo__muestras"><i style="background:var(--d-c1)"></i><i style="background:var(--d-c2)"></i><i style="background:var(--d-c3)"></i><i style="background:var(--d-c4)"></i><i style="background:var(--d-c5)"></i><i style="background:var(--d-c6)"></i></p>
-        </div>
-      </div>
-      <div class="demo__elige" role="group" aria-label="Elige un fondo">
-        <button type="button" data-fondo="01-sunset" aria-pressed="false" aria-label="El atardecer"><img src="img/fondos/01-sunset-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
-        <button type="button" data-fondo="02-night" aria-pressed="false" aria-label="La noche"><img src="img/fondos/02-night-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
-        <button type="button" data-fondo="03-forest" aria-pressed="false" aria-label="El bosque"><img src="img/fondos/03-forest-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
-        <button type="button" data-fondo="04-lavender" aria-pressed="false" aria-label="El campo"><img src="img/fondos/04-lavender-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
-        <button type="button" data-fondo="05-sand" aria-pressed="false" aria-label="La arena"><img src="img/fondos/05-sand-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
-        <button type="button" data-fondo="06-city" aria-pressed="false" aria-label="La ciudad"><img src="img/fondos/06-city-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
-        <button type="button" data-fondo="07-sea" aria-pressed="true" aria-label="El mar"><img src="img/fondos/07-sea-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
-        <button type="button" data-fondo="08-pines" aria-pressed="false" aria-label="Los pinos"><img src="img/fondos/08-pines-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
-        <button type="button" data-fondo="09-mountains" aria-pressed="false" aria-label="La montaña"><img src="img/fondos/09-mountains-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
-        <button type="button" class="demo__modo" data-modo="dark" aria-pressed="false">Modo claro</button>
-      </div>
-    </div>
-  </section>
-
-  <section id="bloqueo" class="pantalla">
+  <section id="bloqueo" class="pantalla pantalla--derecha">
     <div class="pantalla__texto">
       <h2>Al bloquear, el mismo mundo.</h2>
       <p>La hora, la fecha, la canción que suena y la frase del lugar. Nada más.</p>
@@ -106,7 +131,7 @@
     <figure class="captura"><img src="img/portada/bloqueo-es.webp" srcset="img/portada/bloqueo-es-640.webp 640w, img/portada/bloqueo-es.webp 1366w" sizes="(min-width: 1180px) 1100px, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="La pantalla de bloqueo: la hora grande, la fecha, «El mar» y su frase, y la canción arriba."></figure>
   </section>
 
-  <section id="liviano" class="pantalla pantalla--derecha">
+  <section id="liviano" class="pantalla">
     <div class="pantalla__texto">
       <h2>Liviano de verdad.</h2>
       <p>Medido en una laptop con Celeron N4020. El instalador elige el nivel de efectos (Ahorro, Equilibrado o Completo) según tus núcleos y tu memoria, y lo cambias cuando quieras.</p>
@@ -119,7 +144,7 @@
     </dl>
   </section>
 
-  <section id="movimiento" class="pantalla">
+  <section id="movimiento" class="pantalla pantalla--derecha">
     <div class="pantalla__texto">
       <h2>Así se mueve.</h2>
       <p>Grabado en esa misma laptop, sin acelerar.</p>

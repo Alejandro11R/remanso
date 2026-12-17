@@ -133,9 +133,9 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 .demo__isla i { width: 6px; height: 6px; border-radius: 50%; background: var(--d-tenue); }
 .demo__isla i.on { width: 16px; border-radius: 4px; background: var(--d-acento); }
 .demo__isla b { font-family: var(--serif); font-weight: 400; font-size: 1.15em; }
-.demo__ventana { position: absolute; left: 8%; bottom: 10%; width: min(58%, 440px); padding: clamp(10px, 1.6vw, 18px); border-radius: 10px;
+.demo__ventana { min-width: 0; min-height: 0; overflow: hidden; padding: clamp(8px, 1.4vw, 16px); border-radius: 10px;
   background: color-mix(in srgb, var(--d-fondo) 88%, transparent); border: 1px solid color-mix(in srgb, var(--d-acento) 45%, transparent);
-  font-family: var(--mono); font-size: clamp(10px, 1.15vw, 13px); color: var(--d-texto); }
+  font-family: var(--mono); font-size: clamp(8px, 1.1vw, 12.5px); line-height: 1.5; color: var(--d-texto); }
 .demo__ventana p { margin: 0 0 .5em; }
 .demo__ventana .d-a { color: var(--d-acento); }
 .demo__ventana .d-t2 { color: var(--d-texto2); }
@@ -207,7 +207,7 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 .sin-curl a { color: var(--tenue); text-underline-offset: 3px; }
 .sin-curl a:hover { color: var(--tinta); }
 /* Sin JS los botones no harían nada: no se muestran */
-.sin-js #colores button, .sin-js [data-copiar], .sin-js [data-video] { display: none; }
+.sin-js #prueba button, .sin-js [data-copiar], .sin-js [data-video] { display: none; }
 
 /* ------------------------------------------------------------ El pie */
 .pie { padding: 56px var(--borde) 64px; text-align: center; color: var(--apagada); font-size: 14px; border-top: 1px solid var(--linea); }
@@ -232,6 +232,80 @@ body.portada #instalar::after { content: ""; position: absolute; inset: 0; z-ind
   background: var(--m-imagen) center bottom / cover no-repeat;
   -webkit-mask-image: linear-gradient(transparent, #000 75%); mask-image: linear-gradient(transparent, #000 75%); }
 body.portada #instalar > * { position: relative; z-index: 1; }
+
+/* ------------------------------------------------------------ Pruébalo aquí */
+.pantalla.prueba { display: flex; flex-direction: column; align-items: center; text-align: center; gap: clamp(14px, 2.4vh, 22px);
+  padding-block: clamp(32px, 5vh, 64px); }
+.prueba .pantalla__texto { max-width: 40rem; }
+.prueba .pantalla__texto h2 { margin-bottom: .2em; }
+.prueba .pantalla__texto p { margin-inline: auto; }
+.prueba .pantalla__texto p + p { margin-top: .5em; }
+.prueba__notas { max-width: 48rem !important; }
+.prueba__notas p { font-size: 15px; max-width: none !important; }
+/* Cabe con su título, sus teclas y sus notas en una pantalla; nunca más angosta que un teléfono */
+.pantalla.prueba > .demo { position: relative; width: min(760px, 100%, max(300px, calc((100svh - 400px) * 16 / 9))); }
+@media (max-height: 520px) { .pantalla.prueba > .demo { width: min(760px, 100%); } }
+/* SUPER + W: el selector aparece encima del escritorio, como el de verdad (no empuja la página) */
+.demo .demo__elige { position: absolute; z-index: 2; left: 50%; bottom: 5%; transform: translateX(-50%); width: max-content; max-width: 94%;
+  padding: 8px 10px; border-radius: 14px; background: color-mix(in srgb, var(--d-fondo) 82%, transparent); backdrop-filter: blur(8px);
+  border: 1px solid color-mix(in srgb, var(--d-texto) 16%, transparent); }
+.demo .demo__elige button[data-fondo] { width: clamp(28px, 4.4vw, 42px); }
+.demo .demo__elige .demo__modo { color: var(--d-texto) !important; border-color: color-mix(in srgb, var(--d-texto) 24%, transparent) !important; }
+.demo [hidden] { display: none !important; }
+/* Las ventanas se acomodan como en Hyprland: una, dos lado a lado, tres con la primera alta */
+.demo__ventanas { position: absolute; top: 13%; left: 2%; right: 2%; bottom: 4%; display: grid; gap: 1.6%; grid-template-columns: 1fr; }
+.demo__ventanas[data-n="0"] { display: none; }
+.demo__ventanas[data-n="2"], .demo__ventanas[data-n="3"] { grid-template-columns: 1fr 1fr; }
+.demo__ventanas[data-n="3"] { grid-template-rows: 1fr 1fr; }
+.demo__ventanas[data-n="3"] > :first-child { grid-row: span 2; }
+.demo__ventana p { margin: 0 0 .4em; }
+.demo__ventana b { font-weight: 600; }
+.demo__panel { position: absolute; top: 12%; right: 2%; width: 38%; padding: clamp(8px, 1.4vw, 16px); border-radius: 12px; text-align: left;
+  background: color-mix(in srgb, var(--d-fondo) 92%, transparent); border: 1px solid color-mix(in srgb, var(--d-texto) 16%, transparent);
+  color: var(--d-texto); font-size: clamp(8px, 1.05vw, 12px); line-height: 1.4; }
+.demo__panel p { margin: 0; }
+.demo__grande { font-family: var(--serif); font-size: 2.6em; line-height: 1; }
+.demo__cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: .7em 0; text-align: center; font-style: normal; }
+.demo__cal i { font-style: normal; border-radius: 4px; }
+.demo__cal .hoy { background: var(--d-acento); color: var(--d-sobre_acento); }
+.demo__musica { padding-top: .6em; border-top: 1px solid color-mix(in srgb, var(--d-texto) 14%, transparent); }
+.demo__panel .d-t2 { color: var(--d-texto2); } .demo__panel .d-a { color: var(--d-acento); }
+.demo__bloqueo { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .3em;
+  background: color-mix(in srgb, var(--d-fondo) 55%, transparent); backdrop-filter: blur(6px); color: var(--d-texto); font-size: clamp(9px, 1.3vw, 14px); }
+.demo__bloqueo p { margin: 0; }
+.demo__bloqueo .demo__grande { font-size: 4.2em; }
+.demo__mundo { margin-top: 1em !important; font-size: .8em; letter-spacing: .14em; text-transform: uppercase; color: var(--d-texto2); }
+.demo__frase { font-family: var(--serif); font-style: italic; font-size: 1.2em; }
+@media (prefers-reduced-motion: no-preference) {
+  .demo__ventana { animation: demo-entra .35s cubic-bezier(.2, .7, .2, 1) both; }
+  .demo__panel:not([hidden]) { animation: demo-baja .3s ease both; }
+  .demo__bloqueo:not([hidden]) { animation: demo-aparece .45s ease both; }
+}
+@keyframes demo-entra { from { opacity: 0; transform: scale(.96); } }
+@keyframes demo-baja { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes demo-aparece { from { opacity: 0; } }
+/* Las teclas, como teclas de verdad */
+.teclas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; }
+.tecla { appearance: none; border: 0; background: none; color: var(--tinta); font: inherit; cursor: pointer; display: flex; align-items: center; gap: 10px;
+  padding: 6px; border-radius: 12px; }
+.tecla:focus-visible { outline: 2px solid var(--m-acento, #95cfde); outline-offset: 2px; }
+.tecla__combo { display: inline-flex; align-items: center; gap: 5px; color: var(--tenue); font-size: 13px; }
+.tecla kbd { display: inline-grid; place-content: center; min-width: 38px; height: 38px; padding: 0 10px; border-radius: 9px; font: 600 12px var(--sans);
+  color: var(--tinta); background: linear-gradient(#ffffff1f, #ffffff0a); border: 1px solid #ffffff2e;
+  box-shadow: 0 4px 0 #00000066, inset 0 1px 0 #ffffff26; transition: transform .08s, box-shadow .08s, color .2s, border-color .2s; }
+.tecla.pulsa kbd, .tecla:active kbd { transform: translateY(3px); box-shadow: 0 1px 0 #00000066, inset 0 1px 0 #ffffff26; }
+.tecla[aria-pressed="true"] kbd:last-of-type { border-color: var(--m-acento, #95cfde); color: var(--m-acento, #95cfde); }
+.tecla__que { font-size: 14px; }
+@media (max-width: 519px) {
+  .teclas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
+  .tecla { flex-direction: column; gap: 5px; padding: 4px; }
+  .tecla kbd { min-width: 30px; height: 30px; padding: 0 7px; font-size: 11px; }
+  .pantalla.prueba { padding-block: 40px; }
+  .prueba__notas .solo-js { display: none; }   /* en el teléfono no hay teclado: la pista sobra */
+}
+.sin-js-teclas { display: none; }
+.sin-js .sin-js-teclas { display: block; }
+.sin-js .solo-js { display: none; }
 
 /* ------------------------------------------------------------ Quieto para quien lo pide */
 @media (prefers-reduced-motion: reduce) {

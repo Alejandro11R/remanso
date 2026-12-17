@@ -28,6 +28,9 @@
   const raiz = document.documentElement;
   const SILUETAS = { '07-sea': 'olas', '02-night': 'olas', '03-forest': 'pinos', '08-pines': 'pinos', '09-mountains': 'pinos',
     '01-sunset': 'lomas', '04-lavender': 'lomas', '05-sand': 'lomas', '06-city': 'lomas' };
+  let MUNDOS = {};
+  try { MUNDOS = JSON.parse(document.getElementById('mundos').textContent); } catch (_) {}
+  let alMundo = () => {};   // la demo de Pruébalo aquí se repinta cuando cambia el mundo
   function ponMundo(id) {
     const P = window.REMANSO_PALETAS && window.REMANSO_PALETAS[id];
     if (!P) return false;
@@ -36,6 +39,15 @@
     raiz.dataset.mundo = id; window.Portada.mundo = id;
     raiz.dataset.silueta = SILUETAS[id] || 'lomas';
     raiz.style.setProperty('--m-imagen', `url(/remanso/img/fondos/${id}-1600.webp)`);
+    // El inicio también: su imagen y su frase
+    if (llegada && llegada.dataset.mundo !== id) {
+      llegada.dataset.mundo = id;
+      const f = llegada.querySelector('img.llegada__fondo'), b = 'img/fondos/' + id;
+      if (f) { f.srcset = `${b}-480.webp 480w, ${b}.webp 960w, ${b}-1600.webp 1600w`; f.src = `${b}-1600.webp`; }
+      const fr = llegada.querySelector('.llegada__frase');
+      if (fr && MUNDOS[id]) fr.textContent = MUNDOS[id].frase;
+    }
+    alMundo();
     return true;
   }
   window.Portada.ponMundo = ponMundo;
@@ -66,28 +78,82 @@
     pantallas.forEach(s => io.observe(s));
   } else pantallas.forEach(s => s.classList.add('vista'));
 
-  // ------------------------------------------------------------ Cambia el fondo, cambia todo (solo esta pantalla)
+  // ------------------------------------------------------------ Pruébalo aquí: las teclas de Remanso en un escritorio pequeño
   const demo = document.querySelector('[data-demo]');
   const PAL = window.REMANSO_PALETAS;
   if (demo && PAL) {
-    const img = demo.querySelector('.demo__fondo');
-    const botones = demo.querySelectorAll('button[data-fondo]');
-    const modo = demo.querySelector('button[data-modo]');
-    let fondo = '07-sea', claro = false;
+    const $ = s => demo.querySelector(s);
+    const img = $('.demo__fondo'), elige = $('.demo__elige'), ventanas = $('.demo__ventanas'), panel = $('.demo__panel'), bloqueo = $('.demo__bloqueo');
+    const aviso = document.getElementById('prueba-aviso'), plantilla = document.getElementById('prueba-ventanas');
+    const botones = demo.querySelectorAll('button[data-fondo]'), modo = $('button[data-modo]');
+    const AVISO = {
+      es: { w: ['Fondos abiertos', 'Fondos cerrados'], x: ['Panel abierto', 'Panel cerrado'], l: ['Bloqueado', 'Desbloqueado'],
+        t: n => `Terminal ${n} de 3`, t0: 'Terminales cerradas', esc: 'Todo cerrado', musica: 'Marea lenta · Remanso' },
+      en: { w: ['Wallpapers open', 'Wallpapers closed'], x: ['Panel open', 'Panel closed'], l: ['Locked', 'Unlocked'],
+        t: n => `Terminal ${n} of 3`, t0: 'Terminals closed', esc: 'Everything closed', musica: 'Slow tide · Remanso' }
+    }[lang];
+    let claro = false, cierraElige = 0;
+    const avisa = t => { if (aviso) aviso.textContent = t; };
+    const tecla = k => demo.querySelector(`.tecla[data-tecla="${k}"]`);
+
     const pinta = () => {
-      const p = (PAL[fondo] || PAL['07-sea'])[claro ? 'light' : 'dark'];
+      const id = PAL[window.Portada.mundo] ? window.Portada.mundo : '07-sea';
+      const p = PAL[id][claro ? 'light' : 'dark'];
       for (const k in p) demo.style.setProperty('--d-' + k, p[k]);
-      if (img && !img.src.includes(`/${fondo}.webp`)) {
-        img.srcset = `img/fondos/${fondo}-480.webp 480w, img/fondos/${fondo}.webp 960w`; img.src = `img/fondos/${fondo}.webp`;
-      }
-      botones.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fondo === fondo)));
-      if (modo) {
-        // El texto queda fijo ("Modo claro"); aria-pressed dice si está puesto
-        modo.dataset.modo = claro ? 'light' : 'dark'; modo.setAttribute('aria-pressed', String(claro));
-      }
+      if (img && !img.src.includes(`/${id}.webp`)) { img.srcset = `img/fondos/${id}-480.webp 480w, img/fondos/${id}.webp 960w`; img.src = `img/fondos/${id}.webp`; }
+      botones.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fondo === id)));
+      // El texto queda fijo ("Modo claro"); aria-pressed dice si está puesto
+      if (modo) { modo.dataset.modo = claro ? 'light' : 'dark'; modo.setAttribute('aria-pressed', String(claro)); }
     };
-    botones.forEach(b => b.addEventListener('click', () => { fondo = b.dataset.fondo; pinta(); }));
+
+    // Lo que se abre y se cierra: la fila de fondos (W), el panel (X) y el bloqueo (L)
+    const pon = (k, el, si) => { el.hidden = !si; const t = tecla(k); if (t) t.setAttribute('aria-pressed', String(si)); };
+    const abreCierra = (k, el, llena) => {
+      const si = el.hidden;
+      if (si && llena) llena();
+      pon(k, el, si); avisa(AVISO[k][si ? 0 : 1]);
+    };
+    const MESES_CORTOS = { es: ['L', 'M', 'M', 'J', 'V', 'S', 'D'], en: ['M', 'T', 'W', 'T', 'F', 'S', 'S'] }[lang];
+    const llenaPanel = () => {
+      const d = new Date(), y = d.getFullYear(), m = d.getMonth(), hoy = d.getDate();
+      const primero = (new Date(y, m, 1).getDay() + 6) % 7, dias = new Date(y, m + 1, 0).getDate();
+      let cal = MESES_CORTOS.map(x => `<i class="d-t2">${x}</i>`).join('') + '<i></i>'.repeat(primero);
+      for (let n = 1; n <= dias; n++) cal += n === hoy ? `<i class="hoy">${n}</i>` : `<i>${n}</i>`;
+      panel.innerHTML = `<p class="demo__grande">${hora(d)}</p><p class="d-t2">${fecha(d)}</p><div class="demo__cal">${cal}</div><p class="demo__musica"><span class="d-a">♪</span> ${AVISO.musica}</p>`;
+    };
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const llenaBloqueo = () => {
+      const d = new Date(), M = MUNDOS[window.Portada.mundo] || {};
+      bloqueo.innerHTML = `<p class="demo__grande">${hora(d)}</p><p>${fecha(d)}</p><p class="demo__mundo">${esc(M.nombre || '')}</p><p class="demo__frase">${esc(M.frase || '')}</p>`;
+    };
+    const terminal = () => {
+      const n = ventanas.children.length;
+      if (n >= 3) { ventanas.replaceChildren(); ventanas.dataset.n = '0'; avisa(AVISO.t0); return; }
+      const v = plantilla && plantilla.content.children[n];
+      if (v) ventanas.append(v.cloneNode(true));
+      ventanas.dataset.n = String(n + 1); avisa(AVISO.t(n + 1));
+    };
+
+    function pulsa(k) {
+      const t = tecla(k);
+      if (t) { t.classList.add('pulsa'); setTimeout(() => t.classList.remove('pulsa'), 140); }
+      if (k === 'w') { clearTimeout(cierraElige); abreCierra('w', elige); }
+      else if (k === 'x') abreCierra('x', panel, llenaPanel);
+      else if (k === 'l') abreCierra('l', bloqueo, llenaBloqueo);
+      else if (k === 'enter') terminal();
+      else if (k === 'escape') { clearTimeout(cierraElige); pon('w', elige, false); pon('x', panel, false); pon('l', bloqueo, false); avisa(AVISO.esc); }
+    }
+    window.Portada.tecla = pulsa;
+    demo.querySelectorAll('.tecla').forEach(t => t.addEventListener('click', () => pulsa(t.dataset.tecla)));
+
+    // Elegir un fondo cambia toda la portada; la fila se cierra sola al rato
+    botones.forEach(b => b.addEventListener('click', () => {
+      ponMundo(b.dataset.fondo);
+      clearTimeout(cierraElige); cierraElige = setTimeout(() => pon('w', elige, false), 500);
+    }));
     if (modo) modo.addEventListener('click', () => { claro = !claro; pinta(); });
+    alMundo = pinta;
+    pinta();
   }
 
   // ------------------------------------------------------------ Así se mueve: una pestaña por video
@@ -113,7 +179,7 @@
   });
 
   // ------------------------------------------------------------ Los enlaces de la página vieja (README, videos) llegan a su parte
-  const VIEJOS = { escritorio: 'movimiento', isla: 'barra', notas: 'panel', rendimiento: 'liviano', atajos: 'atajos', preguntas: 'preguntas', top: 'llegada' };
+  const VIEJOS = { colores: 'prueba', escritorio: 'movimiento', isla: 'barra', notas: 'panel', rendimiento: 'liviano', atajos: 'atajos', preguntas: 'preguntas', top: 'llegada' };
   const irViejo = () => {
     const id = VIEJOS[decodeURIComponent(location.hash.slice(1))];
     const el = id && document.getElementById(id);
