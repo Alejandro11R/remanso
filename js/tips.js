@@ -127,16 +127,28 @@
       if (sale(t) > ahora) { const n = document.createElement('b'); n.textContent = L('PROGRAMADO', 'SCHEDULED'); f.append(n); }
       const c = document.createElement('span'); c.className = 'tarjeta__tit'; c.textContent = t.tit;
       const q = document.createElement('span'); q.className = 'tarjeta__que'; q.textContent = L(t.es, t.en);
-      b.append(f, c, q); b.onclick = () => { $('#tip').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }); reproduce(t); };
+      b.append(f, c, q); b.onclick = () => { history.replaceState(null, '', '#' + t.id); elige(t.id); $('#tip').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }); };
       li.append(b); rej.append(li);
     });
   }
   construye();
   linea([['d', L('# Terminal de tips · escribe un comando, pulsa Tab para completar o escribe ayuda.', '# Tips terminal · type a command, press Tab to complete or type help.')]]);
-  if (lista.length) {
-    ficha(lista[0]); actual = lista[0]; marca(lista[0]);
-    // La primera vez se reproduce sola el tip más nuevo, cuando la terminal está a la vista
-    const ini = () => reproduce(lista[0]);
-    if ('IntersectionObserver' in window) { const o = new IntersectionObserver(es => { if (es[0].isIntersecting) { o.disconnect(); setTimeout(ini, quieto ? 0 : 500); } }, { threshold: .4 }); o.observe($('#terminal')); } else ini();
+  // ---------- Cuál se ve: el del enlace (tips.html#id) o el más nuevo ----------
+  // elige(id) pone ese tip arriba y lo reproduce; da false si no existe o todavía no sale
+  function elige(id, { reproducir = true } = {}) {
+    const t = lista.find(x => x.id === id); if (!t) return false;
+    actual = t; ficha(t); marca(t); if (reproducir && arrancada) reproduce(t);
+    return true;
   }
+  const delEnlace = () => decodeURIComponent(location.hash.slice(1));
+  let arrancada = false;
+  if (lista.length) {
+    if (!elige(delEnlace())) elige(lista[0].id);
+    // La primera vez se reproduce sola, cuando la terminal está a la vista
+    const ini = () => { arrancada = true; reproduce(actual); };
+    if ('IntersectionObserver' in window) { const o = new IntersectionObserver(es => { if (es[0].isIntersecting) { o.disconnect(); setTimeout(ini, quieto ? 0 : 500); } }, { threshold: .4 }); o.observe($('#terminal')); } else ini();
+    // Otro enlace con la página abierta (o atrás/adelante en el navegador)
+    window.addEventListener('hashchange', () => { if (!elige(delEnlace())) elige(lista[0].id); });
+  }
+  window.Tips = { elige, publicados: () => lista.map(t => t.id) };
 })();
