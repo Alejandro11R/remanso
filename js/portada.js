@@ -144,6 +144,19 @@
       else if (k === 'escape') { clearTimeout(cierraElige); pon('w', elige, false); pon('x', panel, false); pon('l', bloqueo, false); avisa(AVISO.esc); }
     }
     window.Portada.tecla = pulsa;
+    // El teclado de verdad también, pero solo con Pruébalo aquí a la vista y sin pisar nada:
+    // ni atajos del navegador (Ctrl/Alt/Meta), ni campos de texto, ni Enter sobre un enlace o un botón
+    const seccion = document.getElementById('prueba');
+    document.addEventListener('keydown', e => {
+      const k = (e.key || '').toLowerCase();
+      if (!['w', 'x', 'l', 'enter', 'escape'].includes(k) || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
+      const b = seccion.getBoundingClientRect();
+      if (!(b.top < innerHeight && b.bottom > 0)) return;
+      const f = document.activeElement;
+      if (f && f.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+      if (k === 'enter' && f && f.closest('a, button')) return;
+      e.preventDefault(); pulsa(k);
+    });
     demo.querySelectorAll('.tecla').forEach(t => t.addEventListener('click', () => pulsa(t.dataset.tecla)));
 
     // Elegir un fondo cambia toda la portada; la fila se cierra sola al rato
