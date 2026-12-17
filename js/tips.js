@@ -11,7 +11,7 @@
   // ---------- Idioma: el de la página (tips.html o tips-en.html) ----------
   const idi = raiz.lang === 'en' ? 'en' : 'es';
   const L = (es, en) => idi === 'es' ? es : en;
-  const fechaTxt = f => new Date(f + 'T12:00:00-05:00').toLocaleDateString(L('es-CO', 'en-US'), { day: 'numeric', month: 'short', timeZone: 'America/Bogota' });
+  const fechaTxt = f => new Date(f + 'T12:00:00Z').toLocaleDateString(L('es-CO', 'en-US'), { day: 'numeric', month: 'short', timeZone: 'UTC' });   // el día del calendario, tal cual
 
   // ---------- Cuáles ya salieron ----------
   const todos = new URLSearchParams(location.search).has('todos'), ahora = Date.now();

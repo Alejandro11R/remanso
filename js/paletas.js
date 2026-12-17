@@ -1,4 +1,4 @@
-/* Las paletas reales de wallpaper-theme.py para la demo de colores (las mismas de js/remanso.js) */
+/* Las paletas reales de wallpaper-theme.py para la demo de colores (copia fija en tests/paletas-esperadas.json) */
 window.REMANSO_PALETAS = {
     '01-sunset': {
       name: { es: 'Atardecer', en: 'Sunset' },
