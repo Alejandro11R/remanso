@@ -82,9 +82,17 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 /* De noche, con el sistema en oscuro, la niebla es gris azulada: abre igual y no encandila */
 @media (prefers-color-scheme: dark) { :root { --niebla: #2c3441; } }
 
-/* ------------------------------------------------------------ Una cosa por pantalla */
-.pantalla, .final { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: center;
-  gap: clamp(22px, 4vh, 48px); padding: clamp(48px, 8vh, 120px) var(--borde); text-align: center; }
+/* ------------------------------------------------------------ Una cosa a la vez */
+.pantalla, .final { display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: clamp(22px, 4vh, 40px); padding: clamp(48px, 7vh, 96px) var(--borde); text-align: center; }
+/* En pantalla ancha cada parte es una fila: el texto a un lado y la imagen al otro, alternando (--derecha pone el texto a la derecha) */
+@media (min-width: 900px) {
+  .pantalla { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(32px, 5vw, 80px);
+    padding: clamp(40px, 7vh, 90px) max(var(--borde), calc((100vw - 1180px) / 2)); text-align: left; }
+  .pantalla--derecha > .pantalla__texto { order: 2; }
+  .pantalla > .captura, .pantalla > .capturas-dos, .pantalla > .demo, .pantalla > .cifras { width: 100%; }
+  .pantalla .pantalla__texto p { margin: 0; }
+}
 .pantalla__texto { max-width: 36rem; }
 .pantalla__texto h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 4.6vw, 62px); line-height: 1.05; margin: 0 0 .45em;
   letter-spacing: -.005em; text-wrap: balance; }
@@ -93,9 +101,10 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 /* La captura cabe entera en la pantalla junto con su título */
 .captura { margin: 0; width: min(1100px, 100%, calc((100svh - 290px) * 16 / 9)); }
 .captura img { width: 100%; border-radius: 12px; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .7), 0 0 0 1px var(--linea); background: var(--fondo-2); }
-.capturas-dos { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2vw, 26px); width: min(1180px, 100%); }
-.capturas-dos .captura { width: 100%; }
-@media (max-width: 899px) { .capturas-dos { grid-template-columns: 1fr; } }
+/* Ventanas y overview, encimadas como dos tarjetas */
+.capturas-dos { position: relative; width: min(1100px, 100%); padding-bottom: 16%; }
+.capturas-dos .captura:first-child { width: 84%; }
+.capturas-dos .captura:last-child { position: absolute; right: 0; bottom: 0; width: 60%; }
 /* De lado en el teléfono no hay altura: manda el ancho */
 @media (max-height: 520px) { .captura, .demo { width: min(1100px, 100%); } }
 
@@ -128,7 +137,7 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 .demo__muestras i { width: clamp(14px, 2vw, 22px); aspect-ratio: 1; border-radius: 5px; }
 .demo__elige { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
 .demo__elige button { appearance: none; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 8px; color: inherit; font: inherit; }
-.demo__elige button[data-fondo] { width: 56px; aspect-ratio: 16 / 9; overflow: hidden; opacity: .62; box-shadow: 0 0 0 1px var(--linea); }
+.demo__elige button[data-fondo] { width: 46px; aspect-ratio: 16 / 9; overflow: hidden; opacity: .62; box-shadow: 0 0 0 1px var(--linea); }
 .demo__elige button[data-fondo] img { width: 100%; height: 100%; object-fit: cover; }
 .demo__elige button[data-fondo][aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--d-acento); }
 .demo__elige button[data-fondo]:hover { opacity: 1; }
@@ -137,6 +146,11 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 
 /* ------------------------------------------------------------ Liviano de verdad */
 .cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(1000px, 100%); margin: 0; border-top: 1px solid var(--linea); }
+@media (min-width: 900px) {   /* al lado del texto, en 2×2 */
+  .cifras { grid-template-columns: 1fr 1fr; border-top: 0; }
+  .cifras div { padding: 18px 14px; border-top: 1px solid var(--linea); }
+  .cifras div:nth-child(odd) { border-left: 0; }
+}
 .cifras div { padding: 22px 14px 0; }
 .cifras div + div { border-left: 1px solid var(--linea); }
 .cifras dt { font-family: var(--serif); font-size: clamp(30px, 3.6vw, 46px); line-height: 1; font-variant-numeric: tabular-nums; }
@@ -144,7 +158,7 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 @media (max-width: 699px) { .cifras { grid-template-columns: 1fr 1fr; } .cifras div:nth-child(3) { border-left: 0; } .cifras div:nth-child(n+3) { padding-top: 28px; } }
 
 /* ------------------------------------------------------------ Quédate */
-.final { justify-content: flex-start; padding-top: clamp(96px, 16vh, 180px); }
+.final { justify-content: flex-start; padding-top: clamp(72px, 11vh, 120px); }
 .comando { display: flex; align-items: center; gap: 10px; width: min(760px, 100%); padding: 10px 10px 10px 18px; border-radius: 12px;
   background: var(--fondo-2); box-shadow: 0 0 0 1px var(--linea); text-align: left; }
 .comando code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-family: var(--mono); font-size: 14px; scrollbar-width: none; }
