@@ -83,15 +83,18 @@
         <p><span class="d-a">❯</span> alejo wallpaper</p>
         <p class="d-t2">Colors taken from the wallpaper:</p>
         <p class="demo__muestras"><i style="background:var(--d-c1)"></i><i style="background:var(--d-c2)"></i><i style="background:var(--d-c3)"></i><i style="background:var(--d-c4)"></i><i style="background:var(--d-c5)"></i><i style="background:var(--d-c6)"></i></p>
+        <p class="demo__pestanas" aria-hidden="true"><i class="on">1 ~</i><i>2 ~/Downloads</i></p>
       </div>
       <div class="demo__ventana">
         <p><span class="d-a">❯</span> fastfetch</p>
         <p><b class="d-a">CachyOS</b> · Hyprland · 360 MB</p>
+        <p class="demo__pestanas" aria-hidden="true"><i class="on">1 fastfetch</i><i>2 ~</i></p>
       </div>
       <div class="demo__ventana">
         <p><span class="d-a">❯</span> alejo</p>
         <p><b>alejo check</b> <span class="d-t2">says if something is wrong and how to fix it</span></p>
         <p><b>alejo keys</b> <span class="d-t2">shows your real shortcuts</span></p>
+        <p class="demo__pestanas" aria-hidden="true"><i class="on">1 alejo</i><i>2 htop</i><i>3 ~</i></p>
       </div>
     </template>
   </section>
@@ -212,6 +215,8 @@
           <dd>In one file on your PC, <code>~/.config/alejodots/notes.json</code>. You can also write them from the terminal: <code>alejo note 2026-12-24 Dinner</code>.</dd>
           <dt>Can the desktop have more effects?</dt>
           <dd>Yes. Choose Full in the panel with SUPER + X, or run <code>alejo effects full</code> in your terminal.</dd>
+          <dt>Is the terminal see-through?</dt>
+          <dd>It follows the effects level: opaque on Saver, a little of the wallpaper on Balanced and more on Full, with a soft cursor trail. Only the background turns see-through: the text stays sharp. When you change the level, the new transparency shows in the terminals you open. Tabs take your world's color and follow light mode.</dd>
           <dt>Is there an installer for Ubuntu or Debian?</dt>
           <dd>No. It installs with pacman (Arch, CachyOS) or dnf (Fedora 45 or newer). If you run Hyprland 0.57 elsewhere, you can copy and adapt the files by hand.</dd>
           <dt>Does it work on NVIDIA cards?</dt>

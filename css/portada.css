@@ -269,6 +269,14 @@ body.portada #instalar > * { position: relative; z-index: 1; }
 .demo__ventanas[data-n="3"] { grid-template-rows: 1fr 1fr; }
 .demo__ventanas[data-n="3"] > :first-child { grid-row: span 2; }
 .demo__ventana p { margin: 0 0 .4em; }
+/* Las pestañas de kitty: inclinadas, la activa con el acento del mundo (como en el escritorio) */
+.demo__ventana { position: relative; padding-bottom: calc(clamp(8px, 1.4vw, 16px) + 1.8em); }
+.demo__ventana .demo__pestanas { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; display: flex; gap: 0; font-size: .86em; line-height: 1.7;
+  background: color-mix(in srgb, var(--d-fondo) 92%, transparent); white-space: nowrap; overflow: hidden;
+  box-shadow: 0 -.7em .7em color-mix(in srgb, var(--d-fondo) 85%, transparent); }   /* lo que no cabe se funde antes de las pestañas */
+.demo__pestanas i { font-style: normal; padding: 0 1.1em 0 .7em; margin-right: -.45em; background: var(--d-fondo2); color: var(--d-texto2);
+  clip-path: polygon(0 0, 100% 0, calc(100% - .6em) 100%, 0 100%); }
+.demo__pestanas i.on { background: var(--d-acento); color: var(--d-sobre_acento); font-weight: 600; position: relative; z-index: 1; }
 .demo__ventana b { font-weight: 600; }
 .demo__panel { position: absolute; top: 12%; right: 2%; width: 38%; padding: clamp(8px, 1.4vw, 16px); border-radius: 12px; text-align: left;
   background: color-mix(in srgb, var(--d-fondo) 92%, transparent); border: 1px solid color-mix(in srgb, var(--d-texto) 16%, transparent);

@@ -83,15 +83,18 @@
         <p><span class="d-a">❯</span> alejo fondo</p>
         <p class="d-t2">Colores sacados del fondo:</p>
         <p class="demo__muestras"><i style="background:var(--d-c1)"></i><i style="background:var(--d-c2)"></i><i style="background:var(--d-c3)"></i><i style="background:var(--d-c4)"></i><i style="background:var(--d-c5)"></i><i style="background:var(--d-c6)"></i></p>
+        <p class="demo__pestanas" aria-hidden="true"><i class="on">1 ~</i><i>2 ~/Descargas</i></p>
       </div>
       <div class="demo__ventana">
         <p><span class="d-a">❯</span> fastfetch</p>
         <p><b class="d-a">CachyOS</b> · Hyprland · 360 MB</p>
+        <p class="demo__pestanas" aria-hidden="true"><i class="on">1 fastfetch</i><i>2 ~</i></p>
       </div>
       <div class="demo__ventana">
         <p><span class="d-a">❯</span> alejo</p>
         <p><b>alejo revisar</b> <span class="d-t2">dice si algo está mal y cómo arreglarlo</span></p>
         <p><b>alejo atajos</b> <span class="d-t2">muestra tus atajos reales</span></p>
+        <p class="demo__pestanas" aria-hidden="true"><i class="on">1 alejo</i><i>2 htop</i><i>3 ~</i></p>
       </div>
     </template>
   </section>
@@ -212,6 +215,8 @@
           <dd>En un solo archivo de tu PC, <code>~/.config/alejodots/notes.json</code>. También puedes escribirlas desde la terminal: <code>alejo nota 2026-12-24 Cena</code>.</dd>
           <dt>¿Puedo tener más efectos en el escritorio?</dt>
           <dd>Sí. Elige Completo en el panel con SUPER + X, o escribe <code>alejo efectos completo</code> en la terminal.</dd>
+          <dt>¿La terminal es transparente?</dt>
+          <dd>Según el nivel de efectos: en Ahorro es opaca, en Equilibrado deja ver un poco del fondo y en Completo más, con un rastro suave del cursor. Solo el fondo se transparenta: el texto queda nítido. Al cambiar de nivel, la transparencia nueva sale en las terminales que abras. Las pestañas toman el color de tu mundo y siguen al modo claro.</dd>
           <dt>¿Hay instalador para Ubuntu o Debian?</dt>
           <dd>No. Instala con pacman (Arch, CachyOS) o con dnf (Fedora 45 o más nuevo). Si tienes Hyprland 0.57 en otra distribución, puedes copiar y adaptar los archivos a mano.</dd>
           <dt>¿Funciona con tarjetas NVIDIA?</dt>
