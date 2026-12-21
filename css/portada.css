@@ -88,11 +88,11 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 
 /* ------------------------------------------------------------ Una cosa a la vez */
 .pantalla, .final { display: flex; flex-direction: column; justify-content: center; align-items: center;
-  gap: clamp(22px, 4vh, 40px); padding: clamp(48px, 7vh, 96px) var(--borde); text-align: center; }
+  gap: clamp(22px, 4vh, 40px); padding: clamp(30px, 4vh, 80px) var(--borde); text-align: center; }   /* menos aire: la portada mide 7 pantallas o menos */
 /* En pantalla ancha cada parte es una fila: el texto a un lado y la imagen al otro, alternando (--derecha pone el texto a la derecha) */
 @media (min-width: 900px) {
   .pantalla { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(32px, 5vw, 80px);
-    padding: clamp(40px, 7vh, 90px) max(var(--borde), calc((100vw - 1180px) / 2)); text-align: left; }
+    padding: clamp(28px, 4vh, 72px) max(var(--borde), calc((100vw - 1180px) / 2)); text-align: left; }
   .pantalla--derecha > .pantalla__texto { order: 2; }
   .pantalla > .captura, .pantalla > .capturas-dos, .pantalla > .demo, .pantalla > .cifras { width: 100%; }
   .pantalla .pantalla__texto p { margin: 0; }
@@ -171,7 +171,7 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 @media (max-width: 699px) { .cifras { grid-template-columns: 1fr 1fr; } .cifras div:nth-child(3) { border-left: 0; } .cifras div:nth-child(n+3) { padding-top: 28px; } }
 
 /* ------------------------------------------------------------ Quédate */
-.final { justify-content: flex-start; padding-top: clamp(72px, 11vh, 120px); }
+.final { justify-content: flex-start; padding-top: clamp(56px, 9vh, 120px); gap: clamp(16px, 2.5vh, 32px); }
 .comando { display: flex; align-items: center; gap: 10px; width: min(760px, 100%); padding: 10px 10px 10px 18px; border-radius: 12px;
   background: var(--fondo-2); box-shadow: 0 0 0 1px var(--linea); text-align: left; }
 .comando code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-family: var(--mono); font-size: 14px; scrollbar-width: none; }
@@ -326,7 +326,7 @@ body.portada #instalar > * { position: relative; z-index: 1; }
 .sin-js .solo-js { display: none; }
 
 /* ------------------------------------------------------------ Por qué confiar: cinco cifras debajo de la llegada */
-.confianza { padding: clamp(28px, 6vh, 64px) clamp(20px, 5vw, 64px) clamp(8px, 2vh, 24px); }
+.confianza { padding: clamp(20px, 4vh, 56px) clamp(20px, 5vw, 64px) 4px; }
 .franja { list-style: none; margin: 0 auto; padding: 0; max-width: 1120px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-block: 1px solid var(--linea); }
 .cifra { padding: 18px 18px 20px; border-left: 1px solid var(--linea); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .cifra:first-child { border-left: 0; }
@@ -351,7 +351,7 @@ body.portada #instalar > * { position: relative; z-index: 1; }
 
 /* ------------------------------------------------------------ Nada se pierde, y quién lo hace */
 .garantias { width: min(900px, 100%); display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(20px, 4vw, 44px); align-items: start;
-  margin: clamp(28px, 5vh, 48px) 0; text-align: left; }
+  margin: clamp(8px, 2vh, 32px) 0; text-align: left; }
 .garantias h3 { font: 400 clamp(28px, 3vw, 38px)/1.05 var(--serif); margin: 0 0 16px; }
 .pasos { list-style: none; counter-reset: paso; margin: 0; padding: 0; position: relative; }
 .pasos::before { content: ""; position: absolute; left: 14px; top: 16px; bottom: 26px; width: 1px; background: var(--linea); }
@@ -403,6 +403,19 @@ html.revela .ya .captura::after { transition: none; }
 .video__pausa.corre::before { width: 11px; height: 14px; margin: 0; border: 0; background: linear-gradient(90deg, currentColor 0 36%, transparent 36% 64%, currentColor 64%); }
 .video__pausa:hover { box-shadow: 0 0 0 1px color-mix(in oklab, var(--m-acento) 70%, transparent); }
 .video__pausa:focus-visible { outline: 2px solid var(--m-acento); outline-offset: 3px; }
+
+/* ------------------------------------------------------------ En el celular: más compacto, para no pasar de 7 pantallas */
+@media (max-width: 599px) {
+  #c-inst { display: none; }   /* sus líneas no caben en un teléfono y se cortan */
+  .confianza { padding: 20px var(--borde) 4px; }
+  .cifra { padding: 12px 12px 14px; gap: 3px; }
+  .cifra b { font-size: 22px; }
+  .cifra small { font-size: 12px; }
+  .garantias { margin: 18px 0 6px; gap: 18px; }
+  .pasos li { padding-bottom: 12px; font-size: 14px; }
+  .autor { padding: 14px; gap: 10px; }
+  .autor__nota { display: none; }
+}
 
 /* ------------------------------------------------------------ Quieto para quien lo pide */
 @media (prefers-reduced-motion: reduce) {
