@@ -385,8 +385,8 @@ body.portada .captura img { transform: perspective(900px) rotateX(var(--rx, 0deg
   box-shadow: 0 0 90px -6px color-mix(in oklab, var(--m-acento) 55%, transparent); transition: opacity .45s ease; }
 @media (hover: hover) and (pointer: fine) { .captura:hover::before { opacity: 1; } }
 /* La niebla: .revela la pone portada.js; sin él, o con movimiento reducido, no hay niebla */
-html.revela .captura::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: 12px; filter: blur(22px);
-  background: radial-gradient(65% 60% at 50% 50%, color-mix(in oklab, var(--tinta) 60%, transparent), color-mix(in oklab, var(--tinta) 18%, transparent) 75%, transparent);
+html.revela .captura::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: 12px;
+  background: radial-gradient(70% 65% at 50% 50%, color-mix(in oklab, var(--tinta) 55%, transparent), color-mix(in oklab, var(--tinta) 22%, transparent) 60%, color-mix(in oklab, var(--tinta) 6%, transparent) 85%, transparent);
   transition: opacity 1.6s ease .15s, transform 1.6s cubic-bezier(.22, .61, .36, 1) .15s; }
 html.revela .vista .captura::after { opacity: 0; transform: translateY(-28px) scale(1.12); }
 html.revela .ya .captura::after { transition: none; }
