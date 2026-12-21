@@ -310,10 +310,11 @@
     const io = new IntersectionObserver(async entries => {
       if (!entries.some(e => e.isIntersecting)) return;
       io.disconnect();
-      await wait(300);
-      for (let i = 1; i <= full.length; i++) { vis.textContent = full.slice(0, i); hid.textContent = full.slice(i); await wait(16); }
-      for (const line of lines) { await wait(line.dataset.wait ? Number(line.dataset.wait) : 140); line.classList.add('is-on'); }
-    }, { threshold: 0.45 });
+      // Empieza apenas asoma y escribe ligero: así no queda un recuadro negro esperando
+      await wait(120);
+      for (let i = 1; i <= full.length; i++) { vis.textContent = full.slice(0, i); hid.textContent = full.slice(i); await wait(10); }
+      for (const line of lines) { await wait(line.dataset.wait ? Number(line.dataset.wait) * .6 : 90); line.classList.add('is-on'); }   // las pausas de la salida real, más cortas
+    }, { threshold: 0.15 });
     io.observe(pre);
   }
 })();
