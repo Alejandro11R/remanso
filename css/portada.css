@@ -395,6 +395,15 @@ html.revela .ya .captura::after { transition: none; }
   opacity: 0; animation: resalta 3.2s ease both; }
 @keyframes resalta { 0% { opacity: 0; transform: scale(1.06); } 18%, 72% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
 
+/* ------------------------------------------------------------ El video: su propio botón de pausa */
+.video__pausa { position: absolute; left: 14px; bottom: 14px; z-index: 3; display: grid; place-items: center; width: 42px; height: 42px; padding: 0;
+  border: 0; border-radius: 50%; cursor: pointer; color: var(--tinta); background: rgba(8, 10, 14, .66); box-shadow: 0 0 0 1px var(--linea); }
+.video__pausa[hidden] { display: none; }
+.video__pausa::before { content: ""; width: 0; height: 0; margin-left: 3px; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent currentColor; }
+.video__pausa.corre::before { width: 11px; height: 14px; margin: 0; border: 0; background: linear-gradient(90deg, currentColor 0 36%, transparent 36% 64%, currentColor 64%); }
+.video__pausa:hover { box-shadow: 0 0 0 1px color-mix(in oklab, var(--m-acento) 70%, transparent); }
+.video__pausa:focus-visible { outline: 2px solid var(--m-acento); outline-offset: 3px; }
+
 /* ------------------------------------------------------------ Quieto para quien lo pide */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

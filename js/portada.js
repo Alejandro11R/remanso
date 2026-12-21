@@ -226,6 +226,7 @@
   // ------------------------------------------------------------ Así se mueve: una pestaña por video
   const video = document.getElementById('video');
   const pestanas = [...document.querySelectorAll('[data-video]')];
+  let pausadoAMano = false;   // si la persona lo pausó, no vuelve a arrancar solo
   const elige = (b, enfocar) => {
     pestanas.forEach(x => { const si = x === b; x.setAttribute('aria-selected', si); x.tabIndex = si ? 0 : -1; });
     if (enfocar) b.focus();
@@ -235,8 +236,24 @@
     video.setAttribute('aria-label', b.textContent.trim());
     video.querySelectorAll('source').forEach(s => { s.src = `${n}.${s.type.split('/')[1]}`; });
     video.load();
+    pausadoAMano = false;
     video.play().catch(() => {});
   };
+  // Corre solo, en silencio y en bucle mientras se ve; sin JavaScript quedan los controles del navegador
+  const boton = document.querySelector('.video__pausa');
+  if (video && boton) {
+    video.removeAttribute('controls'); video.loop = true; boton.hidden = false;
+    const pinta = () => { const corre = !video.paused; boton.classList.toggle('corre', corre); boton.setAttribute('aria-label', corre ? boton.dataset.pausar : boton.dataset.reproducir); };
+    video.addEventListener('play', pinta); video.addEventListener('pause', pinta); pinta();
+    boton.addEventListener('click', () => {
+      if (video.paused) { pausadoAMano = false; video.play().catch(pinta); } else { pausadoAMano = true; video.pause(); }
+      pinta();   // ya: el aviso de pausa del video llega un instante después
+    });
+    if (hayIO && !quieto) new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting && !pausadoAMano) video.play().catch(() => {});
+      else if (!e.isIntersecting) video.pause();
+    }), { threshold: 0.5 }).observe(video);
+  }
   pestanas.forEach((b, i) => {
     b.addEventListener('click', () => elige(b));
     b.addEventListener('keydown', e => {   // flechas entre pestañas, como en cualquier lista de pestañas
