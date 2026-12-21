@@ -174,14 +174,28 @@
   <section id="instalar" class="final">
     <div class="pantalla__texto">
       <h2>Stay.</h2>
-      <p>It runs on Arch, CachyOS and Fedora 45 or newer, with Hyprland 0.57 or later. Before changing a single file it saves your configuration in <code>~/.config/_alejodots_backup_DATE</code>.</p>
+      <p>It runs on Arch, CachyOS and Fedora 45 or newer, with Hyprland 0.57 or later.</p>
     </div>
     <div class="comando">
       <code id="comando">curl -fsSL https://alejandro11r.github.io/remanso/instalar | bash</code>
       <button type="button" data-copiar="comando" data-listo="Copied">Copy</button>
     </div>
     <p class="sin-curl"><a href="https://github.com/Alejandro11R/remanso#install">Install step by step, without curl</a></p>
-    <aside id="autor"><a class="autor__tip" href="tips-en.html#find">find -size</a></aside>
+    <div class="garantias">
+      <div>
+        <h3>Nothing gets lost.</h3>
+        <ol class="pasos">
+          <li><b>First it saves yours</b><span>Your configuration is kept in <code>~/.config/_alejodots_backup_DATE</code></span></li>
+          <li><b>Then it installs</b><span>You can try it first with <code>--dry-run</code>: it shows everything and changes nothing</span></li>
+          <li><b>If you don't like it, go back</b><span><code>./uninstall.sh</code> leaves your desktop as it was</span></li>
+        </ol>
+      </div>
+      <aside id="autor" class="autor" aria-label="Who makes it">
+        <p class="autor__top"><span class="autor__sol" aria-hidden="true"></span><span><b>Made by <a href="https://www.youtube.com/@contentlinux" rel="noopener">@contentlinux</a></b><small>Linux tips on Tuesday, Thursday and Saturday</small></span></p>
+        <a class="autor__tip" href="tips-en.html#find"><small>Latest tip</small><code>find -size</code></a>
+        <p class="autor__nota">Everything on this page runs on my Celeron laptop.</p>
+      </aside>
+    </div>
     <pre class="term" id="c-inst" aria-label="What the terminal shows when installing"><span class="p">❯</span> <span data-typed>curl -fsSL https://alejandro11r.github.io/remanso/instalar | bash</span>
 <span class="ln" data-wait="450"><span class="o-h">==&gt; Downloading Remanso to ~/remanso</span>
 </span><span class="ln">Cloning into '~/remanso'...

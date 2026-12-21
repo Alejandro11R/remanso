@@ -349,6 +349,34 @@ body.portada #instalar > * { position: relative; z-index: 1; }
   .cifra:last-child { grid-column: 1 / -1; }
 }
 
+/* ------------------------------------------------------------ Nada se pierde, y quién lo hace */
+.garantias { width: min(900px, 100%); display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(20px, 4vw, 44px); align-items: start;
+  margin: clamp(28px, 5vh, 48px) 0; text-align: left; }
+.garantias h3 { font: 400 clamp(28px, 3vw, 38px)/1.05 var(--serif); margin: 0 0 16px; }
+.pasos { list-style: none; counter-reset: paso; margin: 0; padding: 0; position: relative; }
+.pasos::before { content: ""; position: absolute; left: 14px; top: 16px; bottom: 26px; width: 1px; background: var(--linea); }
+.pasos li { counter-increment: paso; position: relative; display: flex; flex-direction: column; gap: 2px; padding: 0 0 18px 46px; color: var(--tenue); font-size: 14.5px; line-height: 1.5; }
+.pasos li::before { content: counter(paso); position: absolute; left: 0; top: -3px; width: 29px; height: 29px; border-radius: 50%; display: grid; place-items: center;
+  font: 12px var(--mono); color: var(--m-acento); background: var(--fondo-2); box-shadow: 0 0 0 1px var(--linea); }
+.pasos b { color: var(--tinta); font-weight: 600; }
+.pasos code { font-family: var(--mono); font-size: .88em; color: var(--tinta); overflow-wrap: anywhere; }
+.autor { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 14px;
+  background: color-mix(in oklab, var(--m-acento) 5%, var(--fondo-2)); box-shadow: 0 0 0 1px var(--linea); }
+.autor p { margin: 0; }
+.autor__top { display: flex; gap: 12px; align-items: center; }
+.autor__sol { flex: none; width: 42px; height: 42px; border-radius: 50%; background-color: var(--m-acento);
+  background-image: radial-gradient(circle at 35% 32%, rgba(255, 255, 255, .55), transparent 58%); box-shadow: 0 0 26px -4px var(--m-acento); }
+.autor__top b { display: block; font-weight: 600; }
+.autor__top a { color: inherit; text-underline-offset: .2em; }
+.autor__top small, .autor__nota { display: block; color: var(--tenue); font-size: 13px; line-height: 1.45; }
+.autor__tip { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 10px; background: #07090d; box-shadow: 0 0 0 1px var(--linea);
+  color: var(--tinta); text-decoration: none; }
+.autor__tip:hover, .autor__tip:focus-visible { box-shadow: 0 0 0 1px color-mix(in oklab, var(--m-acento) 65%, transparent); }
+.autor__tip small { color: var(--tenue); font-size: 12px; }
+.autor__tip code { font: 14px var(--mono); color: var(--m-acento); overflow-wrap: anywhere; }
+.autor__tip code::before { content: "❯ "; color: var(--tenue); }
+@media (max-width: 759px) { .garantias { grid-template-columns: 1fr; } }
+
 /* ------------------------------------------------------------ Quieto para quien lo pide */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
