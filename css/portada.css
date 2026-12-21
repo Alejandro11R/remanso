@@ -233,6 +233,16 @@ body.portada #instalar::after { content: ""; position: absolute; inset: 0; z-ind
   -webkit-mask-image: linear-gradient(transparent, #000 75%); mask-image: linear-gradient(transparent, #000 75%); }
 body.portada #instalar > * { position: relative; z-index: 1; }
 
+/* Liviano: el Short del escritorio andando en el Celeron */
+.pantalla .pantalla__texto p.corto { margin-top: 1.2em; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; color: var(--tenue); }
+.corto__ver { text-decoration: none; padding: 8px 16px; border-radius: 99px; border: 1px solid var(--linea); color: var(--tinta); }
+.corto__ver::before { content: "▶"; font-size: .8em; margin-right: 8px; }
+.corto__ver:hover { border-color: var(--tinta); }
+.corto__otra { color: var(--tenue); text-decoration: none; border-bottom: 1px solid var(--linea); }
+.corto__otra:hover { color: var(--tinta); }
+.corto__nota { font-size: .9em; }
+@media (max-width: 899px) { .pantalla .pantalla__texto p.corto { justify-content: center; } }
+
 /* ------------------------------------------------------------ Pruébalo aquí */
 .pantalla.prueba { display: flex; flex-direction: column; align-items: center; text-align: center; gap: clamp(14px, 2.4vh, 22px);
   padding-block: clamp(32px, 5vh, 64px); }
