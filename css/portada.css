@@ -377,6 +377,24 @@ body.portada #instalar > * { position: relative; z-index: 1; }
 .autor__tip code::before { content: "❯ "; color: var(--tenue); }
 @media (max-width: 759px) { .garantias { grid-template-columns: 1fr; } }
 
+/* ------------------------------------------------------------ Las capturas: salen de la niebla, responden al mouse y señalan lo que dice el texto */
+.pantalla > .captura, .capturas-dos .captura:first-child { position: relative; }
+body.portada .captura img { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .45s cubic-bezier(.22, .61, .36, 1); }
+/* El brillo al pasar el mouse va en una capa aparte: así solo cambia su opacidad */
+.captura::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 12px; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 90px -6px color-mix(in oklab, var(--m-acento) 55%, transparent); transition: opacity .45s ease; }
+@media (hover: hover) and (pointer: fine) { .captura:hover::before { opacity: 1; } }
+/* La niebla: .revela la pone portada.js; sin él, o con movimiento reducido, no hay niebla */
+html.revela .captura::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: 12px; filter: blur(22px);
+  background: radial-gradient(65% 60% at 50% 50%, color-mix(in oklab, var(--tinta) 60%, transparent), color-mix(in oklab, var(--tinta) 18%, transparent) 75%, transparent);
+  transition: opacity 1.6s ease .15s, transform 1.6s cubic-bezier(.22, .61, .36, 1) .15s; }
+html.revela .vista .captura::after { opacity: 0; transform: translateY(-28px) scale(1.12); }
+html.revela .ya .captura::after { transition: none; }
+.resalta { position: absolute; z-index: 2; pointer-events: none; border-radius: 10px; border: 2px solid var(--m-acento);
+  box-shadow: 0 0 26px -2px color-mix(in oklab, var(--m-acento) 70%, transparent), inset 0 0 18px -6px color-mix(in oklab, var(--m-acento) 60%, transparent);
+  opacity: 0; animation: resalta 3.2s ease both; }
+@keyframes resalta { 0% { opacity: 0; transform: scale(1.06); } 18%, 72% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+
 /* ------------------------------------------------------------ Quieto para quien lo pide */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

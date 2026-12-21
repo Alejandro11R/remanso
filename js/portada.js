@@ -93,6 +93,33 @@
     pantallas.forEach(s => io.observe(s));
   } else pantallas.forEach(s => s.classList.add('vista'));
 
+  // ------------------------------------------------------------ Las capturas: un recuadro señala, una vez, lo que dice el texto
+  if (hayIO && !quieto) document.querySelectorAll('figure[data-resalta]').forEach(f => {
+    const sec = f.closest('.pantalla'), [x, y, w, h] = f.dataset.resalta.split(',').map(Number);
+    if (!sec || [x, y, w, h].some(n => !Number.isFinite(n))) return;
+    const pon = () => setTimeout(() => {
+      const s = document.createElement('span');
+      s.className = 'resalta'; s.setAttribute('aria-hidden', 'true');
+      Object.assign(s.style, { left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` });
+      s.addEventListener('animationend', () => s.remove(), { once: true });
+      f.append(s);
+    }, 900);
+    if (sec.classList.contains('vista')) pon();
+    else new MutationObserver((_, o) => { if (sec.classList.contains('vista')) { o.disconnect(); pon(); } }).observe(sec, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  // ------------------------------------------------------------ … y se inclinan un poco siguiendo el mouse (solo con mouse de verdad)
+  if (!quieto && window.matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelectorAll('.captura').forEach(f => {
+    if (!f.querySelector('img')) return;
+    const quita = () => { f.style.setProperty('--rx', '0deg'); f.style.setProperty('--ry', '0deg'); };
+    f.addEventListener('mousemove', e => {
+      const b = f.getBoundingClientRect(), px = (e.clientX - b.left) / b.width - .5, py = (e.clientY - b.top) / b.height - .5;
+      f.style.setProperty('--ry', `${(Math.max(-.5, Math.min(.5, px)) * 12).toFixed(2)}deg`);
+      f.style.setProperty('--rx', `${(Math.max(-.5, Math.min(.5, py)) * -10).toFixed(2)}deg`);
+    });
+    f.addEventListener('mouseleave', quita);
+  });
+
   // ------------------------------------------------------------ Pruébalo aquí: las teclas de Remanso en un escritorio pequeño
   const demo = document.querySelector('[data-demo]');
   const PAL = window.REMANSO_PALETAS;
