@@ -250,8 +250,9 @@
       pinta();   // ya: el aviso de pausa del video llega un instante después
     });
     if (hayIO && !quieto) new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting && !pausadoAMano) video.play().catch(() => {});
+      if (e.isIntersecting && !pausadoAMano) video.play().catch(pinta);
       else if (!e.isIntersecting) video.pause();
+      pinta();
     }), { threshold: 0.5 }).observe(video);
   }
   pestanas.forEach((b, i) => {
