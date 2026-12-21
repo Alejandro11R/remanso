@@ -403,13 +403,13 @@ check "an unknown level, or none, counts as balanced" eval 'nivel banana && [[ "
 check "a new wallpaper keeps the level's transparency" eval 'echo completo > "$KT/cfg/alejodots/effects"; TEMA_KT "$KT/mar.jpg" --no-apply && [[ "$(KV background_opacity)" == 0.8 ]]'
 check "without generated colors the terminal stays opaque" eval 'grep -qx "background_opacity 1.0" "$W/repo/config/kitty/kitty.conf" && grep -qx "cursor_trail 0" "$W/repo/config/kitty/kitty.conf" && ! grep -Eq "^(background_opacity|cursor_trail) " "$W/repo/config/kitty/alejo.conf"'
 # A pretend kitty: a real process that notes the signal, listed in a pretend /proc as kitty listening to SIGUSR1
-kitty_falsa() { rm -rf "$KT/proc"/*; bash -c 'trap "echo releida >> \"$1\"" USR1; while :; do sleep 0.1; done' _ "$KT/senal" & KP=$!; sleep 0.3
+kitty_falsa() { rm -rf "${KT:?}/proc"/*; bash -c 'trap "echo releida >> \"$1\"" USR1; while :; do sleep 0.1; done' _ "$KT/senal" & KP=$!; sleep 0.3
   mkdir -p "$KT/proc/$KP"; echo kitty > "$KT/proc/$KP/comm"; printf 'SigBlk:\t0000000000000000\nSigCgt:\t0000000000000200\n' > "$KT/proc/$KP/status"; }
 recibio() { local i; for i in $(seq 1 30); do [[ -s "$KT/senal" ]] && return 0; sleep 0.1; done; return 1; }
 kitty_falsa
 check "the open terminals reload their colors" eval ': > "$KT/senal"; nivel equilibrado && recibio'
 check "changing the effects level changes the terminal too" eval ': > "$KT/senal"; KTE "$W/repo/bin/alejo" effects full && [[ "$(KV background_opacity)" == 0.8 ]] && recibio && KTE "$W/repo/bin/alejo" efectos ahorro && [[ "$(KV background_opacity)" == 1.0 ]]'
-kill "$KP" 2>/dev/null; wait "$KP" 2>/dev/null; rm -rf "$KT/proc"/*
+kill "$KP" 2>/dev/null; wait "$KP" 2>/dev/null; rm -rf "${KT:?}/proc"/*
 pestanas() { local m; for m in oscuro claro; do
     echo "$m" > "$KT/cfg/alejodots/mode"; TEMA_KT "$KT/mar.jpg" --no-apply || return 1
     [[ "$(KV active_tab_background)" == "$(KJ acento)" && "$(KV active_tab_foreground)" == "$(KJ sobre_acento)" && "$(KV inactive_tab_background)" == "$(KJ fondo2)" \
