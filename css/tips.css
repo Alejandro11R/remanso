@@ -27,6 +27,8 @@
 .tip__short { text-decoration: none; padding: 8px 16px; border-radius: 99px; border: 1px solid var(--linea); }
 .tip__short::before { content: "▶"; font-size: .8em; margin-right: 8px; }
 .tip__short:hover { border-color: var(--tinta); }
+.tip__tiktok::before { content: none; }
+.tip__short[hidden] { display: none; }
 .redes { display: inline-flex; flex-wrap: wrap; gap: 14px; }
 .redes a { color: var(--apagada); text-decoration: none; border-bottom: 1px solid rgba(241, 239, 233, .22); }
 .redes a:hover { color: var(--tinta); }

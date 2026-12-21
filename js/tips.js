@@ -102,13 +102,15 @@
   document.addEventListener('keydown', e => { if (e.target === input || !entrada.hidden || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape' || (e.key === 'Enter' && $('#terminal').contains(document.activeElement))) rapido = true; });
 
   // ---------- Ficha, botones y lista ----------
-  const copiar = $('#copiar'), verShort = $('#ver-short'), COPIAR = copiar.textContent;
+  const copiar = $('#copiar'), verShort = $('#ver-short'), verTiktok = $('#ver-tiktok'), COPIAR = copiar.textContent;
   function ficha(t) {
     $('#tip-fecha').textContent = `${L('Tip del', 'Tip from')} ${fechaTxt(t.fecha)}`;
     $('#tip-nuevo').hidden = !nuevo(t);
     $('#tip-tit').textContent = t.tit; $('#tip-que').textContent = L(t.es, t.en);
     $('#tip-cmd').hidden = !t.copia; $('#tip-copia').textContent = t.copia || '';
     verShort.href = t.short || SHORTS;
+    // El mismo tip en TikTok, si salió allá (los del video largo no)
+    if (verTiktok) { verTiktok.hidden = !t.tiktok; if (t.tiktok) verTiktok.href = t.tiktok; }
     verShort.textContent = t.largo ? L('Ver en el video', 'Watch it in the video') : t.short ? L('Ver el Short', 'Watch the Short') : L('Ver los Shorts', 'Watch the Shorts');
   }
   copiar.addEventListener('click', async () => {
