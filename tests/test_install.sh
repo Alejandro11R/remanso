@@ -16,7 +16,7 @@ mkdir "$W/repo"; (cd "$REPO" && { git ls-files -z -co --exclude-standard 2>/dev/
   while IFS= read -r -d '' f; do [[ -e "$REPO/$f" ]] && printf '%s\0' "$f"; done | rsync -a --from0 --files-from=- "$REPO/" "$W/repo/"
 
 # Fake system: anything outside the home folder goes through these
-mkdir "$W/bin" "$W/sys"; mkdir -m 700 "$W/run"
+mkdir "$W/bin" "$W/sys" "$W/proc"; mkdir -m 700 "$W/run"   # $W/proc: an empty /proc, so no real kitty gets a reload signal
 cat > "$W/bin/systemctl" <<'S'
 #!/bin/bash
 echo "$*" >> "$HOME/systemctl.log"
@@ -51,9 +51,9 @@ chmod +x "$W/bin"/*
 
 nhome() { H="$W/h$((++NH))"; mkdir -p "$H"; LOG="$H/log"; C="$H/.config"; }
 NH=0
-run() { local s="$1"; shift; env -i HOME="$H" PATH="$W/bin:$PATH" LANG="${TL:-C.UTF-8}" USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" VCONSOLE="$H/.vconsole" bash "$W/repo/$s" "$@" </dev/null >"$LOG" 2>&1; }
+run() { local s="$1"; shift; env -i HOME="$H" PROC="$W/proc" PATH="$W/bin:$PATH" LANG="${TL:-C.UTF-8}" USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" VCONSOLE="$H/.vconsole" bash "$W/repo/$s" "$@" </dev/null >"$LOG" 2>&1; }
 # Same, but with a (fake) terminal where someone types $1
-typed() { local w="$1" s="$2"; shift 2; printf '%s\n' "$w" | env -i HOME="$H" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester TERM=dumb SHELL=/bin/bash XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" script -qec "bash $W/repo/$s $*" /dev/null >"$LOG" 2>&1; }
+typed() { local w="$1" s="$2"; shift 2; printf '%s\n' "$w" | env -i HOME="$H" PROC="$W/proc" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester TERM=dumb SHELL=/bin/bash XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" script -qec "bash $W/repo/$s $*" /dev/null >"$LOG" 2>&1; }
 setup() { run install.sh --no-packages --lang en || { bad "install finishes"; return 1; }; }
 # Every file, link and content of the home, except what is meant to stay
 snap() { (cd "$H" && find . \( -path './.config/_alejodots_*' -o -path './Pictures' -o -path './.cache' -o -path './.local/state' -o -name '*.log' -o -name log -o -name 'gsettings.*' \) -prune -o \
@@ -67,6 +67,7 @@ if setup; then
   ok "install finishes"
   check "the bar is installed" test -e "$C/waybar/config"
   check "the terminal has the wallpaper colors" eval 'grep -qx "background $(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"fondo\"])" "$C/alejodots/colors.json")" "$C/alejodots/kitty.conf" && grep -q "alejodots/kitty.conf" "$C/kitty/alejo.conf"'
+  check "the terminal is as clear as the chosen effects level" eval 'o=$(sed -n "s/^background_opacity //p" "$C/alejodots/kitty.conf"); case "$(cat "$C/alejodots/effects")" in ahorro) [[ $o == 1.0 ]];; completo) [[ $o == 0.8 ]];; *) [[ $o == 0.86 ]];; esac'
   check "the power menu icons exist" eval 'n=0; for f in $(grep -o "icons/[a-z-]*\.svg" "$C/wlogout/style.css"); do test -s "$C/wlogout/$f" && n=$((n+1)); done; (( n == 6 ))'
   check "the language is saved" grep -qx en "$C/alejodots/language"
   check "an effects level is chosen for this computer and announced" eval 'grep -Eqx "ahorro|equilibrado|completo" "$C/alejodots/effects" && grep -q "Effects:" "$LOG"'
@@ -223,7 +224,7 @@ nhome; mkdir -p "$C/hypr/UserConfigs"; echo '-- other dots' > "$C/hypr/UserConfi
 if setup; then check "folders of other dots are left alone" eval 'test -e "$C/hypr/UserConfigs/user_keybinds.lua" && ! test -e "$C/hypr/custom/replace"'; fi
 
 echo "The alejo command"
-A() { env -i HOME="$H" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" "$H/.local/bin/alejo" "$@" </dev/null >"$LOG" 2>&1; }
+A() { env -i HOME="$H" PROC="$W/proc" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" "$H/.local/bin/alejo" "$@" </dev/null >"$LOG" 2>&1; }
 nhome; if setup; then
   check "it is installed and shows its help" eval 'A && grep -q "alejo check" "$LOG"'
   check "it speaks the chosen language" eval 'echo es > "$C/alejodots/language"; A && grep -q "alejo revisar" "$LOG"; echo en > "$C/alejodots/language"'
@@ -251,7 +252,7 @@ S
 local any; any = setmetatable({}, { __index = function() return any end, __call = function() return any end }); hl = any
 dofile(os.getenv("HOME") .. "/.config/hypr/hyprland.lua")
 S
-    L() { env -i HOME="$H" PATH="$PATH" XDG_RUNTIME_DIR="$W/run" lua "$H/stub.lua" >"$LOG" 2>&1; }
+    L() { env -i HOME="$H" PROC="$W/proc" PATH="$PATH" XDG_RUNTIME_DIR="$W/run" lua "$H/stub.lua" >"$LOG" 2>&1; }
     check "the configuration loads without errors" eval 'L && [[ ! -s "$W/run/alejodots-errors" ]] || { cat "$W/run/alejodots-errors"; false; }'
     echo 'this is not lua' >> "$C/hypr/custom/keybinds.lua"
     check "an error in one file does not stop the rest, and check reports it" eval 'L && A check; grep -q "Could not load: custom/keybinds.lua" "$LOG"'
@@ -266,7 +267,7 @@ hl = setmetatable({ config = function(t) local d = t.decoration
 dofile(os.getenv("HOME") .. "/.config/hypr/hyprland.lua")
 print("blur", tostring(blur), "animations", tostring(anim))
 S
-    LV() { echo "$1" > "$C/alejodots/effects"; env -i HOME="$H" PATH="$PATH" XDG_RUNTIME_DIR="$W/run" lua "$H/stub2.lua" >"$LOG" 2>&1; }
+    LV() { echo "$1" > "$C/alejodots/effects"; env -i HOME="$H" PROC="$W/proc" PATH="$PATH" XDG_RUNTIME_DIR="$W/run" lua "$H/stub2.lua" >"$LOG" 2>&1; }
     check "balanced level: the effects tuned for a Celeron" eval 'LV equilibrado && grep -qx "blur	1	animations	true" "$LOG"'
     check "full level: stronger blur" eval 'LV completo && grep -qx "blur	3	animations	true" "$LOG"'
     check "saver level: no blur and no animations" eval 'LV ahorro && grep -qx "blur	off	animations	false" "$LOG"'
@@ -386,19 +387,59 @@ check "a wrong word shows how to use it" eval 'EF effects ultra; [[ $? == 2 ]] &
 check "without a word it shows the level and the suggestion" eval 'EF effects && grep -q "Effects: Full" "$LOG" && grep -q "Suggested for this computer: Balanced" "$LOG"'
 rm -rf "$W/ef"
 
+echo "Terminal that follows the world"
+KT="$W/kt"; LOG="$KT/log"; mkdir -p "$KT/cfg/hypr" "$KT/cfg/alejodots" "$KT/proc" "$KT/bin" "$KT/run"; ln -s "$W/repo/config/hypr/UserScripts" "$KT/cfg/hypr/UserScripts"
+python3 -c "import sys; from PIL import Image; Image.new('RGB', (320, 180), (40, 80, 160)).save(sys.argv[1])" "$KT/mar.jpg"
+KTE() { env -i HOME="$KT" PATH="$KT/bin:$PATH" XDG_CONFIG_HOME="$KT/cfg" XDG_RUNTIME_DIR="$KT/run" PROC="$KT/proc" LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 "$@" </dev/null >"$LOG" 2>&1; }
+TEMA_KT() { KTE python3 "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" "$@"; }
+KV() { sed -n "s/^$1 //p" "$KT/cfg/alejodots/kitty.conf"; }      # what the generated file says for one kitty option
+KJ() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$KT/cfg/alejodots/colors.json" "$1"; }
+nivel() { if [[ $1 == ninguno ]]; then rm -f "$KT/cfg/alejodots/effects"; else echo "$1" > "$KT/cfg/alejodots/effects"; fi; TEMA_KT --terminal; }
+TEMA_KT "$KT/mar.jpg" --no-apply || bad "the test wallpaper gets its colors"
+check "saver: the terminal stays opaque and the cursor still" eval 'nivel ahorro && [[ "$(KV background_opacity)" == 1.0 && "$(KV cursor_trail)" == 0 ]]'
+check "balanced: a little of the wallpaper shows through" eval 'nivel equilibrado && [[ "$(KV background_opacity)" == 0.86 && "$(KV cursor_trail)" == 0 ]]'
+check "full: more see-through, and the cursor leaves a trail" eval 'nivel completo && [[ "$(KV background_opacity)" == 0.8 && "$(KV cursor_trail)" == 3 ]]'
+check "an unknown level, or none, counts as balanced" eval 'nivel banana && [[ "$(KV background_opacity)" == 0.86 ]] && nivel ninguno && [[ "$(KV background_opacity)" == 0.86 ]]'
+check "a new wallpaper keeps the level's transparency" eval 'echo completo > "$KT/cfg/alejodots/effects"; TEMA_KT "$KT/mar.jpg" --no-apply && [[ "$(KV background_opacity)" == 0.8 ]]'
+check "without generated colors the terminal stays opaque" eval 'grep -qx "background_opacity 1.0" "$W/repo/config/kitty/kitty.conf" && grep -qx "cursor_trail 0" "$W/repo/config/kitty/kitty.conf" && ! grep -Eq "^(background_opacity|cursor_trail) " "$W/repo/config/kitty/alejo.conf"'
+# A pretend kitty: a real process that notes the signal, listed in a pretend /proc as kitty listening to SIGUSR1
+kitty_falsa() { rm -rf "$KT/proc"/*; bash -c 'trap "echo releida >> \"$1\"" USR1; while :; do sleep 0.1; done' _ "$KT/senal" & KP=$!; sleep 0.3
+  mkdir -p "$KT/proc/$KP"; echo kitty > "$KT/proc/$KP/comm"; printf 'SigBlk:\t0000000000000000\nSigCgt:\t0000000000000200\n' > "$KT/proc/$KP/status"; }
+recibio() { local i; for i in $(seq 1 30); do [[ -s "$KT/senal" ]] && return 0; sleep 0.1; done; return 1; }
+kitty_falsa
+check "the open terminals reload their colors" eval ': > "$KT/senal"; nivel equilibrado && recibio'
+check "changing the effects level changes the terminal too" eval ': > "$KT/senal"; KTE "$W/repo/bin/alejo" effects full && [[ "$(KV background_opacity)" == 0.8 ]] && recibio && KTE "$W/repo/bin/alejo" efectos ahorro && [[ "$(KV background_opacity)" == 1.0 ]]'
+kill "$KP" 2>/dev/null; wait "$KP" 2>/dev/null; rm -rf "$KT/proc"/*
+pestanas() { local m; for m in oscuro claro; do
+    echo "$m" > "$KT/cfg/alejodots/mode"; TEMA_KT "$KT/mar.jpg" --no-apply || return 1
+    [[ "$(KV active_tab_background)" == "$(KJ acento)" && "$(KV active_tab_foreground)" == "$(KJ sobre_acento)" && "$(KV inactive_tab_background)" == "$(KJ fondo2)" \
+       && "$(KV inactive_tab_foreground)" == "$(KJ texto2)" && "$(KV tab_bar_background)" == "$(KJ fondo)" ]] || return 1
+  done; rm -f "$KT/cfg/alejodots/mode"; }
+check "tabs wear the world color, in dark and in light" pestanas
+check "tabs are slanted, numbered and the active one bold" eval 'A="$W/repo/config/kitty/alejo.conf"; grep -qx "tab_bar_style powerline" "$A" && grep -qx "tab_powerline_style slanted" "$A" && grep -qx "active_tab_font_style bold" "$A" && grep -qx "tab_title_template \"{index} {title}\"" "$A"'
+check "Hyprland leaves kitty's transparency to kitty, so the text stays sharp" eval 'grep -A5 "name = \"alejo-kitty-own-opacity\"" "$W/repo/config/hypr/alejo/window_rules.lua" | grep -q "class = \"^(kitty|kitty-dropterm)\$\"" && grep -A5 "name = \"alejo-kitty-own-opacity\"" "$W/repo/config/hypr/alejo/window_rules.lua" | grep -q "opacity = \"1.0 1.0\""'
+opacas() { local f n m; for f in config/hypr/alejo/opencode.lua config/hypr/scripts/opencode-capture.sh config/hypr/UserScripts/opencode-capture.sh config/hypr/scripts/QuickLook.sh; do
+    n=$(grep -c "kitty --" "$W/repo/$f"); m=$(grep "kitty --" "$W/repo/$f" | grep -c -- "-o background_opacity=1"); (( n > 0 && n == m )) || { echo "$f $m/$n" > "$LOG"; return 1; }; done; }
+check "previews and the opencode windows stay opaque" opacas
+avisa_nivel() { local r=0; KTE "$W/repo/bin/alejo" effects full && grep -q "terminals you open from now on" "$LOG" && grep -q "drop-down one at your next login" "$LOG" || r=1
+  echo es > "$KT/cfg/alejodots/language"; KTE "$W/repo/bin/alejo" efectos completo && grep -q "terminales que abras desde ahora" "$LOG" && grep -q "la desplegable al volver a entrar" "$LOG" || r=1
+  rm -f "$KT/cfg/alejodots/language"; return $r; }
+check "changing the level says when the terminals change" avisa_nivel
+rm -rf "$KT"
+
 echo "Languages"
 nhome; if TL=es_CO.UTF-8 run install.sh --no-packages; then check "Spanish from the system" grep -qx es "$C/alejodots/language"; check "Spanish uninstall" eval 'run uninstall.sh --yes && grep -q Listo "$LOG"'; else bad "Spanish install"; fi
 
 echo "Update"
 G() { git -c user.name=t -c user.email=t@t -c init.defaultBranch=main -c commit.gpgsign=false "$@" >/dev/null 2>&1; }
-up() { env -i HOME="$H" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$H/clone/update.sh" "$@" </dev/null >"$LOG" 2>&1; }
+up() { env -i HOME="$H" PROC="$W/proc" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$H/clone/update.sh" "$@" </dev/null >"$LOG" 2>&1; }
 upno() { up "$@"; local r=$?; (( r == 1 || r == 2 )); }
 backups() { find "$C" -maxdepth 1 -name '_alejodots_backup_*' | wc -l; }
 if [[ ! -e "$W/origin" ]]; then cp -a "$W/repo" "$W/origin"; (cd "$W/origin" && G init && G add -A && G commit -m one); fi
 publish() { (cd "$W/origin" && printf '%s\n' "$2" >> "$1" && G add -A && G commit -m "change $1"); }
 nhome; own; before="$(snap)"; G clone "$W/origin" "$H/clone"
 check "not installed: refuses" upno --yes
-env -i HOME="$H" PATH="$W/bin:$PATH" LANG=C.UTF-8 XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$H/clone/install.sh" --no-packages </dev/null >"$LOG" 2>&1 || bad "install from a clone"
+env -i HOME="$H" PROC="$W/proc" PATH="$W/bin:$PATH" LANG=C.UTF-8 XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$H/clone/install.sh" --no-packages </dev/null >"$LOG" 2>&1 || bad "install from a clone"
 b="$(backups)"; K="$C/kitty/kitty.conf"; V="$C/hypr/hypridle.conf"
 check "nothing new: says so and does nothing" eval 'up --yes --no-packages && grep -q "Nothing new" "$LOG" && [[ $(backups) == "$b" ]]'
 echo '# my own line' >> "$K"; echo '# my own line' >> "$V"
@@ -407,9 +448,11 @@ check "install dry run lists edits, new files, and conflicts" eval 'run ../origi
 check "install dry run predicts replacement with --reset" eval 'run ../origin/install.sh --dry-run --no-packages --reset --lang en && grep -Eq "^  Replace +hypr/hypridle.conf$" "$LOG" && ! grep -Fq "Save .new" "$LOG" && grep -qx "# my own line" "$V"'
 check "dry run: shows the change and does nothing" eval 'up --dry-run && grep -q "change config" "$LOG" && [[ $(backups) == "$b" ]] && ! test -e "$C/kitty/kitty-themes/alejo-test.conf"'
 check "without a terminal it asks nothing and stops" eval 'upno && [[ $(backups) == "$b" ]]'
-rm "$C/alejodots/kitty.conf"; sed -i 's/"fondo": "#[0-9a-f]*"/"fondo": "#123456"/' "$C/alejodots/colors.json"
+printf '# generated by wallpaper-theme.py, do not edit\nbackground #000000\n' > "$C/alejodots/kitty.conf"   # as an older version left it
+sed -i 's/"fondo": "#[0-9a-f]*"/"fondo": "#123456"/' "$C/alejodots/colors.json"
 sleep 1; check "update finishes" up --yes --no-packages
 check "an older install gets terminal colors from its own palette" grep -qx 'background #123456' "$C/alejodots/kitty.conf"
+check "an update gives an older terminal its transparency and tabs" eval 'grep -Eq "^background_opacity (1.0|0.86|0.8)$" "$C/alejodots/kitty.conf" && grep -q "^tab_bar_background " "$C/alejodots/kitty.conf"'
 check "the new file arrives" test -e "$C/kitty/kitty-themes/alejo-test.conf"
 check "a backup was made first" test "$(backups)" -gt "$b"
 check "a file I edited is kept" grep -qx '# my own line' "$K"
@@ -421,7 +464,7 @@ check "a file I did not edit is updated" eval 'up --yes --no-packages && grep -q
 check "my edit survives a second update" grep -qx '# my own line' "$V"
 # A new version whose configuration Hyprland rejects: the update goes back to what was there
 mkdir -p "$W/hb"; printf '#!/bin/bash\nif [[ "$1" == --verify-config ]]; then ! grep -q ROMPE "$3" || { echo "error: line 1"; exit 1; }; fi\n' > "$W/hb/Hyprland"; chmod +x "$W/hb/Hyprland"
-upr() { env -i HOME="$H" PATH="$W/hb:$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$H/clone/update.sh" "$@" </dev/null >"$LOG" 2>&1; }
+upr() { env -i HOME="$H" PROC="$W/proc" PATH="$W/hb:$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$H/clone/update.sh" "$@" </dev/null >"$LOG" 2>&1; }
 # shellcheck disable=SC2034  # prev is read inside the eval checks below
 prev="$(git -C "$H/clone" rev-parse HEAD)"; cp "$C/hypr/hyprland.lua" "$W/hl.before"; b="$(backups)"
 sleep 1; publish config/hypr/hyprland.lua '-- ROMPE'; publish config/kitty/kitty-themes/alejo-bad.conf '# came with the bad version'
@@ -434,7 +477,7 @@ check "broken new version: the backup made before it is still there" test "$(bac
 sleep 1; (cd "$W/origin" && sed -i '/^-- ROMPE$/d' config/hypr/hyprland.lua && G commit -am fixed)
 check "once it is fixed, the next update installs it" eval 'upr --yes --no-packages && test -e "$C/kitty/kitty-themes/alejo-bad.conf" && ! grep -q ROMPE "$C/hypr/hyprland.lua"'
 rm -rf "$W/hb"
-check "--reset puts the original files" eval 'sleep 1; env -i HOME="$H" PATH="$W/bin:$PATH" LANG=C.UTF-8 XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$H/clone/install.sh" --no-packages --reset </dev/null >"$LOG" 2>&1 && ! grep -qx "# my own line" "$K"'
+check "--reset puts the original files" eval 'sleep 1; env -i HOME="$H" PROC="$W/proc" PATH="$W/bin:$PATH" LANG=C.UTF-8 XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$H/clone/install.sh" --no-packages --reset </dev/null >"$LOG" 2>&1 && ! grep -qx "# my own line" "$K"'
 publish README.md x; echo mine >> "$H/clone/README.md"
 check "changes in the clone: refuses and keeps them" eval 'upno --yes && grep -qx mine "$H/clone/README.md"'
 (cd "$H/clone" && G commit -am mine); check "the clone went its own way: refuses" upno --yes
@@ -649,7 +692,7 @@ echo "Laptop install"
 LS="$W/laptop-sys"; mkdir -p "$LS/class/power_supply/ACAD" "$LS/class/power_supply/BAT0"
 echo Mains > "$LS/class/power_supply/ACAD/type"; echo Battery > "$LS/class/power_supply/BAT0/type"
 nhome
-check "it installs on a laptop, whatever its charger is called" eval 'env -i HOME="$H" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$LS" VCONSOLE="$H/.vconsole" bash "$W/repo/install.sh" --no-packages --lang en </dev/null >"$LOG" 2>&1 && [[ -f "$C/hypr/scripts/AutoPowerProfile.sh" ]]'
+check "it installs on a laptop, whatever its charger is called" eval 'env -i HOME="$H" PROC="$W/proc" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$LS" VCONSOLE="$H/.vconsole" bash "$W/repo/install.sh" --no-packages --lang en </dev/null >"$LOG" 2>&1 && [[ -f "$C/hypr/scripts/AutoPowerProfile.sh" ]]'
 
 echo "One-line installer (curl | bash)"
 # A fake git: "clone" makes a folder with an install.sh that only writes down how it was called
@@ -661,7 +704,7 @@ if [[ $1 == -C && $3 == remote ]]; then echo "https://github.com/Alejandro11R/re
 exit 0
 S
 chmod +x "$W/ib/git"
-IN() { local tty="$1"; shift; env -i HOME="$H" PATH="$W/ib:$W/bin:$PATH" LANG=C.UTF-8 REMANSO_TTY="$tty" bash -c 'bash -s -- "$@" < "$0"' "$W/repo/instalar.sh" "$@" >"$LOG" 2>&1; }
+IN() { local tty="$1"; shift; env -i HOME="$H" PROC="$W/proc" PATH="$W/ib:$W/bin:$PATH" LANG=C.UTF-8 REMANSO_TTY="$tty" bash -c 'bash -s -- "$@" < "$0"' "$W/repo/instalar.sh" "$@" >"$LOG" 2>&1; }
 nhome; echo s > "$H/yes"
 check "it downloads Remanso to ~/remanso, shows the changes and installs after a yes" eval 'IN "$H/yes" && grep -q "^git clone .*remanso.git $H/remanso$" "$H/calls" && grep -qx "install --dry-run" "$H/calls" && grep -qx "install" "$H/calls"'
 nhome; echo n > "$H/no"
@@ -922,7 +965,7 @@ PARES = ((20, .05), (145, .11), (285, .09), (60, .015))
 $1" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py"; }
 check "dark colors are exactly the ones from before" TM "
 h = hashlib.sha256(''.join(json.dumps((p := t.paleta_hc(a, c)), sort_keys=True) + t.terminal(p) for a, c in PARES).encode()).hexdigest()
-sys.exit(h != '726345366a70faccad8d94a232b7b0052ba5eb878afa71f2540b210e0fe674c8')"
+sys.exit(h != '62450549916dae934e0720622c863bed1664d387f8bb3e779711a22be1de0946')"   # changed on 2026-12-21 on purpose: the tabs now wear the world's accent
 check "light text reads on the light background" TM "
 ok = True
 for a, c in PARES:
@@ -948,7 +991,7 @@ nhome; for b in Dark Light; do
   echo "<svg fill=\"#367bf0\"/><!-- base $b -->" > "$H/.icons/Flat-Remix-Blue-$b/places/scalable/folder.svg"
 done
 SB="$W/lmbin"; mkdir -p "$SB"; for x in pkill swaync-client notify-send; do printf '#!/bin/bash\necho "%s $*" >> "$HOME/calls"\n' "$x" > "$SB/$x"; chmod +x "$SB/$x"; done
-MODO() { env -i HOME="$H" PATH="$SB:$W/bin:$PATH" LANG=C.UTF-8 XDG_RUNTIME_DIR="$W/run" python3 "$C/hypr/UserScripts/wallpaper-theme.py" "$@" </dev/null >"$LOG" 2>&1; }
+MODO() { env -i HOME="$H" PROC="$W/proc" PATH="$SB:$W/bin:$PATH" LANG=C.UTF-8 XDG_RUNTIME_DIR="$W/run" python3 "$C/hypr/UserScripts/wallpaper-theme.py" "$@" </dev/null >"$LOG" 2>&1; }
 claro() { [[ "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["fondo"][1])' "$C/alejodots/colors.json")" == [d-f] ]]; }
 GN="$H/.local/share/themes/alejo-dots/gtk-3.0/gtk.css"
 # shellcheck disable=SC2034  # used inside eval
@@ -1303,7 +1346,7 @@ check "one window keeps its air and its border" eval '! grep -q "w\[tv1\]" "$HA/
 check "a thin border of light" grep -q "border_size = 1," "$HA/decorations.lua"
 check "windows appear softly" eval '[[ $(grep -cE "leaf = \"windows(In|Out)\".*style = \"popin 98%\"" "$HA/animations.lua") == 2 ]]'
 nhome
-check "the Lua config still loads" eval 'setup && env -i HOME="$H" PATH="$W/bin:$PATH" XDG_RUNTIME_DIR="$W/run" Hyprland --verify-config --config "$C/hypr/hyprland.lua" >"$LOG" 2>&1 && ! grep -qi "error" "$LOG"'
+check "the Lua config still loads" eval 'setup && env -i HOME="$H" PROC="$W/proc" PATH="$W/bin:$PATH" XDG_RUNTIME_DIR="$W/run" Hyprland --verify-config --config "$C/hypr/hyprland.lua" >"$LOG" 2>&1 && ! grep -qi "error" "$LOG"'
 # Worlds: each Remanso wallpaper has a name and a phrase, in both languages
 MT="$W/repo/config/alejodots/mundos.json"
 MU() { env -i HOME="$W/mu" XDG_CONFIG_HOME="$W/mu/cfg" XDG_CACHE_HOME="$W/mu/cache" PYTHONDONTWRITEBYTECODE=1 python3 -I -c "
@@ -1349,7 +1392,7 @@ check "one list in the middle, no boxes inside boxes" eval 'grep -q "children: *
 check "the search in the serif, the list in Inter" eval 'grep -q "font: *\"Instrument Serif Italic" "$RT" && grep -q "font: \"Inter" "$W/repo/config/rofi/0-shared-fonts.rasi" && ! grep -q "JetBrainsMono" "$W/repo/config/rofi/0-shared-fonts.rasi"'
 check "Tab changes mode and nothing else uses it" eval 'grep -q "kb-mode-next: *\"Tab\";" "$RT" && grep -q "kb-element-next: *\"\";" "$RT" && grep -q "kb-mode-previous: *\"ISO_Left_Tab\";" "$RT"'
 nhome
-check "rofi accepts the theme" eval 'setup && { r="$(type -P rofi)"; [[ -z "$r" || "$r" == "$W/bin/"* ]] && echo "skipped: no real rofi" > "$LOG" || env -i HOME="$H" PATH="$PATH" "$r" -theme "$C/rofi/themes/Remanso.rasi" -dump-theme >"$LOG" 2>&1; } && ! grep -qiE "failed to parse|error" "$LOG"'
+check "rofi accepts the theme" eval 'setup && { r="$(type -P rofi)"; [[ -z "$r" || "$r" == "$W/bin/"* ]] && echo "skipped: no real rofi" > "$LOG" || env -i HOME="$H" PROC="$W/proc" PATH="$PATH" "$r" -theme "$C/rofi/themes/Remanso.rasi" -dump-theme >"$LOG" 2>&1; } && ! grep -qiE "failed to parse|error" "$LOG"'
 # The launcher speaks the language of Remanso
 LZ="$W/lz"; mkdir -p "$LZ/bin" "$LZ/cfg/hypr/UserScripts" "$LZ/cfg/alejodots"
 cp "$W/repo/config/hypr/UserScripts/lang.sh" "$LZ/cfg/hypr/UserScripts/"
@@ -1465,10 +1508,10 @@ o=""; while (( \$# )); do [[ \$1 == -o ]] && { o="\$2"; shift; }; u="\$1"; shift
 [[ -n "\$o" && -f "$W/dl/\${u##*/}" ]] && cp "$W/dl/\${u##*/}" "\$o"
 S
 printf '#!/bin/bash\nexit 0\n' > "$W/fd/fc-list"; printf '#!/bin/bash\nexit 0\n' > "$W/fd/fc-cache"; chmod +x "$W/fd/curl" "$W/fd/fc-list" "$W/fd/fc-cache"
-DESC() { local tabla="$1"; shift; env -i HOME="$H" PATH="$FEDPATH" LANG=C.UTF-8 DESCARGAS_FEDORA="$tabla" bash -c 'set -euo pipefail; AQUI="$1"; shift; source "$AQUI/installer/fedora.sh"
+DESC() { local tabla="$1"; shift; env -i HOME="$H" PROC="$W/proc" PATH="$FEDPATH" LANG=C.UTF-8 DESCARGAS_FEDORA="$tabla" bash -c 'set -euo pipefail; AQUI="$1"; shift; source "$AQUI/installer/fedora.sh"
   t() { printf "%s" "$2"; }; paso() { :; }; ojo() { echo "! $*"; }; desc=("$@"); fedora_descargas' _ "$W/repo" "$@" >"$LOG" 2>&1; }
-fed()  { local p="$1"; shift; env -i HOME="$H" PATH="$p" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="${FSYS:-$W/sys}" DESCARGAS_FEDORA="$W/dl/tabla.txt" VCONSOLE="$H/.vconsole" bash "$W/repo/install.sh" "$@" </dev/null >"$LOG" 2>&1; }
-fedt() { local w="$1" p="$2"; shift 2; printf '%s\n' "$w" | env -i HOME="$H" PATH="$p" LANG=C.UTF-8 USER=tester TERM=dumb SHELL=/bin/bash XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="${FSYS:-$W/sys}" DESCARGAS_FEDORA="$W/dl/tabla.txt" script -qec "bash $W/repo/install.sh $*" /dev/null >"$LOG" 2>&1; }
+fed()  { local p="$1"; shift; env -i HOME="$H" PROC="$W/proc" PATH="$p" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="${FSYS:-$W/sys}" DESCARGAS_FEDORA="$W/dl/tabla.txt" VCONSOLE="$H/.vconsole" bash "$W/repo/install.sh" "$@" </dev/null >"$LOG" 2>&1; }
+fedt() { local w="$1" p="$2"; shift 2; printf '%s\n' "$w" | env -i HOME="$H" PROC="$W/proc" PATH="$p" LANG=C.UTF-8 USER=tester TERM=dumb SHELL=/bin/bash XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="${FSYS:-$W/sys}" DESCARGAS_FEDORA="$W/dl/tabla.txt" script -qec "bash $W/repo/install.sh $*" /dev/null >"$LOG" 2>&1; }
 todos() { grep -v '^#' "$FT" | awk 'NF > 1 { for (i = 2; i <= NF; i++) print $i }' | grep -v '^[-@]' | cut -d'|' -f1; }
 linea() { grep -m1 "^dnf install" "$H/sudo.log" 2>/dev/null; }
 nhome
@@ -1516,7 +1559,7 @@ check "a yes to RPM Fusion installs the Intel video driver" eval 'fedt s "$FEDPA
 unset FSYS
 nhome
 check "Fedora Atomic is refused clearly" eval '! fed "$W/fo:$FEDPATH" --lang en && grep -q rpm-ostree "$LOG" && [[ ! -e "$H/sudo.log" && ! -e "$C/hypr" ]]'
-DESCTTY() { local tabla="$1"; shift; printf -v q ' %q' "$W/repo" "$@"; env -i HOME="$H" PATH="$FEDPATH" LANG=C.UTF-8 DESCARGAS_FEDORA="$tabla" script -qec "bash -c 'set -euo pipefail; AQUI=\"\$1\"; shift; source \"\$AQUI/installer/fedora.sh\"; t() { printf \"%s\" \"\$2\"; }; paso() { :; }; ojo() { echo \"! \$*\"; }; desc=(\"\$@\"); fedora_descargas' _$q" /dev/null >"$LOG" 2>&1; }
+DESCTTY() { local tabla="$1"; shift; printf -v q ' %q' "$W/repo" "$@"; env -i HOME="$H" PROC="$W/proc" PATH="$FEDPATH" LANG=C.UTF-8 DESCARGAS_FEDORA="$tabla" script -qec "bash -c 'set -euo pipefail; AQUI=\"\$1\"; shift; source \"\$AQUI/installer/fedora.sh\"; t() { printf \"%s\" \"\$2\"; }; paso() { :; }; ojo() { echo \"! \$*\"; }; desc=(\"\$@\"); fedora_descargas' _$q" /dev/null >"$LOG" 2>&1; }
 nhome
 check "an unknown distribution is refused, naming the ones that work" eval '! fed "$W/fs:$W/fb" --lang en && grep -q Fedora "$LOG" && grep -q CachyOS "$LOG" && [[ ! -e "$C/hypr" ]]'
 nhome
@@ -1542,10 +1585,10 @@ check "without a terminal downloads stay quiet" eval 'DESC "$W/dl/tabla.txt" bib
 # One-line installer on Fedora: no git yet, so it asks dnf for it
 mkdir -p "$W/fbn"; for x in "$W/fb"/*; do [[ ${x##*/} == git ]] || ln -s "$(readlink "$x")" "$W/fbn/${x##*/}"; done
 nhome; echo s > "$H/yes"
-check "the one-line installer runs on Fedora" eval 'env -i HOME="$H" PATH="$W/fs:$W/fd:$W/fbn" LANG=C.UTF-8 REMANSO_TTY="$H/yes" bash -c "bash -s < \"\$0\"" "$W/repo/instalar.sh" >"$LOG" 2>&1
+check "the one-line installer runs on Fedora" eval 'env -i HOME="$H" PROC="$W/proc" PATH="$W/fs:$W/fd:$W/fbn" LANG=C.UTF-8 REMANSO_TTY="$H/yes" bash -c "bash -s < \"\$0\"" "$W/repo/instalar.sh" >"$LOG" 2>&1
   grep -qx "dnf install -y git" "$H/sudo.log" && ! grep -q "pacman" "$LOG"'
 nhome
-check "the one-line installer refuses Fedora Atomic" eval '! env -i HOME="$H" PATH="$W/fo:$W/ib:$W/fs:$W/fd:$W/fb" LANG=C.UTF-8 REMANSO_TTY="$H/yes" bash -c "bash -s < \"\$0\"" "$W/repo/instalar.sh" >"$LOG" 2>&1 && grep -q rpm-ostree "$LOG" && [[ ! -e "$H/calls" ]]'
+check "the one-line installer refuses Fedora Atomic" eval '! env -i HOME="$H" PROC="$W/proc" PATH="$W/fo:$W/ib:$W/fs:$W/fd:$W/fb" LANG=C.UTF-8 REMANSO_TTY="$H/yes" bash -c "bash -s < \"\$0\"" "$W/repo/instalar.sh" >"$LOG" 2>&1 && grep -q rpm-ostree "$LOG" && [[ ! -e "$H/calls" ]]'
 check "cleaning on Fedora uses dnf without asking a password, and pacman's cleaner stays" eval 'grep -q "sudo -n dnf clean packages" "$W/repo/config/hypr/scripts/SystemClean.sh" && grep -q "paccache -r -k2" "$W/repo/config/hypr/scripts/SystemClean.sh"'
 check "the shortcut help does not say pacman" not grep -qi pacman "$W/repo/config/hypr/scripts/KeyHints.sh"
 OH="$W/ocr"; mkdir -p "$OH/cfg/hypr/UserScripts" "$OH/arch" "$OH/fed"; cp "$W/repo/config/hypr/UserScripts/lang.sh" "$OH/cfg/hypr/UserScripts/"
@@ -1571,7 +1614,7 @@ check "power profile: no service gives no answer and an error" eval 'touch "$PE/
 check "the four that use the power profile go through perfil-energia.sh" eval 'c=1; for f in config/hypr/scripts/AutoPowerProfile.sh config/hypr/UserScripts/heavy-work-mode.sh config/hypr/UserScripts/heat-monitor.py bin/alejo; do grep -q "perfil-energia.sh" "$W/repo/$f" || c=0; done
   (( ${c:-1} )) && ! grep -qE "^[^#]*powerprofilesctl (get|set)" "$W/repo/config/hypr/scripts/AutoPowerProfile.sh" "$W/repo/config/hypr/UserScripts/heavy-work-mode.sh"'
 nhome
-check "Arch asks the same as before" eval 'env -i HOME="$H" PATH="$W/fa:$W/fs:$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" VCONSOLE="$H/.vconsole" bash "$W/repo/install.sh" --lang en </dev/null >"$LOG" 2>&1
+check "Arch asks the same as before" eval 'env -i HOME="$H" PROC="$W/proc" PATH="$W/fa:$W/fs:$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" VCONSOLE="$H/.vconsole" bash "$W/repo/install.sh" --lang en </dev/null >"$LOG" 2>&1
   [[ "$(grep pacman "$H/sudo.log" | tr "\n" "|")" == "pacman -Syu|pacman -S --needed swaync|" ]]'
 
 printf '\n%s passed, %s failed\n' "$OK" "$BAD"; (( BAD == 0 ))

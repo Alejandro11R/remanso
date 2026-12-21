@@ -56,7 +56,7 @@ hl.bind("SUPER + O", function()
 
   -- Se lanza después de mostrar el special para que nazca ya dentro de él.
   if #hl.get_windows({ class = "opencode-scratch" }) == 0 then
-    hl.dsp.exec_cmd("kitty --class opencode-scratch -e opencode mini")
+    hl.dsp.exec_cmd("kitty --class opencode-scratch -o background_opacity=1 -e opencode mini")
   end
 end, { description = "OpenCode window" })
 

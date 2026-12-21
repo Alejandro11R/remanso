@@ -16,5 +16,5 @@ prompt="${*:-Audita esta captura de UI. Lista en orden de impacto: problemas de 
 
 notify-send -t 1500 "OpenCode" "Captura enviada al auditor" 2>/dev/null || true
 
-exec kitty --class opencode-audit --hold -e \
+exec kitty --class opencode-audit -o background_opacity=1 --hold -e \
   opencode run --auto -f "$img" "$prompt"

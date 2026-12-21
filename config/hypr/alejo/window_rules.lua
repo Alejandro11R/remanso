@@ -39,6 +39,16 @@ apply_window_rule({
   workspace = "4",
 })
 
+-- kitty pone su propia transparencia según el nivel de efectos (alejodots/kitty.conf): solo el fondo,
+-- el texto queda nítido. Esta regla anula la opacidad de ventana que base/ da a las terminales.
+apply_window_rule({
+  name = "alejo-kitty-own-opacity",
+  match = {
+    class = "^(kitty|kitty-dropterm)$",
+  },
+  opacity = "1.0 1.0",
+})
+
 -- macOS Quick Look File Previewer (SUPER + Y)
 apply_window_rule({
   name = "Quick Look Viewer",

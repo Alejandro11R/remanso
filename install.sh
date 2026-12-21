@@ -293,8 +293,9 @@ fi
 LETRAS="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/remanso"
 mkdir -p "$LETRAS" && cp -f "$AQUI"/assets/fonts/*.ttf "$LETRAS/" || ojo "$(t "No se pudieron copiar las letras de Remanso" "Could not copy the Remanso fonts")"
 if command -v fc-cache >/dev/null; then fc-cache -f "$LETRAS" >/dev/null 2>&1 || true; fi
-# La terminal toma los colores que ya estén guardados (instalaciones anteriores no tenían este archivo)
-if [[ ! -e "$CFG/alejodots/kitty.conf" ]]; then
+# La terminal toma los colores ya guardados y la transparencia del nivel de efectos. Se rehace en cada
+# actualización: así una instalación anterior también recibe lo nuevo (transparencia, pestañas)
+if [[ -e "$CFG/alejodots/colors.json" ]]; then
   "$CFG/hypr/UserScripts/wallpaper-theme.py" --terminal 2>/dev/null || ojo "$(t "No se pudieron crear los colores de la terminal" "Could not create the terminal colors")"
 fi
 

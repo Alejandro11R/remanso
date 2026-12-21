@@ -586,10 +586,15 @@ def c_efectos(args):
         return 2
     NIVEL.parent.mkdir(parents=True, exist_ok=True)
     NIVEL.write_text(nuevo + "\n")
+    corre(str(HYPR / "UserScripts/wallpaper-theme.py"), "--terminal")   # la transparencia de kitty sigue al nivel
     reaplicar()
     m = t("Efectos: ", "Effects: ") + t(*NIVELES[nuevo])
-    corre("notify-send", "-u", "low", "-a", "Remanso", m)
+    # kitty fija su transparencia al abrir cada ventana: los colores cambian ya, la transparencia en las nuevas
+    nota = t("La transparencia de la terminal cambia en las terminales que abras desde ahora; la desplegable al volver a entrar.",
+             "The terminal's transparency changes in the terminals you open from now on; the drop-down one at your next login.")
+    corre("notify-send", "-u", "low", "-a", "Remanso", m, nota)
     print(m)
+    print(nota)
     return 0
 
 
