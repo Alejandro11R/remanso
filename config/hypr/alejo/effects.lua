@@ -6,7 +6,8 @@
 -- ==================================================
 local config = os.getenv("XDG_CONFIG_HOME") or ((os.getenv("HOME") or "") .. "/.config")
 local f = io.open(config .. "/alejodots/effects", "r")
-local nivel = f and f:read("*l") or "equilibrado"
+-- Sin espacios ni fin de línea de Windows, igual que lo leen «alejo» y la terminal
+local nivel = (f and f:read("*l") or ""):match("^%s*(%S+)") or "equilibrado"
 if f then f:close() end
 
 if nivel == "ahorro" then

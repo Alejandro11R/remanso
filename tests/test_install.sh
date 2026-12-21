@@ -1157,6 +1157,8 @@ check "balanced: menus, notifications and panels fade" eval 'AN equilibrado && A
 check "balanced: windows still slide into place when they move" eval 'AN equilibrado && ANI windowsMove slide 4 niebla'
 check "the fog curves stay inside 0 and 1" eval 'AN equilibrado && grep -qP "^curve\tniebla\t0.22\t0.61\t0.36\t1" "$W/an.out" && ! awk -F"\t" "\$1==\"curve\" && (\$4>1 || \$6>1 || \$4<0 || \$6<0)" "$W/an.out" | grep -q .'
 check "full: the same fog, slower, with no bounce" eval 'AN completo && ANI windowsIn "popin 98%" 6 niebla && ANI workspacesIn fade 6 niebla && ANI layersIn fade 4.5 niebla && ! grep -qP "^curve\trebote" "$W/an.out" && ! awk -F"\t" "\$1==\"curve\" && (\$4>1 || \$6>1)" "$W/an.out" | grep -q .'
+nivel_sucio() { local v; for v in "completo " $'completo\r' "  completo"; do AN "$v" && ANI windowsIn "popin 98%" 6 niebla || return 1; done; }
+check "a level written with stray spaces or a Windows line end still counts" nivel_sucio
 check "nothing slides sideways or pops anymore" eval 'AN completo && ! grep -qE "slidefade|popin (8|9[0-7])" "$W/an.out"'
 check "menus and notifications fade in, the bar keeps its slide" python3 -c "import re,sys; t=open(sys.argv[1]).read()+open(sys.argv[2]).read(); r=re.findall(r'namespace = \"([^\"]+)\"[^}]*\}[^)]*?animation = \"([^\"]+)\"', t, re.S); sys.exit(not (r and all(a == ('slide' if n == 'waybar' else 'fade') for n, a in r)))" "$W/repo/config/hypr/base/layer_rules.lua" "$HA/layer_rules.lua"
 # Cada corrida copia la config a una carpeta nueva y le pregunta a Hyprland si la acepta con cada nivel
@@ -1617,4 +1619,7 @@ nhome
 check "Arch asks the same as before" eval 'env -i HOME="$H" PROC="$W/proc" PATH="$W/fa:$W/fs:$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" VCONSOLE="$H/.vconsole" bash "$W/repo/install.sh" --lang en </dev/null >"$LOG" 2>&1
   [[ "$(grep pacman "$H/sudo.log" | tr "\n" "|")" == "pacman -Syu|pacman -S --needed swaync|" ]]'
 
-printf '\n%s passed, %s failed\n' "$OK" "$BAD"; (( BAD == 0 ))
+printf '\n%s passed, %s failed\n' "$OK" "$BAD"
+# La portada dice cuántas pruebas pasan: guarda la última corrida que pasó entera (fuera de git)
+(( BAD == 0 )) && printf '%s\n' "$OK" > "$(dirname "$0")/.ultima-corrida"
+(( BAD == 0 ))

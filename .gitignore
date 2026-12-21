@@ -22,3 +22,6 @@ wallpaper_effects/
 __pycache__/
 config/alejodots/weather.json
 config/alejodots/language
+
+# La última corrida entera del instalador (la lee la portada)
+tests/.ultima-corrida
