@@ -112,12 +112,15 @@
   if (!quieto && window.matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelectorAll('.captura').forEach(f => {
     if (!f.querySelector('img')) return;
     const quita = () => { f.style.setProperty('--rx', '0deg'); f.style.setProperty('--ry', '0deg'); };
-    f.addEventListener('mousemove', e => {
+    // Eventos de puntero, solo del mouse: en laptops táctiles un dedo también genera eventos de mouse y la dejaba torcida
+    f.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
       const b = f.getBoundingClientRect(), px = (e.clientX - b.left) / b.width - .5, py = (e.clientY - b.top) / b.height - .5;
       f.style.setProperty('--ry', `${(Math.max(-.5, Math.min(.5, px)) * 12).toFixed(2)}deg`);
       f.style.setProperty('--rx', `${(Math.max(-.5, Math.min(.5, py)) * -10).toFixed(2)}deg`);
     });
-    f.addEventListener('mouseleave', quita);
+    f.addEventListener('pointerleave', quita);
+    f.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') quita(); });
   });
 
   // ------------------------------------------------------------ Pruébalo aquí: las teclas de Remanso en un escritorio pequeño
