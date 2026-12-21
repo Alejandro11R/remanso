@@ -115,9 +115,9 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 
 /* Aparece suave una sola vez; sin JS o con movimiento reducido ya está ahí */
 @media (prefers-reduced-motion: no-preference) {
-  html.revela .pantalla > *, html.revela .final > * { transition: opacity 1s ease, transform 1s cubic-bezier(.2, .7, .2, 1); }
+  html.revela .pantalla > *, html.revela .final > *, html.revela .confianza > * { transition: opacity 1s ease, transform 1s cubic-bezier(.2, .7, .2, 1); }
   /* .revela la pone portada.js: si no carga, nada se esconde */
-  html.revela .pantalla:not(.vista) > *, html.revela .final:not(.vista) > * { opacity: 0; transform: translateY(12px); }
+  html.revela .pantalla:not(.vista) > *, html.revela .final:not(.vista) > *, html.revela .confianza:not(.vista) > * { opacity: 0; transform: translateY(12px); }
   html.revela .ya > * { transition: none; }   /* a donde se llega por un enlace: sin entrada */
 }
 
@@ -324,6 +324,30 @@ body.portada #instalar > * { position: relative; z-index: 1; }
 .sin-js-teclas { display: none; }
 .sin-js .sin-js-teclas { display: block; }
 .sin-js .solo-js { display: none; }
+
+/* ------------------------------------------------------------ Por qué confiar: cinco cifras debajo de la llegada */
+.confianza { padding: clamp(28px, 6vh, 64px) clamp(20px, 5vw, 64px) clamp(8px, 2vh, 24px); }
+.franja { list-style: none; margin: 0 auto; padding: 0; max-width: 1120px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-block: 1px solid var(--linea); }
+.cifra { padding: 18px 18px 20px; border-left: 1px solid var(--linea); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cifra:first-child { border-left: 0; }
+.cifra b { font: 400 clamp(22px, 2.3vw, 32px)/1.1 var(--serif); color: var(--tinta); overflow-wrap: anywhere; }
+.cifra a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em;
+  text-decoration-color: color-mix(in oklab, var(--m-acento) 55%, transparent); }
+.cifra a:hover { text-decoration-color: var(--m-acento); }
+.cifra time { display: inline-block; }
+.cifra time::first-letter { text-transform: uppercase; }   /* «hoy» → «Hoy»: el texto lo pone portada.js en minúscula */
+.cifra small { color: var(--tenue); font-size: 13px; line-height: 1.4; }
+.cifra small a { color: var(--tinta); }
+.pulso { display: inline-block; position: relative; width: 8px; height: 8px; margin-right: .4em; vertical-align: .32em; border-radius: 50%; background: #8bd3a0; }
+.pulso::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #8bd3a0; animation: pulso 2.4s ease-out infinite; }
+@keyframes pulso { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(3.2); } }
+@media (max-width: 759px) {
+  .franja { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cifra { border-left: 0; border-top: 1px solid var(--linea); }
+  .cifra:nth-child(-n+2) { border-top: 0; }
+  .cifra:nth-child(even) { border-left: 1px solid var(--linea); }
+  .cifra:last-child { grid-column: 1 / -1; }
+}
 
 /* ------------------------------------------------------------ Quieto para quien lo pide */
 @media (prefers-reduced-motion: reduce) {

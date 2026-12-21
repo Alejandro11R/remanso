@@ -40,7 +40,15 @@
     <script>(function(){var s=document.getElementById('llegada'),m;try{m=JSON.parse(document.getElementById('mundos').textContent)}catch(e){return}var k=Object.keys(m),id=k[Math.floor(Math.random()*k.length)],i=document.createElement('img'),b='img/fondos/'+id;i.className='llegada__fondo';i.alt='';i.width=1600;i.height=900;i.decoding='async';i.setAttribute('fetchpriority','high');i.sizes="(max-aspect-ratio: 16/9) 178vh, 100vw";i.srcset=b+'-480.webp 480w, '+b+'.webp 960w, '+b+'-1600.webp 1600w';i.src=b+'-1600.webp';s.insertBefore(i,s.firstChild);s.dataset.mundo=id;s.querySelector('.llegada__frase').textContent=m[id].frase})();</script>
   </section>
 
-  <section id="confianza">580+ <time datetime="2026-12-21">21 de diciembre de 2026</time></section>
+  <section id="confianza" class="confianza" aria-label="Por qué confiar">
+    <ul class="franja">
+      <li class="cifra"><b><span class="pulso" aria-hidden="true"></span>580+</b><small>pruebas pasan antes de cada cambio</small></li>
+      <li class="cifra"><b>Arch · Fedora</b><small>y CachyOS, probado en los tres</small></li>
+      <li class="cifra"><b>360 MB</b><small>en reposo, medido en un Celeron</small></li>
+      <li class="cifra"><b><a href="https://github.com/Alejandro11R/remanso">GPL-3.0</a></b><small>software libre, el código está en GitHub</small></li>
+      <li class="cifra"><b><time datetime="2026-12-21">21 de diciembre de 2026</time></b><small>última actualización · <a href="https://github.com/Alejandro11R/remanso/blob/main/CHANGELOG.es.md">ver los cambios</a></small></li>
+    </ul>
+  </section>
 
   <section id="prueba" class="pantalla prueba" data-demo style="--d-fondo:#071215;--d-fondo2:#0f1d21;--d-fondo3:#172a2f;--d-texto:#e4eef0;--d-texto2:#8ea4aa;--d-tenue:#55676b;--d-acento:#95cfde;--d-acento2:#84a2c1;--d-sobre_acento:#061418;--d-c1:#f28788;--d-c2:#82bc83;--d-c3:#c3a85d;--d-c4:#95cfde;--d-c5:#cb95ce;--d-c6:#6cbcb2">
     <div class="pantalla__texto">

@@ -66,11 +66,26 @@
   }
   ponHora();
 
+  // ------------------------------------------------------------ La última actualización, dicha como se dice: hoy, ayer, hace 5 días
+  // Fuera de 0 a 30 días (o con el reloj mal puesto) queda la fecha escrita por genera.py
+  const haceCuanto = (iso, hoy, l) => {
+    const [a, m, d] = String(iso).split('-').map(Number);
+    if (!a || !m || !d) return null;
+    const dias = Math.round((Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()) - Date.UTC(a, m - 1, d)) / 864e5);
+    if (!(dias >= 0 && dias <= 30)) return null;
+    if (dias === 0) return l === 'en' ? 'today' : 'hoy';
+    if (dias === 1) return l === 'en' ? 'yesterday' : 'ayer';
+    return l === 'en' ? `${dias} days ago` : `hace ${dias} días`;
+  };
+  window.Portada.haceCuanto = haceCuanto;
+  const actualizado = document.querySelector('#confianza time');
+  if (actualizado) { const t = haceCuanto(actualizado.dateTime, new Date(), lang); if (t) actualizado.textContent = t; }
+
   const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hayIO = 'IntersectionObserver' in window;
 
   // ------------------------------------------------------------ Cada pantalla aparece una vez
-  const pantallas = document.querySelectorAll('.pantalla, .final');
+  const pantallas = document.querySelectorAll('.pantalla, .final, .confianza');
   if (hayIO && !quieto) {
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add('vista'); io.unobserve(e.target); }
