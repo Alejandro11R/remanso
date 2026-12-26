@@ -126,6 +126,10 @@
 
   // ------------------------------------------------------------ Pruébalo aquí: las teclas de Remanso en un escritorio pequeño
   const PALETAS_FIJAS = {
+    nocturno: {
+      dark: { fondo: '#090b10', fondo2: '#11141c', fondo3: '#1c202d', texto: '#e5e8f0', texto2: '#9ca4b8', tenue: '#5b6275', acento: '#aeb9d6', acento2: '#c79db0', sobre_acento: '#090b10', c1: '#e88b9c', c2: '#92c9a0', c3: '#e2bd86', c4: '#aeb9d6', c5: '#c79db0', c6: '#8aa8b8' },
+      light: { fondo: '#f3f4f8', fondo2: '#e6e9f0', fondo3: '#d5dae6', texto: '#151824', texto2: '#4b5166', tenue: '#7d8499', acento: '#46547a', acento2: '#7c4c63', sobre_acento: '#f7f8fb', c1: '#b6384e', c2: '#2f6f44', c3: '#8f6218', c4: '#46547a', c5: '#7c4c63', c6: '#366875' }
+    },
     catppuccin: {
       dark: { fondo: '#1e1e2e', fondo2: '#28283d', fondo3: '#3b3d54', texto: '#cdd6f4', texto2: '#a6adc8', tenue: '#6c7086', acento: '#cba6f7', acento2: '#89b4fa', sobre_acento: '#1e1e2e', c1: '#f38ba8', c2: '#a6e3a1', c3: '#f9e2af', c4: '#cba6f7', c5: '#89b4fa', c6: '#94e2d5' },
       light: { fondo: '#eff1f5', fondo2: '#e6e9ef', fondo3: '#ccd0da', texto: '#4c4f69', texto2: '#5c5f77', tenue: '#8c8fa1', acento: '#8839ef', acento2: '#1e66f5', sobre_acento: '#eff1f5', c1: '#d20f39', c2: '#40a02b', c3: '#df8e1d', c4: '#8839ef', c5: '#1e66f5', c6: '#179299' }
