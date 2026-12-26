@@ -2,7 +2,7 @@
 """Saca una paleta del fondo y la aplica a Waybar, Rofi, SwayNC, wlogout, kitty, carpetas, ventanas GTK, bordes, panel y bloqueo.
 
 Uso: wallpaper-theme.py IMAGE [--no-apply] [--monitor=NAME]
-     wallpaper-theme.py --terminal | --folders | --windows
+     wallpaper-theme.py --terminal | --folders | --windows | --toggle | --palette NAME
 Solo trabaja al cambiar de fondo; no deja ningún proceso abierto.
 """
 import colorsys, json, math, os, re, signal, subprocess, sys
@@ -82,7 +82,116 @@ def modo():
     return m if m in ("claro", "oscuro") else "oscuro"
 
 
+PALETAS = {
+    "catppuccin": {
+        "oscuro": {
+            "fondo": "#1e1e2e", "fondo2": "#28283d", "fondo3": "#3b3d54",
+            "texto": "#cdd6f4", "texto2": "#a6adc8", "tenue": "#6c7086",
+            "acento": "#cba6f7", "acento2": "#89b4fa", "sobre_acento": "#1e1e2e",
+            "alerta": "#f38ba8", "aviso": "#f9e2af", "bien": "#a6e3a1",
+        },
+        "claro": {
+            "fondo": "#eff1f5", "fondo2": "#e6e9ef", "fondo3": "#ccd0da",
+            "texto": "#4c4f69", "texto2": "#5c5f77", "tenue": "#8c8fa1",
+            "acento": "#8839ef", "acento2": "#1e66f5", "sobre_acento": "#eff1f5",
+            "alerta": "#d20f39", "aviso": "#df8e1d", "bien": "#40a02b",
+        },
+    },
+    "nord": {
+        "oscuro": {
+            "fondo": "#242933", "fondo2": "#2e3440", "fondo3": "#3b4252",
+            "texto": "#eceff4", "texto2": "#d8dee9", "tenue": "#7b88a1",
+            "acento": "#88c0d0", "acento2": "#81a1c1", "sobre_acento": "#242933",
+            "alerta": "#bf616a", "aviso": "#ebcb8b", "bien": "#a3be8c",
+        },
+        "claro": {
+            "fondo": "#f4f6fa", "fondo2": "#e5e9f0", "fondo3": "#d8dee9",
+            "texto": "#2e3440", "texto2": "#4c566a", "tenue": "#7b88a1",
+            "acento": "#5e81ac", "acento2": "#4c6a92", "sobre_acento": "#f4f6fa",
+            "alerta": "#bf616a", "aviso": "#b5852f", "bien": "#5f8545",
+        },
+    },
+    "tokyo": {
+        "oscuro": {
+            "fondo": "#1a1b26", "fondo2": "#24283b", "fondo3": "#343b58",
+            "texto": "#c0caf5", "texto2": "#9aa5ce", "tenue": "#565f89",
+            "acento": "#7aa2f7", "acento2": "#bb9af7", "sobre_acento": "#1a1b26",
+            "alerta": "#f7768e", "aviso": "#e0af68", "bien": "#9ece6a",
+        },
+        "claro": {
+            "fondo": "#e6e7ed", "fondo2": "#d5d6db", "fondo3": "#c4c6cf",
+            "texto": "#343b58", "texto2": "#4c505e", "tenue": "#737aa2",
+            "acento": "#34548a", "acento2": "#5a4a78", "sobre_acento": "#e6e7ed",
+            "alerta": "#8c4351", "aviso": "#8f5e15", "bien": "#485e30",
+        },
+    },
+    "gruvbox": {
+        "oscuro": {
+            "fondo": "#1d2021", "fondo2": "#282828", "fondo3": "#3c3836",
+            "texto": "#ebdbb2", "texto2": "#d5c4a1", "tenue": "#928374",
+            "acento": "#fabd2f", "acento2": "#fe8019", "sobre_acento": "#1d2021",
+            "alerta": "#fb4934", "aviso": "#fabd2f", "bien": "#b8bb26",
+        },
+        "claro": {
+            "fondo": "#fbf1c7", "fondo2": "#ebdbb2", "fondo3": "#d5c4a1",
+            "texto": "#3c3836", "texto2": "#504945", "tenue": "#7c6f64",
+            "acento": "#b57614", "acento2": "#af3a03", "sobre_acento": "#fbf1c7",
+            "alerta": "#9d0006", "aviso": "#b57614", "bien": "#79740e",
+        },
+    },
+    "everforest": {
+        "oscuro": {
+            "fondo": "#232a2e", "fondo2": "#2d353b", "fondo3": "#3d484d",
+            "texto": "#d3c6aa", "texto2": "#a7c080", "tenue": "#7a8478",
+            "acento": "#a7c080", "acento2": "#7fbbb3", "sobre_acento": "#232a2e",
+            "alerta": "#e67e80", "aviso": "#dbbc7f", "bien": "#a7c080",
+        },
+        "claro": {
+            "fondo": "#fdf6e3", "fondo2": "#f4f0d9", "fondo3": "#e6e2cc",
+            "texto": "#4b565c", "texto2": "#5c6a72", "tenue": "#829181",
+            "acento": "#5a8030", "acento2": "#3a94c5", "sobre_acento": "#fdf6e3",
+            "alerta": "#c43e41", "aviso": "#b57d15", "bien": "#5a8030",
+        },
+    },
+    "rose-pine": {
+        "oscuro": {
+            "fondo": "#191724", "fondo2": "#1f1d2e", "fondo3": "#312e47",
+            "texto": "#e0def4", "texto2": "#c4a7e7", "tenue": "#6e6a86",
+            "acento": "#ebbcba", "acento2": "#9ccfd8", "sobre_acento": "#191724",
+            "alerta": "#eb6f92", "aviso": "#f6c177", "bien": "#9ccfd8",
+        },
+        "claro": {
+            "fondo": "#faf4ed", "fondo2": "#f2e9e1", "fondo3": "#dfdad9",
+            "texto": "#575279", "texto2": "#797593", "tenue": "#9893a5",
+            "acento": "#b4637a", "acento2": "#56949f", "sobre_acento": "#faf4ed",
+            "alerta": "#b4637a", "aviso": "#c47d1e", "bien": "#286983",
+        },
+    },
+}
+
+PALETA_NOMBRES = {
+    "fondo": ("Del fondo", "Wallpaper"),
+    "catppuccin": ("Catppuccin", "Catppuccin"),
+    "nord": ("Nord", "Nord"),
+    "tokyo": ("Tokyo Night", "Tokyo Night"),
+    "gruvbox": ("Gruvbox", "Gruvbox"),
+    "everforest": ("Everforest", "Everforest"),
+    "rose-pine": ("Rosé Pine", "Rosé Pine"),
+}
+
+
+def paleta_guardada():
+    try:
+        n = (TEMA / "palette").read_text().strip()
+    except OSError:
+        return "fondo"
+    return n if n in PALETAS else "fondo"
+
+
 def paleta(ruta, m="oscuro"):
+    sel = paleta_guardada()
+    if sel in PALETAS:
+        return dict(PALETAS[sel][m])
     return paleta_hc(*matiz(ruta), m)
 
 
@@ -522,9 +631,40 @@ def cambiar_modo():
     correr(str(CFG / "hypr/UserScripts/isla.sh"), "estado", tit, "", "\uf185" if m == "claro" else "\uf186")
 
 
+def cambiar_paleta(nombre):
+    """Aplica una paleta fija o vuelve a extraer colores del fondo actual."""
+    if nombre != "fondo" and nombre not in PALETAS:
+        sys.exit(2)
+    escribir(TEMA / "palette", nombre + "\n")
+    m = modo()
+    try:
+        imagen = json.loads((TEMA / "colors.json").read_text()).get("image", "")
+    except (OSError, ValueError):
+        imagen = ""
+    if imagen and os.path.isfile(imagen):
+        aplicar(imagen, "", True, m)
+    elif nombre in PALETAS:
+        p = dict(PALETAS[nombre][m])
+        lua = generar(p, "", m)
+        correr("hyprctl", "eval", lua)
+        correr("pkill", "-USR2", "-x", "waybar")
+        correr("swaync-client", "-rs")
+        recargar_kitty()
+        try:
+            if carpetas(p, m):
+                aplicar_tema("icon-theme", ICONOS, BASE, m)
+            if ventanas(p, m):
+                aplicar_tema("gtk-theme", GTK, GTK_BASE, m)
+        except OSError:
+            pass
+    etq = PALETA_NOMBRES[nombre][0 if es() else 1]
+    tit = f"Paleta: {etq}" if es() else f"Palette: {etq}"
+    correr(str(CFG / "hypr/UserScripts/isla.sh"), "estado", tit, "", "\uf1fc")
+
+
 def aplicar(imagen, monitor, en_vivo, m):
     p = paleta(imagen, m)
-    lua = generar(p, Path(imagen).resolve(), m)
+    lua = generar(p, Path(imagen).resolve() if imagen else "", m)
     if en_vivo:
         correr("hyprctl", "eval", lua)               # bordes al instante, sin recargar Hyprland
         correr("pkill", "-USR2", "-x", "waybar")     # Waybar relee su estilo
@@ -538,7 +678,8 @@ def aplicar(imagen, monitor, en_vivo, m):
             aplicar_tema("gtk-theme", GTK, GTK_BASE, m)
     except OSError:
         pass                              # sin permiso o sin espacio: carpetas y ventanas quedan como estaban
-    bloqueo(p, imagen, "".join(x for x in monitor if x.isalnum() or x in "-_"), m)
+    if imagen and os.path.isfile(imagen):
+        bloqueo(p, imagen, "".join(x for x in monitor if x.isalnum() or x in "-_"), m)
     return p
 
 
@@ -551,9 +692,11 @@ def main():
         return ventanas(json.loads((TEMA / "colors.json").read_text()), modo()) and aplicar_tema("gtk-theme", GTK, GTK_BASE, modo())
     if sys.argv[1:] == ["--toggle"]:
         return cambiar_modo()
+    if len(sys.argv) == 3 and sys.argv[1] == "--palette":
+        return cambiar_paleta(sys.argv[2])
     args = [x for x in sys.argv[1:] if not x.startswith("--")]
     if len(args) != 1 or not os.path.isfile(args[0]):
-        sys.exit("usage: wallpaper-theme.py IMAGE [--no-apply] | --toggle")
+        sys.exit("usage: wallpaper-theme.py IMAGE [--no-apply] | --toggle | --palette NAME")
     monitor = next((x[10:] for x in sys.argv if x.startswith("--monitor=")), "")
     print(json.dumps(aplicar(args[0], monitor, "--no-apply" not in sys.argv, modo())))
 

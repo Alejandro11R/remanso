@@ -88,7 +88,7 @@ for c in python3 rsync; do command -v $c >/dev/null || { echo "$(t "Falta $c. Co
 
 # ---------- 2. Copia adaptada a este PC ----------
 T="$(mktemp -d)"; trap 'rm -rf "${T:?}"' EXIT
-carpetas=(hypr waybar rofi swaync wlogout quickshell kitty fastfetch)
+carpetas=(hypr waybar rofi swaync wlogout quickshell kitty fastfetch fontconfig)
 if git -C "$AQUI" rev-parse --git-dir >/dev/null 2>&1; then   # solo lo guardado en git, no archivos sueltos
   mkdir "$T/r"; git -C "$AQUI" ls-files -z config bin | rsync -a --from0 --files-from=- "$AQUI/" "$T/r/"
   for d in "${carpetas[@]}" alejodots systemd; do mv "$T/r/config/$d" "$T/"; done

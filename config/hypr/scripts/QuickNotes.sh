@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
-. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+. "$CFG/hypr/UserScripts/lang.sh"
 # ==================================================
-#  Remanso (2026) - QuickNotes in Rofi
+#  Remanso (2026) - QuickNotes (Quickshell / Rofi fallback)
 #  Project: https://github.com/Alejandro11R/remanso
 # ==================================================
+
+nivel="$(cat "$CFG/alejodots/effects" 2>/dev/null || echo equilibrado)"
+if [[ "$nivel" != ahorro ]] && command -v qs >/dev/null 2>&1 && [[ -f "$CFG/quickshell/alejo/notas/Notas.qml" ]]; then
+  exec "$CFG/hypr/UserScripts/alejo-shell.sh" notas alternar
+fi
 
 NOTES_FILE="$(xdg-user-dir DOCUMENTS 2>/dev/null || echo "$HOME/Documents")/notas.md"
 mkdir -p "$(dirname "$NOTES_FILE")"

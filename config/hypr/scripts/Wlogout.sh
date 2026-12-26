@@ -9,6 +9,13 @@
 # shellcheck source=/dev/null
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 
+# Fuera del nivel Ahorro, usa el menú de sesión nativo en Quickshell
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+nivel="$(cat "$CFG/alejodots/effects" 2>/dev/null || echo equilibrado)"
+if [[ "$nivel" != ahorro ]] && command -v qs >/dev/null 2>&1 && [[ -f "$CFG/quickshell/alejo/sesion/Sesion.qml" ]]; then
+    exec "$CFG/hypr/UserScripts/alejo-shell.sh" sesion alternar
+fi
+
 layout_args=()
 layout_es="${XDG_CONFIG_HOME:-$HOME/.config}/wlogout/layout.es"
 if [[ "$(t es en)" == es && -f "$layout_es" ]]; then

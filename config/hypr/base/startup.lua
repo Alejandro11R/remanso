@@ -31,7 +31,7 @@ local startup_commands = {
   "sh -c 'sleep 2; @HOME@/.config/hypr/scripts/WallpaperDaemon.sh'",
   "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP || systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP",
   "@HOME@/.config/hypr/scripts/Polkit.sh",
-  "nm-applet",
+  "sh -c '[ \"$(\"$HOME/.config/hypr/UserScripts/barra.sh\" modo 2>/dev/null)\" = waybar ] && exec nm-applet'",
   "@HOME@/.config/hypr/UserScripts/notificaciones.sh",
   "@HOME@/.config/hypr/scripts/PortalHyprland.sh",
   "sh @HOME@/.config/hypr/scripts/WaybarStartup.sh",
@@ -43,7 +43,7 @@ local startup_commands = {
   "@HOME@/.config/hypr/scripts/Dropterminal.sh --startup kitty",
   "wl-paste --type text --watch cliphist store",
   "wl-paste --type image --watch cliphist store",
-  "blueman-applet",
+  "sh -c '[ \"$(\"$HOME/.config/hypr/UserScripts/barra.sh\" modo 2>/dev/null)\" = waybar ] && exec blueman-applet'",
   "@HOME@/.config/hypr/scripts/KeybindsLayoutInit.sh",
   "@HOME@/.config/hypr/UserScripts/isla-musica.sh", -- Remanso: la canción nueva aparece en la Isla
   "@HOME@/.config/hypr/UserScripts/escritorio-vigia.sh", -- Remanso: widgets solo con el escritorio vacío

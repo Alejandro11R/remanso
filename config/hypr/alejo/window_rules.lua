@@ -10,6 +10,11 @@ apply_window_rule({
   },
   float = true,
   pin = true,
+  size = "420 236",
+  move = "(monitor_w-436) (monitor_h-252)",
+  keep_aspect_ratio = true,
+  no_dim = true,
+  opacity = "1.0 1.0",
 })
 
 apply_window_rule({
@@ -57,4 +62,36 @@ apply_window_rule({
   },
   float = true,
   center = true,
+})
+
+-- Diálogos del sistema y selectores de archivo: siempre flotantes y cómodos
+apply_window_rule({
+  name = "System Dialogs and File Pickers",
+  match = {
+    class = "^(xdg-desktop-portal-gtk|file-roller|org\\.gnome\\.FileRoller|nwg-look|qt6ct)$",
+  },
+  float = true,
+  center = true,
+  size = "(monitor_w*0.65) (monitor_h*0.65)",
+})
+
+apply_window_rule({
+  name = "Localized Save and Open Dialogs",
+  match = {
+    title = "^(Abrir|Guardar|Guardar como|Seleccionar archivo|Open File|Save File).*$",
+  },
+  float = true,
+  center = true,
+  size = "(monitor_w*0.65) (monitor_h*0.65)",
+})
+
+-- Fidelidad de color y sin atenuación en video y diseño
+apply_window_rule({
+  name = "Media and Design Color Fidelity",
+  match = {
+    class = "^(mpv|vlc|gimp|org\\.inkscape\\.Inkscape|com\\.obsproject\\.Studio)$",
+  },
+  opacity = "1.0 1.0",
+  no_dim = true,
+  idle_inhibit = "fullscreen",
 })

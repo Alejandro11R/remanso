@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Remanso
+Description=Minimal obsidian glass login theme for Remanso (Qt6, zero GPU blur)
+Author=Remanso
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.0
+ConfigFile=theme.conf
+MainScript=Main.qml
+Theme-Id=remanso
+Theme-API=2.0
+QtVersion=6

@@ -24,7 +24,7 @@ while (( $# )); do case "$1" in
 [[ $EUID -ne 0 || -n "${CI:-}" ]] || { echo "$(t "No lo corras con sudo." "Do not run it with sudo.")"; exit 1; }
 [[ -d "$CFG/alejodots" ]] || { echo "$(t "Remanso no está instalado aquí." "Remanso is not installed here.")"; exit 1; }
 
-carpetas=(hypr waybar rofi swaync wlogout quickshell kitty fastfetch alejodots)
+carpetas=(hypr waybar rofi swaync wlogout quickshell kitty fastfetch fontconfig alejodots)
 if [[ -s "$EST/bin" ]]; then mapfile -t bins < "$EST/bin"; else bins=(); for f in "$AQUI"/bin/*; do bins+=("$(basename "$f")"); done; fi
 if [[ -s "$EST/units" ]]; then mapfile -t unid < "$EST/units"; else unid=(); for f in "$AQUI"/config/systemd/user/*.service; do unid+=("$(basename "$f")"); done; fi
 

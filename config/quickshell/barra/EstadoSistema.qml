@@ -408,8 +408,29 @@ Singleton {
     Process {
         id: leeShelf
         command: ["python3", "-c",
-            "import json,os,sys; p=sys.argv[1]; " +
-            "print(open(p,encoding='utf8').read() if os.path.exists(p) else '[]')",
+            "import json,os,sys,urllib.parse\n" +
+            "p=sys.argv[1]\n" +
+            "try: arr=json.load(open(p,encoding='utf8')) if os.path.exists(p) else []\n" +
+            "except Exception: arr=[]\n" +
+            "if not isinstance(arr,list): arr=[]\n" +
+            "IMGS={'.png','.jpg','.jpeg','.webp','.gif','.bmp'}\n" +
+            "for x in arr:\n" +
+            " if not isinstance(x,dict): continue\n" +
+            " r=str(x.get('ruta') or '')\n" +
+            " t=str(x.get('texto') or '')\n" +
+            " if r.startswith('/') and os.path.exists(r):\n" +
+            "  ext=os.path.splitext(r)[1].lower()\n" +
+            "  x.setdefault('esDir', os.path.isdir(r))\n" +
+            "  x.setdefault('esImg', (not x['esDir']) and (ext in IMGS))\n" +
+            "  x.setdefault('ext', ext.lstrip('.'))\n" +
+            "  x.setdefault('nombre', os.path.basename(r) or r)\n" +
+            " elif r.startswith('http://') or r.startswith('https://'):\n" +
+            "  x.setdefault('esDir', False); x.setdefault('esImg', False); x.setdefault('ext', 'url')\n" +
+            "  x.setdefault('nombre', urllib.parse.urlparse(r).netloc or r[:28])\n" +
+            " else:\n" +
+            "  x.setdefault('esDir', False); x.setdefault('esImg', False); x.setdefault('ext', 'txt')\n" +
+            "  x.setdefault('nombre', t[:28])\n" +
+            "print(json.dumps(arr,ensure_ascii=False))",
             sys.shelfPath
         ]
         stdout: StdioCollector {
@@ -448,43 +469,53 @@ Singleton {
         property string accion: ""
         property string dato: ""
         command: ["python3", "-c",
-            "import json,os,subprocess,sys,time; " +
-            "p,acc,dato=sys.argv[1],sys.argv[2],sys.argv[3]; " +
-            "os.makedirs(os.path.dirname(p),exist_ok=True); " +
-            "items=[]; " +
+            "import json,os,subprocess,sys,time,urllib.parse\n" +
+            "p,acc,dato=sys.argv[1],sys.argv[2],sys.argv[3]\n" +
+            "os.makedirs(os.path.dirname(p),exist_ok=True)\n" +
+            "IMGS={'.png','.jpg','.jpeg','.webp','.gif','.bmp'}\n" +
+            "def meta(t):\n" +
+            " t=t.strip()\n" +
+            " if t.startswith('file://'): t=urllib.parse.unquote(t[7:])\n" +
+            " if not t: return None\n" +
+            " if t.startswith('/') and os.path.exists(t):\n" +
+            "  isdir=os.path.isdir(t)\n" +
+            "  ext=os.path.splitext(t)[1].lower()\n" +
+            "  return {'texto':t[:300],'ruta':t,'esDir':isdir,'esImg':(not isdir) and (ext in IMGS),'ext':ext.lstrip('.'),'nombre':os.path.basename(t) or t}\n" +
+            " if t.startswith('http://') or t.startswith('https://'):\n" +
+            "  return {'texto':t[:300],'ruta':t,'esDir':False,'esImg':False,'ext':'url','nombre':urllib.parse.urlparse(t).netloc or t[:28]}\n" +
+            " return {'texto':t[:300],'ruta':'','esDir':False,'esImg':False,'ext':'txt','nombre':t[:28]}\n" +
             "try: items=json.load(open(p,encoding='utf8'))\n" +
             "except Exception: items=[]\n" +
             "if not isinstance(items,list): items=[]\n" +
             "if acc=='add':\n" +
-            " t=dato.strip()\n" +
-            " if t:\n" +
-            "  ruta=t if (t.startswith('/') and os.path.exists(t)) else (t if (t.startswith('http://') or t.startswith('https://')) else '')\n" +
-            "  items=[x for x in items if x.get('texto')!=t]\n" +
-            "  items.insert(0,{'id':str(int(time.time()*1000)),'texto':t[:300],'ruta':ruta,'ts':int(time.time())})\n" +
-            "  items=items[:16]\n" +
+            " m=meta(dato)\n" +
+            " if m:\n" +
+            "  items=[x for x in items if x.get('texto')!=m['texto']]\n" +
+            "  m['id']=str(int(time.time()*1000)); m['ts']=int(time.time())\n" +
+            "  items.insert(0,m)\n" +
+            " items=items[:16]\n" +
             "elif acc=='addclip':\n" +
             " try: t=subprocess.check_output(['wl-paste','-n'],text=True,timeout=2).strip()\n" +
             " except Exception: t=''\n" +
-            " if t:\n" +
-            "  ruta=t if (t.startswith('/') and os.path.exists(t)) else (t if (t.startswith('http://') or t.startswith('https://')) else '')\n" +
-            "  items=[x for x in items if x.get('texto')!=t]\n" +
-            "  items.insert(0,{'id':str(int(time.time()*1000)),'texto':t[:300],'ruta':ruta,'ts':int(time.time())})\n" +
-            "  items=items[:16]\n" +
+            " m=meta(t)\n" +
+            " if m:\n" +
+            "  items=[x for x in items if x.get('texto')!=m['texto']]\n" +
+            "  m['id']=str(int(time.time()*1000)); m['ts']=int(time.time())\n" +
+            "  items.insert(0,m)\n" +
+            " items=items[:16]\n" +
             "elif acc=='addbatch':\n" +
-            " import urllib.parse\n" +
             " try: arr=json.loads(dato)\n" +
             " except Exception: arr=[]\n" +
-            " for raw in reversed(arr if isinstance(arr,list) else []):\n" +
-            "  t=str(raw).strip()\n" +
-            "  if t.startswith('file://'): t=urllib.parse.unquote(t[7:])\n" +
-            "  if not t: continue\n" +
-            "  ruta=t if (t.startswith('/') and os.path.exists(t)) else (t if (t.startswith('http://') or t.startswith('https://')) else '')\n" +
-            "  items=[x for x in items if x.get('texto')!=t]\n" +
-            "  items.insert(0,{'id':str(int(time.time()*1000))+str(len(items)),'texto':t[:300],'ruta':ruta,'ts':int(time.time())})\n" +
+            " for idx,raw in enumerate(reversed(arr if isinstance(arr,list) else [])):\n" +
+            "  m=meta(str(raw))\n" +
+            "  if not m: continue\n" +
+            "  items=[x for x in items if x.get('texto')!=m['texto']]\n" +
+            "  m['id']=str(int(time.time()*1000))+str(idx); m['ts']=int(time.time())\n" +
+            "  items.insert(0,m)\n" +
             " items=items[:16]\n" +
             "elif acc=='del':\n" +
             " items=[x for x in items if str(x.get('id'))!=dato]\n" +
-            "tmp=p+'.tmp'; open(tmp,'w',encoding='utf8').write(json.dumps(items,ensure_ascii=False,indent=1)); os.replace(tmp,p); " +
+            "tmp=p+'.tmp'; open(tmp,'w',encoding='utf8').write(json.dumps(items,ensure_ascii=False,indent=1)); os.replace(tmp,p)\n" +
             "print(json.dumps(items,ensure_ascii=False))",
             sys.shelfPath, accion, dato
         ]
@@ -521,6 +552,24 @@ Singleton {
     }
     function copiarClip(rawLine) {
         Quickshell.execDetached(["sh", "-c", "printf '%s\\n' \"$1\" | cliphist decode | wl-copy", "_", String(rawLine || "")]);
+    }
+    function copiarArchivo(ruta) {
+        const r = String(ruta || "");
+        if (r === "") return;
+        if (r.indexOf("/") === 0) {
+            Quickshell.execDetached(["python3", "-c",
+                "import os,subprocess,sys,urllib.parse\n" +
+                "p=sys.argv[1]\n" +
+                "if os.path.exists(p):\n" +
+                " uri=('file://'+urllib.parse.quote(p)+'\\r\\n').encode('utf-8')\n" +
+                " subprocess.run(['wl-copy','-t','text/uri-list'],input=uri)\n" +
+                "else:\n" +
+                " subprocess.run(['wl-copy'],input=p.encode('utf-8'))",
+                r
+            ]);
+        } else {
+            copiarTexto(r);
+        }
     }
     function fijarVarios(lista) {
         if (!lista || lista.length === 0) return;
@@ -703,6 +752,138 @@ Singleton {
             }
         }
     }
+    // --- Letras sincronizadas bajo demanda (lrclib.net; apagado = 0 red, 0 CPU) ---
+    property bool letrasActivas: false
+    property var letrasLineas: []
+    property string letrasEstado: ""
+    property string letrasClave: ""
+    property var letrasCache: ({})
+    property string _letrasArt: ""
+    property string _letrasTit: ""
+
+    readonly property string claveCancionActual: {
+        const p = sys.player;
+        if (!p || !p.trackTitle) return "";
+        return (String(p.trackArtist || "").trim() + "|" + String(p.trackTitle || "").trim()).toLowerCase();
+    }
+    onClaveCancionActualChanged: {
+        if (sys.letrasActivas) sys.cargarLetras();
+    }
+
+    function toggleLetras() {
+        sys.letrasActivas = !sys.letrasActivas;
+        if (sys.letrasActivas) sys.cargarLetras();
+    }
+    function cargarLetras() {
+        const p = sys.player;
+        if (!p || !p.trackTitle) {
+            sys.letrasLineas = [];
+            sys.letrasEstado = "sin_cancion";
+            sys.letrasClave = "";
+            return;
+        }
+        const art = String(p.trackArtist || "").trim();
+        const tit = String(p.trackTitle || "").trim();
+        const clave = (art + "|" + tit).toLowerCase();
+        if (clave === sys.letrasClave && sys.letrasEstado !== "") return;
+        sys.letrasClave = clave;
+        if (sys.letrasCache[clave] !== undefined) {
+            sys.letrasLineas = sys.letrasCache[clave];
+            sys.letrasEstado = sys.letrasLineas.length > 0 ? "ok" : "no";
+            return;
+        }
+        sys._letrasArt = art;
+        sys._letrasTit = tit;
+        sys.letrasLineas = [];
+        sys.letrasEstado = "buscando";
+        leeLetras.running = false;
+        leeLetras.running = true;
+    }
+    Process {
+        id: leeLetras
+        command: ["python3", "-c",
+            "import json,re,sys,urllib.parse,urllib.request\n" +
+            "art,tit=sys.argv[1].strip(),sys.argv[2].strip()\n" +
+            "if not tit: print('[]'); raise SystemExit\n" +
+            "q=urllib.parse.urlencode({'artist_name':art,'track_name':tit})\n" +
+            "req=urllib.request.Request('https://lrclib.net/api/get?'+q,headers={'User-Agent':'remanso-desktop'})\n" +
+            "try:\n" +
+            " d=json.loads(urllib.request.urlopen(req,timeout=4).read().decode('utf-8','replace'))\n" +
+            "except Exception:\n" +
+            " q2=urllib.parse.urlencode({'q':(art+' '+tit).strip()})\n" +
+            " try:\n" +
+            "  arr=json.loads(urllib.request.urlopen(urllib.request.Request('https://lrclib.net/api/search?'+q2,headers={'User-Agent':'remanso-desktop'}),timeout=4).read().decode('utf-8','replace'))\n" +
+            "  d=arr[0] if isinstance(arr,list) and arr else {}\n" +
+            " except Exception: d={}\n" +
+            "out=[]\n" +
+            "synced=str(d.get('syncedLyrics') or '') if isinstance(d,dict) else ''\n" +
+            "if synced:\n" +
+            " for ln in synced.splitlines():\n" +
+            "  m=re.match(r'^\\[(\\d+):(\\d+(?:\\.\\d+)?)\\]\\s*(.*)$',ln.strip())\n" +
+            "  if m and m.group(3).strip():\n" +
+            "   out.append({'t':int(m.group(1))*60+float(m.group(2)),'txt':m.group(3).strip()})\n" +
+            "elif isinstance(d,dict) and d.get('plainLyrics'):\n" +
+            " for ln in str(d['plainLyrics']).splitlines()[:80]:\n" +
+            "  if ln.strip(): out.append({'t':-1,'txt':ln.strip()})\n" +
+            "print(json.dumps(out,ensure_ascii=False))",
+            sys._letrasArt, sys._letrasTit
+        ]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let arr = [];
+                try {
+                    const parsed = JSON.parse(text);
+                    if (Array.isArray(parsed)) arr = parsed;
+                } catch (e) {}
+                const copia = Object.assign({}, sys.letrasCache);
+                copia[sys.letrasClave] = arr;
+                sys.letrasCache = copia;
+                sys.letrasLineas = arr;
+                sys.letrasEstado = arr.length > 0 ? "ok" : "no";
+            }
+        }
+    }
+
+    // --- Mezclador de audio por aplicación bajo demanda (pactl list sink-inputs) ---
+    property var appStreams: []
+    function cargarMixer() {
+        if (!leeMixer.running) leeMixer.running = true;
+    }
+    function setStreamVol(idx, pct) {
+        const v = Math.max(0, Math.min(150, Math.round(Number(pct) || 0)));
+        Quickshell.execDetached(["pactl", "set-sink-input-volume", String(idx), v + "%"]);
+    }
+    function toggleStreamMute(idx) {
+        Quickshell.execDetached(["pactl", "set-sink-input-mute", String(idx), "toggle"]);
+        releeMixer.restart();
+    }
+    Timer { id: releeMixer; interval: 250; onTriggered: sys.cargarMixer() }
+    Process {
+        id: leeMixer
+        command: ["python3", "-c",
+            "import json,re,subprocess\n" +
+            "r=subprocess.run(['pactl','-f','json','list','sink-inputs'],capture_output=True,text=True,timeout=3)\n" +
+            "arr=json.loads(r.stdout) if r.returncode==0 and r.stdout.strip() else []\n" +
+            "out=[]\n" +
+            "for s in arr:\n" +
+            " props=s.get('properties',{}) or {}\n" +
+            " app=props.get('application.name') or props.get('media.name') or ('App #'+str(s.get('index',0)))\n" +
+            " vols=list((s.get('volume') or {}).values())\n" +
+            " vp=str(vols[0].get('value_percent','0%')) if vols else '0%'\n" +
+            " m=re.search(r'(\\d+)',vp)\n" +
+            " out.append({'idx':s.get('index',0),'app':str(app)[:28],'mute':bool(s.get('mute',False)),'vol':min(100,int(m.group(1))) if m else 0})\n" +
+            "print(json.dumps(out,ensure_ascii=False))"
+        ]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const arr = JSON.parse(text);
+                    if (Array.isArray(arr)) sys.appStreams = arr;
+                } catch (e) { sys.appStreams = []; }
+            }
+        }
+    }
+
     function abrirRuta(ruta) {
         if (!ruta) return;
         Quickshell.execDetached(["xdg-open", String(ruta)]);

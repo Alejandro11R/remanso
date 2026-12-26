@@ -8,6 +8,12 @@ hl.config({
     -- gaps y border_size viven en decorations.lua (antes estaban duplicados aquí y se ignoraban)
     layout = "dwindle",
     resize_on_border = true,
+    snap = {
+      enabled = true,
+      window_gap = 10,
+      monitor_gap = 10,
+      respect_gaps = true,
+    },
   },
 })
 
@@ -43,6 +49,8 @@ hl.config({
     animate_mouse_windowdragging = false,
     enable_swallow = true,
     swallow_regex = "^(kitty)$",
+    swallow_exception_regex = "^(wev|xev)$",
+    initial_workspace_tracking = 2,     -- Las apps lentas abren siempre en el workspace donde se lanzaron
     render_unfocused_fps = 15,          -- Throttles unfocused background windows to 15 FPS to conserve Celeron CPU/GPU
   },
 })
@@ -50,6 +58,7 @@ hl.config({
 hl.config({
   cursor = {
     no_warps = false,                   -- Permite al cursor acompañar el cambio de ventana activa
+    inactive_timeout = 5,               -- Oculta el puntero tras 5 s sin moverlo (lectura/video)
     warp_on_change_workspace = 1,       -- Salto suave al cambiar de workspace
     warp_on_monitor_change = 1,         -- Salto inmediato entre laptop y monitor vertical
   },
@@ -68,6 +77,7 @@ hl.config({
     workspace_back_and_forth = 2,       -- Alternar workspace previo pulsando el mismo atajo (per-monitor)
     window_direction_monitor_fallback = true,
     hide_special_on_workspace_change = true,
+    movefocus_cycles_fullscreen = true,
   },
 })
 

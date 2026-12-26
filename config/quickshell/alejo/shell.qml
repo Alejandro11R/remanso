@@ -12,6 +12,10 @@ import "progreso"
 import "isla"
 import "escritorio"
 import "personalizar"
+import "lanzador"
+import "sesion"
+import "cuentagotas"
+import "notas"
 
 ShellRoot {
     id: raiz
@@ -71,5 +75,21 @@ ShellRoot {
     LazyLoader {
         active: raiz.abierta("personalizar")
         Personalizar { monitor: raiz.monitor; onCerrar: raiz.poner("personalizar", false) }
+    }
+    LazyLoader {
+        active: raiz.abierta("lanzador")
+        Lanzador { monitor: raiz.monitor; onCerrar: raiz.poner("lanzador", false) }
+    }
+    LazyLoader {
+        active: raiz.abierta("sesion")
+        Sesion { monitor: raiz.monitor; onCerrar: raiz.poner("sesion", false) }
+    }
+    LazyLoader {
+        active: raiz.abierta("cuentagotas")
+        Cuentagotas { monitor: raiz.monitor; onCerrar: raiz.poner("cuentagotas", false) }
+    }
+    LazyLoader {
+        active: raiz.abierta("notas")
+        Notas { monitor: raiz.monitor; onCerrar: raiz.poner("notas", false) }
     }
 }

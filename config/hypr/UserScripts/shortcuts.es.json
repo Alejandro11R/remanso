@@ -147,6 +147,10 @@
  "Customize Remanso": "Personalizar Remanso",
  "Open Dynamic Island": "Abrir la Isla Dinámica",
  "Open Dynamic Island shelf": "Abrir Estante de la Isla",
+ "Toggle active window opacity step": "Cambiar opacidad de la ventana",
+ "Color picker with loupe": "Cuentagotas con lupa",
+ "Minimize window to stack": "Minimizar ventana a la pila",
+ "Restore last minimized window": "Restaurar última ventana minimizada",
  "OpenCode window": "Ventana de OpenCode",
  "Capture an area and review it with OpenCode": "Capturar una zona y revisarla con OpenCode"
 }

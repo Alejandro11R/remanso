@@ -32,6 +32,9 @@ PanelWindow {
     property bool barraIsla: true
     property bool climaBarraOn: true
     property bool hoverBarraOn: false
+    property string estiloBarra: "notch"
+    property string paletaActual: "fondo"
+    property bool sonidosOn: false
 
     function refrescar() {
         leeEstado.running = false;
@@ -71,7 +74,10 @@ PanelWindow {
             "bar=$(cat \"$1/alejodots/bar\" 2>/dev/null | tr -d ' \\n'); " +
             "bw=$(cat \"$1/alejodots/bar-weather\" 2>/dev/null | tr -d ' \\n'); " +
             "bh=$(cat \"$1/alejodots/bar-hover\" 2>/dev/null | tr -d ' \\n'); " +
-            "printf '%s|%s|%s|%s|%s|%s|%s\\n' \"${w:-si}\" \"${b:-on}\" \"${f:-si}\" \"$bt\" \"${bar:-isla}\" \"${bw:-si}\" \"${bh:-no}\"", "_", Tema.cfg]
+            "bs=$(cat \"$1/alejodots/bar-style\" 2>/dev/null | tr -d ' \\n'); " +
+            "pl=$(cat \"$1/alejodots/palette\" 2>/dev/null | tr -d ' \\n'); " +
+            "sn=$(cat \"$1/alejodots/ui-sounds\" 2>/dev/null | tr -d ' \\n'); " +
+            "printf '%s|%s|%s|%s|%s|%s|%s|%s|%s|%s\\n' \"${w:-si}\" \"${b:-on}\" \"${f:-si}\" \"$bt\" \"${bar:-isla}\" \"${bw:-si}\" \"${bh:-no}\" \"${bs:-notch}\" \"${pl:-fondo}\" \"${sn:-no}\"", "_", Tema.cfg]
         stdout: StdioCollector {
             onStreamFinished: {
                 const parts = text.trim().split("|");
@@ -82,6 +88,9 @@ PanelWindow {
                 per.barraIsla = parts[4] !== "waybar" && !Tema.ahorro;
                 per.climaBarraOn = parts[5] !== "no";
                 per.hoverBarraOn = parts[6] === "si";
+                per.estiloBarra = parts[7] || "notch";
+                per.paletaActual = parts[8] || "fondo";
+                per.sonidosOn = parts[9] === "si";
             }
         }
     }
@@ -152,7 +161,7 @@ PanelWindow {
         property bool encendido: false
         signal alternar()
         Layout.fillWidth: true
-        implicitHeight: 40
+        implicitHeight: 32
         radius: 12
         color: srMa.containsMouse ? Qt.alpha(per.c.texto, 0.07) : "transparent"
         RowLayout {
@@ -275,11 +284,71 @@ PanelWindow {
                     Item { Layout.fillWidth: true }
                 }
 
-                // 3) Nivel de efectos
+                // 2b) Paleta de color: extraída del fondo o 6 paletas clásicas
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 5
+                    Txt { text: Tema.t("Paleta:", "Palette:"); color: per.c.tenue; font.pixelSize: 11 }
+                    Repeater {
+                        model: [
+                            ["fondo", Tema.t("Del fondo", "Wallpaper")],
+                            ["catppuccin", "Catppuccin"],
+                            ["nord", "Nord"],
+                            ["tokyo", "Tokyo"],
+                            ["gruvbox", "Gruvbox"],
+                            ["everforest", "Everforest"],
+                            ["rose-pine", "Rosé Pine"]
+                        ]
+                        Rectangle {
+                            id: palChip
+                            required property var modelData
+                            readonly property bool activo: per.paletaActual === modelData[0]
+                            implicitWidth: palTxt.implicitWidth + 14
+                            implicitHeight: 24
+                            radius: 12
+                            color: activo ? per.c.acento : (palMa.containsMouse ? Qt.alpha(per.c.texto, 0.14) : Qt.alpha(per.c.texto, 0.06))
+                            border.width: activo ? 0 : 1
+                            border.color: Qt.alpha(per.c.texto, 0.14)
+                            Txt { id: palTxt; anchors.centerIn: parent; text: palChip.modelData[1]; font.pixelSize: 11; font.bold: palChip.activo; color: palChip.activo ? per.c.sobre_acento : per.c.texto }
+                            MouseArea {
+                                id: palMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    per.paletaActual = palChip.modelData[0];
+                                    per.ejecutar([Tema.cfg + "/hypr/UserScripts/wallpaper-theme.py", "--palette", palChip.modelData[0]]);
+                                }
+                            }
+                        }
+                    }
+                    Item { Layout.fillWidth: true }
+                }
+
+                // 3) Nivel de efectos + estilo de Isla
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 8
-                    Txt { text: Tema.t("Nivel de efectos", "Effects level"); color: per.c.texto2; font.pixelSize: 12; font.bold: true }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+                        Txt { text: Tema.t("Nivel de efectos", "Effects level"); color: per.c.texto2; font.pixelSize: 12; font.bold: true }
+                        Item { Layout.fillWidth: true }
+                        Txt { text: Tema.t("Isla:", "Island:"); color: per.c.tenue; font.pixelSize: 11 }
+                        Repeater {
+                            model: [["notch", Tema.t("Notch", "Notch")], ["notch-vidrio", Tema.t("Vidrio", "Glass")], ["pildora", Tema.t("Píldora", "Pill")]]
+                            Rectangle {
+                                id: esChip
+                                required property var modelData
+                                readonly property bool activo: per.estiloBarra === modelData[0]
+                                implicitWidth: esTxt.implicitWidth + 18
+                                implicitHeight: 24
+                                radius: 12
+                                color: activo ? per.c.acento : (esMa.containsMouse ? Qt.alpha(per.c.texto, 0.14) : Qt.alpha(per.c.texto, 0.06))
+                                border.width: activo ? 0 : 1
+                                border.color: Qt.alpha(per.c.texto, 0.14)
+                                Txt { id: esTxt; anchors.centerIn: parent; text: esChip.modelData[1]; font.pixelSize: 11; font.bold: esChip.activo; color: esChip.activo ? per.c.sobre_acento : per.c.texto }
+                                MouseArea { id: esMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: per.guardarArchivo(Tema.cfg + "/alejodots/bar-style", esChip.modelData[0]) }
+                            }
+                        }
+                    }
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 8
@@ -388,6 +457,13 @@ PanelWindow {
                                 "if [ \"$2\" = si ]; then sed -i 's|^color_theme = .*|color_theme = \"$HOME/.config/btop/themes/remanso.theme\"|' \"$f\"; " +
                                 "else sed -i 's|^color_theme = .*|color_theme = \"Default\"|' \"$f\"; fi",
                                 "_", Tema.cfg, per.btopOn ? "no" : "si"])
+                        }
+                        SwitchRow {
+                            icono: "\uf028"
+                            titulo: Tema.t("Sonidos sutiles de interfaz", "Subtle UI sounds")
+                            detalle: Tema.t("Tonos suaves al abrir la Isla, copiar o capturar.", "Soft tones when opening the Island, copying or capturing.")
+                            encendido: per.sonidosOn
+                            onAlternar: per.guardarArchivo(Tema.cfg + "/alejodots/ui-sounds", per.sonidosOn ? "no" : "si")
                         }
                     }
                 }

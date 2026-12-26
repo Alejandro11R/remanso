@@ -37,3 +37,31 @@ apply_layer_rule({
   ignore_alpha = 0.2,
   animation = "fade",
 })
+
+-- Capas nativas de Remanso (vidrio falso ligero: sin desenfoque GPU)
+apply_layer_rule({
+  name = "remanso-barra-crisp",
+  match = { namespace = "remanso-barra" },
+  blur = false,
+  no_anim = true,
+})
+
+apply_layer_rule({
+  name = "remanso-isla-crisp",
+  match = { namespace = "remanso-isla" },
+  blur = false,
+})
+
+apply_layer_rule({
+  name = "alejo-cuentagotas-instant",
+  match = { namespace = "alejo-cuentagotas" },
+  blur = false,
+  no_anim = true,
+})
+
+apply_layer_rule({
+  name = "alejo-overlays-fade",
+  match = { namespace = "^(alejo-lanzador|alejo-sesion|alejo-personalizar|alejo-fondos)$" },
+  blur = false,
+  animation = "fade",
+})

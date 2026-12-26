@@ -33,6 +33,9 @@ Singleton {
     property string efectos: "equilibrado"
     property bool climaEnBarra: true
     property bool hoverAbrir: false
+    property string estiloBarra: "notch"
+    readonly property bool esNotch: estiloBarra === "notch" || estiloBarra === "notch-vidrio"
+    readonly property bool esNotchNegro: estiloBarra === "notch"
     readonly property bool ahorro: efectos === "ahorro"
     readonly property bool completo: efectos === "completo"
 
@@ -44,6 +47,17 @@ Singleton {
     readonly property string vidrio: (c.mode === "claro" ? "#d1" : "#8c") + String(c.fondo).replace("#", "")
     readonly property string vidrioDenso: (c.mode === "claro" ? "#f0" : "#eb") + String(c.fondo).replace("#", "")
     readonly property string bordeVidrio: "#40" + String(c.texto).replace("#", "")
+
+    // Paleta adaptativa de la Isla (OLED negro siempre con texto claro, vidrio sigue modo claro/oscuro)
+    readonly property color fondoIsla: esNotchNegro ? "#0b0b0f" : vidrio
+    readonly property color fondoHub: esNotchNegro ? "#f50b0b0f" : ((c.mode === "claro" ? "#dc" : "#c6") + String(c.fondo).replace("#", ""))
+    readonly property color bordeIsla: esNotchNegro ? "#26ffffff"
+        : (estiloBarra === "notch-vidrio" ? Qt.alpha(c.acento, c.mode === "claro" ? 0.45 : 0.42) : bordeVidrio)
+    readonly property color textoIsla: esNotchNegro ? "#f2f2f6" : c.texto
+    readonly property color textoIsla2: esNotchNegro ? "#a4a4b2" : c.texto2
+    readonly property color tenueIsla: esNotchNegro ? "#6c6c7a" : c.tenue
+    readonly property color cajaIsla: esNotchNegro ? "#181820" : Qt.alpha(c.texto, 0.05)
+    readonly property color bordeCajaIsla: esNotchNegro ? "#24ffffff" : Qt.alpha(c.texto, 0.10)
 
     readonly property var mundo: (c.mundo && c.mundo[es ? "es" : "en"]) ? c.mundo[es ? "es" : "en"] : null
     readonly property var meses: es
@@ -188,5 +202,15 @@ Singleton {
         onFileChanged: reload()
         onLoaded: tema.hoverAbrir = text().trim() === "si"
         onLoadFailed: tema.hoverAbrir = false
+    }
+    FileView {
+        path: tema.cfg + "/alejodots/bar-style"
+        blockLoading: true; printErrors: false; watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            const v = text().trim();
+            tema.estiloBarra = (v === "notch" || v === "notch-vidrio" || v === "pildora") ? v : "notch";
+        }
+        onLoadFailed: tema.estiloBarra = "notch"
     }
 }

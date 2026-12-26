@@ -109,3 +109,17 @@ unbind("SUPER", "I")
 bind("SUPER", "I", exec_cmd("$HOME/.config/hypr/UserScripts/isla.sh abrir"), { description = "Open Dynamic Island" })
 unbind("SUPER SHIFT", "I")
 bind("SUPER SHIFT", "I", exec_cmd("$HOME/.config/hypr/UserScripts/isla.sh abrir bandeja"), { description = "Open Dynamic Island shelf" })
+
+-- Opacidad rápida de la ventana activa (SUPER + O: 100% -> 88% -> 78%)
+unbind("SUPER", "O")
+bind("SUPER", "O", exec_cmd("$HOME/.config/hypr/UserScripts/opacidad-ventana.sh"), { description = "Toggle active window opacity step" })
+
+-- Cuentagotas con lupa e historial (SUPER + ALT + K)
+unbind("SUPER ALT", "K")
+bind("SUPER ALT", "K", exec_cmd("$HOME/.config/hypr/UserScripts/alejo-shell.sh cuentagotas alternar"), { description = "Color picker with loupe" })
+
+-- Pila ligera de ventanas minimizadas (special:minimized)
+unbind("SUPER CTRL", "M")
+bind("SUPER CTRL", "M", exec_cmd("$HOME/.config/hypr/UserScripts/minimizar-ventana.sh ocultar"), { description = "Minimize window to stack" })
+unbind("SUPER CTRL SHIFT", "M")
+bind("SUPER CTRL SHIFT", "M", exec_cmd("$HOME/.config/hypr/UserScripts/minimizar-ventana.sh restaurar"), { description = "Restore last minimized window" })

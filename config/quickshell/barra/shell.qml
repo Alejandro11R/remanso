@@ -1,14 +1,15 @@
-// Barra unificada e Isla Dinámica completa de Remanso (Quickshell).
-// Fase 1: barra superior de vidrio falso en todos los monitores (islas izquierda y derecha + píldora
-// central con Burbuja Dividida para actividades simultáneas).
-// Fase 2: Hub expandible de 4 pestañas (Ahora · Bandeja · Control · Calendario) con avisos
-// interactivos integrados en la misma píldora.
+// Barra unificada e Isla Dinámica v2 de Remanso (arquitectura horizontal estilo NotchNook).
+// Tres estilos en vivo desde ~/.config/alejodots/bar-style (o Personalizar):
+//   - "notch":        Notch negro OLED pegado arriba con orejas cóncavas vectoriales
+//   - "notch-vidrio": Notch pegado arriba en vidrio falso de Remanso
+//   - "pildora":      Píldora flotante clásica en vidrio falso
 // Sin desenfoque de GPU, sin animaciones infinitas y con Waybar intacto como respaldo en Ahorro.
 //@ pragma Env QT_QUICK_CONTROLS_STYLE=Basic
 //@ pragma Env QSG_RENDER_LOOP=basic
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -23,6 +24,7 @@ ShellRoot {
     property bool expandida: false
     property string tabActiva: "ahora"
     property string subPanel: ""
+    property bool espejoActivo: false
     property bool listoEventos: false
     property string monitorActivo: ""
     property var avisoDatos: null
@@ -31,6 +33,8 @@ ShellRoot {
     property bool avisoHover: false
     property int volLocal: -1
     property int briLocal: -1
+    property string calElegido: ""
+    property string copiadoId: ""
 
     function g(n) { return String.fromCodePoint(n); }
     function isoFecha(d) {
@@ -47,7 +51,7 @@ ShellRoot {
         if (tipo === "grabacion" && d.estado === "inicio") return 4500;
         if (tipo === "musica") return 4000;
         if (tipo === "reloj") return 4500;
-        if (tipo === "estado") return 2800;
+        if (tipo === "estado") return 2600;
         return 1800;
     }
     function programarAvisoTimer() {
@@ -84,12 +88,15 @@ ShellRoot {
         avisoTimer.stop();
         raiz.monitorActivo = targetMon;
         raiz.tabActiva = targetTab;
+        if (targetTab !== "ahora") raiz.espejoActivo = false;
         raiz.expandida = true;
         cargarDatosTab(targetTab);
+        Quickshell.execDetached([TemaBarra.cfg + "/hypr/UserScripts/sonido-ui.sh", "abrir"]);
     }
     function cambiarTab(tab) {
         raiz.tabActiva = tab;
         raiz.subPanel = "";
+        if (tab !== "ahora") raiz.espejoActivo = false;
         cargarDatosTab(tab);
     }
     function cargarDatosTab(tab) {
@@ -101,11 +108,15 @@ ShellRoot {
             EstadoSistema.cargarActualizaciones();
         }
         else if (tab === "calendario") EstadoSistema.cargarClima(false);
-        else EstadoSistema.refrescar();
+        else {
+            EstadoSistema.refrescar();
+            EstadoSistema.cargarClima(false);
+        }
     }
     function cerrarTodo() {
         raiz.expandida = false;
         raiz.subPanel = "";
+        raiz.espejoActivo = false;
         raiz.avisoVisible = false;
         avisoTimer.stop();
     }
@@ -120,20 +131,23 @@ ShellRoot {
         id: avisoTimer
         onTriggered: raiz.avisoVisible = false
     }
+    Timer {
+        id: swipeCooldown
+        interval: 450
+    }
+    Timer { id: copiadoTimer; interval: 1200; onTriggered: raiz.copiadoId = "" }
+    Timer {
+        interval: 2000
+        running: true
+        repeat: false
+        onTriggered: raiz.listoEventos = true
+    }
 
     Connections {
         target: EstadoSistema
         function onEvento(datos) {
             raiz.mostrarAvisoObj(datos, "");
         }
-    }
-
-    // Guardia de arranque para evitar OSD de teclado al iniciar sesión
-    Timer {
-        interval: 2000
-        running: true
-        repeat: false
-        onTriggered: raiz.listoEventos = true
     }
 
     // OSD instantáneo al cambiar distribución de teclado (0 polling)
@@ -152,6 +166,14 @@ ShellRoot {
                         icono: "\uf11c"
                     }, "");
                 }
+            } else if (ev.name === "submap") {
+                const sm = String(ev.data || "").trim();
+                raiz.mostrarAvisoObj({
+                    tipo: "estado",
+                    titulo: sm !== "" ? (TemaBarra.t("Modo: ", "Mode: ") + sm) : TemaBarra.t("Modo normal", "Normal mode"),
+                    texto: sm !== "" ? TemaBarra.t("Pulsa Esc para salir", "Press Esc to exit") : "",
+                    icono: "\uf11c"
+                }, "");
             }
         }
     }
@@ -200,16 +222,12 @@ ShellRoot {
 
     function etiquetaReproductor(p, idx) {
         const ps = EstadoSistema.players;
-        const base = function(x) {
-            const id = String(x && x.identity ? x.identity : "Player");
-            const dups = ps.filter(y => String(y && y.identity ? y.identity : "Player") === id).length;
-            if (dups <= 1) return id;
-            const tit = String(x && x.trackTitle ? x.trackTitle : "").trim();
-            return tit !== "" ? id + " · " + (tit.length > 14 ? tit.slice(0, 14) + "…" : tit) : id;
-        };
-        const mia = base(p);
-        const iguales = ps.filter(x => base(x) === mia).length;
-        return iguales > 1 ? (mia + " #" + (idx + 1)) : mia;
+        const id = String(p && p.identity ? p.identity : "Player");
+        const dups = ps.filter(y => String(y && y.identity ? y.identity : "Player") === id).length;
+        if (dups <= 1) return id;
+        const tit = String(p && p.trackTitle ? p.trackTitle : "").trim();
+        const corto = tit !== "" ? (tit.length > 13 ? tit.slice(0, 13) + "…" : tit) : id;
+        return "#" + (idx + 1) + " · " + corto;
     }
 
     readonly property real progresoCompacto: {
@@ -237,9 +255,16 @@ ShellRoot {
         }
     }
 
-    // Componentes reutilizables
+    // Componentes reutilizables (adaptativos entre OLED negro y vidrio falso)
     component Txt: Text {
         color: TemaBarra.c.texto
+        font.family: TemaBarra.letra
+        font.pixelSize: 12
+        elide: Text.ElideRight
+        textFormat: Text.PlainText
+    }
+    component ITxt: Text {
+        color: TemaBarra.textoIsla
         font.family: TemaBarra.letra
         font.pixelSize: 12
         elide: Text.ElideRight
@@ -252,6 +277,13 @@ ShellRoot {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
+    component IIco: Text {
+        color: TemaBarra.textoIsla2
+        font.family: TemaBarra.iconos
+        font.pixelSize: 14
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+    }
     component IslaBtn: Rectangle {
         id: ib
         property string icono: ""
@@ -259,35 +291,37 @@ ShellRoot {
         property bool acento: false
         property bool peligro: false
         property bool activo: true
-        property int tam: 30
+        property int tam: 28
         property int radio: tam / 2
+        property string tip: ""
         signal pulsado()
-        implicitWidth: texto !== "" ? ibRow.implicitWidth + 20 : tam
+        signal clicDer()
+        implicitWidth: texto !== "" ? ibRow.implicitWidth + 18 : tam
         implicitHeight: tam
         radius: radio
         opacity: activo ? 1 : 0.4
         color: acento ? TemaBarra.c.acento
-            : peligro ? Qt.alpha(TemaBarra.c.alerta, ibMa.containsMouse ? 0.32 : 0.20)
-            : (ibMa.containsMouse ? Qt.alpha(TemaBarra.c.texto, 0.16) : Qt.alpha(TemaBarra.c.texto, 0.08))
+            : peligro ? Qt.alpha(TemaBarra.c.alerta, ibMa.containsMouse ? 0.34 : 0.22)
+            : (ibMa.containsMouse ? Qt.alpha(TemaBarra.textoIsla, 0.16) : Qt.alpha(TemaBarra.textoIsla, 0.08))
         Behavior on color { enabled: !TemaBarra.ahorro; ColorAnimation { duration: 120 } }
         Row {
             id: ibRow
             anchors.centerIn: parent
-            spacing: 6
-            Ico {
+            spacing: 5
+            IIco {
                 visible: ib.icono !== ""
                 anchors.verticalCenter: parent.verticalCenter
                 text: ib.icono
-                font.pixelSize: ib.acento ? 14 : 13
-                color: ib.acento ? TemaBarra.c.sobre_acento : ib.peligro ? TemaBarra.c.alerta : TemaBarra.c.texto
+                font.pixelSize: ib.acento ? 13 : 12
+                color: ib.acento ? TemaBarra.c.sobre_acento : ib.peligro ? TemaBarra.c.alerta : TemaBarra.textoIsla
             }
-            Txt {
+            ITxt {
                 visible: ib.texto !== ""
                 anchors.verticalCenter: parent.verticalCenter
                 text: ib.texto
-                font.pixelSize: 12
+                font.pixelSize: 11
                 font.bold: ib.acento || ib.peligro
-                color: ib.acento ? TemaBarra.c.sobre_acento : ib.peligro ? TemaBarra.c.alerta : TemaBarra.c.texto
+                color: ib.acento ? TemaBarra.c.sobre_acento : ib.peligro ? TemaBarra.c.alerta : TemaBarra.textoIsla
             }
         }
         MouseArea {
@@ -295,15 +329,22 @@ ShellRoot {
             anchors.fill: parent
             enabled: ib.activo
             hoverEnabled: true
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-            onClicked: ib.pulsado()
+            onClicked: e => {
+                if (e.button === Qt.RightButton) ib.clicDer();
+                else ib.pulsado();
+            }
         }
+        ToolTip.visible: ibMa.containsMouse && ib.tip !== ""
+        ToolTip.delay: 420
+        ToolTip.text: ib.tip
     }
     component CajaHub: Rectangle {
-        radius: 16
-        color: Qt.alpha(TemaBarra.c.texto, 0.045)
+        radius: 15
+        color: TemaBarra.cajaIsla
         border.width: 1
-        border.color: Qt.alpha(TemaBarra.c.texto, 0.09)
+        border.color: TemaBarra.bordeCajaIsla
     }
     component ToggleCard: Rectangle {
         id: tc
@@ -313,27 +354,27 @@ ShellRoot {
         signal pulsado()
         Layout.fillWidth: true
         Layout.preferredWidth: 1
-        implicitHeight: 40
-        radius: 12
-        color: encendido ? TemaBarra.c.acento : (tcMa.containsMouse ? Qt.alpha(TemaBarra.c.texto, 0.13) : Qt.alpha(TemaBarra.c.texto, 0.06))
+        implicitHeight: 36
+        radius: 11
+        color: encendido ? TemaBarra.c.acento : (tcMa.containsMouse ? Qt.alpha(TemaBarra.textoIsla, 0.13) : Qt.alpha(TemaBarra.textoIsla, 0.06))
         border.width: encendido ? 0 : 1
-        border.color: Qt.alpha(TemaBarra.c.texto, 0.10)
+        border.color: Qt.alpha(TemaBarra.textoIsla, 0.10)
         Behavior on color { enabled: !TemaBarra.ahorro; ColorAnimation { duration: 130 } }
         Row {
             anchors.centerIn: parent
-            spacing: 7
-            Ico {
+            spacing: 6
+            IIco {
                 anchors.verticalCenter: parent.verticalCenter
                 text: tc.icono
-                font.pixelSize: 13
-                color: tc.encendido ? TemaBarra.c.sobre_acento : TemaBarra.c.texto2
+                font.pixelSize: 12
+                color: tc.encendido ? TemaBarra.c.sobre_acento : TemaBarra.textoIsla2
             }
-            Txt {
+            ITxt {
                 anchors.verticalCenter: parent.verticalCenter
                 text: tc.texto
                 font.pixelSize: 11
                 font.bold: tc.encendido
-                color: tc.encendido ? TemaBarra.c.sobre_acento : TemaBarra.c.texto
+                color: tc.encendido ? TemaBarra.c.sobre_acento : TemaBarra.textoIsla
             }
         }
         MouseArea {
@@ -353,18 +394,18 @@ ShellRoot {
         property bool iconoClicable: false
         signal iconoPulsado()
         signal valorCambiado(int v, bool final)
-        implicitHeight: 28
+        implicitHeight: 24
         RowLayout {
             anchors.fill: parent
-            spacing: 10
+            spacing: 8
             Item {
-                Layout.preferredWidth: 24
-                Layout.preferredHeight: 24
-                Ico {
+                Layout.preferredWidth: 22
+                Layout.preferredHeight: 22
+                IIco {
                     anchors.centerIn: parent
                     text: sr.icono
-                    font.pixelSize: 15
-                    color: sr.mudo ? TemaBarra.c.tenue : TemaBarra.c.acento
+                    font.pixelSize: 14
+                    color: sr.mudo ? TemaBarra.tenueIsla : TemaBarra.c.acento
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -376,16 +417,16 @@ ShellRoot {
             Item {
                 id: pista
                 Layout.fillWidth: true
-                Layout.preferredHeight: 22
+                Layout.preferredHeight: 20
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width
-                    height: 6
-                    radius: 3
-                    color: TemaBarra.c.fondo3
+                    height: 5
+                    radius: 2.5
+                    color: Qt.alpha(TemaBarra.textoIsla, 0.14)
                     Rectangle {
                         height: parent.height
-                        radius: 3
+                        radius: 2.5
                         width: sr.mudo ? 0 : parent.width * Math.max(0, Math.min(100, sr.valor)) / 100
                         color: TemaBarra.c.acento
                         Behavior on width { enabled: !srMa.pressed && !TemaBarra.ahorro; NumberAnimation { duration: 110 } }
@@ -404,10 +445,10 @@ ShellRoot {
                     onReleased: e => sr.valorCambiado(calc(e.x), true)
                 }
             }
-            Txt {
-                Layout.preferredWidth: 42
+            ITxt {
+                Layout.preferredWidth: 36
                 horizontalAlignment: Text.AlignRight
-                font.pixelSize: 12
+                font.pixelSize: 11
                 font.weight: Font.DemiBold
                 text: sr.mudo ? TemaBarra.t("Mudo", "Mute") : sr.valor + "%"
             }
@@ -426,14 +467,13 @@ ShellRoot {
             anchors.centerIn: parent
             spacing: 6
 
-            // Grabación
             Rectangle {
                 visible: ca.kind === "grabacion"
                 anchors.verticalCenter: parent.verticalCenter
                 width: 8; height: 8; radius: 4
                 color: TemaBarra.c.alerta
             }
-            Txt {
+            ITxt {
                 visible: ca.kind === "grabacion"
                 anchors.verticalCenter: parent.verticalCenter
                 text: TemaBarra.mmss(EstadoSistema.recSeg)
@@ -442,29 +482,27 @@ ShellRoot {
                 font.bold: true
             }
 
-            // Reloj / Pomodoro
-            Ico {
+            IIco {
                 visible: ca.kind === "reloj"
                 anchors.verticalCenter: parent.verticalCenter
                 text: raiz.g(0xF051B)
                 font.pixelSize: 12
-                color: TemaBarra.relojPausado ? TemaBarra.c.tenue : TemaBarra.c.acento
+                color: TemaBarra.relojPausado ? TemaBarra.tenueIsla : TemaBarra.c.acento
             }
-            Txt {
+            ITxt {
                 visible: ca.kind === "reloj"
                 anchors.verticalCenter: parent.verticalCenter
                 text: TemaBarra.relojTexto(TemaBarra.relojSegundos)
                 font.pixelSize: 11
                 font.bold: true
-                color: TemaBarra.relojPausado ? TemaBarra.c.texto2 : TemaBarra.c.acento
+                color: TemaBarra.relojPausado ? TemaBarra.textoIsla2 : TemaBarra.c.acento
             }
 
-            // Música
             Rectangle {
                 visible: ca.kind === "musica"
                 anchors.verticalCenter: parent.verticalCenter
                 width: 18; height: 18; radius: 5
-                color: TemaBarra.c.fondo2
+                color: Qt.alpha(TemaBarra.textoIsla, 0.10)
                 clip: true
                 Image {
                     id: chipArt
@@ -475,7 +513,7 @@ ShellRoot {
                     source: EstadoSistema.player && EstadoSistema.player.trackArtUrl ? String(EstadoSistema.player.trackArtUrl) : ""
                     visible: status === Image.Ready
                 }
-                Ico {
+                IIco {
                     anchors.centerIn: parent
                     visible: chipArt.status !== Image.Ready
                     text: EstadoSistema.player && EstadoSistema.player.isPlaying ? "\uf001" : "\uf04c"
@@ -483,16 +521,15 @@ ShellRoot {
                     color: TemaBarra.c.acento
                 }
             }
-            Txt {
+            ITxt {
                 visible: ca.kind === "musica" && !ca.soloIcono
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(132, implicitWidth)
                 text: EstadoSistema.player ? String(EstadoSistema.player.trackTitle || EstadoSistema.player.identity || "") : ""
                 font.pixelSize: 11
-                color: EstadoSistema.player && EstadoSistema.player.isPlaying ? TemaBarra.c.texto : TemaBarra.c.texto2
+                color: EstadoSistema.player && EstadoSistema.player.isPlaying ? TemaBarra.textoIsla : TemaBarra.textoIsla2
             }
 
-            // Privacidad (micrófono naranja / cámara verde)
             Rectangle {
                 visible: ca.kind === "privacidad" && EstadoSistema.micActivo
                 anchors.verticalCenter: parent.verticalCenter
@@ -508,7 +545,31 @@ ShellRoot {
         }
     }
 
-    // Instancia por monitor: barra fija + overlay de Isla Dinámica
+    // Oreja cóncava vectorial (14×14 px) para fundir el Notch con el borde superior de la pantalla
+    component OrejaNotch: Shape {
+        id: ear
+        property bool derecha: false
+        property color relleno: TemaBarra.fondoIsla
+        width: 14
+        height: 14
+        ShapePath {
+            fillColor: ear.relleno
+            strokeColor: "transparent"
+            strokeWidth: 0
+            startX: ear.derecha ? 0 : 14
+            startY: 0
+            PathLine { x: ear.derecha ? 14 : 0; y: 0 }
+            PathQuad {
+                x: ear.derecha ? 0 : 14
+                y: 14
+                controlX: ear.derecha ? 0 : 14
+                controlY: 0
+            }
+            PathLine { x: ear.derecha ? 0 : 14; y: 0 }
+        }
+    }
+
+    // Instancia por monitor: barra fija + overlay de Isla/Notch
     Variants {
         model: Quickshell.screens
 
@@ -519,7 +580,6 @@ ShellRoot {
             readonly property bool esExpandidaAqui: raiz.expandida && raiz.monitorActivo === nombreMon
             readonly property bool esAvisoAqui: raiz.avisoVisible && !raiz.expandida && raiz.monitorActivo === nombreMon
 
-            // Workspaces persistentes por monitor (igual que Catppuccin-Pills)
             readonly property var wsLista: {
                 const fijos = nombreMon === "eDP-1" ? [1, 2]
                     : nombreMon === "HDMI-A-1" ? [3, 4]
@@ -567,6 +627,9 @@ ShellRoot {
                     color: TemaBarra.vidrio
                     border.width: 1
                     border.color: TemaBarra.bordeVidrio
+                    opacity: (porPantalla.esExpandidaAqui && barraWin.width <= 1220) ? 0 : 1
+                    visible: opacity > 0.01
+                    Behavior on opacity { enabled: !TemaBarra.ahorro; NumberAnimation { duration: 140 } }
 
                     Rectangle {
                         anchors { top: parent.top; topMargin: 1; left: parent.left; right: parent.right; leftMargin: 14; rightMargin: 14 }
@@ -666,6 +729,9 @@ ShellRoot {
                     color: TemaBarra.vidrio
                     border.width: 1
                     border.color: TemaBarra.bordeVidrio
+                    opacity: (porPantalla.esExpandidaAqui && barraWin.width <= 1220) ? 0 : 1
+                    visible: opacity > 0.01
+                    Behavior on opacity { enabled: !TemaBarra.ahorro; NumberAnimation { duration: 140 } }
 
                     Rectangle {
                         anchors { top: parent.top; topMargin: 1; left: parent.left; right: parent.right; leftMargin: 14; rightMargin: 14 }
@@ -678,7 +744,6 @@ ShellRoot {
                         anchors.centerIn: parent
                         spacing: 9
 
-                        // Chip opcional genérico ($HOME/.local/bin/remanso-chip)
                         Rectangle {
                             visible: EstadoSistema.chipTexto !== ""
                             anchors.verticalCenter: parent.verticalCenter
@@ -714,7 +779,6 @@ ShellRoot {
                             ToolTip.text: EstadoSistema.chipTooltip
                         }
 
-                        // Cápsula de vitales: calor ≥ 80 °C + batería
                         Rectangle {
                             visible: EstadoSistema.temp >= 80 || EstadoSistema.bateria >= 0
                             anchors.verticalCenter: parent.verticalCenter
@@ -782,7 +846,6 @@ ShellRoot {
                             }
                         }
 
-                        // Volumen (clic silencio, clic der pavucontrol, rueda sube/baja)
                         Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 20; height: 22
@@ -802,9 +865,8 @@ ShellRoot {
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: e => {
-                                    if (e.button === Qt.RightButton) {
-                                        Quickshell.execDetached(["pavucontrol"]);
-                                    } else {
+                                    if (e.button === Qt.RightButton) Quickshell.execDetached(["pavucontrol"]);
+                                    else {
                                         Quickshell.execDetached(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]);
                                         EstadoSistema.refrescar();
                                     }
@@ -819,7 +881,6 @@ ShellRoot {
                             ToolTip.text: EstadoSistema.mute ? TemaBarra.t("Silenciado", "Muted") : (EstadoSistema.volumen + "%")
                         }
 
-                        // Red
                         Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 20; height: 22
@@ -851,7 +912,6 @@ ShellRoot {
                             ToolTip.text: EstadoSistema.netNombre || (EstadoSistema.netTipo === "off" ? TemaBarra.t("Sin red", "Offline") : EstadoSistema.netTipo)
                         }
 
-                        // Bandeja del sistema nativa (SystemTray, sin duplicar nm-applet)
                         Row {
                             visible: raiz.trayItems.length > 0
                             anchors.verticalCenter: parent.verticalCenter
@@ -892,7 +952,6 @@ ShellRoot {
                             }
                         }
 
-                        // Notificaciones (SwayNC)
                         Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 20; height: 22
@@ -924,7 +983,6 @@ ShellRoot {
                             }
                         }
 
-                        // Apagar / Salir
                         Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 20; height: 22
@@ -946,7 +1004,7 @@ ShellRoot {
                 }
             }
 
-            // ─── 2. Isla Dinámica completa (overlay con morphing, Burbuja Dividida y Hub) ───
+            // ─── 2. Isla Dinámica / Notch estilo NotchNook (overlay con gestos y 3 estilos) ───
             PanelWindow {
                 id: islaWin
                 screen: porPantalla.modelData
@@ -969,7 +1027,7 @@ ShellRoot {
                     Keys.onEscapePressed: raiz.cerrarTodo()
                     Rectangle {
                         anchors.fill: parent
-                        color: Qt.alpha(TemaBarra.c.fondo, 0.18)
+                        color: Qt.alpha(TemaBarra.c.fondo, 0.16)
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -978,15 +1036,33 @@ ShellRoot {
                     }
                 }
 
-                // Contenedor exacto de la máscara (píldora + Burbuja Dividida opcional)
+                // Contenedor exacto de la máscara (orejas + Notch/píldora + Burbuja Dividida)
                 Item {
                     id: islaMask
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: 6
-                    width: burbuja.visible ? (pildora.width + 8 + burbuja.width) : pildora.width
+                    y: TemaBarra.esNotch ? 0 : 6
+                    width: burbuja.visible
+                        ? (pildora.width + (TemaBarra.esNotch ? 18 : 8) + burbuja.width)
+                        : pildora.width
                     height: pildora.height
 
-                    // Píldora principal (compacta / aviso / Hub 4 pestañas)
+                    // Orejas cóncavas vectoriales (solo en modos Notch pegado arriba)
+                    OrejaNotch {
+                        visible: TemaBarra.esNotch
+                        x: pildora.x - width + 1
+                        y: 0
+                        derecha: false
+                        relleno: pildora.color
+                    }
+                    OrejaNotch {
+                        visible: TemaBarra.esNotch
+                        x: pildora.x + pildora.width - 1
+                        y: 0
+                        derecha: true
+                        relleno: pildora.color
+                    }
+
+                    // Píldora / Notch principal
                     Rectangle {
                         id: pildora
                         x: 0
@@ -997,39 +1073,45 @@ ShellRoot {
                             ? (raiz.volLocal >= 0 ? raiz.volLocal : Math.max(0, Math.min(100, Number(raiz.avisoDatos && raiz.avisoDatos.valor) || 0)))
                             : (raiz.briLocal >= 0 ? raiz.briLocal : Math.max(5, Math.min(100, Number(raiz.avisoDatos && raiz.avisoDatos.valor) || 0)))
                         readonly property bool aGrabando: aTipo === "grabacion" && raiz.avisoDatos && raiz.avisoDatos.estado === "inicio"
+                        readonly property int radioBase: porPantalla.esExpandidaAqui ? 24 : Math.min(22, height / 2)
 
-                        width: porPantalla.esExpandidaAqui ? Math.min(456, islaWin.width - 24)
-                            : dropArea.containsDrag ? Math.max(220, compactContent.implicitWidth + 28)
-                            : porPantalla.esAvisoAqui ? Math.min(400, Math.max(204, avisoContent.implicitWidth + 34))
-                            : Math.min(360, compactContent.implicitWidth + 28)
-                        height: porPantalla.esExpandidaAqui ? (hubCol.implicitHeight + 28)
+                        width: porPantalla.esExpandidaAqui ? Math.min(670, islaWin.width - 28)
+                            : dropArea.containsDrag ? Math.max(220, dropPrompt.implicitWidth + 32)
+                            : porPantalla.esAvisoAqui ? Math.min(410, Math.max(204, avisoContent.implicitWidth + 34))
+                            : Math.min(390, compactContent.implicitWidth + (TemaBarra.esNotch ? 36 : 28))
+                        height: porPantalla.esExpandidaAqui ? (hubCol.implicitHeight + 24)
                             : porPantalla.esAvisoAqui ? (
                                 aTipo === "musica" ? 56
                                 : aTipo === "reloj" ? 52
                                 : aTipo === "grabacion" ? 48
                                 : aTipo === "estado" ? (String(raiz.avisoDatos && raiz.avisoDatos.texto || "") !== "" ? 52 : 44)
                                 : 44)
-                            : 30
-                        radius: porPantalla.esExpandidaAqui ? 26 : Math.min(24, height / 2)
-                        color: porPantalla.esExpandidaAqui ? TemaBarra.vidrioDenso : TemaBarra.vidrio
-                        border.width: dropArea.containsDrag ? 1.5 : 1
-                        border.color: dropArea.containsDrag ? TemaBarra.c.acento : TemaBarra.bordeVidrio
+                            : (TemaBarra.esNotch ? 32 : 30)
+
+                        topLeftRadius: TemaBarra.esNotch ? 0 : radioBase
+                        topRightRadius: TemaBarra.esNotch ? 0 : radioBase
+                        bottomLeftRadius: radioBase
+                        bottomRightRadius: radioBase
+
+                        color: porPantalla.esExpandidaAqui ? TemaBarra.fondoHub : TemaBarra.fondoIsla
+                        border.width: dropArea.containsDrag ? 1.5 : (TemaBarra.esNotchNegro && !porPantalla.esExpandidaAqui ? 0 : 1)
+                        border.color: dropArea.containsDrag ? TemaBarra.c.acento : TemaBarra.bordeIsla
                         clip: true
 
                         Behavior on width { enabled: !TemaBarra.ahorro; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
                         Behavior on height { enabled: !TemaBarra.ahorro; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                        Behavior on radius { enabled: !TemaBarra.ahorro; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                        Behavior on color { enabled: !TemaBarra.ahorro; ColorAnimation { duration: 160 } }
+                        Behavior on color { enabled: !TemaBarra.ahorro; ColorAnimation { duration: 150 } }
 
-                        // Brillo fino superior
+                        // Brillo fino superior solo en estilo flotante
                         Rectangle {
+                            visible: !TemaBarra.esNotch
                             anchors {
                                 top: parent.top; topMargin: 1
                                 left: parent.left; right: parent.right
-                                leftMargin: pildora.radius; rightMargin: pildora.radius
+                                leftMargin: pildora.radioBase; rightMargin: pildora.radioBase
                             }
                             height: 1
-                            color: Qt.alpha(TemaBarra.c.texto, 0.24)
+                            color: Qt.alpha(TemaBarra.textoIsla, 0.22)
                         }
 
                         // Línea de progreso ultra-fina (2 px) en reposo para Pomodoro o música
@@ -1037,16 +1119,16 @@ ShellRoot {
                             visible: !porPantalla.esExpandidaAqui && !porPantalla.esAvisoAqui && !dropArea.containsDrag && raiz.progresoCompacto > 0
                             anchors {
                                 bottom: parent.bottom; bottomMargin: 1
-                                left: parent.left; leftMargin: pildora.radius
+                                left: parent.left; leftMargin: pildora.radioBase
                             }
                             height: 2
                             radius: 1
-                            width: Math.max(0, (pildora.width - pildora.radius * 2) * raiz.progresoCompacto)
+                            width: Math.max(0, (pildora.width - pildora.radioBase * 2) * raiz.progresoCompacto)
                             color: TemaBarra.c.acento
-                            opacity: 0.85
+                            opacity: 0.9
                         }
 
-                        // Arrastrar archivos, enlaces o texto sobre la píldora para fijarlos en el Estante
+                        // Arrastrar archivos, imágenes, enlaces o texto para fijarlos en el Estante
                         DropArea {
                             id: dropArea
                             anchors.fill: parent
@@ -1062,7 +1144,7 @@ ShellRoot {
                                     if (!raiz.expandida) {
                                         raiz.mostrarAvisoObj({
                                             tipo: "estado",
-                                            titulo: TemaBarra.t("Fijado en Estante", "Pinned to Shelf"),
+                                            titulo: TemaBarra.t("Guardado en Estante", "Pinned to Shelf"),
                                             texto: lista.length === 1
                                                 ? lista[0].replace(/^file:\/\//, "").split("/").pop()
                                                 : (lista.length + TemaBarra.t(" elementos", " items")),
@@ -1074,7 +1156,7 @@ ShellRoot {
                             }
                         }
 
-                        // Absorbe clics internos y detecta hover en avisos
+                        // Hover y clic derecho en avisos
                         MouseArea {
                             anchors.fill: parent
                             hoverEnabled: true
@@ -1083,15 +1165,12 @@ ShellRoot {
                             onEntered: if (porPantalla.esAvisoAqui) raiz.avisoHover = true
                             onExited: if (porPantalla.esAvisoAqui) raiz.avisoHover = false
                             onClicked: e => {
-                                if (porPantalla.esAvisoAqui && e.button === Qt.RightButton) {
-                                    raiz.quitarAviso();
-                                } else {
-                                    e.accepted = false;
-                                }
+                                if (porPantalla.esAvisoAqui && e.button === Qt.RightButton) raiz.quitarAviso();
+                                else e.accepted = false;
                             }
                         }
 
-                        // ── A) Modo compacto (reposo / actividad viva) ──
+                        // ── A) Modo compacto (reposo / actividad viva / gestos) ──
                         Item {
                             id: compactWrap
                             anchors.fill: parent
@@ -1120,8 +1199,21 @@ ShellRoot {
                                     else raiz.abrirHub(porPantalla.nombreMon, "ahora", false);
                                 }
                                 onWheel: w => {
-                                    const flag = w.angleDelta.y > 0 ? "--inc" : "--dec";
-                                    Quickshell.execDetached([TemaBarra.cfg + "/hypr/scripts/Volume.sh", flag]);
+                                    // Scroll horizontal (touchpad 2 dedos): pista siguiente/anterior
+                                    if (Math.abs(w.angleDelta.x) > Math.abs(w.angleDelta.y) && Math.abs(w.angleDelta.x) >= 15) {
+                                        if (!swipeCooldown.running && EstadoSistema.player) {
+                                            if (w.angleDelta.x < 0) EstadoSistema.player.next();
+                                            else EstadoSistema.player.previous();
+                                            swipeCooldown.restart();
+                                        }
+                                        return;
+                                    }
+                                    // Scroll vertical abajo: desplegar Isla; arriba: ajustar volumen
+                                    if (w.angleDelta.y < -15) {
+                                        raiz.abrirHub(porPantalla.nombreMon, "ahora", true);
+                                    } else if (w.angleDelta.y > 15) {
+                                        Quickshell.execDetached([TemaBarra.cfg + "/hypr/scripts/Volume.sh", "--inc"]);
+                                    }
                                 }
                             }
 
@@ -1130,8 +1222,8 @@ ShellRoot {
                                 visible: dropArea.containsDrag
                                 anchors.centerIn: parent
                                 spacing: 8
-                                Ico { anchors.verticalCenter: parent.verticalCenter; text: "\uf08d"; font.pixelSize: 12; color: TemaBarra.c.acento }
-                                Txt { anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 12; font.bold: true; color: TemaBarra.c.acento; text: TemaBarra.t("Soltar en Estante", "Drop to Shelf") }
+                                IIco { anchors.verticalCenter: parent.verticalCenter; text: "\uf08d"; font.pixelSize: 12; color: TemaBarra.c.acento }
+                                ITxt { anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 12; font.bold: true; color: TemaBarra.c.acento; text: TemaBarra.t("Soltar en Estante", "Drop to Shelf") }
                             }
 
                             Row {
@@ -1139,23 +1231,23 @@ ShellRoot {
                                 visible: !dropArea.containsDrag
                                 anchors.centerIn: parent
                                 spacing: 9
-                                Txt {
+                                ITxt {
                                     anchors.verticalCenter: parent.verticalCenter
                                     font.family: TemaBarra.serif
                                     font.pixelSize: 19
                                     text: EstadoSistema.horaTxt
                                 }
-                                Txt {
+                                ITxt {
                                     anchors.verticalCenter: parent.verticalCenter
                                     font.pixelSize: 11
-                                    color: TemaBarra.c.texto2
+                                    color: TemaBarra.textoIsla2
                                     text: EstadoSistema.fechaCorta
                                 }
-                                Txt {
+                                ITxt {
                                     visible: TemaBarra.climaEnBarra && Boolean(EstadoSistema.clima && EstadoSistema.clima.temp)
                                     anchors.verticalCenter: parent.verticalCenter
                                     font.pixelSize: 11
-                                    color: TemaBarra.c.texto2
+                                    color: TemaBarra.textoIsla2
                                     text: (raiz.actPrincipal === "" && EstadoSistema.clima && EstadoSistema.clima.icono
                                         ? (EstadoSistema.clima.icono + " ") : "")
                                         + (EstadoSistema.clima && EstadoSistema.clima.temp ? EstadoSistema.clima.temp : "")
@@ -1164,7 +1256,7 @@ ShellRoot {
                                     visible: raiz.actPrincipal !== ""
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: 1; height: 12
-                                    color: Qt.alpha(TemaBarra.c.texto, 0.16)
+                                    color: Qt.alpha(TemaBarra.textoIsla, 0.16)
                                 }
                                 ChipActividad {
                                     visible: raiz.actPrincipal !== ""
@@ -1185,7 +1277,6 @@ ShellRoot {
                                 : pildora.aTipo === "estado" ? avEst.implicitWidth
                                 : avBar.implicitWidth
 
-                            // Volumen / brillo interactivo
                             Row {
                                 id: avBar
                                 visible: pildora.aTipo === "volumen" || pildora.aTipo === "brillo"
@@ -1194,10 +1285,10 @@ ShellRoot {
                                 Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: 22; height: 22
-                                    Ico {
+                                    IIco {
                                         anchors.centerIn: parent
                                         font.pixelSize: 16
-                                        color: pildora.aMudo ? TemaBarra.c.tenue : TemaBarra.c.acento
+                                        color: pildora.aMudo ? TemaBarra.tenueIsla : TemaBarra.c.acento
                                         text: pildora.aTipo === "brillo" ? raiz.g(0xF00E0)
                                             : pildora.aMudo ? raiz.g(0xF075F) : raiz.g(0xF057E)
                                     }
@@ -1220,7 +1311,7 @@ ShellRoot {
                                     Rectangle {
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: parent.width; height: 6; radius: 3
-                                        color: TemaBarra.c.fondo3
+                                        color: Qt.alpha(TemaBarra.textoIsla, 0.16)
                                         Rectangle {
                                             height: parent.height; radius: 3
                                             width: pildora.aMudo ? 0 : parent.width * Math.max(0, Math.min(100, pildora.aNivel)) / 100
@@ -1247,7 +1338,7 @@ ShellRoot {
                                         onReleased: e => { setVal(e.x, true); raiz.programarAvisoTimer(); }
                                     }
                                 }
-                                Txt {
+                                ITxt {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: 38
                                     horizontalAlignment: Text.AlignRight
@@ -1257,7 +1348,6 @@ ShellRoot {
                                 }
                             }
 
-                            // Aviso música
                             Row {
                                 id: avMus
                                 visible: pildora.aTipo === "musica"
@@ -1266,7 +1356,7 @@ ShellRoot {
                                 Rectangle {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: 34; height: 34; radius: 9
-                                    color: TemaBarra.c.fondo2
+                                    color: TemaBarra.cajaIsla
                                     clip: true
                                     Image {
                                         id: avArt
@@ -1275,10 +1365,10 @@ ShellRoot {
                                         asynchronous: true; cache: false
                                         sourceSize.width: 68; sourceSize.height: 68
                                         readonly property string u: raiz.avisoDatos && raiz.avisoDatos.imagen ? String(raiz.avisoDatos.imagen) : ""
-                                        source: u === "" ? "" : u.startsWith("/") ? "file://" + u : u
+                                        source: (porPantalla.esAvisoAqui && pildora.aTipo === "musica" && u !== "") ? (u.startsWith("/") ? "file://" + u : u) : ""
                                         visible: status === Image.Ready
                                     }
-                                    Ico {
+                                    IIco {
                                         anchors.centerIn: parent
                                         visible: avArt.status !== Image.Ready
                                         text: raiz.g(0xF075A)
@@ -1297,16 +1387,12 @@ ShellRoot {
                                     Column {
                                         id: avMusCol
                                         width: Math.min(200, Math.max(avMt.implicitWidth, avMa.implicitWidth))
-                                        Txt {
-                                            id: avMt
-                                            width: parent.width
-                                            font.pixelSize: 13; font.bold: true
+                                        ITxt {
+                                            id: avMt; width: parent.width; font.pixelSize: 13; font.bold: true
                                             text: raiz.avisoDatos ? String(raiz.avisoDatos.titulo || "") : ""
                                         }
-                                        Txt {
-                                            id: avMa
-                                            width: parent.width
-                                            font.pixelSize: 11; color: TemaBarra.c.texto2
+                                        ITxt {
+                                            id: avMa; width: parent.width; font.pixelSize: 11; color: TemaBarra.textoIsla2
                                             text: raiz.avisoDatos ? String(raiz.avisoDatos.artista || "") : ""
                                         }
                                     }
@@ -1324,91 +1410,54 @@ ShellRoot {
                                 }
                             }
 
-                            // Aviso reloj
                             Row {
                                 id: avRel
                                 visible: pildora.aTipo === "reloj"
                                 anchors.centerIn: parent
                                 spacing: 11
-                                Ico {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: raiz.g(0xF051B); font.pixelSize: 16; color: TemaBarra.c.acento
-                                }
+                                IIco { anchors.verticalCenter: parent.verticalCenter; text: raiz.g(0xF051B); font.pixelSize: 16; color: TemaBarra.c.acento }
                                 Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: avRelCol.width; height: avRelCol.implicitHeight
                                     Column {
                                         id: avRelCol
                                         width: Math.min(240, Math.max(avRt.implicitWidth, avRx.implicitWidth))
-                                        Txt {
-                                            id: avRt; width: parent.width; font.pixelSize: 13; font.bold: true
-                                            text: raiz.avisoDatos ? String(raiz.avisoDatos.titulo || "") : ""
-                                        }
-                                        Txt {
-                                            id: avRx; visible: text !== ""; width: parent.width; font.pixelSize: 11; color: TemaBarra.c.texto2
-                                            text: raiz.avisoDatos ? String(raiz.avisoDatos.texto || "") : ""
-                                        }
+                                        ITxt { id: avRt; width: parent.width; font.pixelSize: 13; font.bold: true; text: raiz.avisoDatos ? String(raiz.avisoDatos.titulo || "") : "" }
+                                        ITxt { id: avRx; visible: text !== ""; width: parent.width; font.pixelSize: 11; color: TemaBarra.textoIsla2; text: raiz.avisoDatos ? String(raiz.avisoDatos.texto || "") : "" }
                                     }
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: raiz.abrirHub(porPantalla.nombreMon, "ahora", true)
-                                    }
+                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: raiz.abrirHub(porPantalla.nombreMon, "ahora", true) }
                                 }
                             }
 
-                            // Aviso grabación
                             Row {
                                 id: avRec
                                 visible: pildora.aTipo === "grabacion"
                                 anchors.centerIn: parent
                                 spacing: 11
-                                Rectangle {
-                                    visible: pildora.aGrabando
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: 10; height: 10; radius: 5
-                                    color: TemaBarra.c.alerta
-                                }
-                                Ico {
-                                    visible: !pildora.aGrabando
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: raiz.g(0xF012C); font.pixelSize: 16; color: TemaBarra.c.bien || TemaBarra.c.acento
-                                }
+                                Rectangle { visible: pildora.aGrabando; anchors.verticalCenter: parent.verticalCenter; width: 10; height: 10; radius: 5; color: TemaBarra.c.alerta }
+                                IIco { visible: !pildora.aGrabando; anchors.verticalCenter: parent.verticalCenter; text: raiz.g(0xF012C); font.pixelSize: 16; color: TemaBarra.c.bien || TemaBarra.c.acento }
                                 Column {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    Txt {
-                                        font.pixelSize: 12; font.bold: true
-                                        text: pildora.aGrabando
-                                            ? TemaBarra.t("Grabando pantalla", "Recording screen")
-                                            : TemaBarra.t("Grabación guardada", "Recording saved")
-                                    }
-                                    Txt {
+                                    ITxt { font.pixelSize: 12; font.bold: true; text: pildora.aGrabando ? TemaBarra.t("Grabando pantalla", "Recording screen") : TemaBarra.t("Grabación guardada", "Recording saved") }
+                                    ITxt {
                                         visible: !pildora.aGrabando && Boolean(raiz.avisoDatos && raiz.avisoDatos.archivo)
-                                        width: Math.min(220, implicitWidth)
-                                        elide: Text.ElideMiddle
-                                        font.pixelSize: 11; color: TemaBarra.c.texto2
+                                        width: Math.min(220, implicitWidth); elide: Text.ElideMiddle; font.pixelSize: 11; color: TemaBarra.textoIsla2
                                         text: raiz.avisoDatos ? String(raiz.avisoDatos.archivo || "") : ""
                                     }
                                 }
                                 IslaBtn {
-                                    visible: pildora.aGrabando
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    tam: 26; peligro: true
+                                    visible: pildora.aGrabando; anchors.verticalCenter: parent.verticalCenter; tam: 26; peligro: true
                                     texto: TemaBarra.t("Detener", "Stop")
-                                    onPulsado: {
-                                        Quickshell.execDetached([TemaBarra.cfg + "/hypr/scripts/ScreenRecord.sh"]);
-                                        raiz.quitarAviso();
-                                    }
+                                    onPulsado: { Quickshell.execDetached([TemaBarra.cfg + "/hypr/scripts/ScreenRecord.sh"]); raiz.quitarAviso(); }
                                 }
                             }
 
-                            // Aviso estado (ambiente, efectos, tema, cargador)
                             Row {
                                 id: avEst
                                 visible: pildora.aTipo === "estado"
                                 anchors.centerIn: parent
                                 spacing: 11
-                                Ico {
+                                IIco {
                                     anchors.verticalCenter: parent.verticalCenter
                                     font.pixelSize: 16; color: TemaBarra.c.acento
                                     text: (raiz.avisoDatos && raiz.avisoDatos.icono) ? String(raiz.avisoDatos.icono) : raiz.g(0xF05E0)
@@ -1416,109 +1465,320 @@ ShellRoot {
                                 Column {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: Math.min(290, Math.max(avEt.implicitWidth, avEx.implicitWidth))
-                                    Txt {
-                                        id: avEt; width: parent.width
-                                        font.family: TemaBarra.serif; font.pixelSize: 19
-                                        text: raiz.avisoDatos ? String(raiz.avisoDatos.titulo || "") : ""
-                                    }
-                                    Txt {
-                                        id: avEx; visible: text !== ""; width: parent.width
-                                        font.pixelSize: 11; color: TemaBarra.c.texto2
-                                        text: raiz.avisoDatos ? String(raiz.avisoDatos.texto || "") : ""
-                                    }
+                                    ITxt { id: avEt; width: parent.width; font.pixelSize: 13; font.bold: true; text: raiz.avisoDatos ? String(raiz.avisoDatos.titulo || "") : "" }
+                                    ITxt { id: avEx; visible: text !== ""; width: parent.width; font.pixelSize: 11; color: TemaBarra.textoIsla2; text: raiz.avisoDatos ? String(raiz.avisoDatos.texto || "") : "" }
                                 }
                             }
                         }
 
-                        // ── C) Hub expandido de 4 pestañas ──
+                        // ── C) Hub horizontal estilo NotchNook (4 pestañas) ──
                         ColumnLayout {
                             id: hubCol
                             visible: porPantalla.esExpandidaAqui
-                            anchors { top: parent.top; left: parent.left; right: parent.right; margins: 14 }
-                            spacing: 12
+                            anchors { top: parent.top; left: parent.left; right: parent.right; margins: 12; topMargin: TemaBarra.esNotch ? 10 : 12 }
+                            spacing: 10
 
-                            // Barra de pestañas
-                            RowLayout {
+                            // Encabezado compacto (scroll arriba cierra)
+                            Item {
                                 Layout.fillWidth: true
-                                spacing: 4
-                                Repeater {
-                                    model: [
-                                        ["ahora", TemaBarra.t("Ahora", "Now")],
-                                        ["bandeja", TemaBarra.t("Bandeja", "Shelf")],
-                                        ["control", TemaBarra.t("Control", "Control")],
-                                        ["calendario", TemaBarra.t("Calendario", "Calendar")]
-                                    ]
-                                    Rectangle {
-                                        id: tabBtn
-                                        required property var modelData
-                                        readonly property bool activa: raiz.tabActiva === modelData[0]
-                                        Layout.fillWidth: true
-                                        implicitHeight: 30
-                                        radius: 15
-                                        color: activa ? TemaBarra.c.acento : (tabMa.containsMouse ? Qt.alpha(TemaBarra.c.texto, 0.12) : "transparent")
-                                        Behavior on color { enabled: !TemaBarra.ahorro; ColorAnimation { duration: 130 } }
-                                        Txt {
-                                            anchors.centerIn: parent
-                                            text: tabBtn.modelData[1]
-                                            font.pixelSize: 12
-                                            font.bold: tabBtn.activa
-                                            color: tabBtn.activa ? TemaBarra.c.sobre_acento : TemaBarra.c.texto2
-                                        }
-                                        MouseArea {
-                                            id: tabMa
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: raiz.cambiarTab(tabBtn.modelData[0])
+                                implicitHeight: 26
+                                MouseArea {
+                                    anchors.fill: parent
+                                    acceptedButtons: Qt.NoButton
+                                    onWheel: w => { if (w.angleDelta.y > 15) raiz.cerrarTodo(); }
+                                }
+                                RowLayout {
+                                    anchors.fill: parent
+                                    spacing: 6
+                                    Repeater {
+                                        model: [
+                                            ["ahora", "\uf015", TemaBarra.t("Ahora", "Now")],
+                                            ["bandeja", "\uf07b", TemaBarra.t("Bandeja", "Tray")],
+                                            ["control", "\uf1de", TemaBarra.t("Control", "Control")],
+                                            ["calendario", "\uf073", TemaBarra.t("Calendario", "Calendar")]
+                                        ]
+                                        Rectangle {
+                                            id: tabBtn
+                                            required property var modelData
+                                            readonly property bool activa: raiz.tabActiva === modelData[0]
+                                            implicitWidth: tabRow.implicitWidth + 18
+                                            implicitHeight: 26
+                                            radius: 13
+                                            color: activa ? TemaBarra.c.acento : (tabMa.containsMouse ? Qt.alpha(TemaBarra.textoIsla, 0.12) : "transparent")
+                                            Behavior on color { enabled: !TemaBarra.ahorro; ColorAnimation { duration: 120 } }
+                                            Row {
+                                                id: tabRow
+                                                anchors.centerIn: parent
+                                                spacing: 5
+                                                IIco {
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    text: tabBtn.modelData[1]
+                                                    font.pixelSize: 10
+                                                    color: tabBtn.activa ? TemaBarra.c.sobre_acento : TemaBarra.textoIsla2
+                                                }
+                                                ITxt {
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    text: tabBtn.modelData[2]
+                                                    font.pixelSize: 11
+                                                    font.bold: tabBtn.activa
+                                                    color: tabBtn.activa ? TemaBarra.c.sobre_acento : TemaBarra.textoIsla2
+                                                }
+                                            }
+                                            MouseArea {
+                                                id: tabMa
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: raiz.cambiarTab(tabBtn.modelData[0])
+                                            }
                                         }
                                     }
-                                }
-                                IslaBtn {
-                                    tam: 28
-                                    icono: "\uf00d"
-                                    onPulsado: raiz.cerrarTodo()
+                                    Item { Layout.fillWidth: true }
+                                    IslaBtn {
+                                        tam: 24; icono: "\uf013"
+                                        onPulsado: {
+                                            Quickshell.execDetached([TemaBarra.cfg + "/hypr/UserScripts/alejo-shell.sh", "personalizar", "abrir"]);
+                                            raiz.cerrarTodo();
+                                        }
+                                    }
+                                    IslaBtn { tam: 24; icono: "\uf00d"; onPulsado: raiz.cerrarTodo() }
                                 }
                             }
 
-                            // ── Pestaña 1: AHORA ──
-                            ColumnLayout {
+                            // ── Pestaña 1: AHORA (Dashboard horizontal de 3 columnas estilo NotchNook) ──
+                            RowLayout {
                                 Layout.fillWidth: true
                                 visible: raiz.tabActiva === "ahora"
                                 spacing: 10
 
-                                // Música o Mundo de Remanso
+                                // Col 1: Mini calendario (tira de 5 días) + Enfoque/Pomodoro
+                                CajaHub {
+                                    Layout.preferredWidth: 196
+                                    Layout.minimumWidth: 196
+                                    Layout.maximumWidth: 196
+                                    Layout.fillHeight: true
+                                    implicitHeight: 156
+                                    ColumnLayout {
+                                        anchors { fill: parent; margins: 11 }
+                                        spacing: 8
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            ITxt {
+                                                Layout.fillWidth: true
+                                                font.family: TemaBarra.serif; font.pixelSize: 19
+                                                text: TemaBarra.meses[EstadoSistema.ahora.getMonth()].slice(0, 3) + " " + EstadoSistema.ahora.getDate()
+                                            }
+                                            ITxt {
+                                                visible: Boolean(EstadoSistema.clima && EstadoSistema.clima.temp)
+                                                font.pixelSize: 12; color: TemaBarra.textoIsla2
+                                                text: (EstadoSistema.clima && EstadoSistema.clima.icono ? EstadoSistema.clima.icono + " " : "")
+                                                    + (EstadoSistema.clima && EstadoSistema.clima.temp ? EstadoSistema.clima.temp : "")
+                                            }
+                                        }
+                                        // Tira horizontal de 5 días (hoy - 2 .. hoy + 2)
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            spacing: 3
+                                            Repeater {
+                                                model: [-2, -1, 0, 1, 2]
+                                                Item {
+                                                    id: dChip
+                                                    required property int modelData
+                                                    readonly property date d: new Date(EstadoSistema.ahora.getFullYear(), EstadoSistema.ahora.getMonth(), EstadoSistema.ahora.getDate() + modelData)
+                                                    readonly property string iso: raiz.isoFecha(d)
+                                                    readonly property bool esHoy: modelData === 0
+                                                    Layout.fillWidth: true; Layout.preferredWidth: 1
+                                                    implicitHeight: 44
+                                                    Rectangle {
+                                                        anchors.fill: parent; radius: 10
+                                                        color: dChip.esHoy ? TemaBarra.c.acento
+                                                            : (dChipMa.containsMouse ? Qt.alpha(TemaBarra.textoIsla, 0.10) : Qt.alpha(TemaBarra.textoIsla, 0.04))
+                                                    }
+                                                    Column {
+                                                        anchors.centerIn: parent; spacing: 1
+                                                        ITxt {
+                                                            anchors.horizontalCenter: parent.horizontalCenter
+                                                            font.pixelSize: 9; font.bold: true
+                                                            color: dChip.esHoy ? TemaBarra.c.sobre_acento : TemaBarra.tenueIsla
+                                                            text: TemaBarra.diasCortos[dChip.d.getDay()].slice(0, 2).toUpperCase()
+                                                        }
+                                                        ITxt {
+                                                            anchors.horizontalCenter: parent.horizontalCenter
+                                                            font.pixelSize: 13; font.bold: dChip.esHoy
+                                                            color: dChip.esHoy ? TemaBarra.c.sobre_acento : TemaBarra.textoIsla
+                                                            text: String(dChip.d.getDate())
+                                                        }
+                                                    }
+                                                    Rectangle {
+                                                        visible: Boolean(TemaBarra.notas[dChip.iso])
+                                                        width: 4; height: 4; radius: 2
+                                                        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 3 }
+                                                        color: dChip.esHoy ? TemaBarra.c.sobre_acento : TemaBarra.c.acento
+                                                    }
+                                                    MouseArea {
+                                                        id: dChipMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                                        onClicked: { raiz.calElegido = dChip.iso; raiz.cambiarTab("calendario"); }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Item { Layout.fillHeight: true }
+                                        // Pomodoro activo o inicio rápido
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            visible: TemaBarra.relojHay
+                                            spacing: 5
+                                            ITxt {
+                                                font.family: TemaBarra.serif; font.pixelSize: 22
+                                                color: TemaBarra.relojPausado ? TemaBarra.textoIsla2 : TemaBarra.c.acento
+                                                text: TemaBarra.relojTexto(TemaBarra.relojSegundos)
+                                            }
+                                            Item { Layout.fillWidth: true }
+                                            IslaBtn { tam: 24; acento: true; icono: TemaBarra.relojPausado ? "\uf04b" : "\uf04c"; onPulsado: TemaBarra.mandarReloj(["alternar"]) }
+                                            IslaBtn { tam: 24; peligro: true; icono: "\uf04d"; onPulsado: TemaBarra.mandarReloj(["detener"]) }
+                                        }
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            visible: !TemaBarra.relojHay
+                                            spacing: 4
+                                            IslaBtn { Layout.fillWidth: true; tam: 24; texto: "25m"; tip: TemaBarra.t("Pomodoro 25 min", "25 min Pomodoro"); onPulsado: TemaBarra.mandarReloj(["empezar", "pomodoro", "25", "Pomodoro"]) }
+                                            IslaBtn { Layout.fillWidth: true; tam: 24; texto: "10m"; tip: TemaBarra.t("Descanso 10 min", "10 min break"); onPulsado: TemaBarra.mandarReloj(["empezar", "temporizador", "10", TemaBarra.t("Descanso", "Break")]) }
+                                            IslaBtn { tam: 24; icono: "\uf017"; tip: TemaBarra.t("Cronómetro", "Stopwatch"); onPulsado: TemaBarra.mandarReloj(["cronometro"]) }
+                                        }
+                                    }
+                                }
+
+                                // Col 2: Espejo de cámara bajo demanda + herramientas rápidas (Grabar · Captura · OCR)
+                                ColumnLayout {
+                                    Layout.preferredWidth: 154
+                                    Layout.minimumWidth: 154
+                                    Layout.maximumWidth: 154
+                                    Layout.fillHeight: true
+                                    spacing: 8
+                                    ClippingRectangle {
+                                        Layout.fillWidth: true
+                                        Layout.fillHeight: true
+                                        Layout.minimumHeight: 112
+                                        radius: 15
+                                        color: TemaBarra.cajaIsla
+                                        border.width: 1
+                                        border.color: raiz.espejoActivo ? TemaBarra.c.acento : TemaBarra.bordeCajaIsla
+
+                                        Loader {
+                                            id: espejoLoader
+                                            anchors.fill: parent
+                                            active: raiz.espejoActivo && porPantalla.esExpandidaAqui && raiz.tabActiva === "ahora"
+                                            source: active ? "EspejoCam.qml" : ""
+                                        }
+
+                                        Column {
+                                            anchors.centerIn: parent
+                                            visible: !raiz.espejoActivo || espejoLoader.status === Loader.Error
+                                            spacing: 4
+                                            IIco {
+                                                anchors.horizontalCenter: parent.horizontalCenter
+                                                text: espejoLoader.status === Loader.Error ? "\uf071" : "\uf03d"
+                                                font.pixelSize: 22
+                                                color: TemaBarra.textoIsla2
+                                            }
+                                            ITxt {
+                                                anchors.horizontalCenter: parent.horizontalCenter
+                                                font.pixelSize: 11; color: TemaBarra.textoIsla2
+                                                text: espejoLoader.status === Loader.Error
+                                                    ? TemaBarra.t("Sin cámara", "No camera")
+                                                    : TemaBarra.t("Espejo", "Mirror")
+                                            }
+                                        }
+
+                                        // Indicador mínimo cuando está encendido
+                                        Rectangle {
+                                            visible: raiz.espejoActivo && espejoLoader.status === Loader.Ready
+                                            anchors { top: parent.top; right: parent.right; margins: 6 }
+                                            width: 20; height: 20; radius: 10
+                                            color: Qt.alpha("#000000", 0.55)
+                                            IIco { anchors.centerIn: parent; text: "\uf00d"; font.pixelSize: 10; color: "#ffffff" }
+                                        }
+
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: raiz.espejoActivo = !raiz.espejoActivo
+                                        }
+                                    }
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 5
+                                        IslaBtn {
+                                            Layout.fillWidth: true; tam: 30
+                                            peligro: EstadoSistema.grabando
+                                            icono: EstadoSistema.grabando ? "\uf04d" : "\uf111"
+                                            texto: EstadoSistema.grabando ? TemaBarra.mmss(EstadoSistema.recSeg) : ""
+                                            tip: EstadoSistema.grabando ? TemaBarra.t("Detener grabación", "Stop recording") : TemaBarra.t("Grabar pantalla", "Record screen")
+                                            onPulsado: { Quickshell.execDetached([TemaBarra.cfg + "/hypr/scripts/ScreenRecord.sh"]); raiz.cerrarTodo(); }
+                                        }
+                                        IslaBtn {
+                                            Layout.fillWidth: true; tam: 30; icono: "\uf030"
+                                            tip: TemaBarra.t("Captura de área (clic der.: anotar)", "Area screenshot (right-click: annotate)")
+                                            onPulsado: {
+                                                raiz.cerrarTodo();
+                                                Quickshell.execDetached([TemaBarra.cfg + "/hypr/UserScripts/sonido-ui.sh", "captura"]);
+                                                Quickshell.execDetached([TemaBarra.cfg + "/hypr/scripts/ScreenShot.sh", "--area"]);
+                                            }
+                                            onClicDer: {
+                                                raiz.cerrarTodo();
+                                                Quickshell.execDetached(["sh", "-c", "command -v swappy >/dev/null 2>&1 && grim -g \"$(slurp)\" - | swappy -f - || exec \"$1/hypr/scripts/ScreenShot.sh\" --area", "_", TemaBarra.cfg]);
+                                            }
+                                        }
+                                        IslaBtn {
+                                            Layout.fillWidth: true; tam: 30; icono: "\uf06e"
+                                            tip: TemaBarra.t("Extraer texto (OCR)", "Extract text (OCR)")
+                                            onPulsado: { raiz.cerrarTodo(); Quickshell.execDetached([TemaBarra.cfg + "/hypr/scripts/ScreenOCR.sh"]); }
+                                        }
+                                        IslaBtn {
+                                            visible: EstadoSistema.notifCount > 0
+                                            tam: 30; acento: true; icono: "\uf0f3"; texto: String(EstadoSistema.notifCount)
+                                            tip: TemaBarra.t("Notificaciones", "Notifications")
+                                            onPulsado: { Quickshell.execDetached(["swaync-client", "-t", "-sw"]); raiz.cerrarTodo(); }
+                                        }
+                                    }
+                                }
+
+                                // Col 3: Reproductor de música (o Mundo de Remanso si no suena nada)
                                 CajaHub {
                                     Layout.fillWidth: true
-                                    implicitHeight: musCol.implicitHeight + 24
+                                    Layout.minimumWidth: 200
+                                    Layout.fillHeight: true
+                                    implicitHeight: 156
 
                                     ColumnLayout {
-                                        id: musCol
-                                        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
-                                        spacing: 10
+                                        anchors { fill: parent; margins: 12 }
+                                        spacing: 8
 
-                                        // Cuando no hay reproductor: Mundo del fondo
+                                        // Mundo cuando no hay reproductor
                                         ColumnLayout {
-                                            Layout.fillWidth: true
+                                            Layout.fillWidth: true; Layout.fillHeight: true
                                             visible: !EstadoSistema.player
-                                            spacing: 2
-                                            Txt {
+                                            Item { Layout.fillHeight: true }
+                                            ITxt {
                                                 Layout.fillWidth: true
-                                                font.family: TemaBarra.serif; font.italic: true; font.pixelSize: 24
+                                                font.family: TemaBarra.serif; font.italic: true; font.pixelSize: 25
                                                 text: TemaBarra.mundo ? TemaBarra.mundo.nombre : TemaBarra.t("Todo en calma", "All is calm")
                                             }
-                                            Txt {
+                                            ITxt {
                                                 Layout.fillWidth: true
                                                 font.family: TemaBarra.serif; font.pixelSize: 15
-                                                color: TemaBarra.c.texto2
+                                                color: TemaBarra.textoIsla2
                                                 wrapMode: Text.Wrap; maximumLineCount: 2
                                                 text: TemaBarra.mundo ? TemaBarra.mundo.frase : TemaBarra.t("No suena nada ahora mismo.", "Nothing is playing right now.")
                                             }
+                                            Item { Layout.fillHeight: true }
                                         }
 
                                         // Selector de reproductor si hay >1
                                         Row {
                                             visible: EstadoSistema.players.length > 1
-                                            spacing: 6
+                                            spacing: 5
                                             Repeater {
                                                 model: EstadoSistema.players
                                                 Rectangle {
@@ -1526,17 +1786,14 @@ ShellRoot {
                                                     required property var modelData
                                                     required property int index
                                                     readonly property bool sel: EstadoSistema.player === modelData
-                                                    width: plLbl.implicitWidth + 14; height: 20; radius: 10
-                                                    color: sel ? Qt.alpha(TemaBarra.c.acento, 0.25) : Qt.alpha(TemaBarra.c.texto, 0.08)
-                                                    Txt {
-                                                        id: plLbl; anchors.centerIn: parent; font.pixelSize: 10
-                                                        color: plPill.sel ? TemaBarra.c.acento : TemaBarra.c.texto2
+                                                    width: Math.min(130, plLbl.implicitWidth + 12); height: 18; radius: 9
+                                                    color: sel ? Qt.alpha(TemaBarra.c.acento, 0.28) : Qt.alpha(TemaBarra.textoIsla, 0.08)
+                                                    ITxt {
+                                                        id: plLbl; anchors.centerIn: parent; width: Math.min(118, implicitWidth); font.pixelSize: 10
+                                                        color: plPill.sel ? TemaBarra.c.acento : TemaBarra.textoIsla2
                                                         text: raiz.etiquetaReproductor(plPill.modelData, plPill.index)
                                                     }
-                                                    MouseArea {
-                                                        anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                                                        onClicked: EstadoSistema.elegirReproductor(plPill.index)
-                                                    }
+                                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: EstadoSistema.elegirReproductor(plPill.index) }
                                                 }
                                             }
                                         }
@@ -1545,73 +1802,92 @@ ShellRoot {
                                         RowLayout {
                                             Layout.fillWidth: true
                                             visible: Boolean(EstadoSistema.player)
-                                            spacing: 12
+                                            spacing: 11
                                             ClippingRectangle {
-                                                implicitWidth: 64; implicitHeight: 64; radius: 12
-                                                color: TemaBarra.c.fondo3
-                                                Ico { anchors.centerIn: parent; text: "\uf001"; font.pixelSize: 22; color: TemaBarra.c.tenue }
+                                                implicitWidth: 62; implicitHeight: 62; radius: 12
+                                                color: Qt.alpha(TemaBarra.textoIsla, 0.08)
+                                                IIco { anchors.centerIn: parent; text: "\uf001"; font.pixelSize: 22; color: TemaBarra.tenueIsla }
                                                 Image {
-                                                    anchors.fill: parent
-                                                    fillMode: Image.PreserveAspectCrop
+                                                    anchors.fill: parent; fillMode: Image.PreserveAspectCrop
                                                     asynchronous: true; cache: false
-                                                    sourceSize.width: 128; sourceSize.height: 128
+                                                    sourceSize.width: 124; sourceSize.height: 124
                                                     source: EstadoSistema.player && EstadoSistema.player.trackArtUrl ? String(EstadoSistema.player.trackArtUrl) : ""
                                                 }
                                             }
                                             ColumnLayout {
-                                                Layout.fillWidth: true
-                                                spacing: 3
-                                                Txt {
+                                                Layout.fillWidth: true; spacing: 2
+                                                ITxt {
                                                     Layout.fillWidth: true
                                                     font.family: TemaBarra.serif; font.pixelSize: 21
                                                     text: EstadoSistema.player ? (EstadoSistema.player.trackTitle || TemaBarra.t("Sin título", "Untitled")) : ""
                                                 }
-                                                Txt {
-                                                    Layout.fillWidth: true
-                                                    font.pixelSize: 12; color: TemaBarra.c.texto2
+                                                ITxt {
+                                                    Layout.fillWidth: true; font.pixelSize: 11; color: TemaBarra.textoIsla2
                                                     text: EstadoSistema.player ? (EstadoSistema.player.trackArtist || EstadoSistema.player.identity || "") : ""
                                                 }
-                                                Item { Layout.preferredHeight: 2 }
                                                 RowLayout {
-                                                    spacing: 8
-                                                    IslaBtn {
-                                                        tam: 28; icono: raiz.g(0xF04AE)
-                                                        activo: Boolean(EstadoSistema.player && EstadoSistema.player.canGoPrevious)
-                                                        onPulsado: if (EstadoSistema.player) EstadoSistema.player.previous()
-                                                    }
-                                                    IslaBtn {
-                                                        tam: 34; acento: true
-                                                        icono: (EstadoSistema.player && EstadoSistema.player.isPlaying) ? raiz.g(0xF03E4) : raiz.g(0xF040A)
-                                                        activo: Boolean(EstadoSistema.player && EstadoSistema.player.canTogglePlaying)
-                                                        onPulsado: if (EstadoSistema.player) EstadoSistema.player.togglePlaying()
-                                                    }
-                                                    IslaBtn {
-                                                        tam: 28; icono: raiz.g(0xF04AD)
-                                                        activo: Boolean(EstadoSistema.player && EstadoSistema.player.canGoNext)
-                                                        onPulsado: if (EstadoSistema.player) EstadoSistema.player.next()
-                                                    }
+                                                    spacing: 7
+                                                    IslaBtn { tam: 26; icono: raiz.g(0xF04AE); activo: Boolean(EstadoSistema.player && EstadoSistema.player.canGoPrevious); onPulsado: if (EstadoSistema.player) EstadoSistema.player.previous() }
+                                                    IslaBtn { tam: 32; acento: true; icono: (EstadoSistema.player && EstadoSistema.player.isPlaying) ? raiz.g(0xF03E4) : raiz.g(0xF040A); activo: Boolean(EstadoSistema.player && EstadoSistema.player.canTogglePlaying); onPulsado: if (EstadoSistema.player) EstadoSistema.player.togglePlaying() }
+                                                    IslaBtn { tam: 26; icono: raiz.g(0xF04AD); activo: Boolean(EstadoSistema.player && EstadoSistema.player.canGoNext); onPulsado: if (EstadoSistema.player) EstadoSistema.player.next() }
+                                                    IslaBtn { tam: 26; acento: EstadoSistema.letrasActivas; icono: "\uf001"; tip: TemaBarra.t("Letras sincronizadas", "Synced lyrics"); onPulsado: EstadoSistema.toggleLetras() }
                                                 }
                                             }
                                         }
 
-                                        // Barra de progreso interactiva (seek relativo)
+                                        Item { Layout.fillHeight: true; visible: Boolean(EstadoSistema.player) && !EstadoSistema.letrasActivas }
+
+                                        // Letras sincronizadas bajo demanda (lrclib.net)
+                                        ColumnLayout {
+                                            Layout.fillWidth: true
+                                            visible: EstadoSistema.letrasActivas && Boolean(EstadoSistema.player)
+                                            spacing: 1
+                                            readonly property int idxLinea: {
+                                                const ls = EstadoSistema.letrasLineas;
+                                                if (!ls || ls.length === 0) return -1;
+                                                if (ls[0].t < 0) return 0;
+                                                const pos = EstadoSistema.player ? Number(EstadoSistema.player.position || 0) : 0;
+                                                let cur = 0;
+                                                for (let i = 0; i < ls.length; i++) {
+                                                    if (ls[i].t <= pos) cur = i;
+                                                    else break;
+                                                }
+                                                return cur;
+                                            }
+                                            ITxt {
+                                                Layout.fillWidth: true
+                                                font.pixelSize: 11
+                                                font.bold: EstadoSistema.letrasEstado === "ok"
+                                                color: EstadoSistema.letrasEstado === "ok" ? TemaBarra.c.acento : TemaBarra.tenueIsla
+                                                text: EstadoSistema.letrasEstado === "buscando" ? TemaBarra.t("Buscando letra…", "Searching lyrics…")
+                                                    : (EstadoSistema.letrasEstado === "ok" && parent.idxLinea >= 0) ? String(EstadoSistema.letrasLineas[parent.idxLinea].txt || "")
+                                                    : TemaBarra.t("Sin letra sincronizada", "No synced lyrics found")
+                                            }
+                                            ITxt {
+                                                Layout.fillWidth: true
+                                                visible: EstadoSistema.letrasEstado === "ok" && parent.idxLinea >= 0 && (parent.idxLinea + 1) < EstadoSistema.letrasLineas.length
+                                                font.pixelSize: 10
+                                                color: TemaBarra.textoIsla2
+                                                text: (parent.idxLinea >= 0 && (parent.idxLinea + 1) < EstadoSistema.letrasLineas.length) ? String(EstadoSistema.letrasLineas[parent.idxLinea + 1].txt || "") : ""
+                                            }
+                                        }
+
+                                        // Seek bar interactiva
                                         ColumnLayout {
                                             Layout.fillWidth: true
                                             visible: Boolean(EstadoSistema.player && EstadoSistema.player.positionSupported && EstadoSistema.player.length > 0)
-                                            spacing: 3
+                                            spacing: 2
                                             Item {
                                                 id: seekBar
-                                                Layout.fillWidth: true
-                                                implicitHeight: 14
+                                                Layout.fillWidth: true; implicitHeight: 12
                                                 Rectangle {
                                                     anchors.verticalCenter: parent.verticalCenter
                                                     width: parent.width; height: 4; radius: 2
-                                                    color: TemaBarra.c.fondo3
+                                                    color: Qt.alpha(TemaBarra.textoIsla, 0.16)
                                                     Rectangle {
                                                         height: 4; radius: 2; color: TemaBarra.c.acento
                                                         width: (EstadoSistema.player && EstadoSistema.player.length > 0)
-                                                            ? parent.width * Math.max(0, Math.min(1, EstadoSistema.player.position / EstadoSistema.player.length))
-                                                            : 0
+                                                            ? parent.width * Math.max(0, Math.min(1, EstadoSistema.player.position / EstadoSistema.player.length)) : 0
                                                     }
                                                 }
                                                 MouseArea {
@@ -1621,630 +1897,476 @@ ShellRoot {
                                                     onClicked: e => {
                                                         const p = EstadoSistema.player;
                                                         if (!p || !p.canSeek || p.length <= 0) return;
-                                                        const destino = Math.max(0, Math.min(p.length, (e.x / Math.max(1, seekBar.width)) * p.length));
-                                                        p.seek(destino - p.position);
+                                                        p.seek(Math.max(0, Math.min(p.length, (e.x / Math.max(1, seekBar.width)) * p.length)) - p.position);
                                                     }
                                                 }
                                             }
                                             RowLayout {
                                                 Layout.fillWidth: true
-                                                Txt {
-                                                    font.pixelSize: 10; color: TemaBarra.c.tenue
-                                                    text: EstadoSistema.player ? TemaBarra.mmss(EstadoSistema.player.position) : "0:00"
-                                                }
+                                                ITxt { font.pixelSize: 10; color: TemaBarra.tenueIsla; text: EstadoSistema.player ? TemaBarra.mmss(EstadoSistema.player.position) : "0:00" }
                                                 Item { Layout.fillWidth: true }
-                                                Txt {
-                                                    font.pixelSize: 10; color: TemaBarra.c.tenue
-                                                    text: EstadoSistema.player ? TemaBarra.mmss(EstadoSistema.player.length) : "0:00"
-                                                }
+                                                ITxt { font.pixelSize: 10; color: TemaBarra.tenueIsla; text: EstadoSistema.player ? TemaBarra.mmss(EstadoSistema.player.length) : "0:00" }
                                             }
-                                        }
-                                    }
-                                }
-
-                                // Pomodoro / Temporizador
-                                CajaHub {
-                                    Layout.fillWidth: true
-                                    implicitHeight: relCol.implicitHeight + 20
-                                    ColumnLayout {
-                                        id: relCol
-                                        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
-                                        spacing: 8
-                                        RowLayout {
-                                            Layout.fillWidth: true
-                                            visible: TemaBarra.relojHay
-                                            spacing: 10
-                                            Txt {
-                                                font.family: TemaBarra.serif; font.pixelSize: 28
-                                                color: TemaBarra.relojPausado ? TemaBarra.c.texto2 : TemaBarra.c.texto
-                                                text: TemaBarra.relojTexto(TemaBarra.relojSegundos)
-                                            }
-                                            ColumnLayout {
-                                                Layout.fillWidth: true; spacing: 0
-                                                Txt { font.bold: true; text: TemaBarra.relojEstado ? String(TemaBarra.relojEstado.etiqueta || TemaBarra.t("Reloj", "Timer")) : "" }
-                                                Txt { font.pixelSize: 11; color: TemaBarra.c.texto2; text: TemaBarra.relojPausado ? TemaBarra.t("En pausa", "Paused") : TemaBarra.t("En marcha", "Running") }
-                                            }
-                                            IslaBtn {
-                                                acento: true; tam: 28
-                                                texto: TemaBarra.relojPausado ? TemaBarra.t("Seguir", "Resume") : TemaBarra.t("Pausar", "Pause")
-                                                onPulsado: TemaBarra.mandarReloj(["alternar"])
-                                            }
-                                            IslaBtn {
-                                                tam: 28
-                                                texto: TemaBarra.t("Parar", "Stop")
-                                                onPulsado: TemaBarra.mandarReloj(["detener"])
-                                            }
-                                        }
-                                        Rectangle {
-                                            visible: TemaBarra.relojHay && TemaBarra.relojCuenta
-                                            Layout.fillWidth: true; height: 4; radius: 2
-                                            color: TemaBarra.c.fondo3
-                                            Rectangle {
-                                                height: 4; radius: 2
-                                                width: parent.width * TemaBarra.relojAvance
-                                                color: TemaBarra.relojPausado ? TemaBarra.c.tenue : TemaBarra.c.acento
-                                            }
-                                        }
-                                        RowLayout {
-                                            Layout.fillWidth: true
-                                            visible: !TemaBarra.relojHay
-                                            spacing: 6
-                                            Ico { text: raiz.g(0xF051B); color: TemaBarra.c.acento; font.pixelSize: 14 }
-                                            Txt { text: TemaBarra.t("Enfoque", "Focus"); color: TemaBarra.c.texto2; Layout.fillWidth: true }
-                                            IslaBtn { tam: 26; texto: "25m"; onPulsado: TemaBarra.mandarReloj(["empezar", "pomodoro", "25", "Pomodoro"]) }
-                                            IslaBtn { tam: 26; texto: "10m"; onPulsado: TemaBarra.mandarReloj(["empezar", "temporizador", "10", TemaBarra.t("Descanso", "Break")]) }
-                                            IslaBtn { tam: 26; texto: TemaBarra.t("Crono", "Watch"); onPulsado: TemaBarra.mandarReloj(["cronometro"]) }
-                                            IslaBtn { tam: 26; icono: "\uf055"; onPulsado: { Quickshell.execDetached([TemaBarra.cfg + "/hypr/scripts/PomodoroTimer.sh"]); raiz.cerrarTodo(); } }
-                                        }
-                                    }
-                                }
-
-                                // Notificaciones pendientes (solo si hay avisos sin leer)
-                                CajaHub {
-                                    Layout.fillWidth: true
-                                    visible: EstadoSistema.notifCount > 0
-                                    implicitHeight: notifBanner.implicitHeight + 14
-                                    RowLayout {
-                                        id: notifBanner
-                                        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 12; rightMargin: 10 }
-                                        spacing: 8
-                                        Ico { text: "\uf0f3"; font.pixelSize: 13; color: TemaBarra.c.acento }
-                                        Txt {
-                                            Layout.fillWidth: true
-                                            font.pixelSize: 11
-                                            text: EstadoSistema.notifCount === 1
-                                                ? TemaBarra.t("1 notificación pendiente", "1 pending notification")
-                                                : (EstadoSistema.notifCount + TemaBarra.t(" notificaciones pendientes", " pending notifications"))
-                                        }
-                                        IslaBtn {
-                                            tam: 24; texto: TemaBarra.t("Ver", "View")
-                                            onPulsado: { Quickshell.execDetached(["swaync-client", "-t", "-sw"]); raiz.cerrarTodo(); }
-                                        }
-                                        IslaBtn {
-                                            tam: 24; texto: TemaBarra.t("Limpiar", "Clear")
-                                            onPulsado: EstadoSistema.limpiarNotificaciones()
-                                        }
-                                    }
-                                }
-
-                                // Grabación, captura y privacidad
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 8
-                                    IslaBtn {
-                                        tam: 30
-                                        peligro: EstadoSistema.grabando
-                                        icono: EstadoSistema.grabando ? "\uf04d" : "\uf03d"
-                                        texto: EstadoSistema.grabando
-                                            ? TemaBarra.t("Detener ", "Stop ") + TemaBarra.mmss(EstadoSistema.recSeg)
-                                            : TemaBarra.t("Grabar pantalla", "Record screen")
-                                        onPulsado: {
-                                            Quickshell.execDetached([TemaBarra.cfg + "/hypr/scripts/ScreenRecord.sh"]);
-                                            raiz.cerrarTodo();
-                                        }
-                                    }
-                                    IslaBtn {
-                                        tam: 30
-                                        icono: "\uf030"
-                                        texto: TemaBarra.t("Captura", "Shot")
-                                        onPulsado: {
-                                            raiz.cerrarTodo();
-                                            Quickshell.execDetached([TemaBarra.cfg + "/hypr/scripts/ScreenShot.sh", "--area"]);
-                                        }
-                                    }
-                                    IslaBtn {
-                                        tam: 30
-                                        icono: "\uf06e"
-                                        texto: "OCR"
-                                        onPulsado: {
-                                            raiz.cerrarTodo();
-                                            Quickshell.execDetached([TemaBarra.cfg + "/hypr/scripts/ScreenOCR.sh"]);
-                                        }
-                                    }
-                                    Item { Layout.fillWidth: true }
-                                    Rectangle {
-                                        visible: EstadoSistema.micActivo
-                                        implicitWidth: micRow.implicitWidth + 14; implicitHeight: 24; radius: 12
-                                        color: Qt.alpha("#f59e0b", 0.18)
-                                        Row {
-                                            id: micRow; anchors.centerIn: parent; spacing: 5
-                                            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 6; height: 6; radius: 3; color: "#f59e0b" }
-                                            Txt { anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 10; color: "#f59e0b"; text: TemaBarra.t("Micrófono", "Mic") }
-                                        }
-                                    }
-                                    Rectangle {
-                                        visible: EstadoSistema.camActivo
-                                        implicitWidth: camRow.implicitWidth + 14; implicitHeight: 24; radius: 12
-                                        color: Qt.alpha("#22c55e", 0.18)
-                                        Row {
-                                            id: camRow; anchors.centerIn: parent; spacing: 5
-                                            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 6; height: 6; radius: 3; color: "#22c55e" }
-                                            Txt { anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 10; color: "#22c55e"; text: TemaBarra.t("Cámara", "Camera") }
                                         }
                                     }
                                 }
                             }
 
-                            // ── Pestaña 2: BANDEJA (Estante + cliphist) ──
+                            // ── Pestaña 2: BANDEJA (Estante visual con miniaturas + Ctrl+V como archivo) ──
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 visible: raiz.tabActiva === "bandeja"
-                                spacing: 10
+                                spacing: 8
 
                                 RowLayout {
                                     Layout.fillWidth: true
-                                    Txt { text: TemaBarra.t("Estante fijado", "Pinned shelf"); color: TemaBarra.c.texto2; font.bold: true; Layout.fillWidth: true }
-                                    IslaBtn {
-                                        tam: 26; acento: true
-                                        icono: "\uf08d"
-                                        texto: TemaBarra.t("Fijar portapapeles", "Pin clipboard")
-                                        onPulsado: EstadoSistema.fijarPortapapeles()
-                                    }
+                                    ITxt { font.bold: true; color: TemaBarra.textoIsla; text: TemaBarra.t("Estante de archivos", "File Tray") }
+                                    ITxt { Layout.fillWidth: true; font.pixelSize: 11; color: TemaBarra.tenueIsla; text: TemaBarra.t(" · Clic copia (Ctrl+V pega archivos)", " · Click copies (Ctrl+V pastes files)") }
+                                    IslaBtn { tam: 24; acento: true; icono: "\uf08d"; texto: TemaBarra.t("Fijar portapapeles", "Pin clipboard"); onPulsado: EstadoSistema.fijarPortapapeles() }
                                 }
 
                                 CajaHub {
                                     Layout.fillWidth: true
-                                    implicitHeight: shelfCol.implicitHeight + 16
-                                    ColumnLayout {
-                                        id: shelfCol
-                                        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 8 }
-                                        spacing: 4
-                                        Txt {
-                                            visible: EstadoSistema.shelfItems.length === 0
-                                            Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
-                                            color: TemaBarra.c.tenue; font.pixelSize: 11
-                                            text: TemaBarra.t("Fija enlaces, rutas o notas rápidas aquí.", "Pin links, paths or quick notes here.")
+                                    implicitHeight: 104
+                                    ITxt {
+                                        anchors.centerIn: parent
+                                        visible: EstadoSistema.shelfItems.length === 0
+                                        color: TemaBarra.tenueIsla; font.pixelSize: 12
+                                        text: TemaBarra.t("Arrastra fotos, PDFs o enlaces a la Isla — o pulsa «Fijar portapapeles».", "Drop photos, PDFs or links onto the Island — or click Pin clipboard.")
+                                    }
+                                    Flickable {
+                                        id: trayFlick
+                                        anchors { fill: parent; margins: 6 }
+                                        visible: EstadoSistema.shelfItems.length > 0
+                                        contentWidth: trayCardsRow.implicitWidth
+                                        contentHeight: height
+                                        clip: true
+                                        flickableDirection: Flickable.HorizontalFlick
+                                        WheelHandler {
+                                            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                                            onWheel: e => {
+                                                const d = e.angleDelta.y !== 0 ? e.angleDelta.y : e.angleDelta.x;
+                                                const maxX = Math.max(0, trayFlick.contentWidth - trayFlick.width);
+                                                trayFlick.contentX = Math.max(0, Math.min(maxX, trayFlick.contentX - d * 0.6));
+                                            }
                                         }
-                                        Repeater {
-                                            model: EstadoSistema.shelfItems.slice(0, 5)
-                                            Rectangle {
-                                                id: shRow
-                                                required property var modelData
-                                                Layout.fillWidth: true; implicitHeight: 30; radius: 9
-                                                color: shMa.containsMouse ? Qt.alpha(TemaBarra.c.texto, 0.10) : "transparent"
-                                                RowLayout {
-                                                    anchors { fill: parent; leftMargin: 8; rightMargin: 6 }
-                                                    spacing: 6
-                                                    Ico {
-                                                        font.pixelSize: 11
-                                                        color: shRow.modelData.ruta ? TemaBarra.c.acento : TemaBarra.c.tenue
-                                                        text: String(shRow.modelData.ruta || "").indexOf("http") === 0 ? "\uf0c1"
-                                                            : String(shRow.modelData.ruta || "") !== "" ? "\uf15b" : "\uf0f6"
-                                                    }
-                                                    Item {
-                                                        Layout.fillWidth: true; Layout.fillHeight: true
-                                                        Txt { anchors.verticalCenter: parent.verticalCenter; width: parent.width; text: String(shRow.modelData.texto || "") }
-                                                        MouseArea {
-                                                            id: shMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                                            onClicked: EstadoSistema.copiarTexto(shRow.modelData.texto)
+                                        Row {
+                                            id: trayCardsRow
+                                            spacing: 8
+                                            Repeater {
+                                                model: EstadoSistema.shelfItems
+                                                Rectangle {
+                                                    id: tCard
+                                                    required property var modelData
+                                                    width: 106; height: 90; radius: 13
+                                                    color: tCardMa.containsMouse ? Qt.alpha(TemaBarra.textoIsla, 0.12) : Qt.alpha(TemaBarra.textoIsla, 0.05)
+                                                    border.width: 1; border.color: tCardMa.containsMouse ? TemaBarra.c.acento : Qt.alpha(TemaBarra.textoIsla, 0.10)
+                                                    clip: true
+
+                                                    // Área de miniatura o icono grande
+                                                    ClippingRectangle {
+                                                        x: 6; y: 6; width: parent.width - 12; height: 54; radius: 9
+                                                        color: Qt.alpha(TemaBarra.textoIsla, 0.07)
+                                                        Image {
+                                                            anchors.fill: parent
+                                                            visible: Boolean(tCard.modelData.esImg && tCard.modelData.ruta)
+                                                            source: tCard.modelData.esImg && tCard.modelData.ruta ? ("file://" + tCard.modelData.ruta) : ""
+                                                            fillMode: Image.PreserveAspectCrop
+                                                            sourceSize: Qt.size(96, 96)
+                                                            asynchronous: true; cache: false
+                                                        }
+                                                        IIco {
+                                                            anchors.centerIn: parent
+                                                            visible: !tCard.modelData.esImg
+                                                            font.pixelSize: 22
+                                                            color: tCard.modelData.ruta ? TemaBarra.c.acento : TemaBarra.textoIsla2
+                                                            text: tCard.modelData.esDir ? "\uf07b"
+                                                                : tCard.modelData.ext === "pdf" ? "\uf1c1"
+                                                                : tCard.modelData.ext === "url" ? "\uf0c1"
+                                                                : tCard.modelData.ruta ? "\uf15b" : "\uf0f6"
                                                         }
                                                     }
-                                                    IslaBtn {
-                                                        visible: Boolean(shRow.modelData.ruta)
-                                                        tam: 22; icono: "\uf08e"
-                                                        onPulsado: EstadoSistema.abrirRuta(shRow.modelData.ruta)
+
+                                                    ITxt {
+                                                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 7; rightMargin: 7; bottomMargin: 7 }
+                                                        font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter
+                                                        text: String(tCard.modelData.nombre || tCard.modelData.texto || "")
                                                     }
-                                                    IslaBtn {
-                                                        tam: 22; icono: "\uf00d"
-                                                        onPulsado: EstadoSistema.quitarShelf(shRow.modelData.id)
+
+                                                    MouseArea {
+                                                        id: tCardMa; anchors.fill: parent; hoverEnabled: true
+                                                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                                        cursorShape: Qt.PointingHandCursor
+                                                        onClicked: e => {
+                                                            if (e.button === Qt.RightButton && tCard.modelData.ruta) {
+                                                                EstadoSistema.abrirRuta(tCard.modelData.ruta);
+                                                            } else {
+                                                                if (tCard.modelData.ruta && String(tCard.modelData.ruta).indexOf("/") === 0) {
+                                                                    EstadoSistema.copiarArchivo(tCard.modelData.ruta);
+                                                                } else {
+                                                                    EstadoSistema.copiarTexto(tCard.modelData.texto);
+                                                                }
+                                                                raiz.copiadoId = String(tCard.modelData.id);
+                                                                copiadoTimer.restart();
+                                                                Quickshell.execDetached([TemaBarra.cfg + "/hypr/UserScripts/sonido-ui.sh", "clic"]);
+                                                            }
+                                                        }
                                                     }
+
+                                                    // Confirmación breve al copiar
+                                                    Rectangle {
+                                                        visible: raiz.copiadoId === String(tCard.modelData.id)
+                                                        anchors.centerIn: parent
+                                                        width: copLbl.implicitWidth + 14; height: 22; radius: 11
+                                                        color: TemaBarra.c.acento
+                                                        ITxt {
+                                                            id: copLbl; anchors.centerIn: parent
+                                                            font.pixelSize: 10; font.bold: true; color: TemaBarra.c.sobre_acento
+                                                            text: "\uf00c " + TemaBarra.t("Copiado", "Copied")
+                                                        }
+                                                    }
+
+                                                    // Botón quitar en la esquina superior derecha al pasar el mouse
+                                                    Rectangle {
+                                                        visible: tCardMa.containsMouse || delMa.containsMouse
+                                                        anchors { top: parent.top; right: parent.right; margins: 4 }
+                                                        width: 18; height: 18; radius: 9
+                                                        color: Qt.alpha("#000000", 0.65)
+                                                        IIco { anchors.centerIn: parent; text: "\uf00d"; font.pixelSize: 9; color: "#ffffff" }
+                                                        MouseArea { id: delMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: EstadoSistema.quitarShelf(tCard.modelData.id) }
+                                                    }
+
+                                                    ToolTip.visible: tCardMa.containsMouse && !delMa.containsMouse
+                                                    ToolTip.delay: 450
+                                                    ToolTip.text: String(tCard.modelData.ruta || tCard.modelData.texto || "") + "\n" + TemaBarra.t("Clic copia · Clic der. abre", "Click copies · Right-click opens")
                                                 }
                                             }
                                         }
                                     }
                                 }
 
+                                // Portapapeles reciente en rejilla compacta 2×2
                                 RowLayout {
                                     Layout.fillWidth: true
-                                    Txt { text: TemaBarra.t("Recientes", "Recent"); color: TemaBarra.c.texto2; font.bold: true; Layout.fillWidth: true }
-                                    IslaBtn {
-                                        tam: 24
-                                        texto: TemaBarra.t("Ver todo", "View all")
-                                        onPulsado: {
-                                            Quickshell.execDetached([TemaBarra.cfg + "/hypr/scripts/ClipManager.sh"]);
-                                            raiz.cerrarTodo();
-                                        }
-                                    }
+                                    ITxt { Layout.fillWidth: true; font.pixelSize: 11; font.bold: true; color: TemaBarra.textoIsla2; text: TemaBarra.t("Portapapeles reciente", "Recent clipboard") }
+                                    IslaBtn { tam: 22; texto: TemaBarra.t("Ver todo", "View all"); onPulsado: { Quickshell.execDetached([TemaBarra.cfg + "/hypr/scripts/ClipManager.sh"]); raiz.cerrarTodo(); } }
                                 }
-
-                                CajaHub {
+                                GridLayout {
                                     Layout.fillWidth: true
-                                    implicitHeight: clipCol.implicitHeight + 16
-                                    ColumnLayout {
-                                        id: clipCol
-                                        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 8 }
-                                        spacing: 4
-                                        Txt {
-                                            visible: EstadoSistema.clipItems.length === 0
-                                            Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
-                                            color: TemaBarra.c.tenue; font.pixelSize: 11
-                                            text: TemaBarra.t("Historial vacío.", "Clipboard history is empty.")
-                                        }
-                                        Repeater {
-                                            model: EstadoSistema.clipItems
-                                            Rectangle {
-                                                id: clRow
-                                                required property var modelData
-                                                Layout.fillWidth: true; implicitHeight: 28; radius: 9
-                                                color: clMa.containsMouse ? Qt.alpha(TemaBarra.c.texto, 0.10) : "transparent"
-                                                RowLayout {
-                                                    anchors { fill: parent; leftMargin: 8; rightMargin: 6 }
-                                                    spacing: 6
-                                                    Item {
-                                                        Layout.fillWidth: true; Layout.fillHeight: true
-                                                        Txt { anchors.verticalCenter: parent.verticalCenter; width: parent.width; font.pixelSize: 11; color: TemaBarra.c.texto2; text: String(clRow.modelData.texto || "") }
-                                                        MouseArea {
-                                                            id: clMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                                            onClicked: EstadoSistema.copiarClip(clRow.modelData.raw)
-                                                        }
-                                                    }
-                                                    IslaBtn {
-                                                        tam: 22; icono: "\uf08d"
-                                                        onPulsado: EstadoSistema.fijarTexto(clRow.modelData.texto)
-                                                    }
+                                    columns: 2; columnSpacing: 6; rowSpacing: 5
+                                    Repeater {
+                                        model: EstadoSistema.clipItems.slice(0, 4)
+                                        Rectangle {
+                                            id: clChip; required property var modelData
+                                            Layout.fillWidth: true; Layout.preferredWidth: 1
+                                            implicitHeight: 28; radius: 9
+                                            color: clMa.containsMouse ? Qt.alpha(TemaBarra.textoIsla, 0.12) : TemaBarra.cajaIsla
+                                            border.width: 1; border.color: TemaBarra.bordeCajaIsla
+                                            RowLayout {
+                                                anchors { fill: parent; leftMargin: 8; rightMargin: 5 }
+                                                spacing: 5
+                                                Item {
+                                                    Layout.fillWidth: true; Layout.fillHeight: true
+                                                    ITxt { anchors.verticalCenter: parent.verticalCenter; width: parent.width; font.pixelSize: 11; color: TemaBarra.textoIsla2; text: String(clChip.modelData.texto || "") }
+                                                    MouseArea { id: clMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: EstadoSistema.copiarClip(clChip.modelData.raw) }
                                                 }
+                                                IslaBtn { tam: 20; icono: "\uf08d"; onPulsado: EstadoSistema.fijarTexto(clChip.modelData.texto) }
                                             }
                                         }
                                     }
                                 }
                             }
 
-                            // ── Pestaña 3: CONTROL ──
-                            ColumnLayout {
+                            // ── Pestaña 3: CONTROL (horizontal 2 columnas) ──
+                            RowLayout {
                                 Layout.fillWidth: true
                                 visible: raiz.tabActiva === "control"
                                 spacing: 10
 
-                                CajaHub {
-                                    Layout.fillWidth: true
-                                    implicitHeight: slCol.implicitHeight + 18
-                                    ColumnLayout {
-                                        id: slCol
-                                        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
-                                        spacing: 6
-                                        SliderRow {
-                                            Layout.fillWidth: true
-                                            icono: EstadoSistema.mute ? raiz.g(0xF075F) : raiz.g(0xF057E)
-                                            mudo: EstadoSistema.mute
-                                            valor: EstadoSistema.volumen
-                                            iconoClicable: true
-                                            onIconoPulsado: EstadoSistema.ejecutarControl(["pamixer", "-t"])
-                                            onValorCambiado: (v, fin) => {
-                                                EstadoSistema.volumen = v;
-                                                EstadoSistema.mute = false;
-                                                if (fin) Quickshell.execDetached(["pamixer", "--set-volume", String(v)]);
+                                // Columna izquierda: sliders + desplegables + energía + métricas
+                                ColumnLayout {
+                                    Layout.fillWidth: true; Layout.preferredWidth: 1
+                                    spacing: 8
+                                    CajaHub {
+                                        Layout.fillWidth: true
+                                        implicitHeight: slCol.implicitHeight + 14
+                                        ColumnLayout {
+                                            id: slCol
+                                            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
+                                            spacing: 4
+                                            SliderRow {
+                                                Layout.fillWidth: true
+                                                icono: EstadoSistema.mute ? raiz.g(0xF075F) : raiz.g(0xF057E)
+                                                mudo: EstadoSistema.mute; valor: EstadoSistema.volumen; iconoClicable: true
+                                                onIconoPulsado: EstadoSistema.ejecutarControl(["pamixer", "-t"])
+                                                onValorCambiado: (v, fin) => {
+                                                    EstadoSistema.volumen = v; EstadoSistema.mute = false;
+                                                    if (fin) Quickshell.execDetached(["pamixer", "--set-volume", String(v)]);
+                                                }
+                                            }
+                                            SliderRow {
+                                                visible: EstadoSistema.brillo >= 0; Layout.fillWidth: true
+                                                icono: raiz.g(0xF00E0); minimo: 5; valor: Math.max(5, EstadoSistema.brillo)
+                                                onValorCambiado: (v, fin) => {
+                                                    EstadoSistema.brillo = v;
+                                                    if (fin) Quickshell.execDetached(["brightnessctl", "set", v + "%"]);
+                                                }
                                             }
                                         }
-                                        SliderRow {
-                                            visible: EstadoSistema.brillo >= 0
-                                            Layout.fillWidth: true
-                                            icono: raiz.g(0xF00E0)
-                                            minimo: 5
-                                            valor: Math.max(5, EstadoSistema.brillo)
-                                            onValorCambiado: (v, fin) => {
-                                                EstadoSistema.brillo = v;
-                                                if (fin) Quickshell.execDetached(["brightnessctl", "set", v + "%"]);
-                                            }
-                                        }
                                     }
-                                }
 
-                                GridLayout {
-                                    Layout.fillWidth: true
-                                    columns: 3
-                                    columnSpacing: 6
-                                    rowSpacing: 6
-                                    ToggleCard {
-                                        icono: TemaBarra.c.mode === "claro" ? "\uf185" : "\uf186"
-                                        texto: TemaBarra.c.mode === "claro" ? TemaBarra.t("Claro", "Light") : TemaBarra.t("Oscuro", "Dark")
-                                        encendido: TemaBarra.c.mode === "claro"
-                                        onPulsado: EstadoSistema.ejecutarControl([TemaBarra.cfg + "/hypr/UserScripts/wallpaper-theme.py", "--toggle"])
-                                    }
-                                    ToggleCard {
-                                        icono: "\uf0eb"
-                                        texto: TemaBarra.t("Luz cálida", "Warm")
-                                        encendido: Boolean(EstadoSistema.estadoAmbiente.luz)
-                                        onPulsado: EstadoSistema.ejecutarControl([TemaBarra.cfg + "/hypr/scripts/Hyprsunset.sh", "toggle"])
-                                    }
-                                    ToggleCard {
-                                        icono: "\uf1f6"
-                                        texto: TemaBarra.t("No molestar", "DND")
-                                        encendido: EstadoSistema.dnd
-                                        onPulsado: EstadoSistema.ejecutarControl(["swaync-client", "--toggle-dnd"])
-                                    }
-                                    ToggleCard {
-                                        icono: "\uf2c9"
-                                        texto: TemaBarra.t("Calor", "Heat")
-                                        encendido: Boolean(EstadoSistema.estadoAmbiente.calor)
-                                        onPulsado: EstadoSistema.ejecutarControl([TemaBarra.alejo, "calor", EstadoSistema.estadoAmbiente.calor ? "apagar" : "encender"])
-                                    }
-                                    ToggleCard {
-                                        icono: "\uf1eb"
-                                        texto: "Wi-Fi"
-                                        encendido: EstadoSistema.wifiOn
-                                        onPulsado: EstadoSistema.ejecutarControl(["nmcli", "radio", "wifi", EstadoSistema.wifiOn ? "off" : "on"])
-                                    }
-                                    ToggleCard {
-                                        icono: "\uf293"
-                                        texto: "Bluetooth"
-                                        encendido: EstadoSistema.btOn
-                                        onPulsado: EstadoSistema.ejecutarControl(["bluetoothctl", "power", EstadoSistema.btOn ? "off" : "on"])
-                                    }
-                                }
-
-                                // Chips desplegables en línea: Audio · Wi-Fi · Bluetooth
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 6
-                                    Repeater {
-                                        model: [
-                                            ["audio", /bluez|bluetooth/i.test(EstadoSistema.sinkNombre + " " + EstadoSistema.sinkDesc) ? "\uf293" : "\uf028",
-                                                TemaBarra.t("Audio", "Audio") + " ▾"],
-                                            ["wifi", "\uf1eb", "Wi-Fi ▾"],
-                                            ["bt", "\uf293", "BT ▾"]
-                                        ]
-                                        Rectangle {
-                                            id: drChip
-                                            required property var modelData
-                                            readonly property bool abierto: raiz.subPanel === modelData[0]
-                                            Layout.fillWidth: true; Layout.preferredWidth: 1
-                                            implicitHeight: 26; radius: 13
-                                            color: abierto ? Qt.alpha(TemaBarra.c.acento, 0.24)
-                                                : (drMa.containsMouse ? Qt.alpha(TemaBarra.c.texto, 0.12) : Qt.alpha(TemaBarra.c.texto, 0.05))
-                                            border.width: 1
-                                            border.color: abierto ? TemaBarra.c.acento : Qt.alpha(TemaBarra.c.texto, 0.10)
-                                            Row {
-                                                anchors.centerIn: parent; spacing: 5
-                                                Ico { anchors.verticalCenter: parent.verticalCenter; text: drChip.modelData[1]; font.pixelSize: 11; color: drChip.abierto ? TemaBarra.c.acento : TemaBarra.c.texto2 }
-                                                Txt { anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 11; color: drChip.abierto ? TemaBarra.c.acento : TemaBarra.c.texto; text: drChip.modelData[2] }
-                                            }
-                                            MouseArea {
-                                                id: drMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                                onClicked: {
-                                                    const key = drChip.modelData[0];
-                                                    if (raiz.subPanel === key) {
-                                                        raiz.subPanel = "";
-                                                    } else {
-                                                        raiz.subPanel = key;
-                                                        if (key === "audio") EstadoSistema.cargarSinks();
-                                                        else if (key === "wifi") EstadoSistema.cargarWifi(false);
-                                                        else if (key === "bt") EstadoSistema.cargarBluetooth();
+                                    // Chips desplegables: Audio · Apps · Wi-Fi · BT
+                                    RowLayout {
+                                        Layout.fillWidth: true; spacing: 5
+                                        Repeater {
+                                            model: [
+                                                ["audio", /bluez|bluetooth/i.test(EstadoSistema.sinkNombre + " " + EstadoSistema.sinkDesc) ? "\uf293" : "\uf028", "Audio ▾"],
+                                                ["mixer", "\uf1de", TemaBarra.t("Apps ▾", "Mixer ▾")],
+                                                ["wifi", "\uf1eb", "Wi-Fi ▾"],
+                                                ["bt", "\uf293", "BT ▾"]
+                                            ]
+                                            Rectangle {
+                                                id: drChip; required property var modelData
+                                                readonly property bool abierto: raiz.subPanel === modelData[0]
+                                                Layout.fillWidth: true; Layout.preferredWidth: 1
+                                                implicitHeight: 26; radius: 13
+                                                color: abierto ? Qt.alpha(TemaBarra.c.acento, 0.24) : (drMa.containsMouse ? Qt.alpha(TemaBarra.textoIsla, 0.12) : TemaBarra.cajaIsla)
+                                                border.width: 1; border.color: abierto ? TemaBarra.c.acento : TemaBarra.bordeCajaIsla
+                                                Row {
+                                                    anchors.centerIn: parent; spacing: 4
+                                                    IIco { anchors.verticalCenter: parent.verticalCenter; text: drChip.modelData[1]; font.pixelSize: 10; color: drChip.abierto ? TemaBarra.c.acento : TemaBarra.textoIsla2 }
+                                                    ITxt { anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 11; color: drChip.abierto ? TemaBarra.c.acento : TemaBarra.textoIsla; text: drChip.modelData[2] }
+                                                }
+                                                MouseArea {
+                                                    id: drMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                                    onClicked: {
+                                                        const k = drChip.modelData[0];
+                                                        if (raiz.subPanel === k) raiz.subPanel = "";
+                                                        else {
+                                                            raiz.subPanel = k;
+                                                            if (k === "audio") EstadoSistema.cargarSinks();
+                                                            else if (k === "mixer") EstadoSistema.cargarMixer();
+                                                            else if (k === "wifi") EstadoSistema.cargarWifi(false);
+                                                            else if (k === "bt") EstadoSistema.cargarBluetooth();
+                                                        }
                                                     }
                                                 }
                                             }
                                         }
                                     }
-                                }
 
-                                // Panel desplegable bajo demanda (Audio / Wi-Fi / BT)
-                                CajaHub {
-                                    Layout.fillWidth: true
-                                    visible: raiz.subPanel !== ""
-                                    implicitHeight: subCol.implicitHeight + 14
-                                    ColumnLayout {
-                                        id: subCol
-                                        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 8 }
-                                        spacing: 3
-
-                                        // Salidas de audio
-                                        Repeater {
-                                            model: raiz.subPanel === "audio" ? EstadoSistema.audioSinks : []
-                                            Rectangle {
-                                                id: skRow; required property var modelData
-                                                Layout.fillWidth: true; implicitHeight: 28; radius: 9
-                                                color: skRow.modelData.activo ? Qt.alpha(TemaBarra.c.acento, 0.20)
-                                                    : (skMa.containsMouse ? Qt.alpha(TemaBarra.c.texto, 0.09) : "transparent")
-                                                RowLayout {
-                                                    anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
-                                                    spacing: 7
-                                                    Ico { font.pixelSize: 12; color: skRow.modelData.activo ? TemaBarra.c.acento : TemaBarra.c.texto2; text: skRow.modelData.bt ? "\uf293" : "\uf028" }
-                                                    Txt { Layout.fillWidth: true; font.pixelSize: 11; font.bold: Boolean(skRow.modelData.activo); text: String(skRow.modelData.desc || "") }
-                                                    Ico { visible: Boolean(skRow.modelData.activo); font.pixelSize: 11; color: TemaBarra.c.acento; text: "\uf00c" }
+                                    // Lista desplegable inline (Audio / Wi-Fi / BT)
+                                    CajaHub {
+                                        Layout.fillWidth: true
+                                        visible: raiz.subPanel !== ""
+                                        implicitHeight: subCol.implicitHeight + 12
+                                        ColumnLayout {
+                                            id: subCol
+                                            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 6 }
+                                            spacing: 2
+                                            Repeater {
+                                                model: raiz.subPanel === "audio" ? EstadoSistema.audioSinks : []
+                                                Rectangle {
+                                                    id: skRow; required property var modelData
+                                                    Layout.fillWidth: true; implicitHeight: 26; radius: 8
+                                                    color: skRow.modelData.activo ? Qt.alpha(TemaBarra.c.acento, 0.20) : (skMa.containsMouse ? Qt.alpha(TemaBarra.textoIsla, 0.09) : "transparent")
+                                                    RowLayout {
+                                                        anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                                                        spacing: 6
+                                                        IIco { font.pixelSize: 11; color: skRow.modelData.activo ? TemaBarra.c.acento : TemaBarra.textoIsla2; text: skRow.modelData.bt ? "\uf293" : "\uf028" }
+                                                        ITxt { Layout.fillWidth: true; font.pixelSize: 11; font.bold: Boolean(skRow.modelData.activo); text: String(skRow.modelData.desc || "") }
+                                                        IIco { visible: Boolean(skRow.modelData.activo); font.pixelSize: 10; color: TemaBarra.c.acento; text: "\uf00c" }
+                                                    }
+                                                    MouseArea { id: skMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: EstadoSistema.elegirSink(skRow.modelData.name) }
                                                 }
-                                                MouseArea { id: skMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: EstadoSistema.elegirSink(skRow.modelData.name) }
+                                            }
+                                            RowLayout {
+                                                visible: raiz.subPanel === "wifi"; Layout.fillWidth: true
+                                                ITxt { Layout.fillWidth: true; font.pixelSize: 10; color: TemaBarra.tenueIsla; text: EstadoSistema.wifiCargando ? TemaBarra.t("Buscando…", "Scanning…") : TemaBarra.t("Redes", "Networks") }
+                                                IslaBtn { tam: 20; icono: "\uf021"; onPulsado: EstadoSistema.cargarWifi(true) }
+                                            }
+                                            Repeater {
+                                                model: raiz.subPanel === "wifi" ? EstadoSistema.wifiRedes : []
+                                                Rectangle {
+                                                    id: wfRow; required property var modelData
+                                                    Layout.fillWidth: true; implicitHeight: 26; radius: 8
+                                                    color: wfRow.modelData.activo ? Qt.alpha(TemaBarra.c.acento, 0.20) : (wfMa.containsMouse ? Qt.alpha(TemaBarra.textoIsla, 0.09) : "transparent")
+                                                    RowLayout {
+                                                        anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                                                        spacing: 6
+                                                        IIco { font.pixelSize: 11; color: wfRow.modelData.activo ? TemaBarra.c.acento : TemaBarra.textoIsla2; text: "\uf1eb" }
+                                                        ITxt { Layout.fillWidth: true; font.pixelSize: 11; font.bold: Boolean(wfRow.modelData.activo); text: String(wfRow.modelData.ssid || "") }
+                                                        ITxt { font.pixelSize: 10; color: TemaBarra.tenueIsla; text: wfRow.modelData.sig + "%" }
+                                                    }
+                                                    MouseArea { id: wfMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: EstadoSistema.conectarWifi(wfRow.modelData.ssid) }
+                                                }
+                                            }
+                                            Repeater {
+                                                model: raiz.subPanel === "bt" ? EstadoSistema.btDispositivos : []
+                                                Rectangle {
+                                                    id: btRow; required property var modelData
+                                                    Layout.fillWidth: true; implicitHeight: 26; radius: 8
+                                                    color: btRow.modelData.conectado ? Qt.alpha(TemaBarra.c.acento, 0.20) : (btMa.containsMouse ? Qt.alpha(TemaBarra.textoIsla, 0.09) : "transparent")
+                                                    RowLayout {
+                                                        anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                                                        spacing: 6
+                                                        IIco { font.pixelSize: 11; color: btRow.modelData.conectado ? TemaBarra.c.acento : TemaBarra.textoIsla2; text: "\uf293" }
+                                                        ITxt { Layout.fillWidth: true; font.pixelSize: 11; font.bold: Boolean(btRow.modelData.conectado); text: String(btRow.modelData.nombre || "") }
+                                                        ITxt { font.pixelSize: 10; color: btRow.modelData.conectado ? TemaBarra.c.acento : TemaBarra.tenueIsla; text: btRow.modelData.conectado ? TemaBarra.t("Conectado", "On") : TemaBarra.t("Conectar", "Connect") }
+                                                    }
+                                                    MouseArea { id: btMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: EstadoSistema.alternarBtDisp(btRow.modelData.mac, btRow.modelData.conectado) }
+                                                }
+                                            }
+                                            ITxt {
+                                                visible: raiz.subPanel === "bt" && EstadoSistema.btDispositivos.length === 0
+                                                Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; font.pixelSize: 10; color: TemaBarra.tenueIsla
+                                                text: TemaBarra.t("Sin dispositivos emparejados.", "No paired devices.")
+                                            }
+                                            Repeater {
+                                                model: raiz.subPanel === "mixer" ? EstadoSistema.appStreams : []
+                                                RowLayout {
+                                                    id: mxRow; required property var modelData
+                                                    Layout.fillWidth: true; spacing: 6
+                                                    IslaBtn {
+                                                        tam: 22
+                                                        icono: mxRow.modelData.mute ? "\uf6a9" : "\uf028"
+                                                        peligro: Boolean(mxRow.modelData.mute)
+                                                        onPulsado: EstadoSistema.toggleStreamMute(mxRow.modelData.idx)
+                                                    }
+                                                    ITxt {
+                                                        Layout.preferredWidth: 74
+                                                        font.pixelSize: 10
+                                                        color: mxRow.modelData.mute ? TemaBarra.tenueIsla : TemaBarra.textoIsla
+                                                        text: String(mxRow.modelData.app || "App")
+                                                    }
+                                                    Item {
+                                                        id: mxBar
+                                                        Layout.fillWidth: true; implicitHeight: 16
+                                                        Rectangle {
+                                                            anchors.verticalCenter: parent.verticalCenter
+                                                            width: parent.width; height: 4; radius: 2
+                                                            color: Qt.alpha(TemaBarra.textoIsla, 0.16)
+                                                            Rectangle {
+                                                                height: 4; radius: 2
+                                                                color: mxRow.modelData.mute ? TemaBarra.tenueIsla : TemaBarra.c.acento
+                                                                width: parent.width * Math.max(0, Math.min(1, Number(mxRow.modelData.vol || 0) / 100))
+                                                            }
+                                                        }
+                                                        MouseArea {
+                                                            anchors.fill: parent
+                                                            cursorShape: Qt.PointingHandCursor
+                                                            onClicked: e => {
+                                                                const pct = Math.max(0, Math.min(100, Math.round((e.x / Math.max(1, mxBar.width)) * 100)));
+                                                                EstadoSistema.setStreamVol(mxRow.modelData.idx, pct);
+                                                                EstadoSistema.cargarMixer();
+                                                            }
+                                                        }
+                                                    }
+                                                    ITxt { Layout.preferredWidth: 28; horizontalAlignment: Text.AlignRight; font.pixelSize: 10; color: TemaBarra.tenueIsla; text: mxRow.modelData.vol + "%" }
+                                                }
+                                            }
+                                            ITxt {
+                                                visible: raiz.subPanel === "mixer" && EstadoSistema.appStreams.length === 0
+                                                Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; font.pixelSize: 10; color: TemaBarra.tenueIsla
+                                                text: TemaBarra.t("Sin apps reproduciendo audio.", "No active audio apps.")
                                             }
                                         }
-                                        Txt {
-                                            visible: raiz.subPanel === "audio" && EstadoSistema.audioSinks.length === 0
-                                            Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
-                                            font.pixelSize: 11; color: TemaBarra.c.tenue
-                                            text: TemaBarra.t("Sin salidas de audio detectadas.", "No audio outputs found.")
-                                        }
+                                    }
 
-                                        // Redes Wi-Fi
-                                        RowLayout {
-                                            visible: raiz.subPanel === "wifi"
-                                            Layout.fillWidth: true
-                                            Txt { Layout.fillWidth: true; font.pixelSize: 10; color: TemaBarra.c.tenue; text: EstadoSistema.wifiCargando ? TemaBarra.t("Buscando redes…", "Scanning…") : TemaBarra.t("Redes cercanas", "Nearby networks") }
-                                            IslaBtn { tam: 20; icono: "\uf021"; onPulsado: EstadoSistema.cargarWifi(true) }
-                                        }
+                                    // Perfiles de energía
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        visible: EstadoSistema.perfilesDisponibles.length > 0
+                                        spacing: 5
                                         Repeater {
-                                            model: raiz.subPanel === "wifi" ? EstadoSistema.wifiRedes : []
+                                            model: EstadoSistema.perfilesDisponibles
                                             Rectangle {
-                                                id: wfRow; required property var modelData
-                                                Layout.fillWidth: true; implicitHeight: 28; radius: 9
-                                                color: wfRow.modelData.activo ? Qt.alpha(TemaBarra.c.acento, 0.20)
-                                                    : (wfMa.containsMouse ? Qt.alpha(TemaBarra.c.texto, 0.09) : "transparent")
-                                                RowLayout {
-                                                    anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
-                                                    spacing: 7
-                                                    Ico { font.pixelSize: 12; color: wfRow.modelData.activo ? TemaBarra.c.acento : TemaBarra.c.texto2; text: "\uf1eb" }
-                                                    Txt { Layout.fillWidth: true; font.pixelSize: 11; font.bold: Boolean(wfRow.modelData.activo); text: String(wfRow.modelData.ssid || "") }
-                                                    Txt { font.pixelSize: 10; color: TemaBarra.c.tenue; text: wfRow.modelData.sig + "%" }
+                                                id: enPill; required property string modelData
+                                                readonly property bool activo: EstadoSistema.perfilEnergia === modelData
+                                                Layout.fillWidth: true; Layout.preferredWidth: 1
+                                                implicitHeight: 24; radius: 12
+                                                color: activo ? Qt.alpha(TemaBarra.c.acento, 0.24) : TemaBarra.cajaIsla
+                                                border.width: 1; border.color: activo ? TemaBarra.c.acento : TemaBarra.bordeCajaIsla
+                                                ITxt {
+                                                    anchors.centerIn: parent; font.pixelSize: 10; font.bold: enPill.activo
+                                                    color: enPill.activo ? TemaBarra.c.acento : TemaBarra.textoIsla2
+                                                    text: enPill.modelData === "power-saver" ? TemaBarra.t("Eco", "Saver")
+                                                        : enPill.modelData === "performance" ? TemaBarra.t("Rendimiento", "Performance")
+                                                        : TemaBarra.t("Equilibrado", "Balanced")
                                                 }
-                                                MouseArea { id: wfMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: EstadoSistema.conectarWifi(wfRow.modelData.ssid) }
+                                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: EstadoSistema.elegirEnergia(enPill.modelData) }
                                             }
                                         }
+                                    }
 
-                                        // Dispositivos Bluetooth emparejados
-                                        Repeater {
-                                            model: raiz.subPanel === "bt" ? EstadoSistema.btDispositivos : []
-                                            Rectangle {
-                                                id: btRow; required property var modelData
-                                                Layout.fillWidth: true; implicitHeight: 28; radius: 9
-                                                color: btRow.modelData.conectado ? Qt.alpha(TemaBarra.c.acento, 0.20)
-                                                    : (btMa.containsMouse ? Qt.alpha(TemaBarra.c.texto, 0.09) : "transparent")
-                                                RowLayout {
-                                                    anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
-                                                    spacing: 7
-                                                    Ico { font.pixelSize: 12; color: btRow.modelData.conectado ? TemaBarra.c.acento : TemaBarra.c.texto2; text: "\uf293" }
-                                                    Txt { Layout.fillWidth: true; font.pixelSize: 11; font.bold: Boolean(btRow.modelData.conectado); text: String(btRow.modelData.nombre || "") }
-                                                    Txt { font.pixelSize: 10; color: btRow.modelData.conectado ? TemaBarra.c.acento : TemaBarra.c.tenue; text: btRow.modelData.conectado ? TemaBarra.t("Conectado", "Connected") : TemaBarra.t("Conectar", "Connect") }
-                                                }
-                                                MouseArea { id: btMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: EstadoSistema.alternarBtDisp(btRow.modelData.mac, btRow.modelData.conectado) }
+                                    // Métricas + actualizaciones
+                                    RowLayout {
+                                        Layout.fillWidth: true; spacing: 6
+                                        Item {
+                                            Layout.fillWidth: true; implicitHeight: 22
+                                            ITxt {
+                                                anchors.verticalCenter: parent.verticalCenter; width: parent.width; font.pixelSize: 11; color: TemaBarra.tenueIsla
+                                                text: "CPU " + Math.round(EstadoSistema.cpu * 100) + "% · RAM " + EstadoSistema.ramTxt
+                                                    + (EstadoSistema.temp > 0 ? " · " + EstadoSistema.temp + "°" : "")
+                                                    + (EstadoSistema.bateria >= 0 ? " · " + EstadoSistema.bateria + "%" : "")
                                             }
+                                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { Quickshell.execDetached(["kitty", "-e", "btop"]); raiz.cerrarTodo(); } }
                                         }
-                                        Txt {
-                                            visible: raiz.subPanel === "bt" && EstadoSistema.btDispositivos.length === 0
-                                            Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
-                                            font.pixelSize: 11; color: TemaBarra.c.tenue
-                                            text: TemaBarra.t("Sin dispositivos emparejados.", "No paired devices.")
+                                        IslaBtn {
+                                            visible: EstadoSistema.actualizaciones > 0
+                                            tam: 22; icono: "\uf019"; texto: String(EstadoSistema.actualizaciones)
+                                            onPulsado: { raiz.cerrarTodo(); Quickshell.execDetached(["kitty", "-e", "sh", "-c", "sudo pacman -Syu; echo; read -rp 'Enter...' _"]); }
                                         }
                                     }
                                 }
 
-                                // Perfil de energía (solo los que soporta este equipo)
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    visible: EstadoSistema.perfilesDisponibles.length > 0
-                                    spacing: 6
-                                    Repeater {
-                                        model: EstadoSistema.perfilesDisponibles
-                                        Rectangle {
-                                            id: enPill
-                                            required property string modelData
-                                            readonly property bool activo: EstadoSistema.perfilEnergia === modelData
-                                            Layout.fillWidth: true; Layout.preferredWidth: 1
-                                            implicitHeight: 26; radius: 13
-                                            color: activo ? Qt.alpha(TemaBarra.c.acento, 0.24) : (enMa.containsMouse ? Qt.alpha(TemaBarra.c.texto, 0.11) : Qt.alpha(TemaBarra.c.texto, 0.045))
-                                            border.width: 1; border.color: activo ? TemaBarra.c.acento : Qt.alpha(TemaBarra.c.texto, 0.09)
-                                            Txt {
-                                                anchors.centerIn: parent
-                                                font.pixelSize: 10; font.bold: enPill.activo
-                                                color: enPill.activo ? TemaBarra.c.acento : TemaBarra.c.texto2
-                                                text: enPill.modelData === "power-saver" ? TemaBarra.t("Eco", "Saver")
-                                                    : enPill.modelData === "performance" ? TemaBarra.t("Rendimiento", "Performance")
-                                                    : TemaBarra.t("Equilibrado", "Balanced")
-                                            }
-                                            MouseArea {
-                                                id: enMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                                onClicked: EstadoSistema.elegirEnergia(enPill.modelData)
-                                            }
-                                        }
-                                    }
-                                }
-
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 6
-                                    Repeater {
-                                        model: [
-                                            ["normal", TemaBarra.t("Normal", "Normal")],
-                                            ["estudio", TemaBarra.t("Estudio", "Study")],
-                                            ["noche", TemaBarra.t("Noche", "Night")],
-                                            ["ligero", TemaBarra.t("Ligero", "Light")]
-                                        ]
-                                        Rectangle {
-                                            id: ambPill
-                                            required property var modelData
-                                            readonly property bool activo: EstadoSistema.estadoAmbiente.ambiente === modelData[0]
-                                            Layout.fillWidth: true; Layout.preferredWidth: 1
-                                            implicitHeight: 28; radius: 14
-                                            color: activo ? TemaBarra.c.acento : (ambMa.containsMouse ? Qt.alpha(TemaBarra.c.texto, 0.12) : Qt.alpha(TemaBarra.c.texto, 0.05))
-                                            border.width: activo ? 0 : 1; border.color: Qt.alpha(TemaBarra.c.texto, 0.10)
-                                            Txt {
-                                                anchors.centerIn: parent
-                                                font.pixelSize: 11; font.bold: ambPill.activo
-                                                color: ambPill.activo ? TemaBarra.c.sobre_acento : TemaBarra.c.texto
-                                                text: ambPill.modelData[1]
-                                            }
-                                            MouseArea {
-                                                id: ambMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                                onClicked: EstadoSistema.ejecutarControl([TemaBarra.alejo, "ambiente", ambPill.modelData[0]])
-                                            }
-                                        }
-                                    }
-                                }
-
+                                // Columna derecha: 6 toggles + 4 ambientes + Fondos/Personalizar
                                 ColumnLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 6
-                                    Item {
-                                        Layout.fillWidth: true; implicitHeight: 18
-                                        Txt {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            width: parent.width; font.pixelSize: 11; color: TemaBarra.c.tenue
-                                            text: "CPU " + Math.round(EstadoSistema.cpu * 100) + "% · RAM " + EstadoSistema.ramTxt
-                                                + (EstadoSistema.temp > 0 ? " · " + EstadoSistema.temp + "°" : "")
-                                                + (EstadoSistema.bateria >= 0 ? " · " + EstadoSistema.bateria + "%" : "")
-                                        }
-                                        MouseArea {
-                                            anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                                            onClicked: { Quickshell.execDetached(["kitty", "-e", "btop"]); raiz.cerrarTodo(); }
+                                    Layout.fillWidth: true; Layout.preferredWidth: 1
+                                    Layout.alignment: Qt.AlignTop
+                                    spacing: 8
+                                    GridLayout {
+                                        Layout.fillWidth: true; columns: 3; columnSpacing: 5; rowSpacing: 5
+                                        ToggleCard { icono: TemaBarra.c.mode === "claro" ? "\uf185" : "\uf186"; texto: TemaBarra.c.mode === "claro" ? TemaBarra.t("Claro", "Light") : TemaBarra.t("Oscuro", "Dark"); encendido: TemaBarra.c.mode === "claro"; onPulsado: EstadoSistema.ejecutarControl([TemaBarra.cfg + "/hypr/UserScripts/wallpaper-theme.py", "--toggle"]) }
+                                        ToggleCard { icono: "\uf0eb"; texto: TemaBarra.t("Cálida", "Warm"); encendido: Boolean(EstadoSistema.estadoAmbiente.luz); onPulsado: EstadoSistema.ejecutarControl([TemaBarra.cfg + "/hypr/scripts/Hyprsunset.sh", "toggle"]) }
+                                        ToggleCard { icono: "\uf1f6"; texto: TemaBarra.t("Silencio", "DND"); encendido: EstadoSistema.dnd; onPulsado: EstadoSistema.ejecutarControl(["swaync-client", "--toggle-dnd"]) }
+                                        ToggleCard { icono: "\uf2c9"; texto: TemaBarra.t("Calor", "Heat"); encendido: Boolean(EstadoSistema.estadoAmbiente.calor); onPulsado: EstadoSistema.ejecutarControl([TemaBarra.alejo, "calor", EstadoSistema.estadoAmbiente.calor ? "apagar" : "encender"]) }
+                                        ToggleCard { icono: "\uf1eb"; texto: "Wi-Fi"; encendido: EstadoSistema.wifiOn; onPulsado: EstadoSistema.ejecutarControl(["nmcli", "radio", "wifi", EstadoSistema.wifiOn ? "off" : "on"]) }
+                                        ToggleCard { icono: "\uf293"; texto: "BT"; encendido: EstadoSistema.btOn; onPulsado: EstadoSistema.ejecutarControl(["bluetoothctl", "power", EstadoSistema.btOn ? "off" : "on"]) }
+                                    }
+                                    RowLayout {
+                                        Layout.fillWidth: true; spacing: 5
+                                        Repeater {
+                                            model: [["normal", TemaBarra.t("Normal", "Normal")], ["estudio", TemaBarra.t("Estudio", "Study")], ["noche", TemaBarra.t("Noche", "Night")], ["ligero", TemaBarra.t("Ligero", "Light")]]
+                                            Rectangle {
+                                                id: ambPill; required property var modelData
+                                                readonly property bool activo: EstadoSistema.estadoAmbiente.ambiente === modelData[0]
+                                                Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 26; radius: 13
+                                                color: activo ? TemaBarra.c.acento : TemaBarra.cajaIsla
+                                                border.width: activo ? 0 : 1; border.color: TemaBarra.bordeCajaIsla
+                                                ITxt { anchors.centerIn: parent; font.pixelSize: 11; font.bold: ambPill.activo; color: ambPill.activo ? TemaBarra.c.sobre_acento : TemaBarra.textoIsla; text: ambPill.modelData[1] }
+                                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: EstadoSistema.ejecutarControl([TemaBarra.alejo, "ambiente", ambPill.modelData[0]]) }
+                                            }
                                         }
                                     }
                                     RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: 6
-                                        IslaBtn {
-                                            visible: EstadoSistema.actualizaciones > 0
-                                            tam: 26; icono: "\uf019"
-                                            texto: String(EstadoSistema.actualizaciones)
-                                            onPulsado: {
-                                                raiz.cerrarTodo();
-                                                Quickshell.execDetached(["kitty", "-e", "sh", "-c", "sudo pacman -Syu; echo; read -rp 'Enter...' _"]);
-                                            }
-                                        }
-                                        Item { Layout.fillWidth: true }
-                                        IslaBtn {
-                                            tam: 26; icono: "\uf03e"
-                                            texto: TemaBarra.t("Fondos", "Walls")
-                                            onPulsado: {
-                                                Quickshell.execDetached([TemaBarra.cfg + "/hypr/UserScripts/alejo-shell.sh", "fondos", "abrir"]);
-                                                raiz.cerrarTodo();
-                                            }
-                                        }
-                                        IslaBtn {
-                                            tam: 26; icono: "\uf1de"
-                                            texto: TemaBarra.t("Personalizar", "Customize")
-                                            onPulsado: {
-                                                Quickshell.execDetached([TemaBarra.cfg + "/hypr/UserScripts/alejo-shell.sh", "personalizar", "abrir"]);
-                                                raiz.cerrarTodo();
-                                            }
-                                        }
+                                        Layout.fillWidth: true; spacing: 6
+                                        IslaBtn { Layout.fillWidth: true; tam: 28; icono: "\uf03e"; texto: TemaBarra.t("Fondos", "Walls"); onPulsado: { Quickshell.execDetached([TemaBarra.cfg + "/hypr/UserScripts/alejo-shell.sh", "fondos", "abrir"]); raiz.cerrarTodo(); } }
+                                        IslaBtn { Layout.fillWidth: true; tam: 28; icono: "\uf1de"; texto: TemaBarra.t("Personalizar", "Customize"); onPulsado: { Quickshell.execDetached([TemaBarra.cfg + "/hypr/UserScripts/alejo-shell.sh", "personalizar", "abrir"]); raiz.cerrarTodo(); } }
                                     }
                                 }
                             }
 
-                            // ── Pestaña 4: CALENDARIO ──
-                            ColumnLayout {
+                            // ── Pestaña 4: CALENDARIO (horizontal 2 columnas) ──
+                            RowLayout {
                                 id: calTab
                                 Layout.fillWidth: true
                                 visible: raiz.tabActiva === "calendario"
+                                spacing: 10
                                 property int salto: 0
                                 readonly property date mes: new Date(EstadoSistema.ahora.getFullYear(), EstadoSistema.ahora.getMonth() + salto, 1)
                                 readonly property int hueco: (mes.getDay() + 6) % 7
-                                property string elegido: raiz.isoFecha(EstadoSistema.ahora)
+                                readonly property string elegido: raiz.calElegido !== "" ? raiz.calElegido : raiz.isoFecha(EstadoSistema.ahora)
                                 readonly property date diaElegido: new Date(+elegido.slice(0, 4), +elegido.slice(5, 7) - 1, +elegido.slice(8, 10))
                                 readonly property string corto: TemaBarra.es
                                     ? diaElegido.getDate() + " " + TemaBarra.meses[diaElegido.getMonth()].slice(0, 3)
@@ -2253,74 +2375,73 @@ ShellRoot {
                                     if (!notaInput.activeFocus) notaInput.text = TemaBarra.notas[elegido] || "";
                                 }
                                 onElegidoChanged: { notaInput.focus = false; syncNotaInput(); }
-                                Connections {
-                                    target: TemaBarra
-                                    function onNotasChanged() { calTab.syncNotaInput(); }
-                                }
-                                spacing: 10
+                                Connections { target: TemaBarra; function onNotasChanged() { calTab.syncNotaInput(); } }
 
-                                // Fecha + clima
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 12
+                                // Columna izquierda: fecha grande + clima + nota del día
+                                CajaHub {
+                                    Layout.preferredWidth: 238
+                                    Layout.fillHeight: true
                                     ColumnLayout {
-                                        Layout.fillWidth: true; spacing: 0
-                                        Txt { Layout.fillWidth: true; font.family: TemaBarra.serif; font.pixelSize: 23; text: EstadoSistema.fechaLarga }
-                                        Txt {
+                                        anchors { fill: parent; margins: 13 }
+                                        spacing: 8
+                                        ITxt { Layout.fillWidth: true; font.family: TemaBarra.serif; font.pixelSize: 25; wrapMode: Text.Wrap; text: EstadoSistema.fechaLarga }
+                                        RowLayout {
                                             Layout.fillWidth: true
-                                            visible: Boolean(EstadoSistema.clima && EstadoSistema.clima.ciudad)
-                                            font.pixelSize: 11; color: TemaBarra.c.texto2
-                                            text: EstadoSistema.clima && EstadoSistema.clima.ciudad
-                                                ? EstadoSistema.clima.ciudad + " · " + (EstadoSistema.clima.estado || "")
-                                                : ""
+                                            visible: Boolean(EstadoSistema.clima && EstadoSistema.clima.temp)
+                                            spacing: 8
+                                            IIco { font.pixelSize: 20; color: TemaBarra.c.acento; text: EstadoSistema.clima && EstadoSistema.clima.icono ? String(EstadoSistema.clima.icono) : "" }
+                                            ITxt { font.family: TemaBarra.serif; font.pixelSize: 22; text: EstadoSistema.clima && EstadoSistema.clima.temp ? String(EstadoSistema.clima.temp) : "" }
+                                            ITxt { Layout.fillWidth: true; font.pixelSize: 11; color: TemaBarra.textoIsla2; text: EstadoSistema.clima && EstadoSistema.clima.ciudad ? (EstadoSistema.clima.ciudad + " · " + (EstadoSistema.clima.estado || "")) : "" }
                                         }
-                                    }
-                                    Row {
-                                        visible: Boolean(EstadoSistema.clima && EstadoSistema.clima.temp)
-                                        Layout.alignment: Qt.AlignVCenter
-                                        spacing: 10
-                                        Ico {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            font.pixelSize: 19; color: TemaBarra.c.acento
-                                            rightPadding: 2
-                                            text: EstadoSistema.clima && EstadoSistema.clima.icono ? String(EstadoSistema.clima.icono) : ""
-                                        }
-                                        Txt {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            font.family: TemaBarra.serif; font.pixelSize: 24
-                                            text: EstadoSistema.clima && EstadoSistema.clima.temp ? String(EstadoSistema.clima.temp) : ""
+                                        Item { Layout.fillHeight: true }
+                                        Rectangle {
+                                            Layout.fillWidth: true; implicitHeight: 34; radius: 10
+                                            color: Qt.alpha(TemaBarra.textoIsla, 0.06)
+                                            border.width: 1; border.color: notaInput.activeFocus ? TemaBarra.c.acento : TemaBarra.bordeCajaIsla
+                                            RowLayout {
+                                                anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                                                spacing: 6
+                                                ITxt { text: "✎ " + calTab.corto; color: TemaBarra.c.acento; font.bold: true; font.pixelSize: 11 }
+                                                TextInput {
+                                                    id: notaInput
+                                                    Layout.fillWidth: true; maximumLength: 80; clip: true; selectByMouse: true
+                                                    color: TemaBarra.textoIsla; selectionColor: TemaBarra.c.acento; selectedTextColor: TemaBarra.c.sobre_acento
+                                                    font.family: TemaBarra.letra; font.pixelSize: 11
+                                                    Component.onCompleted: calTab.syncNotaInput()
+                                                    onAccepted: { TemaBarra.guardarNota(calTab.elegido, text); focus = false; }
+                                                    ITxt {
+                                                        anchors.fill: parent; visible: !notaInput.text && !notaInput.activeFocus
+                                                        font.pixelSize: 11; color: TemaBarra.tenueIsla
+                                                        text: TemaBarra.t("Nota (Enter guarda)…", "Note (Enter saves)…")
+                                                    }
+                                                }
+                                            }
                                         }
                                     }
                                 }
 
+                                // Columna derecha: rejilla mensual
                                 CajaHub {
                                     Layout.fillWidth: true
-                                    implicitHeight: hojaCal.implicitHeight + 20
+                                    implicitHeight: hojaCal.implicitHeight + 16
                                     ColumnLayout {
                                         id: hojaCal
                                         anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
-                                        spacing: 6
+                                        spacing: 4
                                         RowLayout {
                                             Layout.fillWidth: true
-                                            IslaBtn { tam: 24; icono: "\uf053"; onPulsado: calTab.salto -= 1 }
-                                            Txt {
-                                                Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
-                                                font.family: TemaBarra.serif; font.pixelSize: 17
-                                                text: TemaBarra.meses[calTab.mes.getMonth()] + " " + calTab.mes.getFullYear()
-                                            }
-                                            IslaBtn { tam: 24; icono: "\uf054"; onPulsado: calTab.salto += 1 }
+                                            IslaBtn { tam: 22; icono: "\uf053"; onPulsado: calTab.salto -= 1 }
+                                            ITxt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; font.family: TemaBarra.serif; font.pixelSize: 17; text: TemaBarra.meses[calTab.mes.getMonth()] + " " + calTab.mes.getFullYear() }
+                                            IslaBtn { tam: 22; icono: "\uf054"; onPulsado: calTab.salto += 1 }
                                         }
                                         GridLayout {
-                                            Layout.fillWidth: true
-                                            columns: 7; rowSpacing: 2; columnSpacing: 0
+                                            Layout.fillWidth: true; columns: 7; rowSpacing: 1; columnSpacing: 0
                                             Repeater {
                                                 model: TemaBarra.es ? ["L", "M", "M", "J", "V", "S", "D"] : ["M", "T", "W", "T", "F", "S", "S"]
-                                                Txt {
+                                                ITxt {
                                                     required property string modelData
-                                                    Layout.fillWidth: true; Layout.preferredWidth: 1
-                                                    horizontalAlignment: Text.AlignHCenter
-                                                    font.pixelSize: 10; font.bold: true; color: TemaBarra.c.tenue
-                                                    text: modelData
+                                                    Layout.fillWidth: true; Layout.preferredWidth: 1; horizontalAlignment: Text.AlignHCenter
+                                                    font.pixelSize: 10; font.bold: true; color: TemaBarra.tenueIsla; text: modelData
                                                 }
                                             }
                                             Repeater {
@@ -2330,21 +2451,12 @@ ShellRoot {
                                                     readonly property date d: new Date(calTab.mes.getFullYear(), calTab.mes.getMonth(), index - calTab.hueco + 1)
                                                     readonly property string iso: raiz.isoFecha(d)
                                                     readonly property bool hoy: d.toDateString() === EstadoSistema.ahora.toDateString()
-                                                    Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 24
-                                                    Rectangle {
-                                                        anchors.centerIn: parent; width: 26; height: 22; radius: 8
-                                                        visible: parent.hoy; color: TemaBarra.c.acento
-                                                    }
-                                                    Rectangle {
-                                                        anchors.centerIn: parent; width: 26; height: 22; radius: 8
-                                                        visible: !parent.hoy && parent.iso === calTab.elegido
-                                                        color: "transparent"; border.width: 1; border.color: TemaBarra.c.acento
-                                                    }
-                                                    Txt {
-                                                        anchors.centerIn: parent; anchors.verticalCenterOffset: -1
-                                                        font.pixelSize: 11; font.bold: parent.hoy
-                                                        color: parent.hoy ? TemaBarra.c.sobre_acento
-                                                            : parent.d.getMonth() === calTab.mes.getMonth() ? TemaBarra.c.texto : TemaBarra.c.tenue
+                                                    Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 22
+                                                    Rectangle { anchors.centerIn: parent; width: 26; height: 20; radius: 8; visible: parent.hoy; color: TemaBarra.c.acento }
+                                                    Rectangle { anchors.centerIn: parent; width: 26; height: 20; radius: 8; visible: !parent.hoy && parent.iso === calTab.elegido; color: "transparent"; border.width: 1; border.color: TemaBarra.c.acento }
+                                                    ITxt {
+                                                        anchors.centerIn: parent; anchors.verticalCenterOffset: -1; font.pixelSize: 11; font.bold: parent.hoy
+                                                        color: parent.hoy ? TemaBarra.c.sobre_acento : parent.d.getMonth() === calTab.mes.getMonth() ? TemaBarra.textoIsla : TemaBarra.tenueIsla
                                                         text: String(parent.d.getDate())
                                                     }
                                                     Rectangle {
@@ -2353,31 +2465,7 @@ ShellRoot {
                                                         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 1 }
                                                         color: parent.hoy ? TemaBarra.c.sobre_acento : TemaBarra.c.acento
                                                     }
-                                                    MouseArea {
-                                                        anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                                                        onClicked: calTab.elegido = parent.iso
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        RowLayout {
-                                            Layout.fillWidth: true; spacing: 8
-                                            Txt { text: "✎ " + calTab.corto; color: TemaBarra.c.acento; font.bold: true; font.pixelSize: 11 }
-                                            TextInput {
-                                                id: notaInput
-                                                Layout.fillWidth: true; maximumLength: 80; clip: true; selectByMouse: true
-                                                color: TemaBarra.c.texto; selectionColor: TemaBarra.c.acento; selectedTextColor: TemaBarra.c.sobre_acento
-                                                font.family: TemaBarra.letra; font.pixelSize: 12
-                                                Component.onCompleted: calTab.syncNotaInput()
-                                                onAccepted: {
-                                                    TemaBarra.guardarNota(calTab.elegido, text);
-                                                    focus = false;
-                                                }
-                                                Txt {
-                                                    anchors.fill: parent
-                                                    visible: !notaInput.text && !notaInput.activeFocus
-                                                    font.pixelSize: 12; color: TemaBarra.c.tenue
-                                                    text: TemaBarra.t("Escribe una nota (Enter guarda)…", "Write a note (Enter saves)…")
+                                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: raiz.calElegido = parent.iso }
                                                 }
                                             }
                                         }
@@ -2387,22 +2475,18 @@ ShellRoot {
                         }
                     }
 
-                    // Burbuja Dividida: aparece 8 px a la derecha cuando hay 2+ actividades vivas
+                    // Burbuja Dividida: aparece a la derecha cuando hay 2+ actividades vivas
                     Rectangle {
                         id: burbuja
                         visible: !porPantalla.esExpandidaAqui && !porPantalla.esAvisoAqui && raiz.actSecundaria !== ""
-                        x: pildora.width + 8
-                        y: 0
+                        x: pildora.width + (TemaBarra.esNotch ? 18 : 8)
+                        y: TemaBarra.esNotch ? 4 : 0
                         width: chipSec.implicitWidth + 20
-                        height: 30
-                        radius: 15
-                        color: TemaBarra.vidrio
-                        border.width: 1
-                        border.color: TemaBarra.bordeVidrio
-                        Rectangle {
-                            anchors { top: parent.top; topMargin: 1; left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12 }
-                            height: 1; color: Qt.alpha(TemaBarra.c.texto, 0.22)
-                        }
+                        height: 28
+                        radius: 14
+                        color: TemaBarra.fondoIsla
+                        border.width: TemaBarra.esNotchNegro ? 0 : 1
+                        border.color: TemaBarra.bordeIsla
                         ChipActividad {
                             id: chipSec
                             anchors.centerIn: parent
