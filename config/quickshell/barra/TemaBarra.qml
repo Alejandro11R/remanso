@@ -48,11 +48,11 @@ Singleton {
     readonly property string vidrioDenso: (c.mode === "claro" ? "#f0" : "#eb") + String(c.fondo).replace("#", "")
     readonly property string bordeVidrio: "#40" + String(c.texto).replace("#", "")
 
-    // Paleta adaptativa de la Isla (OLED negro siempre con texto claro, vidrio sigue modo claro/oscuro)
-    readonly property color fondoIsla: esNotchNegro ? "#0b0b0f" : vidrio
-    readonly property color fondoHub: esNotchNegro ? "#f50b0b0f" : ((c.mode === "claro" ? "#dc" : "#c6") + String(c.fondo).replace("#", ""))
-    readonly property color bordeIsla: esNotchNegro ? "#26ffffff"
-        : (estiloBarra === "notch-vidrio" ? Qt.alpha(c.acento, c.mode === "claro" ? 0.45 : 0.42) : bordeVidrio)
+    // Paleta adaptativa de la Isla (OLED carbono con borde sutil legible sobre fondos negros, vidrio sigue modo claro/oscuro)
+    readonly property color fondoIsla: esNotchNegro ? "#101218" : vidrio
+    readonly property color fondoHub: esNotchNegro ? "#f5101218" : ((c.mode === "claro" ? "#dc" : "#c6") + String(c.fondo).replace("#", ""))
+    readonly property color bordeIsla: esNotchNegro ? Qt.tint("#38ffffff", Qt.alpha(c.acento, 0.28))
+        : (estiloBarra === "notch-vidrio" ? Qt.alpha(c.acento, c.mode === "claro" ? 0.50 : 0.52) : bordeVidrio)
     readonly property color textoIsla: esNotchNegro ? "#f2f2f6" : c.texto
     readonly property color textoIsla2: esNotchNegro ? "#a4a4b2" : c.texto2
     readonly property color tenueIsla: esNotchNegro ? "#6c6c7a" : c.tenue

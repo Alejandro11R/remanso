@@ -545,13 +545,17 @@ ShellRoot {
         }
     }
 
-    // Oreja cóncava vectorial (14×14 px) para fundir el Notch con el borde superior de la pantalla
+    // Oreja cóncava vectorial con CurveRenderer SDF (14×14 px, cero dientes de sierra)
     component OrejaNotch: Shape {
         id: ear
         property bool derecha: false
         property color relleno: TemaBarra.fondoIsla
+        property color borde: TemaBarra.bordeIsla
+        property bool mostrarBorde: true
         width: 14
         height: 14
+        antialiasing: true
+        preferredRendererType: Shape.CurveRenderer
         ShapePath {
             fillColor: ear.relleno
             strokeColor: "transparent"
@@ -559,13 +563,29 @@ ShellRoot {
             startX: ear.derecha ? 0 : 14
             startY: 0
             PathLine { x: ear.derecha ? 14 : 0; y: 0 }
-            PathQuad {
+            PathArc {
                 x: ear.derecha ? 0 : 14
                 y: 14
-                controlX: ear.derecha ? 0 : 14
-                controlY: 0
+                radiusX: 14
+                radiusY: 14
+                direction: ear.derecha ? PathArc.Counterclockwise : PathArc.Clockwise
             }
             PathLine { x: ear.derecha ? 0 : 14; y: 0 }
+        }
+        ShapePath {
+            fillColor: "transparent"
+            strokeColor: ear.mostrarBorde ? ear.borde : "transparent"
+            strokeWidth: 1
+            capStyle: ShapePath.RoundCap
+            startX: ear.derecha ? 14 : 0
+            startY: 0.5
+            PathArc {
+                x: ear.derecha ? 0.5 : 13.5
+                y: 14
+                radiusX: 13.5
+                radiusY: 13.5
+                direction: ear.derecha ? PathArc.Counterclockwise : PathArc.Clockwise
+            }
         }
     }
 
@@ -1053,6 +1073,7 @@ ShellRoot {
                         y: 0
                         derecha: false
                         relleno: pildora.color
+                        borde: dropArea.containsDrag ? TemaBarra.c.acento : TemaBarra.bordeIsla
                     }
                     OrejaNotch {
                         visible: TemaBarra.esNotch
@@ -1060,6 +1081,47 @@ ShellRoot {
                         y: 0
                         derecha: true
                         relleno: pildora.color
+                        borde: dropArea.containsDrag ? TemaBarra.c.acento : TemaBarra.bordeIsla
+                    }
+
+                    // Contorno en U continuo con CurveRenderer SDF (hermano de pildora: sin recorte de clip!)
+                    Shape {
+                        id: bordeNotch
+                        visible: TemaBarra.esNotch
+                        x: pildora.x
+                        y: pildora.y
+                        width: pildora.width
+                        height: pildora.height
+                        z: 50
+                        antialiasing: true
+                        preferredRendererType: Shape.CurveRenderer
+                        readonly property real r: Math.max(2, pildora.radioBase - 0.5)
+                        ShapePath {
+                            fillColor: "transparent"
+                            strokeWidth: dropArea.containsDrag ? 1.5 : 1
+                            strokeColor: dropArea.containsDrag ? TemaBarra.c.acento : TemaBarra.bordeIsla
+                            capStyle: ShapePath.RoundCap
+                            joinStyle: ShapePath.RoundJoin
+                            startX: 0.5
+                            startY: 13.5
+                            PathLine { x: 0.5; y: Math.max(13.5, pildora.height - 0.5 - bordeNotch.r) }
+                            PathArc {
+                                x: 0.5 + bordeNotch.r
+                                y: pildora.height - 0.5
+                                radiusX: bordeNotch.r
+                                radiusY: bordeNotch.r
+                                direction: PathArc.Counterclockwise
+                            }
+                            PathLine { x: pildora.width - 0.5 - bordeNotch.r; y: pildora.height - 0.5 }
+                            PathArc {
+                                x: pildora.width - 0.5
+                                y: Math.max(13.5, pildora.height - 0.5 - bordeNotch.r)
+                                radiusX: bordeNotch.r
+                                radiusY: bordeNotch.r
+                                direction: PathArc.Counterclockwise
+                            }
+                            PathLine { x: pildora.width - 0.5; y: 13.5 }
+                        }
                     }
 
                     // Píldora / Notch principal
@@ -1094,13 +1156,26 @@ ShellRoot {
                         bottomRightRadius: radioBase
 
                         color: porPantalla.esExpandidaAqui ? TemaBarra.fondoHub : TemaBarra.fondoIsla
-                        border.width: dropArea.containsDrag ? 1.5 : (TemaBarra.esNotchNegro && !porPantalla.esExpandidaAqui ? 0 : 1)
+                        border.width: TemaBarra.esNotch ? 0 : (dropArea.containsDrag ? 1.5 : 1)
                         border.color: dropArea.containsDrag ? TemaBarra.c.acento : TemaBarra.bordeIsla
                         clip: true
 
                         Behavior on width { enabled: !TemaBarra.ahorro; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
                         Behavior on height { enabled: !TemaBarra.ahorro; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
                         Behavior on color { enabled: !TemaBarra.ahorro; ColorAnimation { duration: 150 } }
+
+                        // Brillo fino inferior con acento en reposo (visible sobre ventanas negras)
+                        Rectangle {
+                            visible: TemaBarra.esNotchNegro && !porPantalla.esExpandidaAqui && !porPantalla.esAvisoAqui && raiz.progresoCompacto <= 0
+                            anchors {
+                                bottom: parent.bottom; bottomMargin: 1
+                                left: parent.left; right: parent.right
+                                leftMargin: pildora.radioBase + 8; rightMargin: pildora.radioBase + 8
+                            }
+                            height: 1
+                            z: 49
+                            color: Qt.alpha(TemaBarra.c.acento, 0.35)
+                        }
 
                         // Brillo fino superior solo en estilo flotante
                         Rectangle {
@@ -1118,12 +1193,12 @@ ShellRoot {
                         Rectangle {
                             visible: !porPantalla.esExpandidaAqui && !porPantalla.esAvisoAqui && !dropArea.containsDrag && raiz.progresoCompacto > 0
                             anchors {
-                                bottom: parent.bottom; bottomMargin: 1
-                                left: parent.left; leftMargin: pildora.radioBase
+                                bottom: parent.bottom; bottomMargin: 3
+                                left: parent.left; leftMargin: pildora.radioBase + 4
                             }
                             height: 2
                             radius: 1
-                            width: Math.max(0, (pildora.width - pildora.radioBase * 2) * raiz.progresoCompacto)
+                            width: Math.max(0, (pildora.width - (pildora.radioBase + 4) * 2) * raiz.progresoCompacto)
                             color: TemaBarra.c.acento
                             opacity: 0.9
                         }
