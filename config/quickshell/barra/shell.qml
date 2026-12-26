@@ -543,6 +543,41 @@ ShellRoot {
                 color: EstadoSistema.player && EstadoSistema.player.isPlaying ? TemaBarra.textoIsla : TemaBarra.textoIsla2
             }
 
+            // Mini visualizador de 4 barritas de ritmo (cero CPU en pausa o Ahorro)
+            Row {
+                id: eqBars
+                property int tick: 0
+                readonly property var alturas: [
+                    [5, 11, 7, 9],
+                    [10, 6, 13, 5],
+                    [7, 13, 5, 11],
+                    [12, 8, 10, 6],
+                    [6, 10, 8, 13],
+                    [9, 5, 12, 7]
+                ]
+                visible: ca.kind === "musica" && Boolean(EstadoSistema.player && EstadoSistema.player.isPlaying) && !TemaBarra.ahorro
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+                height: 14
+                Timer {
+                    interval: 260
+                    repeat: true
+                    running: eqBars.visible
+                    onTriggered: eqBars.tick = (eqBars.tick + 1) % eqBars.alturas.length
+                }
+                Repeater {
+                    model: 4
+                    Rectangle {
+                        required property int index
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 2; radius: 1
+                        color: TemaBarra.c.acento
+                        height: eqBars.visible ? eqBars.alturas[eqBars.tick][index] : 4
+                        Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
+                    }
+                }
+            }
+
             Rectangle {
                 id: micDot
                 visible: ca.kind === "privacidad" && EstadoSistema.micActivo
@@ -2446,6 +2481,7 @@ ShellRoot {
                                     RowLayout {
                                         Layout.fillWidth: true; spacing: 6
                                         IslaBtn { Layout.fillWidth: true; tam: 28; icono: "\uf03e"; texto: TemaBarra.t("Fondos", "Walls"); onPulsado: { Quickshell.execDetached([TemaBarra.cfg + "/hypr/UserScripts/alejo-shell.sh", "fondos", "abrir"]); raiz.cerrarTodo(); } }
+                                        IslaBtn { tam: 28; icono: "\uf074"; onPulsado: Quickshell.execDetached([TemaBarra.cfg + "/hypr/UserScripts/wallpaper-picker.sh", "random"]) }
                                         IslaBtn { Layout.fillWidth: true; tam: 28; icono: "\uf1de"; texto: TemaBarra.t("Personalizar", "Customize"); onPulsado: { Quickshell.execDetached([TemaBarra.cfg + "/hypr/UserScripts/alejo-shell.sh", "personalizar", "abrir"]); raiz.cerrarTodo(); } }
                                     }
                                 }

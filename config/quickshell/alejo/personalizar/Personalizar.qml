@@ -35,6 +35,7 @@ PanelWindow {
     property string estiloBarra: "notch"
     property string paletaActual: "fondo"
     property bool sonidosOn: false
+    property bool cursorOscuroOn: true
 
     function refrescar() {
         leeEstado.running = false;
@@ -77,7 +78,8 @@ PanelWindow {
             "bs=$(cat \"$1/alejodots/bar-style\" 2>/dev/null | tr -d ' \\n'); " +
             "pl=$(cat \"$1/alejodots/palette\" 2>/dev/null | tr -d ' \\n'); " +
             "sn=$(cat \"$1/alejodots/ui-sounds\" 2>/dev/null | tr -d ' \\n'); " +
-            "printf '%s|%s|%s|%s|%s|%s|%s|%s|%s|%s\\n' \"${w:-si}\" \"${b:-on}\" \"${f:-si}\" \"$bt\" \"${bar:-isla}\" \"${bw:-si}\" \"${bh:-no}\" \"${bs:-notch}\" \"${pl:-fondo}\" \"${sn:-no}\"", "_", Tema.cfg]
+            "cu=$(cat \"$1/alejodots/cursor\" 2>/dev/null | tr -d ' \\n'); " +
+            "printf '%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s\\n' \"${w:-si}\" \"${b:-on}\" \"${f:-si}\" \"$bt\" \"${bar:-isla}\" \"${bw:-si}\" \"${bh:-no}\" \"${bs:-notch}\" \"${pl:-fondo}\" \"${sn:-no}\" \"${cu:-oscuro}\"", "_", Tema.cfg]
         stdout: StdioCollector {
             onStreamFinished: {
                 const parts = text.trim().split("|");
@@ -91,6 +93,7 @@ PanelWindow {
                 per.estiloBarra = parts[7] || "notch";
                 per.paletaActual = parts[8] || "fondo";
                 per.sonidosOn = parts[9] === "si";
+                per.cursorOscuroOn = parts[10] !== "claro";
             }
         }
     }
@@ -464,6 +467,13 @@ PanelWindow {
                             detalle: Tema.t("Tonos suaves al abrir la Isla, copiar o capturar.", "Soft tones when opening the Island, copying or capturing.")
                             encendido: per.sonidosOn
                             onAlternar: per.guardarArchivo(Tema.cfg + "/alejodots/ui-sounds", per.sonidosOn ? "no" : "si")
+                        }
+                        SwitchRow {
+                            icono: "\uf245"
+                            titulo: Tema.t("Cursor obsidiana", "Obsidian cursor")
+                            detalle: Tema.t("Puntero oscuro acorde al tema (apagado usa cursor claro).", "Dark pointer matching the theme (off uses light cursor).")
+                            encendido: per.cursorOscuroOn
+                            onAlternar: per.ejecutar(["bash", Tema.cfg + "/hypr/UserScripts/cursor.sh", per.cursorOscuroOn ? "claro" : "oscuro"])
                         }
                     }
                 }

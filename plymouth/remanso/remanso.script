@@ -1,0 +1,74 @@
+// Remanso — Tema Plymouth minimalista en obsidiana (#070910)
+Window.SetBackgroundTopColor(0.027, 0.035, 0.063);
+Window.SetBackgroundBottomColor(0.027, 0.035, 0.063);
+
+sw = Window.GetWidth();
+sh = Window.GetHeight();
+cx = sw / 2;
+cy = sh / 2;
+
+wordmark.image = Image("wordmark.png");
+wordmark.sprite = Sprite(wordmark.image);
+wordmark.sprite.SetX(cx - wordmark.image.GetWidth() / 2);
+wordmark.sprite.SetY(cy - wordmark.image.GetHeight() / 2 - 22);
+wordmark.sprite.SetOpacity(0.94);
+
+dot.image = Image("dot.png");
+spacing = 20;
+for (i = 0; i < 3; i++) {
+  dots[i].sprite = Sprite(dot.image);
+  dots[i].sprite.SetX(cx + (i - 1) * spacing - dot.image.GetWidth() / 2);
+  dots[i].sprite.SetY(cy + 36);
+  dots[i].sprite.SetOpacity(0.25);
+}
+
+tick = 0;
+fun refresh_callback() {
+  tick++;
+  for (i = 0; i < 3; i++) {
+    phase = tick * 0.14 - i * 0.9;
+    wave = (Math.Sin(phase) + 1) * 0.5;
+    dots[i].sprite.SetOpacity(0.20 + wave * 0.72);
+  }
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+// Soporte limpio para contraseña de disco cifrado (LUKS)
+prompt_sprite = Sprite();
+prompt_sprite.SetOpacity(0);
+bullets_sprite = Sprite();
+bullets_sprite.SetOpacity(0);
+
+fun display_password_callback(prompt, bullets) {
+  prompt_img = Image.Text(prompt, 0.68, 0.72, 0.80, 1.0, "Inter 12");
+  prompt_sprite.SetImage(prompt_img);
+  prompt_sprite.SetX(cx - prompt_img.GetWidth() / 2);
+  prompt_sprite.SetY(cy + 72);
+  prompt_sprite.SetOpacity(1);
+
+  stars = "";
+  for (i = 0; i < bullets; i++) {
+    stars += "• ";
+  }
+  bullets_img = Image.Text(stars, 0.90, 0.91, 0.94, 1.0, "Inter 14");
+  bullets_sprite.SetImage(bullets_img);
+  bullets_sprite.SetX(cx - bullets_img.GetWidth() / 2);
+  bullets_sprite.SetY(cy + 98);
+  bullets_sprite.SetOpacity(1);
+}
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+fun display_normal_callback() {
+  prompt_sprite.SetOpacity(0);
+  bullets_sprite.SetOpacity(0);
+}
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+
+fun message_callback(text) {
+  msg_img = Image.Text(text, 0.61, 0.64, 0.72, 1.0, "Inter 11");
+  prompt_sprite.SetImage(msg_img);
+  prompt_sprite.SetX(cx - msg_img.GetWidth() / 2);
+  prompt_sprite.SetY(cy + 72);
+  prompt_sprite.SetOpacity(1);
+}
+Plymouth.SetMessageFunction(message_callback);

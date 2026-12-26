@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Remanso
+Description=Minimal obsidian boot splash for Remanso
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/remanso
+ScriptFile=/usr/share/plymouth/themes/remanso/remanso.script
