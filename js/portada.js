@@ -36,6 +36,7 @@
     if (!P) return false;
     const d = P.dark;
     for (const [v, k] of [['fondo', 'fondo'], ['fondo2', 'fondo2'], ['acento', 'acento'], ['texto', 'texto'], ['tenue', 'tenue']]) raiz.style.setProperty('--m-' + v, d[k]);
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = d.fondo;
     raiz.dataset.mundo = id; window.Portada.mundo = id;
     raiz.dataset.silueta = SILUETAS[id] || 'lomas';
     raiz.style.setProperty('--m-imagen', `url(/remanso/img/fondos/${id}-1600.webp)`);
@@ -129,13 +130,14 @@
   if (demo && PAL) {
     const $ = s => demo.querySelector(s);
     const img = $('.demo__fondo'), elige = $('.demo__elige'), ventanas = $('.demo__ventanas'), panel = $('.demo__panel'), bloqueo = $('.demo__bloqueo');
+    const lugarNombre = $('.demo__lugar-nombre'), lugarFrase = $('.demo__lugar-frase');
     const aviso = document.getElementById('prueba-aviso'), plantilla = document.getElementById('prueba-ventanas');
     const botones = demo.querySelectorAll('button[data-fondo]'), modo = $('button[data-modo]');
     const AVISO = {
       es: { w: ['Fondos abiertos', 'Fondos cerrados'], x: ['Panel abierto', 'Panel cerrado'], l: ['Bloqueado', 'Desbloqueado'],
-        t: n => `Terminal ${n} de 3`, t0: 'Terminales cerradas', esc: 'Todo cerrado', musica: 'Marea lenta · Remanso' },
+        t: n => `Terminal ${n} de 3`, t0: 'Terminales cerradas', esc: 'Todo cerrado', modo: ['Modo claro', 'Modo oscuro'], musica: 'Marea lenta · Remanso' },
       en: { w: ['Wallpapers open', 'Wallpapers closed'], x: ['Panel open', 'Panel closed'], l: ['Locked', 'Unlocked'],
-        t: n => `Terminal ${n} of 3`, t0: 'Terminals closed', esc: 'Everything closed', musica: 'Slow tide · Remanso' }
+        t: n => `Terminal ${n} of 3`, t0: 'Terminals closed', esc: 'Everything closed', modo: ['Light mode', 'Dark mode'], musica: 'Slow tide · Remanso' }
     }[lang];
     let claro = false, cierraElige = 0;
     const avisa = t => { if (aviso) aviso.textContent = t; };
@@ -146,6 +148,9 @@
       const p = PAL[id][claro ? 'light' : 'dark'];
       for (const k in p) demo.style.setProperty('--d-' + k, p[k]);
       if (img && !img.src.includes(`/${id}.webp`)) { img.srcset = `img/fondos/${id}-480.webp 480w, img/fondos/${id}.webp 960w`; img.src = `img/fondos/${id}.webp`; }
+      const m = MUNDOS[id] || {};
+      if (lugarNombre) lugarNombre.textContent = m.nombre || '';
+      if (lugarFrase) lugarFrase.textContent = m.frase || '';
       botones.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fondo === id)));
       // El texto queda fijo ("Modo claro"); aria-pressed dice si está puesto
       if (modo) { modo.dataset.modo = claro ? 'light' : 'dark'; modo.setAttribute('aria-pressed', String(claro)); }
@@ -192,6 +197,7 @@
       if (k === 'w') { clearTimeout(cierraElige); abreCierra('w', elige); }
       else if (k === 'x') abreCierra('x', panel, llenaPanel);
       else if (k === 'l') abreCierra('l', bloqueo, llenaBloqueo);
+      else if (k === 't') { claro = !claro; pinta(); avisa(AVISO.modo[claro ? 0 : 1]); }
       else if (k === 'enter') terminal();
       else if (k === 'escape') {
         clearTimeout(cierraElige); pon('w', elige, false); pon('x', panel, false); pon('l', bloqueo, false);
@@ -205,7 +211,7 @@
     const seccion = document.getElementById('prueba');
     document.addEventListener('keydown', e => {
       const k = (e.key || '').toLowerCase();
-      if (!['w', 'x', 'l', 'enter', 'escape'].includes(k) || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
+      if (!['w', 'x', 'l', 't', 'enter', 'escape'].includes(k) || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
       const b = seccion.getBoundingClientRect();
       if (!(b.top < innerHeight && b.bottom > 0)) return;
       const f = document.activeElement;

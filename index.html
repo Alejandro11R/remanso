@@ -23,7 +23,11 @@
 <body class="portada">
 <header class="arriba">
   <a class="marca" href="#llegada">Remanso</a>
-  <a class="instalar" href="#instalar">Instalar</a>
+  <nav class="arriba__nav" aria-label="Páginas">
+    <a href="/remanso/tips.html" data-idioma="es">Tips</a>
+    <a href="en.html" hreflang="en" lang="en" data-idioma="en">English</a>
+    <a class="instalar" href="#instalar">Instalar</a>
+  </nav>
 </header>
 
 <main>
@@ -42,11 +46,11 @@
 
   <section id="confianza" class="confianza" aria-label="Por qué confiar">
     <ul class="franja">
-      <li class="cifra"><b><span class="pulso" aria-hidden="true"></span>580+</b><small>pruebas pasan antes de cada cambio</small></li>
+      <li class="cifra"><b><span class="pulso" aria-hidden="true"></span>590+</b><small>pruebas pasan antes de cada cambio</small></li>
       <li class="cifra"><b>Arch · Fedora</b><small>y CachyOS, probado en los tres</small></li>
       <li class="cifra"><b>360 MB</b><small>en reposo, medido en un Celeron</small></li>
       <li class="cifra"><b><a href="https://github.com/Alejandro11R/remanso">GPL-3.0</a></b><small>software libre, el código está en GitHub</small></li>
-      <li class="cifra"><b><time datetime="2026-12-21">21 de diciembre de 2026</time></b><small>última actualización · <a href="https://github.com/Alejandro11R/remanso/blob/main/CHANGELOG.es.md">ver los cambios</a></small></li>
+      <li class="cifra"><b><time datetime="2026-12-25">25 de diciembre de 2026</time></b><small>última actualización · <a href="https://github.com/Alejandro11R/remanso/blob/main/CHANGELOG.es.md">ver los cambios</a></small></li>
     </ul>
   </section>
 
@@ -59,6 +63,7 @@
       <div class="demo__pantalla" aria-hidden="true">
         <img class="demo__fondo" src="img/fondos/07-sea.webp" srcset="img/fondos/07-sea-480.webp 480w, img/fondos/07-sea.webp 960w" sizes="(min-width: 1000px) 900px, 92vw" width="960" height="540" alt="" loading="lazy" decoding="async">
         <div class="demo__barra"><span class="demo__isla"><i class="on"></i><i></i><i></i><b>10:42</b></span><span class="demo__isla"><b>100%</b></span></div>
+        <div class="demo__lugar"><p class="demo__lugar-nombre"></p><p class="demo__lugar-frase"></p></div>
         <div class="demo__ventanas" data-n="0"></div>
         <div class="demo__panel" hidden></div>
         <div class="demo__bloqueo" hidden></div>
@@ -221,7 +226,10 @@
         <summary>Atajos</summary>
         <ul class="atajos">
           <li><span>Elegir un fondo</span><span><kbd>SUPER</kbd><kbd>W</kbd></span></li>
+          <li><span>Buscador de apps y archivos</span><span><kbd>SUPER</kbd><kbd>Space</kbd></span></li>
           <li><span>Abrir el panel</span><span><kbd>SUPER</kbd><kbd>X</kbd></span></li>
+          <li><span>Vista de espacios</span><span><kbd>SUPER</kbd><kbd>A</kbd></span></li>
+          <li><span>Modo claro u oscuro</span><span><kbd>SUPER</kbd><kbd>SHIFT</kbd><kbd>T</kbd></span></li>
           <li><span>Abrir una terminal</span><span><kbd>SUPER</kbd><kbd>Enter</kbd></span></li>
           <li><span>Portapapeles con imágenes</span><span><kbd>SUPER</kbd><kbd>ALT</kbd><kbd>V</kbd></span></li>
           <li><span>Pomodoro y temporizador</span><span><kbd>SUPER</kbd><kbd>SHIFT</kbd><kbd>P</kbd></span></li>

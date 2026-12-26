@@ -34,7 +34,10 @@ a { color: inherit; }
 
 /* ------------------------------------------------------------ Arriba */
 .arriba { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; justify-content: space-between; align-items: baseline;
-  padding: clamp(16px, 3vw, 30px) var(--borde); }
+  gap: 16px; padding: clamp(16px, 3vw, 30px) var(--borde); }
+.arriba__nav { display: flex; align-items: baseline; gap: clamp(12px, 2vw, 22px); font-size: 14px; }
+.arriba__nav a { text-decoration: none; color: var(--tenue); white-space: nowrap; }
+.arriba__nav a:hover { color: var(--tinta); }
 .marca { font-family: var(--serif); font-size: clamp(19px, 1.7vw, 23px); text-decoration: none; letter-spacing: .01em; }
 .instalar { font-size: 14px; text-decoration: none; color: var(--tenue); border-bottom: 1px solid rgba(241, 239, 233, .3); padding-bottom: 1px; }
 .instalar:hover { color: var(--tinta); }
@@ -133,6 +136,13 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 .demo__isla i { width: 6px; height: 6px; border-radius: 50%; background: var(--d-tenue); }
 .demo__isla i.on { width: 16px; border-radius: 4px; background: var(--d-acento); }
 .demo__isla b { font-family: var(--serif); font-weight: 400; font-size: 1.15em; }
+.demo__lugar { position: absolute; left: 4%; bottom: 6%; max-width: 66%; text-align: left; pointer-events: none;
+  color: var(--tinta); text-shadow: 0 2px 16px rgba(0, 0, 0, .55); transition: opacity .25s ease; }
+.demo__lugar p { margin: 0; }
+.demo__lugar-nombre { font-family: var(--serif); font-style: italic; font-size: clamp(14px, 2vw, 24px); line-height: 1.05; }
+.demo__lugar-frase { font-size: clamp(8.5px, 1vw, 12px); color: rgba(241, 239, 233, .82); margin-top: 2px !important; }
+.demo__pantalla:has(.demo__ventanas:not([data-n="0"]), .demo__bloqueo:not([hidden]), .demo__panel:not([hidden])) .demo__lugar,
+.demo:has(.demo__elige:not([hidden])) .demo__lugar { opacity: 0; }
 .demo__ventana { min-width: 0; min-height: 0; overflow: hidden; padding: clamp(8px, 1.4vw, 16px); border-radius: 10px;
   background: color-mix(in srgb, var(--d-fondo) 88%, transparent); border: 1px solid color-mix(in srgb, var(--d-acento) 45%, transparent);
   font-family: var(--mono); font-size: clamp(8px, 1.1vw, 12.5px); line-height: 1.5; color: var(--d-texto); }

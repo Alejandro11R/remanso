@@ -23,7 +23,11 @@
 <body class="portada">
 <header class="arriba">
   <a class="marca" href="#llegada">Remanso</a>
-  <a class="instalar" href="#instalar">Install</a>
+  <nav class="arriba__nav" aria-label="Pages">
+    <a href="/remanso/tips-en.html" data-idioma="en">Tips</a>
+    <a href="./" hreflang="es" lang="es" data-idioma="es">Español</a>
+    <a class="instalar" href="#instalar">Install</a>
+  </nav>
 </header>
 
 <main>
@@ -42,11 +46,11 @@
 
   <section id="confianza" class="confianza" aria-label="Why trust it">
     <ul class="franja">
-      <li class="cifra"><b><span class="pulso" aria-hidden="true"></span>580+</b><small>tests pass before every change</small></li>
+      <li class="cifra"><b><span class="pulso" aria-hidden="true"></span>590+</b><small>tests pass before every change</small></li>
       <li class="cifra"><b>Arch · Fedora</b><small>and CachyOS, tested on all three</small></li>
       <li class="cifra"><b>360 MB</b><small>at idle, measured on a Celeron</small></li>
       <li class="cifra"><b><a href="https://github.com/Alejandro11R/remanso">GPL-3.0</a></b><small>free software, the code is on GitHub</small></li>
-      <li class="cifra"><b><time datetime="2026-12-21">December 21, 2026</time></b><small>last update · <a href="https://github.com/Alejandro11R/remanso/blob/main/CHANGELOG.md">see what changed</a></small></li>
+      <li class="cifra"><b><time datetime="2026-12-25">December 25, 2026</time></b><small>last update · <a href="https://github.com/Alejandro11R/remanso/blob/main/CHANGELOG.md">see what changed</a></small></li>
     </ul>
   </section>
 
@@ -59,6 +63,7 @@
       <div class="demo__pantalla" aria-hidden="true">
         <img class="demo__fondo" src="img/fondos/07-sea.webp" srcset="img/fondos/07-sea-480.webp 480w, img/fondos/07-sea.webp 960w" sizes="(min-width: 1000px) 900px, 92vw" width="960" height="540" alt="" loading="lazy" decoding="async">
         <div class="demo__barra"><span class="demo__isla"><i class="on"></i><i></i><i></i><b>10:42</b></span><span class="demo__isla"><b>100%</b></span></div>
+        <div class="demo__lugar"><p class="demo__lugar-nombre"></p><p class="demo__lugar-frase"></p></div>
         <div class="demo__ventanas" data-n="0"></div>
         <div class="demo__panel" hidden></div>
         <div class="demo__bloqueo" hidden></div>
@@ -221,7 +226,10 @@
         <summary>Shortcuts</summary>
         <ul class="atajos">
           <li><span>Pick a wallpaper</span><span><kbd>SUPER</kbd><kbd>W</kbd></span></li>
+          <li><span>App and file launcher</span><span><kbd>SUPER</kbd><kbd>Space</kbd></span></li>
           <li><span>Open the panel</span><span><kbd>SUPER</kbd><kbd>X</kbd></span></li>
+          <li><span>Workspace overview</span><span><kbd>SUPER</kbd><kbd>A</kbd></span></li>
+          <li><span>Light or dark mode</span><span><kbd>SUPER</kbd><kbd>SHIFT</kbd><kbd>T</kbd></span></li>
           <li><span>Open a terminal</span><span><kbd>SUPER</kbd><kbd>Enter</kbd></span></li>
           <li><span>Clipboard with images</span><span><kbd>SUPER</kbd><kbd>ALT</kbd><kbd>V</kbd></span></li>
           <li><span>Pomodoro and timer</span><span><kbd>SUPER</kbd><kbd>SHIFT</kbd><kbd>P</kbd></span></li>
