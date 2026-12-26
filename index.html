@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Remanso · un escritorio Hyprland que no te apura</title>
-<meta name="description" content="Remanso es un escritorio Hyprland quieto para Arch, CachyOS y Fedora: barra en dos islas, colores que salen de tu fondo y liviano hasta en un Celeron.">
+<meta name="description" content="Remanso es un escritorio Hyprland quieto para Arch, CachyOS y Fedora: Isla Dinámica, colores de tu fondo o 6 paletas fijas y liviano hasta en un Celeron.">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://alejandro11r.github.io/remanso/">
@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="en" href="https://alejandro11r.github.io/remanso/en.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Remanso · un escritorio Hyprland que no te apura">
-<meta property="og:description" content="Barra en dos islas, colores que salen de tu fondo y liviano hasta en un Celeron. Para Arch, CachyOS y Fedora.">
+<meta property="og:description" content="Isla Dinámica, colores de tu fondo o 6 paletas fijas y liviano hasta en un Celeron. Para Arch, CachyOS y Fedora.">
 <meta property="og:image" content="https://alejandro11r.github.io/remanso/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -63,17 +63,18 @@
       <p>Las mismas teclas que en tu escritorio.</p>
     </div>
     <div class="demo">
-      <div class="demo__pantalla" aria-hidden="true">
+      <div class="demo__pantalla" data-estilo="notch" aria-hidden="true">
         <img class="demo__fondo" src="img/fondos/07-sea.webp" srcset="img/fondos/07-sea-480.webp 480w, img/fondos/07-sea.webp 960w" sizes="(min-width: 1000px) 900px, 92vw" width="960" height="540" alt="" loading="lazy" decoding="async">
-        <div class="demo__barra"><span class="demo__isla demo__isla--ws"><i class="on"></i><i></i><i></i></span><span class="demo__isla demo__isla--centro"><b>10:42</b><span class="di-sep"></span><span>♪</span></span><span class="demo__isla"><b>100%</b></span></div>
+        <div class="demo__barra"><span class="demo__isla demo__isla--ws"><i class="on"></i><i></i><i></i></span><span class="demo__isla demo__isla--centro" title="Abrir Isla Dinámica (I)"><span class="di-dot"></span><b>10:42</b><span class="di-sep"></span><span>♪</span></span><span class="demo__isla"><b>100%</b></span></div>
         <div class="demo__isla-din" hidden></div>
         <div class="demo__lugar"><p class="demo__lugar-nombre"></p><p class="demo__lugar-frase"></p></div>
         <div class="demo__ventanas" data-n="0"></div>
         <div class="demo__panel" hidden></div>
         <div class="demo__bloqueo" hidden></div>
       </div>
-      <div class="demo__elige" role="group" aria-label="Elige un fondo" hidden>
-        <button type="button" data-fondo="01-sunset" aria-pressed="false" aria-label="El atardecer"><img src="img/fondos/01-sunset-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+      <div class="demo__elige" role="group" aria-label="Elige un fondo, paleta o estilo" hidden>
+        <div class="demo__fondos">
+          <button type="button" data-fondo="01-sunset" aria-pressed="false" aria-label="El atardecer"><img src="img/fondos/01-sunset-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
         <button type="button" data-fondo="02-night" aria-pressed="false" aria-label="La noche"><img src="img/fondos/02-night-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
         <button type="button" data-fondo="03-forest" aria-pressed="false" aria-label="El bosque"><img src="img/fondos/03-forest-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
         <button type="button" data-fondo="04-lavender" aria-pressed="false" aria-label="El campo"><img src="img/fondos/04-lavender-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
@@ -82,7 +83,24 @@
         <button type="button" data-fondo="07-sea" aria-pressed="true" aria-label="El mar"><img src="img/fondos/07-sea-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
         <button type="button" data-fondo="08-pines" aria-pressed="false" aria-label="Los pinos"><img src="img/fondos/08-pines-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
         <button type="button" data-fondo="09-mountains" aria-pressed="false" aria-label="La montaña"><img src="img/fondos/09-mountains-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
-        <button type="button" class="demo__modo" data-modo="dark" aria-pressed="false">Modo claro</button>
+          <button type="button" class="demo__modo" data-modo="dark" aria-pressed="false">Modo claro</button>
+        </div>
+        <div class="demo__extras">
+          <div class="demo__paletas" role="group" aria-label="Paletas">
+            <button type="button" data-paleta="fondo" aria-pressed="true"><span class="pal-dot pal-dot--auto"></span>Del fondo</button>
+            <button type="button" data-paleta="catppuccin" aria-pressed="false"><span class="pal-dot" style="background:#cba6f7"></span>Catppuccin</button>
+            <button type="button" data-paleta="nord" aria-pressed="false"><span class="pal-dot" style="background:#88c0d0"></span>Nord</button>
+            <button type="button" data-paleta="tokyo" aria-pressed="false"><span class="pal-dot" style="background:#7aa2f7"></span>Tokyo</button>
+            <button type="button" data-paleta="gruvbox" aria-pressed="false"><span class="pal-dot" style="background:#fabd2f"></span>Gruvbox</button>
+            <button type="button" data-paleta="everforest" aria-pressed="false"><span class="pal-dot" style="background:#a7c080"></span>Everforest</button>
+            <button type="button" data-paleta="rose-pine" aria-pressed="false"><span class="pal-dot" style="background:#ebbcba"></span>Rosé Pine</button>
+          </div>
+          <div class="demo__estilos" role="group" aria-label="Estilo de Isla">
+            <button type="button" data-estilo-isla="notch" aria-pressed="true">Notch</button>
+            <button type="button" data-estilo-isla="vidrio" aria-pressed="false">Vidrio</button>
+            <button type="button" data-estilo-isla="pildora" aria-pressed="false">Píldora</button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="teclas" role="group" aria-label="Teclas de Remanso">
@@ -92,7 +110,7 @@
       <button type="button" class="tecla" data-tecla="l" aria-pressed="false"><span class="tecla__combo"><kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>L</kbd></span> <span class="tecla__que">Bloquear</span></button>
     </div>
     <div class="pantalla__texto prueba__notas">
-      <p class="solo-js">En tu escritorio se usa la combinación completa; aquí basta la última tecla.</p>
+      <p class="solo-js">En tu escritorio usas la combinación completa; aquí basta la última tecla (y la I abre la Isla).</p>
       <p class="sin-js-teclas">SUPER + W abre los fondos, SUPER + Enter una terminal, SUPER + X el panel y CTRL + ALT + L bloquea.</p>
       <p>También con tus fotos: pon cualquier JPG, PNG o WebP en la carpeta <code>wallpapers</code> de tus imágenes, elígela con SUPER + W y Remanso le saca los colores solo.</p>
     </div>
@@ -121,7 +139,7 @@
   <section id="barra" class="pantalla">
     <div class="pantalla__texto">
       <h2>Barra con Isla Dinámica.</h2>
-      <p>Tres estilos en vivo (Notch OLED, Vidrio y Píldora), Burbuja Dividida y Hub horizontal de 4 pestañas con espejo bajo demanda, letras sincronizadas, mezclador por app y Estante visual. En Ahorro vuelve a Waybar.</p>
+      <p>Tres estilos en vivo (Notch OLED, Vidrio y Píldora), Burbuja Dividida y Hub de 4 pestañas con espejo, letras, mezclador y Estante. En Ahorro vuelve a Waybar.</p>
     </div>
     <figure class="captura" data-resalta="33,0,34,6"><img src="img/portada/barra-es.webp" srcset="img/portada/barra-es-640.webp 640w, img/portada/barra-es.webp 1366w" sizes="(min-width: 1180px) 1100px, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="El escritorio vacío: el mar de noche, la barra en dos islas arriba y abajo «El mar · Siempre hay algo más allá.»"></figure>
   </section>
@@ -140,9 +158,16 @@
   <section id="panel" class="pantalla">
     <div class="pantalla__texto">
       <h2>Todo bajo demanda, en vidrio.</h2>
-      <p>Lanzador unificado (apps, ventanas, portapapeles con vista previa y calculadora), menú de apagado nativo, cuentagotas con lupa, notas rápidas, 6 paletas fijas y tema SDDM propio. Al cerrarse no gastan memoria.</p>
+      <p>Panel, lanzador con vista previa, cuentagotas con lupa, personalizar y tema Qt6 SDDM. Al cerrarse no gastan memoria.</p>
+      <div class="vistas" role="tablist" aria-label="Piezas de Remanso">
+        <button type="button" role="tab" data-vista="panel" aria-selected="true" aria-controls="panel-img">Panel</button>
+        <button type="button" role="tab" data-vista="lanzador" aria-selected="false" aria-controls="panel-img" tabindex="-1">Lanzador</button>
+        <button type="button" role="tab" data-vista="personalizar" aria-selected="false" aria-controls="panel-img" tabindex="-1">Personalizar</button>
+        <button type="button" role="tab" data-vista="cuentagotas" aria-selected="false" aria-controls="panel-img" tabindex="-1">Cuentagotas</button>
+        <button type="button" role="tab" data-vista="sddm" aria-selected="false" aria-controls="panel-img" tabindex="-1">SDDM</button>
+      </div>
     </div>
-    <figure class="captura" data-resalta="24,5.5,52,46"><img src="img/portada/panel-es.webp" srcset="img/portada/panel-es-640.webp 640w, img/portada/panel-es.webp 1366w" sizes="(min-width: 1180px) 1100px, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="El panel abierto: fecha, clima, calendario con notas, la canción y los ambientes."></figure>
+    <figure class="captura" data-resalta="24,5.5,52,46"><img id="panel-img" src="img/portada/panel-es.webp" srcset="img/portada/panel-es-640.webp 640w, img/portada/panel-es.webp 1366w" sizes="(min-width: 1180px) 1100px, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="El panel abierto: fecha, clima, calendario con notas, la canción y los ambientes."></figure>
   </section>
 
   <section id="bloqueo" class="pantalla pantalla--derecha">
@@ -158,8 +183,13 @@
       <h2>Liviano de verdad.</h2>
       <p>Medido en una laptop con Celeron N4020. El instalador elige el nivel de efectos (Ahorro, Equilibrado o Completo) según tus núcleos y tu memoria, y lo cambias cuando quieras.</p>
       <p class="corto"><a class="corto__ver" href="https://www.youtube.com/shorts/LeO1hBOXqoI" rel="noopener">Míralo andar en el Celeron</a> <a class="corto__otra" href="https://www.tiktok.com/@contentlinux/video/7717859007037279494" rel="noopener">en TikTok</a></p>
+      <div class="niveles" role="tablist" aria-label="Nivel de efectos">
+        <button type="button" role="tab" data-nivel="ahorro" aria-selected="true" aria-controls="liviano-cifras">Ahorro</button>
+        <button type="button" role="tab" data-nivel="equilibrado" aria-selected="false" aria-controls="liviano-cifras" tabindex="-1">Equilibrado</button>
+        <button type="button" role="tab" data-nivel="completo" aria-selected="false" aria-controls="liviano-cifras" tabindex="-1">Completo</button>
+      </div>
     </div>
-    <dl class="cifras">
+    <dl class="cifras" id="liviano-cifras">
       <div><dt>360 MB</dt><dd>de memoria con el escritorio en reposo</dd></div>
       <div><dt>&lt; 8 %</dt><dd>de un núcleo con ventanas abiertas</dd></div>
       <div><dt>12 MB</dt><dd>para cuidar el calor y la batería</dd></div>
@@ -219,6 +249,16 @@
 </span><span class="ln">
 </span><span class="ln" data-wait="350">¿Instalo Remanso? Antes se hace un respaldo de tu configuración. <span class="cur">▍</span></span></pre>
     <div class="plegados">
+      <details id="novedades">
+        <summary>Qué hay de nuevo</summary>
+        <ul class="novedades">
+          <li><b>Isla Dinámica v2</b> — Notch OLED, Vidrio y Píldora, espejo bajo demanda, letras LRCLIB, mezclador por app y Estante visual.</li>
+          <li><b>Suite nativa Quickshell</b> — Lanzador con vista previa, cuentagotas 8×, notas rápidas y menú de apagado: 0 MB al cerrarse.</li>
+          <li><b>6 paletas fijas + tipografía</b> — Catppuccin, Nord, Tokyo, Gruvbox, Everforest y Rosé Pine, más Inter, Instrument Serif y JetBrainsMono.</li>
+          <li><b>Tema SDDM Remanso</b> — Inicio de sesión Qt6 puro sin desenfoques, con el mismo estilo visual que GRUB y el escritorio.</li>
+        </ul>
+        <p class="novedades__mas"><a href="https://github.com/Alejandro11R/remanso/blob/main/CHANGELOG.es.md">Ver historial completo de cambios →</a></p>
+      </details>
       <details>
         <summary>Actualizar y desinstalar</summary>
         <pre class="term term--quieta"><span class="p">❯</span> cd ~/remanso

@@ -125,46 +125,93 @@
   });
 
   // ------------------------------------------------------------ Pruébalo aquí: las teclas de Remanso en un escritorio pequeño
+  const PALETAS_FIJAS = {
+    catppuccin: {
+      dark: { fondo: '#1e1e2e', fondo2: '#28283d', fondo3: '#3b3d54', texto: '#cdd6f4', texto2: '#a6adc8', tenue: '#6c7086', acento: '#cba6f7', acento2: '#89b4fa', sobre_acento: '#1e1e2e', c1: '#f38ba8', c2: '#a6e3a1', c3: '#f9e2af', c4: '#cba6f7', c5: '#89b4fa', c6: '#94e2d5' },
+      light: { fondo: '#eff1f5', fondo2: '#e6e9ef', fondo3: '#ccd0da', texto: '#4c4f69', texto2: '#5c5f77', tenue: '#8c8fa1', acento: '#8839ef', acento2: '#1e66f5', sobre_acento: '#eff1f5', c1: '#d20f39', c2: '#40a02b', c3: '#df8e1d', c4: '#8839ef', c5: '#1e66f5', c6: '#179299' }
+    },
+    nord: {
+      dark: { fondo: '#242933', fondo2: '#2e3440', fondo3: '#3b4252', texto: '#eceff4', texto2: '#d8dee9', tenue: '#7b88a1', acento: '#88c0d0', acento2: '#81a1c1', sobre_acento: '#242933', c1: '#bf616a', c2: '#a3be8c', c3: '#ebcb8b', c4: '#88c0d0', c5: '#81a1c1', c6: '#8fbcbb' },
+      light: { fondo: '#f4f6fa', fondo2: '#e5e9f0', fondo3: '#d8dee9', texto: '#2e3440', texto2: '#4c566a', tenue: '#7b88a1', acento: '#5e81ac', acento2: '#4c6a92', sobre_acento: '#f4f6fa', c1: '#bf616a', c2: '#5f8545', c3: '#b5852f', c4: '#5e81ac', c5: '#4c6a92', c6: '#3f7c82' }
+    },
+    tokyo: {
+      dark: { fondo: '#1a1b26', fondo2: '#24283b', fondo3: '#343b58', texto: '#c0caf5', texto2: '#9aa5ce', tenue: '#565f89', acento: '#7aa2f7', acento2: '#bb9af7', sobre_acento: '#1a1b26', c1: '#f7768e', c2: '#9ece6a', c3: '#e0af68', c4: '#7aa2f7', c5: '#bb9af7', c6: '#7dcfff' },
+      light: { fondo: '#e6e7ed', fondo2: '#d5d6db', fondo3: '#c4c6cf', texto: '#343b58', texto2: '#4c505e', tenue: '#737aa2', acento: '#34548a', acento2: '#5a4a78', sobre_acento: '#e6e7ed', c1: '#8c4351', c2: '#485e30', c3: '#8f5e15', c4: '#34548a', c5: '#5a4a78', c6: '#166775' }
+    },
+    gruvbox: {
+      dark: { fondo: '#1d2021', fondo2: '#282828', fondo3: '#3c3836', texto: '#ebdbb2', texto2: '#d5c4a1', tenue: '#928374', acento: '#fabd2f', acento2: '#fe8019', sobre_acento: '#1d2021', c1: '#fb4934', c2: '#b8bb26', c3: '#fabd2f', c4: '#83a598', c5: '#d3869b', c6: '#fe8019' },
+      light: { fondo: '#fbf1c7', fondo2: '#ebdbb2', fondo3: '#d5c4a1', texto: '#3c3836', texto2: '#504945', tenue: '#7c6f64', acento: '#b57614', acento2: '#af3a03', sobre_acento: '#fbf1c7', c1: '#9d0006', c2: '#79740e', c3: '#b57614', c4: '#076678', c5: '#8f3f71', c6: '#af3a03' }
+    },
+    everforest: {
+      dark: { fondo: '#232a2e', fondo2: '#2d353b', fondo3: '#3d484d', texto: '#d3c6aa', texto2: '#a7c080', tenue: '#7a8478', acento: '#a7c080', acento2: '#7fbbb3', sobre_acento: '#232a2e', c1: '#e67e80', c2: '#a7c080', c3: '#dbbc7f', c4: '#7fbbb3', c5: '#d699b6', c6: '#83c092' },
+      light: { fondo: '#fdf6e3', fondo2: '#f4f0d9', fondo3: '#e6e2cc', texto: '#4b565c', texto2: '#5c6a72', tenue: '#829181', acento: '#5a8030', acento2: '#3a94c5', sobre_acento: '#fdf6e3', c1: '#c43e41', c2: '#5a8030', c3: '#b57d15', c4: '#3a94c5', c5: '#8f4f73', c6: '#35a77c' }
+    },
+    'rose-pine': {
+      dark: { fondo: '#191724', fondo2: '#1f1d2e', fondo3: '#312e47', texto: '#e0def4', texto2: '#c4a7e7', tenue: '#6e6a86', acento: '#ebbcba', acento2: '#9ccfd8', sobre_acento: '#191724', c1: '#eb6f92', c2: '#9ccfd8', c3: '#f6c177', c4: '#ebbcba', c5: '#c4a7e7', c6: '#31748f' },
+      light: { fondo: '#faf4ed', fondo2: '#f2e9e1', fondo3: '#dfdad9', texto: '#575279', texto2: '#797593', tenue: '#9893a5', acento: '#b4637a', acento2: '#56949f', sobre_acento: '#faf4ed', c1: '#b4637a', c2: '#286983', c3: '#c47d1e', c4: '#b4637a', c5: '#907aa9', c6: '#56949f' }
+    }
+  };
   const demo = document.querySelector('[data-demo]');
   const PAL = window.REMANSO_PALETAS;
   if (demo && PAL) {
     const $ = s => demo.querySelector(s);
-    const img = $('.demo__fondo'), elige = $('.demo__elige'), ventanas = $('.demo__ventanas'), panel = $('.demo__panel'), bloqueo = $('.demo__bloqueo');
+    const pantalla = $('.demo__pantalla'), img = $('.demo__fondo'), elige = $('.demo__elige'), ventanas = $('.demo__ventanas'), panel = $('.demo__panel'), bloqueo = $('.demo__bloqueo');
     const islaDin = $('.demo__isla-din'), islaCentro = $('.demo__isla--centro') || $('.demo__barra .demo__isla:first-child');
     const lugarNombre = $('.demo__lugar-nombre'), lugarFrase = $('.demo__lugar-frase');
     const aviso = document.getElementById('prueba-aviso'), plantilla = document.getElementById('prueba-ventanas');
     const botones = demo.querySelectorAll('button[data-fondo]'), modo = $('button[data-modo]');
+    const palBtns = demo.querySelectorAll('button[data-paleta]'), estBtns = demo.querySelectorAll('button[data-estilo-isla]');
     const AVISO = {
       es: { w: ['Fondos abiertos', 'Fondos cerrados'], x: ['Panel abierto', 'Panel cerrado'], l: ['Bloqueado', 'Desbloqueado'],
         t: n => `Terminal ${n} de 3`, t0: 'Terminales cerradas', esc: 'Todo cerrado', modo: ['Modo claro', 'Modo oscuro'], musica: 'Marea lenta · Remanso',
         isla: ['Isla abierta', 'Isla cerrada'], tabs: ['Ahora', 'Bandeja', 'Control', 'Calendario'],
-        shelf: ['https://github.com/Alejandro11R/remanso', 'alejo revisar'], cal: 'Hoy' },
+        shelf: ['https://github.com/Alejandro11R/remanso', 'alejo revisar', 'paleta.json'], cal: 'Hoy',
+        estilos: [['notch', 'Notch'], ['vidrio', 'Vidrio'], ['pildora', 'Píldora']],
+        lyric: '«Quietud en la marea, luz sobre el cristal…»', copiado: '✓ Copiado' },
       en: { w: ['Wallpapers open', 'Wallpapers closed'], x: ['Panel open', 'Panel closed'], l: ['Locked', 'Unlocked'],
         t: n => `Terminal ${n} of 3`, t0: 'Terminals closed', esc: 'Everything closed', modo: ['Light mode', 'Dark mode'], musica: 'Slow tide · Remanso',
         isla: ['Island open', 'Island closed'], tabs: ['Now', 'Shelf', 'Control', 'Calendar'],
-        shelf: ['https://github.com/Alejandro11R/remanso', 'alejo check'], cal: 'Today' }
+        shelf: ['https://github.com/Alejandro11R/remanso', 'alejo check', 'palette.json'], cal: 'Today',
+        estilos: [['notch', 'Notch'], ['vidrio', 'Glass'], ['pildora', 'Pill']],
+        lyric: '“Stillness on the tide, light across the glass…”', copiado: '✓ Copied' }
     }[lang];
-    let claro = false, cierraElige = 0, sonando = true, islaTab = 0;
+    let claro = false, cierraElige = 0, sonando = true, islaTab = 0, paletaFija = 'fondo', estiloIsla = 'notch', letrasOn = false, copiadoIdx = -1, copiadoT = 0;
+    const mixer = [{ app: 'Firefox', vol: 78, mute: false }, { app: 'Spotify', vol: 65, mute: false }];
     const pintaIsla = () => {
       if (!islaDin) return;
       const tabs = AVISO.tabs.map((lbl, idx) => `<button type="button" class="di-tab${islaTab === idx ? ' on' : ''}" data-ditab="${idx}">${lbl}</button>`).join('');
       let body = '';
       if (islaTab === 0) {
-        body = `<div class="di-body"><span class="di-art" aria-hidden="true">♪</span><span class="di-txt"><span class="di-tit">${AVISO.musica}</span><br><span class="di-sub">${sonando ? (lang === 'es' ? 'Sonando' : 'Playing') : (lang === 'es' ? 'En pausa' : 'Paused')}</span></span><button type="button" class="di-btn" aria-label="${sonando ? (lang === 'es' ? 'Pausar' : 'Pause') : (lang === 'es' ? 'Reproducir' : 'Play')}">${sonando ? '⏸' : '▶'}</button></div>`;
+        body = `<div class="di-body"><span class="di-art" aria-hidden="true">♪</span><span class="di-txt"><span class="di-tit">${AVISO.musica}</span><br><span class="di-sub">${sonando ? (lang === 'es' ? 'Sonando' : 'Playing') : (lang === 'es' ? 'En pausa' : 'Paused')}</span></span><span class="di-actions"><button type="button" class="di-btn di-btn--ghost${letrasOn ? ' on' : ''}" data-dilyr aria-label="Lyrics">♪</button><button type="button" class="di-btn" data-diplay aria-label="${sonando ? (lang === 'es' ? 'Pausar' : 'Pause') : (lang === 'es' ? 'Reproducir' : 'Play')}">${sonando ? '⏸' : '▶'}</button></span></div>${letrasOn ? `<div class="di-lyric">${AVISO.lyric}</div>` : ''}`;
       } else if (islaTab === 1) {
-        body = `<div class="di-body di-body--col">${AVISO.shelf.map(s => `<div class="di-chip"><span>${s}</span><span>📌</span></div>`).join('')}</div>`;
+        body = `<div class="di-body di-body--col">${AVISO.shelf.map((s, idx) => `<button type="button" class="di-chip di-chip--btn" data-dishelf="${idx}"><span>${s}</span><span>${copiadoIdx === idx ? AVISO.copiado : '📋'}</span></button>`).join('')}</div>`;
       } else if (islaTab === 2) {
-        body = `<div class="di-body di-body--col"><div class="di-chip"><span>${lang === 'es' ? 'Energía' : 'Power'}</span><b>${lang === 'es' ? 'Equilibrado' : 'Balanced'}</b></div><button type="button" class="di-toggle">${claro ? AVISO.modo[1] : AVISO.modo[0]}</button></div>`;
+        const estRow = AVISO.estilos.map(([k, lbl]) => `<button type="button" class="di-style${estiloIsla === k ? ' on' : ''}" data-distyle="${k}">${lbl}</button>`).join('');
+        const mixRow = mixer.map((m, i) => `<button type="button" class="di-mix-row${m.mute ? ' muted' : ''}" data-dimix="${i}"><span>${m.app}</span><span class="di-mix-bar"><i style="width:${m.mute ? 0 : m.vol}%"></i></span><span>${m.mute ? '✕' : m.vol}</span></button>`).join('');
+        body = `<div class="di-body di-body--col"><div class="di-styles">${estRow}</div><div class="di-mix">${mixRow}</div><button type="button" class="di-toggle">${claro ? AVISO.modo[1] : AVISO.modo[0]}</button></div>`;
       } else {
         const d = new Date();
-        body = `<div class="di-body di-body--col"><div class="di-chip"><span>${fecha(d)}</span><b>${AVISO.cal}</b></div></div>`;
+        body = `<div class="di-body di-body--col"><div class="di-chip"><span>${fecha(d)}</span><b>${AVISO.cal}</b></div><div class="di-chip"><span>${lang === 'es' ? 'Nota rápida' : 'Quick note'}</span><span class="d-t2">SUPER + ALT + N</span></div></div>`;
       }
       islaDin.innerHTML = `<div class="di-tabs">${tabs}</div>${body}`;
       islaDin.querySelectorAll('.di-tab').forEach(tb => tb.addEventListener('click', e => {
         e.stopPropagation(); islaTab = Number(tb.dataset.ditab) || 0; pintaIsla();
       }));
-      const b = islaDin.querySelector('.di-btn');
+      const lyr = islaDin.querySelector('[data-dilyr]');
+      if (lyr) lyr.addEventListener('click', e => { e.stopPropagation(); letrasOn = !letrasOn; pintaIsla(); });
+      const b = islaDin.querySelector('[data-diplay]');
       if (b) b.addEventListener('click', e => { e.stopPropagation(); sonando = !sonando; pintaIsla(); });
+      islaDin.querySelectorAll('[data-dishelf]').forEach(sh => sh.addEventListener('click', e => {
+        e.stopPropagation(); copiadoIdx = Number(sh.dataset.dishelf); clearTimeout(copiadoT);
+        copiadoT = setTimeout(() => { copiadoIdx = -1; if (!islaDin.hidden && islaTab === 1) pintaIsla(); }, 1200);
+        pintaIsla();
+      }));
+      islaDin.querySelectorAll('[data-distyle]').forEach(st => st.addEventListener('click', e => {
+        e.stopPropagation(); estiloIsla = st.dataset.distyle; pinta(); pintaIsla();
+      }));
+      islaDin.querySelectorAll('[data-dimix]').forEach(mx => mx.addEventListener('click', e => {
+        e.stopPropagation(); const i = Number(mx.dataset.dimix); mixer[i].mute = !mixer[i].mute; pintaIsla();
+      }));
       const tg = islaDin.querySelector('.di-toggle');
       if (tg) tg.addEventListener('click', e => { e.stopPropagation(); claro = !claro; pinta(); pintaIsla(); avisa(AVISO.modo[claro ? 0 : 1]); });
     };
@@ -181,13 +228,17 @@
 
     const pinta = () => {
       const id = PAL[window.Portada.mundo] ? window.Portada.mundo : '07-sea';
-      const p = PAL[id][claro ? 'light' : 'dark'];
+      const srcPal = (paletaFija !== 'fondo' && PALETAS_FIJAS[paletaFija]) ? PALETAS_FIJAS[paletaFija] : PAL[id];
+      const p = srcPal[claro ? 'light' : 'dark'];
       for (const k in p) demo.style.setProperty('--d-' + k, p[k]);
+      if (pantalla) pantalla.dataset.estilo = estiloIsla;
       if (img && !img.src.includes(`/${id}.webp`)) { img.srcset = `img/fondos/${id}-480.webp 480w, img/fondos/${id}.webp 960w`; img.src = `img/fondos/${id}.webp`; }
       const m = MUNDOS[id] || {};
       if (lugarNombre) lugarNombre.textContent = m.nombre || '';
       if (lugarFrase) lugarFrase.textContent = m.frase || '';
       botones.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fondo === id)));
+      palBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.paleta === paletaFija)));
+      estBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.estiloIsla === estiloIsla)));
       // El texto queda fijo ("Modo claro"); aria-pressed dice si está puesto
       if (modo) { modo.dataset.modo = claro ? 'light' : 'dark'; modo.setAttribute('aria-pressed', String(claro)); }
     };
@@ -198,8 +249,8 @@
       // Si el foco estaba adentro de lo que se cierra, vuelve a su tecla (si no, se perdería en <body>)
       if (!si && t && el.contains(document.activeElement)) t.focus({ preventScroll: true });
       el.hidden = !si; if (t) t.setAttribute('aria-pressed', String(si));
-      // Al abrir los fondos, el foco va al que está puesto: con Tab se recorre el selector, como en el escritorio
-      if (si && k === 'w') { const b = el.querySelector('button[aria-pressed="true"]') || el.querySelector('button'); if (b) b.focus({ preventScroll: true }); }
+      // Al abrir los fondos, el foco va al fondo activo (nunca a un chip de paleta)
+      if (si && k === 'w') { const b = el.querySelector('button[data-fondo][aria-pressed="true"]') || el.querySelector('button[data-fondo]'); if (b) b.focus({ preventScroll: true }); }
     };
     const abreCierra = (k, el, llena) => {
       const si = el.hidden;
@@ -260,14 +311,98 @@
     });
     demo.querySelectorAll('.tecla').forEach(t => t.addEventListener('click', () => pulsa(t.dataset.tecla)));
 
-    // Elegir un fondo cambia toda la portada; la fila se cierra sola al rato
+    // Elegir un fondo cambia toda la portada; vuelve a paleta del fondo y cierra sola al rato
     botones.forEach(b => b.addEventListener('click', () => {
+      paletaFija = 'fondo';
       ponMundo(b.dataset.fondo);
       clearTimeout(cierraElige); cierraElige = setTimeout(() => pon('w', elige, false), 500);
+    }));
+    palBtns.forEach(b => b.addEventListener('click', () => {
+      clearTimeout(cierraElige);
+      paletaFija = b.dataset.paleta;
+      pinta();
+      if (islaDin && !islaDin.hidden) pintaIsla();
+    }));
+    estBtns.forEach(b => b.addEventListener('click', () => {
+      clearTimeout(cierraElige);
+      estiloIsla = b.dataset.estiloIsla;
+      pinta();
+      if (islaDin && !islaDin.hidden) pintaIsla();
     }));
     if (modo) modo.addEventListener('click', () => { claro = !claro; pinta(); });
     alMundo = pinta;
     pinta();
+  }
+
+  // ------------------------------------------------------------ Galería de la suite Quickshell + SDDM (#panel)
+  const panelImg = document.getElementById('panel-img');
+  const vistasBtns = [...document.querySelectorAll('[data-vista]')];
+  if (panelImg && vistasBtns.length) {
+    const VISTAS_ALT = {
+      es: {
+        panel: 'El panel abierto: fecha, clima, calendario con notas, la canción y los ambientes.',
+        lanzador: 'El lanzador unificado de Remanso en modo de acciones rápidas.',
+        personalizar: 'Ventana de personalización con paletas, estilos de Isla y ajustes en vivo.',
+        cuentagotas: 'Cuentagotas con lupa 8× sobre el fondo del escritorio y formato de color.',
+        sddm: 'Pantalla de inicio de sesión SDDM Remanso en Qt6 puro.'
+      },
+      en: {
+        panel: 'The open panel: date, weather, calendar with notes, the song and the moods.',
+        lanzador: 'Remanso unified launcher in quick actions mode.',
+        personalizar: 'Customize window with palettes, Island styles and live switches.',
+        cuentagotas: 'Color picker with 8× loupe over the desktop wallpaper.',
+        sddm: 'Remanso SDDM login screen in pure Qt6.'
+      }
+    }[lang];
+    const ponVista = (b, enfocar) => {
+      const v = b.dataset.vista;
+      vistasBtns.forEach(x => { const si = x === b; x.setAttribute('aria-selected', si); x.tabIndex = si ? 0 : -1; });
+      if (enfocar) b.focus();
+      const cap = panelImg.closest('.captura');
+      if (cap) cap.querySelectorAll('.resalta').forEach(r => r.remove());
+      panelImg.srcset = `img/portada/${v}-${lang}-640.webp 640w, img/portada/${v}-${lang}.webp 1366w`;
+      panelImg.src = `img/portada/${v}-${lang}.webp`;
+      if (VISTAS_ALT[v]) panelImg.alt = VISTAS_ALT[v];
+    };
+    vistasBtns.forEach((b, i) => {
+      b.addEventListener('click', () => ponVista(b));
+      b.addEventListener('keydown', e => {
+        const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (d) { e.preventDefault(); ponVista(vistasBtns[(i + d + vistasBtns.length) % vistasBtns.length], true); }
+      });
+    });
+  }
+
+  // ------------------------------------------------------------ Comparador de consumo (#liviano)
+  const cifrasDl = document.getElementById('liviano-cifras');
+  const nivelesBtns = [...document.querySelectorAll('[data-nivel]')];
+  if (cifrasDl && nivelesBtns.length) {
+    const NIVELES = {
+      es: {
+        ahorro: [['360 MB', 'de memoria con el escritorio en reposo'], ['< 8 %', 'de un núcleo con ventanas abiertas'], ['12 MB', 'para cuidar el calor y la batería'], ['88 °C', 'durante 2 minutos y se apaga el desenfoque']],
+        equilibrado: [['141 MB', 'PSS de la barra Quickshell en reposo'], ['< 0.5 %', 'de un núcleo en la Isla Dinámica'], ['0 MB', 'overlays LazyLoader al cerrarse'], ['Waybar', 'solo como respaldo automático']],
+        completo: [['Desenfoque', 'activo en ventanas, barra y vidrio'], ['Rastro', 'suave en el cursor de kitty'], ['1–2 W', 'extra según brillo y GPU integrada'], ['88 °C', 'baja a Ahorro si se calienta']]
+      },
+      en: {
+        ahorro: [['360 MB', 'of memory with the desktop at rest'], ['< 8 %', 'of one core with windows open'], ['12 MB', 'to look after heat and battery'], ['88 °C', 'for 2 minutes and the blur turns off']],
+        equilibrado: [['141 MB', 'Quickshell bar PSS at idle'], ['< 0.5 %', 'of one core for Dynamic Island'], ['0 MB', 'LazyLoader overlays when closed'], ['Waybar', 'kept only as automatic fallback']],
+        completo: [['Blur on', 'across windows, bar and glass'], ['Trail', 'soft cursor trail inside kitty'], ['1–2 W', 'extra depending on GPU and screen'], ['88 °C', 'drops to Saver when running hot']]
+      }
+    }[lang];
+    const ponNivel = (b, enfocar) => {
+      const datos = NIVELES[b.dataset.nivel];
+      if (!datos) return;
+      nivelesBtns.forEach(x => { const si = x === b; x.setAttribute('aria-selected', si); x.tabIndex = si ? 0 : -1; });
+      if (enfocar) b.focus();
+      cifrasDl.innerHTML = datos.map(([dt, dd]) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`).join('');
+    };
+    nivelesBtns.forEach((b, i) => {
+      b.addEventListener('click', () => ponNivel(b));
+      b.addEventListener('keydown', e => {
+        const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (d) { e.preventDefault(); ponNivel(nivelesBtns[(i + d + nivelesBtns.length) % nivelesBtns.length], true); }
+      });
+    });
   }
 
   // ------------------------------------------------------------ Así se mueve: una pestaña por video

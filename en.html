@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Remanso · a Hyprland desktop that takes its time</title>
-<meta name="description" content="Remanso is a quiet Hyprland desktop for Arch, CachyOS and Fedora: a bar in two islands, colors taken from your wallpaper, and light enough for a Celeron.">
+<meta name="description" content="Remanso is a quiet Hyprland desktop for Arch, CachyOS and Fedora: Dynamic Island, wallpaper colors or 6 curated palettes, and light even on a Celeron.">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://alejandro11r.github.io/remanso/en.html">
@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="en" href="https://alejandro11r.github.io/remanso/en.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Remanso · a Hyprland desktop that takes its time">
-<meta property="og:description" content="A bar in two islands, colors taken from your wallpaper, and light even on a Celeron. For Arch, CachyOS and Fedora.">
+<meta property="og:description" content="Dynamic Island, wallpaper colors or 6 curated palettes, and light even on a Celeron. For Arch, CachyOS and Fedora.">
 <meta property="og:image" content="https://alejandro11r.github.io/remanso/share-en.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -63,17 +63,18 @@
       <p>The same keys as on your desktop.</p>
     </div>
     <div class="demo">
-      <div class="demo__pantalla" aria-hidden="true">
+      <div class="demo__pantalla" data-estilo="notch" aria-hidden="true">
         <img class="demo__fondo" src="img/fondos/07-sea.webp" srcset="img/fondos/07-sea-480.webp 480w, img/fondos/07-sea.webp 960w" sizes="(min-width: 1000px) 900px, 92vw" width="960" height="540" alt="" loading="lazy" decoding="async">
-        <div class="demo__barra"><span class="demo__isla demo__isla--ws"><i class="on"></i><i></i><i></i></span><span class="demo__isla demo__isla--centro"><b>10:42</b><span class="di-sep"></span><span>♪</span></span><span class="demo__isla"><b>100%</b></span></div>
+        <div class="demo__barra"><span class="demo__isla demo__isla--ws"><i class="on"></i><i></i><i></i></span><span class="demo__isla demo__isla--centro" title="Open Dynamic Island (I)"><span class="di-dot"></span><b>10:42</b><span class="di-sep"></span><span>♪</span></span><span class="demo__isla"><b>100%</b></span></div>
         <div class="demo__isla-din" hidden></div>
         <div class="demo__lugar"><p class="demo__lugar-nombre"></p><p class="demo__lugar-frase"></p></div>
         <div class="demo__ventanas" data-n="0"></div>
         <div class="demo__panel" hidden></div>
         <div class="demo__bloqueo" hidden></div>
       </div>
-      <div class="demo__elige" role="group" aria-label="Pick a wallpaper" hidden>
-        <button type="button" data-fondo="01-sunset" aria-pressed="false" aria-label="The sunset"><img src="img/fondos/01-sunset-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+      <div class="demo__elige" role="group" aria-label="Pick a wallpaper, palette or style" hidden>
+        <div class="demo__fondos">
+          <button type="button" data-fondo="01-sunset" aria-pressed="false" aria-label="The sunset"><img src="img/fondos/01-sunset-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
         <button type="button" data-fondo="02-night" aria-pressed="false" aria-label="The night"><img src="img/fondos/02-night-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
         <button type="button" data-fondo="03-forest" aria-pressed="false" aria-label="The forest"><img src="img/fondos/03-forest-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
         <button type="button" data-fondo="04-lavender" aria-pressed="false" aria-label="The field"><img src="img/fondos/04-lavender-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
@@ -82,7 +83,24 @@
         <button type="button" data-fondo="07-sea" aria-pressed="true" aria-label="The sea"><img src="img/fondos/07-sea-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
         <button type="button" data-fondo="08-pines" aria-pressed="false" aria-label="The pines"><img src="img/fondos/08-pines-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
         <button type="button" data-fondo="09-mountains" aria-pressed="false" aria-label="The mountain"><img src="img/fondos/09-mountains-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
-        <button type="button" class="demo__modo" data-modo="dark" aria-pressed="false">Light mode</button>
+          <button type="button" class="demo__modo" data-modo="dark" aria-pressed="false">Light mode</button>
+        </div>
+        <div class="demo__extras">
+          <div class="demo__paletas" role="group" aria-label="Palettes">
+            <button type="button" data-paleta="fondo" aria-pressed="true"><span class="pal-dot pal-dot--auto"></span>Wallpaper</button>
+            <button type="button" data-paleta="catppuccin" aria-pressed="false"><span class="pal-dot" style="background:#cba6f7"></span>Catppuccin</button>
+            <button type="button" data-paleta="nord" aria-pressed="false"><span class="pal-dot" style="background:#88c0d0"></span>Nord</button>
+            <button type="button" data-paleta="tokyo" aria-pressed="false"><span class="pal-dot" style="background:#7aa2f7"></span>Tokyo</button>
+            <button type="button" data-paleta="gruvbox" aria-pressed="false"><span class="pal-dot" style="background:#fabd2f"></span>Gruvbox</button>
+            <button type="button" data-paleta="everforest" aria-pressed="false"><span class="pal-dot" style="background:#a7c080"></span>Everforest</button>
+            <button type="button" data-paleta="rose-pine" aria-pressed="false"><span class="pal-dot" style="background:#ebbcba"></span>Rose Pine</button>
+          </div>
+          <div class="demo__estilos" role="group" aria-label="Island style">
+            <button type="button" data-estilo-isla="notch" aria-pressed="true">Notch</button>
+            <button type="button" data-estilo-isla="vidrio" aria-pressed="false">Glass</button>
+            <button type="button" data-estilo-isla="pildora" aria-pressed="false">Pill</button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="teclas" role="group" aria-label="Remanso keys">
@@ -92,7 +110,7 @@
       <button type="button" class="tecla" data-tecla="l" aria-pressed="false"><span class="tecla__combo"><kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>L</kbd></span> <span class="tecla__que">Lock</span></button>
     </div>
     <div class="pantalla__texto prueba__notas">
-      <p class="solo-js">On your desktop you use the full combination; here the last key is enough.</p>
+      <p class="solo-js">On your desktop you use the full combo; here the last key is enough (and I opens the Island).</p>
       <p class="sin-js-teclas">SUPER + W opens the wallpapers, SUPER + Enter a terminal, SUPER + X the panel and CTRL + ALT + L locks.</p>
       <p>Your own pictures work too: drop any JPG, PNG or WebP into the <code>wallpapers</code> folder in your Pictures, pick it with SUPER + W, and Remanso takes its colors by itself.</p>
     </div>
@@ -121,7 +139,7 @@
   <section id="barra" class="pantalla">
     <div class="pantalla__texto">
       <h2>Bar with Dynamic Island.</h2>
-      <p>Three styles (Notch, Glass, Pill), Split Bubble and a 4-tab Hub with camera mirror, synced lyrics, mixer and File Tray.</p>
+      <p>Three live styles (Notch, Glass, Pill), Split Bubble and a 4-tab Hub with mirror, lyrics, mixer and Shelf. On Saver it uses Waybar.</p>
     </div>
     <figure class="captura" data-resalta="33,0,34,6"><img src="img/portada/barra-en.webp" srcset="img/portada/barra-en-640.webp 640w, img/portada/barra-en.webp 1366w" sizes="(min-width: 1180px) 1100px, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="The empty desktop: the sea at night, the bar in two islands on top, and below “The sea · There is always something beyond.”"></figure>
   </section>
@@ -140,9 +158,16 @@
   <section id="panel" class="pantalla">
     <div class="pantalla__texto">
       <h2>Everything on demand, in glass.</h2>
-      <p>Unified launcher, native power menu, loupe color picker, quick notes, 6 palettes and a Qt6 SDDM theme. Zero RAM closed.</p>
+      <p>Panel, launcher with preview, loupe picker, customize and Qt6 SDDM theme. Zero RAM when closed.</p>
+      <div class="vistas" role="tablist" aria-label="Remanso pieces">
+        <button type="button" role="tab" data-vista="panel" aria-selected="true" aria-controls="panel-img">Panel</button>
+        <button type="button" role="tab" data-vista="lanzador" aria-selected="false" aria-controls="panel-img" tabindex="-1">Launcher</button>
+        <button type="button" role="tab" data-vista="personalizar" aria-selected="false" aria-controls="panel-img" tabindex="-1">Customize</button>
+        <button type="button" role="tab" data-vista="cuentagotas" aria-selected="false" aria-controls="panel-img" tabindex="-1">Picker</button>
+        <button type="button" role="tab" data-vista="sddm" aria-selected="false" aria-controls="panel-img" tabindex="-1">SDDM</button>
+      </div>
     </div>
-    <figure class="captura" data-resalta="24,5.5,52,46"><img src="img/portada/panel-en.webp" srcset="img/portada/panel-en-640.webp 640w, img/portada/panel-en.webp 1366w" sizes="(min-width: 1180px) 1100px, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="The open panel: date, weather, calendar with notes, the song and the moods."></figure>
+    <figure class="captura" data-resalta="24,5.5,52,46"><img id="panel-img" src="img/portada/panel-en.webp" srcset="img/portada/panel-en-640.webp 640w, img/portada/panel-en.webp 1366w" sizes="(min-width: 1180px) 1100px, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="The open panel: date, weather, calendar with notes, the song and the moods."></figure>
   </section>
 
   <section id="bloqueo" class="pantalla pantalla--derecha">
@@ -158,8 +183,13 @@
       <h2>Light, for real.</h2>
       <p>Measured on a laptop with a Celeron N4020. The installer picks the effects level (Saver, Balanced or Full) from your cores and memory, and you can change it any time.</p>
       <p class="corto"><a class="corto__ver" href="https://www.youtube.com/shorts/LeO1hBOXqoI" rel="noopener">Watch it run on the Celeron</a> <a class="corto__otra" href="https://www.tiktok.com/@contentlinux/video/7717859007037279494" rel="noopener">on TikTok</a> <span class="corto__nota">(in Spanish)</span></p>
+      <div class="niveles" role="tablist" aria-label="Effects level">
+        <button type="button" role="tab" data-nivel="ahorro" aria-selected="true" aria-controls="liviano-cifras">Saver</button>
+        <button type="button" role="tab" data-nivel="equilibrado" aria-selected="false" aria-controls="liviano-cifras" tabindex="-1">Balanced</button>
+        <button type="button" role="tab" data-nivel="completo" aria-selected="false" aria-controls="liviano-cifras" tabindex="-1">Full</button>
+      </div>
     </div>
-    <dl class="cifras">
+    <dl class="cifras" id="liviano-cifras">
       <div><dt>360 MB</dt><dd>of memory with the desktop at rest</dd></div>
       <div><dt>&lt; 8 %</dt><dd>of one core with windows open</dd></div>
       <div><dt>12 MB</dt><dd>to look after heat and battery</dd></div>
@@ -219,6 +249,16 @@
 </span><span class="ln">
 </span><span class="ln" data-wait="350">Install Remanso? Your configuration is backed up first. <span class="cur">▍</span></span></pre>
     <div class="plegados">
+      <details id="novedades">
+        <summary>What's new</summary>
+        <ul class="novedades">
+          <li><b>Dynamic Island v2</b> — OLED Notch, Glass and Pill, on-demand camera mirror, LRCLIB lyrics, per-app mixer and visual Shelf.</li>
+          <li><b>Native Quickshell suite</b> — Launcher with preview, 8× color picker, quick notes and power menu: 0 MB when closed.</li>
+          <li><b>6 curated palettes + typography</b> — Catppuccin, Nord, Tokyo, Gruvbox, Everforest and Rose Pine, plus Inter, Instrument Serif and JetBrainsMono.</li>
+          <li><b>SDDM Remanso theme</b> — Pure Qt6 login screen with zero blurs, matching GRUB and the desktop.</li>
+        </ul>
+        <p class="novedades__mas"><a href="https://github.com/Alejandro11R/remanso/blob/main/CHANGELOG.md">See full changelog →</a></p>
+      </details>
       <details>
         <summary>Update and uninstall</summary>
         <pre class="term term--quieta"><span class="p">❯</span> cd ~/remanso
