@@ -130,24 +130,43 @@
   if (demo && PAL) {
     const $ = s => demo.querySelector(s);
     const img = $('.demo__fondo'), elige = $('.demo__elige'), ventanas = $('.demo__ventanas'), panel = $('.demo__panel'), bloqueo = $('.demo__bloqueo');
-    const islaDin = $('.demo__isla-din'), islaCentro = $('.demo__barra .demo__isla:first-child');
+    const islaDin = $('.demo__isla-din'), islaCentro = $('.demo__isla--centro') || $('.demo__barra .demo__isla:first-child');
     const lugarNombre = $('.demo__lugar-nombre'), lugarFrase = $('.demo__lugar-frase');
     const aviso = document.getElementById('prueba-aviso'), plantilla = document.getElementById('prueba-ventanas');
     const botones = demo.querySelectorAll('button[data-fondo]'), modo = $('button[data-modo]');
     const AVISO = {
       es: { w: ['Fondos abiertos', 'Fondos cerrados'], x: ['Panel abierto', 'Panel cerrado'], l: ['Bloqueado', 'Desbloqueado'],
         t: n => `Terminal ${n} de 3`, t0: 'Terminales cerradas', esc: 'Todo cerrado', modo: ['Modo claro', 'Modo oscuro'], musica: 'Marea lenta · Remanso',
-        isla: ['Isla abierta', 'Isla cerrada'] },
+        isla: ['Isla abierta', 'Isla cerrada'], tabs: ['Ahora', 'Bandeja', 'Control', 'Calendario'],
+        shelf: ['https://github.com/Alejandro11R/remanso', 'alejo revisar'], cal: 'Hoy' },
       en: { w: ['Wallpapers open', 'Wallpapers closed'], x: ['Panel open', 'Panel closed'], l: ['Locked', 'Unlocked'],
         t: n => `Terminal ${n} of 3`, t0: 'Terminals closed', esc: 'Everything closed', modo: ['Light mode', 'Dark mode'], musica: 'Slow tide · Remanso',
-        isla: ['Island open', 'Island closed'] }
+        isla: ['Island open', 'Island closed'], tabs: ['Now', 'Shelf', 'Control', 'Calendar'],
+        shelf: ['https://github.com/Alejandro11R/remanso', 'alejo check'], cal: 'Today' }
     }[lang];
-    let claro = false, cierraElige = 0, sonando = true;
+    let claro = false, cierraElige = 0, sonando = true, islaTab = 0;
     const pintaIsla = () => {
       if (!islaDin) return;
-      islaDin.innerHTML = `<span class="di-art" aria-hidden="true">♪</span><span class="di-txt"><span class="di-tit">${AVISO.musica}</span><br><span class="di-sub">${sonando ? (lang === 'es' ? 'Sonando' : 'Playing') : (lang === 'es' ? 'En pausa' : 'Paused')}</span></span><button type="button" class="di-btn" aria-label="${sonando ? (lang === 'es' ? 'Pausar' : 'Pause') : (lang === 'es' ? 'Reproducir' : 'Play')}">${sonando ? '⏸' : '▶'}</button>`;
+      const tabs = AVISO.tabs.map((lbl, idx) => `<button type="button" class="di-tab${islaTab === idx ? ' on' : ''}" data-ditab="${idx}">${lbl}</button>`).join('');
+      let body = '';
+      if (islaTab === 0) {
+        body = `<div class="di-body"><span class="di-art" aria-hidden="true">♪</span><span class="di-txt"><span class="di-tit">${AVISO.musica}</span><br><span class="di-sub">${sonando ? (lang === 'es' ? 'Sonando' : 'Playing') : (lang === 'es' ? 'En pausa' : 'Paused')}</span></span><button type="button" class="di-btn" aria-label="${sonando ? (lang === 'es' ? 'Pausar' : 'Pause') : (lang === 'es' ? 'Reproducir' : 'Play')}">${sonando ? '⏸' : '▶'}</button></div>`;
+      } else if (islaTab === 1) {
+        body = `<div class="di-body di-body--col">${AVISO.shelf.map(s => `<div class="di-chip"><span>${s}</span><span>📌</span></div>`).join('')}</div>`;
+      } else if (islaTab === 2) {
+        body = `<div class="di-body di-body--col"><div class="di-chip"><span>${lang === 'es' ? 'Energía' : 'Power'}</span><b>${lang === 'es' ? 'Equilibrado' : 'Balanced'}</b></div><button type="button" class="di-toggle">${claro ? AVISO.modo[1] : AVISO.modo[0]}</button></div>`;
+      } else {
+        const d = new Date();
+        body = `<div class="di-body di-body--col"><div class="di-chip"><span>${fecha(d)}</span><b>${AVISO.cal}</b></div></div>`;
+      }
+      islaDin.innerHTML = `<div class="di-tabs">${tabs}</div>${body}`;
+      islaDin.querySelectorAll('.di-tab').forEach(tb => tb.addEventListener('click', e => {
+        e.stopPropagation(); islaTab = Number(tb.dataset.ditab) || 0; pintaIsla();
+      }));
       const b = islaDin.querySelector('.di-btn');
       if (b) b.addEventListener('click', e => { e.stopPropagation(); sonando = !sonando; pintaIsla(); });
+      const tg = islaDin.querySelector('.di-toggle');
+      if (tg) tg.addEventListener('click', e => { e.stopPropagation(); claro = !claro; pinta(); pintaIsla(); avisa(AVISO.modo[claro ? 0 : 1]); });
     };
     const alternaIsla = () => {
       if (!islaDin) return;
@@ -215,7 +234,7 @@
       else if (k === 'x') abreCierra('x', panel, llenaPanel);
       else if (k === 'l') abreCierra('l', bloqueo, llenaBloqueo);
       else if (k === 't') { claro = !claro; pinta(); avisa(AVISO.modo[claro ? 0 : 1]); }
-      else if (k === 'm') alternaIsla();
+      else if (k === 'm' || k === 'i') alternaIsla();
       else if (k === 'enter') terminal();
       else if (k === 'escape') {
         clearTimeout(cierraElige); pon('w', elige, false); pon('x', panel, false); pon('l', bloqueo, false);
@@ -230,7 +249,7 @@
     const seccion = document.getElementById('prueba');
     document.addEventListener('keydown', e => {
       const k = (e.key || '').toLowerCase();
-      if (!['w', 'x', 'l', 't', 'm', 'enter', 'escape'].includes(k) || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
+      if (!['w', 'x', 'l', 't', 'm', 'i', 'enter', 'escape'].includes(k) || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
       const b = seccion.getBoundingClientRect();
       if (!(b.top < innerHeight && b.bottom > 0)) return;
       const f = document.activeElement;
