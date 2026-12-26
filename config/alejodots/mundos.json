@@ -88,5 +88,25 @@
    "nombre": "The mountain",
    "frase": "Sometimes the void has answers too."
   }
+ },
+ "10-rain.jpg": {
+  "es": {
+   "nombre": "La lluvia",
+   "frase": "Afuera llueve lento; adentro todo descansa."
+  },
+  "en": {
+   "nombre": "The rain",
+   "frase": "Rain falls softly outside; inside, everything rests."
+  }
+ },
+ "11-eclipse.jpg": {
+  "es": {
+   "nombre": "El eclipse",
+   "frase": "Incluso la sombra sabe guardar calma."
+  },
+  "en": {
+   "nombre": "The eclipse",
+   "frase": "Even the shadow knows how to stay calm."
+  }
  }
 }

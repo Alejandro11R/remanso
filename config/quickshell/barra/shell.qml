@@ -467,11 +467,24 @@ ShellRoot {
             anchors.centerIn: parent
             spacing: 6
 
+            Timer {
+                id: pulsoTimer
+                interval: 850
+                repeat: true
+                property bool bajo: false
+                running: !TemaBarra.ahorro && (ca.kind === "grabacion" || (ca.kind === "privacidad" && (EstadoSistema.micActivo || EstadoSistema.camActivo)))
+                onRunningChanged: if (!running) bajo = false
+                onTriggered: bajo = !bajo
+            }
+
             Rectangle {
+                id: recDot
                 visible: ca.kind === "grabacion"
                 anchors.verticalCenter: parent.verticalCenter
                 width: 8; height: 8; radius: 4
                 color: TemaBarra.c.alerta
+                opacity: (visible && !TemaBarra.ahorro && pulsoTimer.bajo) ? 0.35 : 1.0
+                Behavior on opacity { NumberAnimation { duration: 480; easing.type: Easing.InOutSine } }
             }
             ITxt {
                 visible: ca.kind === "grabacion"
@@ -531,16 +544,22 @@ ShellRoot {
             }
 
             Rectangle {
+                id: micDot
                 visible: ca.kind === "privacidad" && EstadoSistema.micActivo
                 anchors.verticalCenter: parent.verticalCenter
                 width: 7; height: 7; radius: 3.5
                 color: "#f59e0b"
+                opacity: (visible && !TemaBarra.ahorro && pulsoTimer.bajo) ? 0.35 : 1.0
+                Behavior on opacity { NumberAnimation { duration: 480; easing.type: Easing.InOutSine } }
             }
             Rectangle {
+                id: camDot
                 visible: ca.kind === "privacidad" && EstadoSistema.camActivo
                 anchors.verticalCenter: parent.verticalCenter
                 width: 7; height: 7; radius: 3.5
                 color: "#22c55e"
+                opacity: (visible && !TemaBarra.ahorro && pulsoTimer.bajo) ? 0.35 : 1.0
+                Behavior on opacity { NumberAnimation { duration: 480; easing.type: Easing.InOutSine } }
             }
         }
     }

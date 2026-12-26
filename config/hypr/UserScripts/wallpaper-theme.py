@@ -290,7 +290,7 @@ def rgba(x, a):
 
 
 def btop_tema(p, m="oscuro"):
-    """Tema de btop con la paleta del fondo."""
+    """Tema de btop con la paleta del fondo (obsidiana sobria en modo oscuro)."""
     bg = p["fondo"]
     fg = p["texto"]
     fg2 = p["texto2"]
@@ -302,22 +302,29 @@ def btop_tema(p, m="oscuro"):
     ok = p["bien"]
     av = p["aviso"]
     al = p["alerta"]
+    oscuro = m == "oscuro"
+    sel_bg = f2 if oscuro else f3
+    meter = f2 if oscuro else f3
+    div = f3 if oscuro else dim
+    mem_box = fg2 if oscuro else ok
+    net_box = ac2
+    proc_box = dim if oscuro else fg2
     return (
         f'theme[main_bg]="{bg}"\n'
         f'theme[main_fg]="{fg}"\n'
         f'theme[title]="{fg}"\n'
         f'theme[hi_fg]="{ac}"\n'
-        f'theme[selected_bg]="{f3}"\n'
+        f'theme[selected_bg]="{sel_bg}"\n'
         f'theme[selected_fg]="{ac}"\n'
         f'theme[inactive_fg]="{dim}"\n'
         f'theme[graph_text]="{fg2}"\n'
-        f'theme[meter_bg]="{f3}"\n'
+        f'theme[meter_bg]="{meter}"\n'
         f'theme[proc_misc]="{fg2}"\n'
         f'theme[cpu_box]="{ac}"\n'
-        f'theme[mem_box]="{ok}"\n'
-        f'theme[net_box]="{ac2}"\n'
-        f'theme[proc_box]="{fg2}"\n'
-        f'theme[div_line]="{dim}"\n'
+        f'theme[mem_box]="{mem_box}"\n'
+        f'theme[net_box]="{net_box}"\n'
+        f'theme[proc_box]="{proc_box}"\n'
+        f'theme[div_line]="{div}"\n'
         f'theme[temp_start]="{ok}"\n'
         f'theme[temp_mid]="{av}"\n'
         f'theme[temp_end]="{al}"\n'

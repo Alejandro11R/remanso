@@ -19,12 +19,13 @@
 
 .notification {
     background: alpha(@fondo, 0.92);
-    border: 1px solid alpha(@texto, 0.16);
+    border: 1px solid alpha(@texto, 0.14);
     border-radius: 22px;
     padding: 4px 6px;
-    box-shadow: inset 0 1px alpha(@texto, 0.22), 0 18px 40px alpha(@fondo, 0.35);
+    box-shadow: inset 0 1px alpha(@texto, 0.22), 0 18px 42px alpha(@fondo, 0.55);
     color: @texto;
 }
+.notification:hover { border-color: alpha(@acento, 0.28); }
 .notification.critical { border-color: alpha(@alerta, 0.55); }
 
 .notification-default-action {
@@ -117,21 +118,21 @@ progressbar progress {
 
 /* ---------- Ventanas ---------- */
 .floating-notifications { background: transparent; }
-.floating-notifications .notification { box-shadow: inset 0 1px alpha(@texto, 0.22), 0 18px 40px alpha(@fondo, 0.35); }
+.floating-notifications .notification { box-shadow: inset 0 1px alpha(@texto, 0.22), 0 18px 42px alpha(@fondo, 0.55); }
 .blank-window { background: transparent; }
 
 /* ---------- El panel ---------- */
 .control-center {
     background: alpha(@fondo, 0.92);
-    border: 1px solid alpha(@texto, 0.16);
+    border: 1px solid alpha(@texto, 0.14);
     border-radius: 22px;
-    box-shadow: inset 0 1px alpha(@texto, 0.22);
+    box-shadow: inset 0 1px alpha(@texto, 0.22), 0 22px 48px alpha(@fondo, 0.62);
     padding: 8px;
     color: @texto;
 }
 .control-center-list { background: transparent; }
 .control-center .notification {
-    background: alpha(@texto, 0.05);
+    background: alpha(@fondo2, 0.78);
     border: 1px solid alpha(@texto, 0.08);
     border-radius: 14px;
     box-shadow: none;
@@ -193,7 +194,7 @@ progressbar progress {
 
 /* La fila delgada: volumen, brillo y cuatro botoncitos */
 .widget-volume, .widget-backlight {
-    background: alpha(@texto, 0.05);
+    background: alpha(@fondo2, 0.78);
     border: 1px solid alpha(@texto, 0.08);
     border-radius: 12px;
     padding: 2px 10px;
@@ -211,15 +212,23 @@ scale trough {
 scale highlight { background: @acento; border: none; border-radius: 99px; }
 scale slider { background: @texto; border: none; box-shadow: none; min-width: 12px; min-height: 12px; border-radius: 99px; }
 .per-app-volume {
-    background: alpha(@texto, 0.05);
+    background: alpha(@fondo2, 0.78);
+    border: 1px solid alpha(@texto, 0.08);
     border-radius: 12px;
     margin: 4px 10px;
     color: @texto;
 }
 
+.widget-mpris-player {
+    background: alpha(@fondo2, 0.78);
+    border: 1px solid alpha(@texto, 0.08);
+    border-radius: 14px;
+    box-shadow: none;
+}
+
 .widget-buttons-grid { margin: 3px 10px 8px; padding: 0; background: transparent; }
 .widget-buttons-grid flowboxchild > button {
-    background: alpha(@texto, 0.05);
+    background: alpha(@fondo2, 0.78);
     border: 1px solid alpha(@texto, 0.08);
     border-radius: 11px;
     color: @acento;
