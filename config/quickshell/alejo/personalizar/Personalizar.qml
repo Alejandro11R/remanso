@@ -284,14 +284,15 @@ PanelWindow {
                     Item { Layout.fillWidth: true }
                 }
 
-                // 2b) Paleta de color: extraída del fondo o 6 paletas clásicas
-                RowLayout {
+                // 2b) Paleta de color: extraída del fondo o 7 paletas curadas (incluye Nocturno)
+                Flow {
                     Layout.fillWidth: true
                     spacing: 5
-                    Txt { text: Tema.t("Paleta:", "Palette:"); color: per.c.tenue; font.pixelSize: 11 }
+                    Txt { height: 24; verticalAlignment: Text.AlignVCenter; text: Tema.t("Paleta:", "Palette:"); color: per.c.tenue; font.pixelSize: 11 }
                     Repeater {
                         model: [
                             ["fondo", Tema.t("Del fondo", "Wallpaper")],
+                            ["nocturno", Tema.t("Nocturno", "Nocturne")],
                             ["catppuccin", "Catppuccin"],
                             ["nord", "Nord"],
                             ["tokyo", "Tokyo"],
@@ -303,7 +304,7 @@ PanelWindow {
                             id: palChip
                             required property var modelData
                             readonly property bool activo: per.paletaActual === modelData[0]
-                            implicitWidth: palTxt.implicitWidth + 14
+                            implicitWidth: palTxt.implicitWidth + 12
                             implicitHeight: 24
                             radius: 12
                             color: activo ? per.c.acento : (palMa.containsMouse ? Qt.alpha(per.c.texto, 0.14) : Qt.alpha(per.c.texto, 0.06))
@@ -319,7 +320,6 @@ PanelWindow {
                             }
                         }
                     }
-                    Item { Layout.fillWidth: true }
                 }
 
                 // 3) Nivel de efectos + estilo de Isla

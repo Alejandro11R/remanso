@@ -696,10 +696,11 @@ def c_barra(args):
 
 
 def c_paleta(args):
-    """Muestra o cambia la paleta de color (del fondo o 6 paletas curadas)."""
+    """Muestra o cambia la paleta de color (del fondo o 7 paletas curadas)."""
     pref = CFG / "alejodots/palette"
     sh = HYPR / "UserScripts/wallpaper-theme.py"
-    nombres = {"fondo": "fondo", "wallpaper": "fondo", "catppuccin": "catppuccin", "nord": "nord",
+    nombres = {"fondo": "fondo", "wallpaper": "fondo", "nocturno": "nocturno", "nocturne": "nocturno",
+               "catppuccin": "catppuccin", "nord": "nord",
                "tokyo": "tokyo", "gruvbox": "gruvbox", "everforest": "everforest", "rose-pine": "rose-pine"}
     if not args:
         cur = (leer(pref) or "fondo").strip()
@@ -709,8 +710,8 @@ def c_paleta(args):
         return 0
     nuevo = nombres.get(args[0].lower()) if len(args) == 1 else None
     if not nuevo:
-        print(t("Uso: alejo paleta [fondo|catppuccin|nord|tokyo|gruvbox|everforest|rose-pine]",
-                "Usage: alejo palette [wallpaper|catppuccin|nord|tokyo|gruvbox|everforest|rose-pine]"))
+        print(t("Uso: alejo paleta [fondo|nocturno|catppuccin|nord|tokyo|gruvbox|everforest|rose-pine]",
+                "Usage: alejo palette [wallpaper|nocturne|catppuccin|nord|tokyo|gruvbox|everforest|rose-pine]"))
         return 2
     if sh.exists():
         r = subprocess.run([sys.executable, str(sh), "--palette", nuevo])
@@ -787,7 +788,7 @@ def c_ayuda(_=None):
                              ("alejo fondo [azar]", "alejo wallpaper [random]", "abre el selector de fondos, o pone uno al azar", "opens the wallpaper picker, or sets a random one"),
                              ("alejo tema [claro|oscuro|alternar]", "alejo theme [light|dark|toggle]", "cambia entre modo claro y oscuro", "switches between light and dark mode"),
                              ("alejo barra [isla|waybar]", "alejo bar [island|waybar]", "cambia entre la Isla Dinámica (Quickshell) y Waybar", "switches between the Dynamic Island (Quickshell) and Waybar"),
-                             ("alejo paleta [nombre]", "alejo palette [name]", "del fondo o catppuccin, nord, tokyo, gruvbox, everforest, rose-pine", "wallpaper or catppuccin, nord, tokyo, gruvbox, everforest, rose-pine"),
+                             ("alejo paleta [nombre]", "alejo palette [name]", "del fondo o nocturno, catppuccin, nord, tokyo, gruvbox, everforest, rose-pine", "wallpaper or nocturne, catppuccin, nord, tokyo, gruvbox, everforest, rose-pine"),
                              ("alejo personalizar", "alejo customize", "abre la ventana visual para ajustar Remanso", "opens the visual window to customize Remanso"),
                              ("alejo ambiente [nombre]", "alejo mode [name]", "normal, estudio, noche o ligero", "normal, study, night or light"),
                              ("alejo efectos [nivel]", "alejo effects [level]", "ahorro, equilibrado o completo, según tu equipo", "saver, balanced or full, to suit your computer"),

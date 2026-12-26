@@ -83,6 +83,20 @@ def modo():
 
 
 PALETAS = {
+    "nocturno": {
+        "oscuro": {
+            "fondo": "#090b10", "fondo2": "#11141c", "fondo3": "#1c202d",
+            "texto": "#e5e8f0", "texto2": "#9ca4b8", "tenue": "#5b6275",
+            "acento": "#aeb9d6", "acento2": "#c79db0", "sobre_acento": "#090b10",
+            "alerta": "#e88b9c", "aviso": "#e2bd86", "bien": "#92c9a0",
+        },
+        "claro": {
+            "fondo": "#f3f4f8", "fondo2": "#e6e9f0", "fondo3": "#d5dae6",
+            "texto": "#151824", "texto2": "#4b5166", "tenue": "#7d8499",
+            "acento": "#46547a", "acento2": "#7c4c63", "sobre_acento": "#f7f8fb",
+            "alerta": "#b6384e", "aviso": "#8f6218", "bien": "#2f6f44",
+        },
+    },
     "catppuccin": {
         "oscuro": {
             "fondo": "#1e1e2e", "fondo2": "#28283d", "fondo3": "#3b3d54",
@@ -171,6 +185,7 @@ PALETAS = {
 
 PALETA_NOMBRES = {
     "fondo": ("Del fondo", "Wallpaper"),
+    "nocturno": ("Nocturno", "Nocturne"),
     "catppuccin": ("Catppuccin", "Catppuccin"),
     "nord": ("Nord", "Nord"),
     "tokyo": ("Tokyo Night", "Tokyo Night"),
@@ -209,10 +224,10 @@ def paleta_hc(h, c, m="oscuro"):
             "alerta": "#c0304a", "aviso": "#94630a", "bien": "#2e7a3a",   # los mismos avisos, oscuros para leerse
         }
     return {
-        "fondo": rgb(0.175, t*.8, h), "fondo2": rgb(0.235, t, h), "fondo3": rgb(0.315, t*1.2, h),
-        "texto": rgb(0.93, t*.5, h), "texto2": rgb(0.74, t, h), "tenue": rgb(0.50, t, h),
-        "acento": rgb(0.82, c, h), "acento2": rgb(0.70, c*.9, (h + 35) % 360),
-        "sobre_acento": rgb(0.18, t, h),
+        "fondo": rgb(0.140, t*.8, h), "fondo2": rgb(0.195, t, h), "fondo3": rgb(0.275, t*1.15, h),
+        "texto": rgb(0.92, t*.45, h), "texto2": rgb(0.71, t, h), "tenue": rgb(0.47, t, h),
+        "acento": rgb(0.79, c, h), "acento2": rgb(0.68, c*.9, (h + 35) % 360),
+        "sobre_acento": rgb(0.145, t, h),
         "alerta": "#f38ba8", "aviso": "#f9c77e", "bien": "#a6d9a0",   # fijos: significan algo
     }
 

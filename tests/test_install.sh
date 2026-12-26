@@ -965,7 +965,7 @@ PARES = ((20, .05), (145, .11), (285, .09), (60, .015))
 $1" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py"; }
 check "dark colors are exactly the ones from before" TM "
 h = hashlib.sha256(''.join(json.dumps((p := t.paleta_hc(a, c)), sort_keys=True) + t.terminal(p) for a, c in PARES).encode()).hexdigest()
-sys.exit(h != '62450549916dae934e0720622c863bed1664d387f8bb3e779711a22be1de0946')"   # changed on 2026-12-21 on purpose: the tabs now wear the world's accent
+sys.exit(h != '4cc7c1d52b2339705b581e53597430e303580a0d716b196eb9913c423f396cc1')"   # changed on 2026-12-26 on purpose: deeper nocturnal obsidian dark tones
 check "light text reads on the light background" TM "
 ok = True
 for a, c in PARES:
