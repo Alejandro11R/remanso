@@ -51,7 +51,7 @@ chmod +x "$W/bin"/*
 
 nhome() { H="$W/h$((++NH))"; mkdir -p "$H"; LOG="$H/log"; C="$H/.config"; }
 NH=0
-run() { local s="$1"; shift; env -i HOME="$H" PROC="$W/proc" PATH="$W/bin:$PATH" LANG="${TL:-C.UTF-8}" USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" VCONSOLE="$H/.vconsole" bash "$W/repo/$s" "$@" </dev/null >"$LOG" 2>&1; }
+run() { local s="$1"; shift; env -i HOME="$H" REMANSO_RAIZ="${RAIZ:-}" PROC="$W/proc" PATH="$W/bin:$PATH" LANG="${TL:-C.UTF-8}" USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" VCONSOLE="$H/.vconsole" bash "$W/repo/$s" "$@" </dev/null >"$LOG" 2>&1; }
 # Same, but with a (fake) terminal where someone types $1
 typed() { local w="$1" s="$2"; shift 2; printf '%s\n' "$w" | env -i HOME="$H" PROC="$W/proc" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester TERM=dumb SHELL=/bin/bash XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" script -qec "bash $W/repo/$s $*" /dev/null >"$LOG" 2>&1; }
 setup() { run install.sh --no-packages --lang en || { bad "install finishes"; return 1; }; }
@@ -63,6 +63,7 @@ one() { compgen -G "$1" >/dev/null; }
 echo "Clean home"
 nhome; before="$(snap)"
 check "install dry run lists files without creating configuration" eval 'run install.sh --dry-run --no-packages --lang en && grep -Eq "^  Copy +hypr/hyprland.lua$" "$LOG" && [[ ! -e "$C" && ! -e "$H/.local/state" ]]'
+mkdir -p "$C/fontconfig"; printf '<fontconfig><!-- mio --></fontconfig>\n' > "$C/fontconfig/fonts.conf"; before="$(snap)"   # la persona ya tenía su propio fonts.conf
 if setup; then
   ok "install finishes"
   check "the bar is installed" test -e "$C/waybar/config"
@@ -72,8 +73,12 @@ if setup; then
   check "the language is saved" grep -qx en "$C/alejodots/language"
   check "an effects level is chosen for this computer and announced" eval 'grep -Eqx "ahorro|equilibrado|completo" "$C/alejodots/effects" && grep -q "Effects:" "$LOG"'
   check "no password was asked" not test -e "$H/sudo.log"
+  check "your own fonts.conf is left as it was" grep -q "mio" "$C/fontconfig/fonts.conf"
+  check "Remanso's fonts go in a file of their own" test -s "$C/fontconfig/conf.d/50-remanso.conf"
   echo x > "$C/hypr/mine.txt"
-  check "uninstall finishes" run uninstall.sh --yes
+  mkdir -p "$W/raiz/usr/share/sddm/themes/remanso" "$W/raiz/usr/share/plymouth/themes/remanso"
+  check "uninstall finishes" eval 'RAIZ="$W/raiz" run uninstall.sh --yes'
+  check "uninstall says how to take off the login and boot screens it cannot undo" eval 'grep -qF "installer/sddm-remanso.sh\" --quitar" "$LOG" && grep -qF "installer/plymouth-remanso.sh\" --quitar" "$LOG"'
   check "the home is as it was" test "$(snap)" = "$before"
   check "my own file is kept aside" one "$C/_alejodots_removed_*/hypr/mine.txt"
   check "the services are turned off" grep -q 'disable.*heat-monitor' "$H/systemctl.log"
@@ -284,6 +289,15 @@ nhome; if setup; then
   check "an old copied preset is swapped for the fixed one, and kept in the backup" eval 'cp "$W/repo/tests/old_preset_00-default.lua" "$C/hypr/custom/animations.lua" && run install.sh --no-packages --lang en && IGUAL "$C/hypr/custom/animations.lua" "$W/repo/config/hypr/animations/00-default.lua" && one "$C/_alejodots_backup_*/replaced/hypr/custom/animations.lua" && IGUAL "$(ls -d "$C"/_alejodots_backup_*/replaced/hypr/custom/animations.lua | tail -1)" "$W/repo/tests/old_preset_00-default.lua"'
   check "install.sh knows the old copy of every preset that changed" eval 'n2=$(grep -cE "^  \[[0-9a-f]{64}\]=" "$W/repo/install.sh"); [[ $n2 -eq 17 ]] && while IFS= read -r nom; do [[ -f "$W/repo/config/hypr/animations/$nom.lua" ]] || exit 1; done < <(grep -oE "^  \[[0-9a-f]{64}\]=\"[^\"]+\"" "$W/repo/install.sh" | sed -E "s/.*=\"(.*)\"/\\1/")'
   check "the chosen level is kept on update" eval 'echo ahorro > "$C/alejodots/effects"; run install.sh --no-packages --lang en && grep -qx ahorro "$C/alejodots/effects"'
+fi
+
+echo "Old fonts file"
+nhome; if setup; then
+  mkdir -p "$C/fontconfig"; cp "$W/repo/tests/old_fonts_remanso.conf" "$C/fontconfig/fonts.conf"
+  check "an untouched fonts.conf from an older Remanso is moved aside on update" eval 'run install.sh --no-packages --lang en && ! test -e "$C/fontconfig/fonts.conf" && one "$C/_alejodots_backup_*/replaced/fontconfig/fonts.conf"'
+  check "serif text is not forced to Instrument Serif" python3 -c 'import sys, xml.etree.ElementTree as ET
+r = ET.parse(sys.argv[1]).getroot()
+sys.exit(any(m.find("test/string") is not None and m.find("test/string").text == "serif" for m in r.iter("match")))' "$C/fontconfig/conf.d/50-remanso.conf"
 fi
 
 echo "Effects that follow the heat"
@@ -1677,7 +1691,7 @@ check "alejo barra/bar reports status, writes preference, and rejects unknown ar
 check "quickshell/barra has all 4 Hub tabs, DropArea, keyboard OSD, and panel.sh/keybinds integration" eval 'q="$W/repo/config/quickshell/barra/shell.qml"; grep -q "\"ahora\"" "$q" && grep -q "\"bandeja\"" "$q" && grep -q "\"control\"" "$q" && grep -q "\"calendario\"" "$q" && grep -q "DropArea" "$q" && grep -q "activelayout" "$q" && grep -q "quickshell/barra" "$W/repo/config/hypr/UserScripts/panel.sh" && grep -q "bind(\"SUPER SHIFT\", \"I\", exec_cmd(\"\$HOME/.config/hypr/UserScripts/isla.sh abrir bandeja\")" "$W/repo/config/hypr/alejo/keybinds.lua" && grep -q "\"Open Dynamic Island shelf\"" "$W/repo/config/hypr/UserScripts/shortcuts.es.json"'
 check "quickshell/barra v2 supports Notch styles, on-demand mirror, and URI-list copy" eval 'BD="$W/repo/config/quickshell/barra"; grep -q "QtMultimedia" "$BD/EspejoCam.qml" && grep -q "bar-style" "$BD/TemaBarra.qml" && grep -q "notch-vidrio" "$BD/TemaBarra.qml" && grep -q "bar-weather" "$BD/TemaBarra.qml" && grep -q "bar-hover" "$BD/TemaBarra.qml" && grep -q "text/uri-list" "$BD/EstadoSistema.qml" && grep -q "bar-style" "$W/repo/config/quickshell/alejo/personalizar/Personalizar.qml"'
 # Desktop cohesion: fontconfig, unified launcher, native power menu, color picker, synced lyrics, palettes, opacity, SDDM
-check "fontconfig/fonts.conf is valid XML and maps Remanso fonts" eval 'f="$W/repo/config/fontconfig/fonts.conf"; python3 -c "import xml.etree.ElementTree as ET, sys; ET.parse(sys.argv[1])" "$f" && grep -q "Inter" "$f" && grep -q "Instrument Serif" "$f" && grep -q "JetBrainsMono Nerd Font" "$f"'
+check "fontconfig/conf.d/50-remanso.conf is valid XML and maps Remanso fonts" eval 'f="$W/repo/config/fontconfig/conf.d/50-remanso.conf"; python3 -c "import xml.etree.ElementTree as ET, sys; ET.parse(sys.argv[1])" "$f" && grep -q "Inter" "$f" && grep -q "JetBrainsMono Nerd Font" "$f" && ! test -e "$W/repo/config/fontconfig/fonts.conf"'
 check "Lanzador, Sesion, and Cuentagotas exist, are wired in alejo/shell.qml, and use no forbidden effects" eval 'AD="$W/repo/config/quickshell/alejo"; for f in lanzador/Lanzador.qml sesion/Sesion.qml cuentagotas/Cuentagotas.qml; do test -s "$AD/$f" || exit 1; done; grep -q "\"lanzador\"" "$AD/shell.qml" && grep -q "\"sesion\"" "$AD/shell.qml" && grep -q "\"cuentagotas\"" "$AD/shell.qml" && ! grep -rqE "backdrop|FastBlur|MultiEffect|QtQuick\.Effects|Animation\.Infinite|Easing\.OutBack" "$AD"'
 check "opacidad-ventana.sh is executable and SUPER+O / SUPER ALT+K are bound and translated" eval 'test -x "$W/repo/config/hypr/UserScripts/opacidad-ventana.sh" && grep -q "hl\.dsp\.exec_raw" "$W/repo/config/hypr/UserScripts/opacidad-ventana.sh" && grep -q "bind(\"SUPER\", \"O\"" "$W/repo/config/hypr/alejo/keybinds.lua" && grep -q "bind(\"SUPER ALT\", \"K\"" "$W/repo/config/hypr/alejo/keybinds.lua" && grep -q "\"Toggle active window opacity step\"" "$W/repo/config/hypr/UserScripts/shortcuts.es.json" && grep -q "\"Color picker with loupe\"" "$W/repo/config/hypr/UserScripts/shortcuts.es.json"'
 check "alejo paleta/palette reports status, sets palette, and rejects invalid args" eval 'PL="$W/palcli"; mkdir -p "$PL/cfg/alejodots" "$PL/bin"; env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/alejo" palette nord >/dev/null && [[ "$(tr -d "[:space:]" < "$PL/cfg/alejodots/palette")" == nord ]] && [[ "$(env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/alejo" palette)" == nord ]] && ! env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/alejo" palette invalid >/dev/null 2>&1'
@@ -1689,6 +1703,25 @@ check "minimize stack and Dynamic Island submap OSD are wired and translated" ev
 check "video-inspired features: per-app mixer, clipboard filters, QuickNotes QML, optional UI sounds" eval 'grep -q "sink-inputs" "$W/repo/config/quickshell/barra/EstadoSistema.qml" && grep -q "cargarMixer" "$W/repo/config/quickshell/barra/shell.qml" && grep -q "clipFiltro" "$W/repo/config/quickshell/alejo/lanzador/Lanzador.qml" && test -s "$W/repo/config/quickshell/alejo/notas/Notas.qml" && grep -q "\"notas\"" "$W/repo/config/quickshell/alejo/shell.qml" && grep -q "Notas.qml" "$W/repo/config/hypr/scripts/QuickNotes.sh" && test -x "$W/repo/config/hypr/UserScripts/sonido-ui.sh" && grep -q "ui-sounds" "$W/repo/config/quickshell/alejo/personalizar/Personalizar.qml"'
 check "shell-theme.zsh, yazi/theme.toml, and cava/themes/remanso are generated dynamically" eval 'SH="$W/sh"; mkdir -p "$SH/cfg/alejodots" "$SH/cfg/yazi" "$SH/cfg/cava/themes" "$SH/cfg/waybar/wallust" "$SH/cfg/rofi/wallust" "$SH/cfg/swaync" "$SH/cfg/kitty" "$SH/cfg/btop/themes"; env -i HOME="$SH" XDG_CONFIG_HOME="$SH/cfg" PATH="$W/bin:$PATH" python3 "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" --palette nocturno && grep -q "FZF_DEFAULT_OPTS=" "$SH/cfg/alejodots/shell-theme.zsh" && python3 -c "import tomllib,sys; tomllib.load(open(sys.argv[1],\"rb\"))" "$SH/cfg/yazi/theme.toml" && grep -q "gradient_count = 6" "$SH/cfg/cava/themes/remanso"'
 check "obsidian cursor script, Island rhythm bars, and Plymouth Remanso theme exist and are valid" eval 'test -x "$W/repo/config/hypr/UserScripts/cursor.sh" && bash -n "$W/repo/config/hypr/UserScripts/cursor.sh" && grep -q "cursorOscuroOn" "$W/repo/config/quickshell/alejo/personalizar/Personalizar.qml" && grep -q "eqBars" "$W/repo/config/quickshell/barra/shell.qml" && test -s "$W/repo/plymouth/remanso/remanso.plymouth" && test -s "$W/repo/plymouth/remanso/remanso.script" && test -s "$W/repo/plymouth/remanso/wordmark.png" && test -s "$W/repo/plymouth/remanso/dot.png" && test -x "$W/repo/installer/plymouth-remanso.sh" && bash -n "$W/repo/installer/plymouth-remanso.sh"'
+
+echo "Cursor, login and boot screens"
+CU="$W/cursor"; mkdir -p "$CU/bin" "$CU/cfg/alejodots" "$CU/.icons/Bibata-Modern-Classic/cursors"
+printf '#!/bin/sh\necho "$*" >> "%s/hyprctl.log"\n' "$CU" > "$CU/bin/hyprctl"; printf '#!/bin/sh\nexit 0\n' > "$CU/bin/gsettings"; chmod +x "$CU/bin/hyprctl" "$CU/bin/gsettings"
+CUR() { rm -f "$CU/hyprctl.log"; env -i HOME="$CU" XDG_CONFIG_HOME="$CU/cfg" PATH="$CU/bin:$PATH" LANG=C.UTF-8 "$@" bash "$W/repo/config/hypr/UserScripts/cursor.sh" aplicar </dev/null >"$LOG" 2>&1; }
+check "the dark cursor you chose comes back when you log in again" eval 'echo oscuro > "$CU/cfg/alejodots/cursor"; CUR && grep -qx "setcursor Bibata-Modern-Classic 24" "$CU/hyprctl.log"'
+check "without a choice, login keeps the cursor from the environment" eval 'rm -f "$CU/cfg/alejodots/cursor"; CUR HYPRCURSOR_THEME=Mio && grep -qx "setcursor Mio 24" "$CU/hyprctl.log"'
+check "Hyprland applies the saved cursor at login" eval 'grep -q "UserScripts/cursor.sh.* aplicar" "$W/repo/config/hypr/base/startup.lua" && ! grep -q "hyprctl setcursor" "$W/repo/config/hypr/base/startup.lua"'
+
+SR="$W/sddm-raiz"; mkdir -p "$SR/etc"; printf '[General]\nNumlock=on\n[Theme]\nCurrent=breeze\n' > "$SR/etc/sddm.conf"
+SDDM() { env -i HOME="$W" PATH="$PATH" LANG=C.UTF-8 REMANSO_RAIZ="$SR" bash "$W/repo/installer/sddm-remanso.sh" "$@" </dev/null >"$LOG" 2>&1; }
+check "the login screen theme installs and turns on" eval 'SDDM && test -s "$SR/usr/share/sddm/themes/remanso/Main.qml" && grep -qx "Current=remanso" "$SR/etc/sddm.conf.d/remanso.conf" && grep -qx "Current=remanso" "$SR/etc/sddm.conf"'
+check "taking it off brings back the login screen you had" eval 'SDDM --quitar && ! test -e "$SR/usr/share/sddm/themes/remanso" && ! test -e "$SR/etc/sddm.conf.d/remanso.conf" && grep -qx "Current=breeze" "$SR/etc/sddm.conf" && grep -qx "Numlock=on" "$SR/etc/sddm.conf"'
+
+PR="$W/ply-raiz"; mkdir -p "$PR/bin"; echo bgrt > "$PR/tema"
+printf '#!/bin/sh\nif [ $# -eq 0 ]; then cat "%s/tema"; exit 0; fi\necho "$*" >> "%s/pst.log"\nfor a in "$@"; do case "$a" in -*) ;; *) echo "$a" > "%s/tema";; esac; done\n' "$PR" "$PR" "$PR" > "$PR/bin/plymouth-set-default-theme"; chmod +x "$PR/bin/plymouth-set-default-theme"
+PLY() { env -i HOME="$W" PATH="$PR/bin:$PATH" LANG=C.UTF-8 REMANSO_RAIZ="$PR" bash "$W/repo/installer/plymouth-remanso.sh" "$@" </dev/null >"$LOG" 2>&1; }
+check "the boot screen theme installs and turns on" eval 'PLY && test -s "$PR/usr/share/plymouth/themes/remanso/remanso.script" && [[ "$(cat "$PR/tema")" == remanso ]]'
+check "taking it off brings back the boot screen you had" eval 'PLY --quitar && [[ "$(cat "$PR/tema")" == bgrt ]] && tail -1 "$PR/pst.log" | grep -qx -- "-R bgrt" && ! test -e "$PR/usr/share/plymouth/themes/remanso"'
 
 printf '\n%s passed, %s failed\n' "$OK" "$BAD"
 # La portada dice cuántas pruebas pasan: guarda la última corrida que pasó entera (fuera de git)

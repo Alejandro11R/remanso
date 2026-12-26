@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Cambia el cursor del escritorio entre oscuro (obsidiana) y claro.
-# Uso: cursor.sh oscuro | claro | estado
+# Uso: cursor.sh oscuro | claro | estado | aplicar
+#   aplicar: al entrar a la sesión pone el que elegiste (sin elección, el del entorno, como siempre)
 set -euo pipefail
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 PREF="$CFG/alejodots/cursor"
@@ -29,6 +30,17 @@ case "$cmd" in
   estado)
     cat "$PREF" 2>/dev/null || echo "claro"
     ;;
+  aplicar)
+    modo="$(tr -d '[:space:]' < "$PREF" 2>/dev/null || true)"
+    case "$modo" in
+      oscuro|claro) tema="$(elegir "$modo")" ;;
+      *) tema="${HYPRCURSOR_THEME:-Bibata-Modern-Ice}" ;;
+    esac
+    if command -v hyprctl >/dev/null 2>&1; then hyprctl setcursor "$tema" "${HYPRCURSOR_SIZE:-$SIZE}" >/dev/null 2>&1 || true; fi
+    if [[ -n "$modo" ]] && command -v gsettings >/dev/null 2>&1; then
+      gsettings set org.gnome.desktop.interface cursor-theme "$tema" >/dev/null 2>&1 || true
+    fi
+    ;;
   oscuro|claro)
     tema="$(elegir "$cmd")"
     mkdir -p "$(dirname "$PREF")"
@@ -43,7 +55,7 @@ case "$cmd" in
     echo "$tema"
     ;;
   *)
-    echo "Uso: cursor.sh oscuro | claro | estado" >&2
+    echo "Uso: cursor.sh oscuro | claro | estado | aplicar" >&2
     exit 2
     ;;
 esac

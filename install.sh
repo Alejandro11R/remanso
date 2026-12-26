@@ -227,6 +227,12 @@ copia_dotfiles() {
       else mkdir -p "$R/replaced/hypr/custom" && mv "$f" "$R/replaced/hypr/custom/" && cp "$CFG/hypr/animations/$nombre.lua" "$f"; fi
     fi
   fi
+  # El fonts.conf que copiaba una versión anterior (ahora va en conf.d/50-remanso.conf): se aparta si nadie lo editó
+  f="$CFG/fontconfig/fonts.conf"
+  if [[ -f "$f" && "$(sha256sum < "$f")" == 808e8f69c53f284d87b3ef67bea92f1bce4b5193ecc9f09a860661ed2c35e2e5* ]]; then
+    if (( SIM )); then plan "$(t 'Apartar' 'Move aside')" fontconfig/fonts.conf
+    else mkdir -p "$R/replaced/fontconfig" && mv "$f" "$R/replaced/fontconfig/"; fi
+  fi
   for d in hypr/custom waybar/wallust rofi/wallust alejodots; do copia_directorio "$d" 1; done
 }
 

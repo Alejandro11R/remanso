@@ -91,6 +91,12 @@ systemctl --user daemon-reload >/dev/null 2>&1 || true
 aparta "$EST" "$X/record"
 trap - ERR
 
+# Las pantallas de inicio y de arranque se instalan aparte, con sudo: aquí solo se dice cómo quitarlas
+RAIZ="${REMANSO_RAIZ:-}"
+pantallas=()
+[[ -d "$RAIZ/usr/share/sddm/themes/remanso" ]] && pantallas+=("sudo bash \"$AQUI/installer/sddm-remanso.sh\" --quitar")
+[[ -d "$RAIZ/usr/share/plymouth/themes/remanso" ]] && pantallas+=("sudo bash \"$AQUI/installer/plymouth-remanso.sh\" --quitar")
+
 if [[ "$IDI" == es* ]]; then cat <<FIN
 Listo. Cierra sesión para terminar.
   Lo que saqué está en: $X
@@ -101,4 +107,8 @@ Done. Log out to finish.
   What was taken out is in: $X
   Programs, wallpapers and system services (Bluetooth, network, login screen) were not removed.
 FIN
+fi
+if (( ${#pantallas[@]} )); then
+  echo "  $(t 'Las pantallas de inicio y de arranque de Remanso siguen puestas. Para quitarlas:' 'The Remanso login and boot screens are still on. To take them off:')"
+  printf '    %s\n' "${pantallas[@]}"
 fi

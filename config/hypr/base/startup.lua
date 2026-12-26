@@ -35,7 +35,7 @@ local startup_commands = {
   "@HOME@/.config/hypr/UserScripts/notificaciones.sh",
   "@HOME@/.config/hypr/scripts/PortalHyprland.sh",
   "sh @HOME@/.config/hypr/scripts/WaybarStartup.sh",
-  "sh -c 'sleep 0.3; hyprctl setcursor \"${HYPRCURSOR_THEME:-Bibata-Modern-Ice}\" \"${HYPRCURSOR_SIZE:-24}\"'",
+  "sh -c 'sleep 0.3; \"$HOME/.config/hypr/UserScripts/cursor.sh\" aplicar'",   -- el cursor que elegiste (oscuro o claro) vuelve al entrar
   -- "qs -c overview", -- Desactivado para liberar CPU y RAM
   "hypridle",
   "@HOME@/.config/hypr/scripts/LuaAutoReload.sh",

@@ -33,6 +33,7 @@
 
 ### Changed
 
+- Fixes from the December 26 review. The dark cursor no longer gets lost when you log in again. The Remanso login (SDDM) and boot (Plymouth) screens come off with `--quitar`, bringing back the ones you had; `uninstall.sh` tells you how. Remanso's fonts go in `fontconfig/conf.d/50-remanso.conf`, so your own `fonts.conf` stays as it was, and serif text is no longer switched to Instrument Serif across the system. The homepage gives the memory for Balanced (410 MB, with the new bar) and for Saver (360 MB, with Waybar).
 - Modes: Study, Night and Light, from the panel (`SUPER + X`) or with `alejo mode`. The panel also has warm light, do not disturb and heat care.
 - When the PC stays hot, the desktop turns off blur, shadows and then animations, and brings them back when it cools down. `alejo heat off` turns this off.
 - New `alejo` command: check the desktop, see your real shortcuts, change the wallpaper and update.

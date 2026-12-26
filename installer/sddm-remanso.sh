@@ -3,21 +3,39 @@
 # Uso:
 #   sudo bash installer/sddm-remanso.sh
 #   sudo bash installer/sddm-remanso.sh --sync-wallpaper
+#   sudo bash installer/sddm-remanso.sh --quitar     (vuelve la pantalla de inicio que tenías)
+# REMANSO_RAIZ es solo para las pruebas: instala en esa carpeta en vez de en el sistema.
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+RAIZ="${REMANSO_RAIZ:-}"
 SRC="$REPO/sddm/remanso"
-DST="/usr/share/sddm/themes/remanso"
-CONF="/etc/sddm.conf.d/remanso.conf"
+DST="$RAIZ/usr/share/sddm/themes/remanso"
+CONF="$RAIZ/etc/sddm.conf.d/remanso.conf"
+PRINCIPAL="$RAIZ/etc/sddm.conf"
+ANTES="$RAIZ/etc/sddm.conf.d/.remanso-antes"   # el Current= que había en sddm.conf antes de Remanso
 
-if (( EUID != 0 )); then
+if (( EUID != 0 )) && [[ -z "$RAIZ" ]]; then
   echo "Este script requiere permisos de administrador:"
   echo "  sudo bash \"$REPO/installer/sddm-remanso.sh\" ${*:-}"
   exit 1
 fi
 
+if [[ "${1:-}" == "--quitar" ]]; then
+  rm -f "$CONF"
+  if [[ -f "$PRINCIPAL" ]] && grep -qE '^\s*Current\s*=\s*remanso\s*$' "$PRINCIPAL"; then
+    previo="$(cat "$ANTES" 2>/dev/null || true)"
+    sed -i "s|^\(\s*Current\s*=\).*|\1${previo}|" "$PRINCIPAL"
+    echo "En $PRINCIPAL vuelve Current=${previo:-(el tema por defecto)}"
+  fi
+  rm -f "$ANTES"
+  rm -rf "$DST"
+  echo "Tema SDDM 'remanso' quitado. La próxima vez que entres verás la pantalla de inicio que tenías."
+  exit 0
+fi
+
 [[ -f "$SRC/Main.qml" && -f "$SRC/metadata.desktop" ]] || { echo "No se encontró el tema en $SRC"; exit 1; }
 
-mkdir -p "$DST" /etc/sddm.conf.d
+mkdir -p "$DST" "$(dirname "$CONF")"
 cp -a "$SRC/." "$DST/"
 
 if [[ "${1:-}" == "--sync-wallpaper" ]]; then
@@ -38,16 +56,19 @@ Current=remanso
 EOF
 
 # /etc/sddm.conf tiene mayor prioridad que /etc/sddm.conf.d/*.conf según man sddm.conf
-if [[ -f /etc/sddm.conf ]] && grep -qE '^\s*Current=' /etc/sddm.conf; then
-  if [[ ! -f /etc/sddm.conf.bak ]]; then
-    cp -a /etc/sddm.conf /etc/sddm.conf.bak
-    echo "Respaldo creado: /etc/sddm.conf.bak"
+if [[ -f "$PRINCIPAL" ]] && grep -qE '^\s*Current=' "$PRINCIPAL"; then
+  if [[ ! -f "$PRINCIPAL.bak" ]]; then
+    cp -a "$PRINCIPAL" "$PRINCIPAL.bak"
+    echo "Respaldo creado: $PRINCIPAL.bak"
   fi
-  sed -i 's|^\(\s*Current\s*=\).*|\1remanso|' /etc/sddm.conf
-  echo "Actualizado Current=remanso en /etc/sddm.conf"
+  actual="$(sed -n 's|^\s*Current\s*=\s*\(.*\)$|\1|p' "$PRINCIPAL" | head -n1 | tr -d '[:space:]')"
+  if [[ "$actual" != remanso ]]; then printf '%s\n' "$actual" > "$ANTES"; fi
+  sed -i 's|^\(\s*Current\s*=\).*|\1remanso|' "$PRINCIPAL"
+  echo "Actualizado Current=remanso en $PRINCIPAL"
 fi
 
 echo "Tema SDDM 'remanso' instalado en $DST"
 echo "Configuración escrita en $CONF"
+echo "Para quitarlo: sudo bash \"$REPO/installer/sddm-remanso.sh\" --quitar"
 echo "Para previsualizar sin cerrar sesión:"
 echo "  sddm-greeter-qt6 --test-mode --theme $DST"
