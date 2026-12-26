@@ -130,16 +130,33 @@
   if (demo && PAL) {
     const $ = s => demo.querySelector(s);
     const img = $('.demo__fondo'), elige = $('.demo__elige'), ventanas = $('.demo__ventanas'), panel = $('.demo__panel'), bloqueo = $('.demo__bloqueo');
+    const islaDin = $('.demo__isla-din'), islaCentro = $('.demo__barra .demo__isla:first-child');
     const lugarNombre = $('.demo__lugar-nombre'), lugarFrase = $('.demo__lugar-frase');
     const aviso = document.getElementById('prueba-aviso'), plantilla = document.getElementById('prueba-ventanas');
     const botones = demo.querySelectorAll('button[data-fondo]'), modo = $('button[data-modo]');
     const AVISO = {
       es: { w: ['Fondos abiertos', 'Fondos cerrados'], x: ['Panel abierto', 'Panel cerrado'], l: ['Bloqueado', 'Desbloqueado'],
-        t: n => `Terminal ${n} de 3`, t0: 'Terminales cerradas', esc: 'Todo cerrado', modo: ['Modo claro', 'Modo oscuro'], musica: 'Marea lenta · Remanso' },
+        t: n => `Terminal ${n} de 3`, t0: 'Terminales cerradas', esc: 'Todo cerrado', modo: ['Modo claro', 'Modo oscuro'], musica: 'Marea lenta · Remanso',
+        isla: ['Isla abierta', 'Isla cerrada'] },
       en: { w: ['Wallpapers open', 'Wallpapers closed'], x: ['Panel open', 'Panel closed'], l: ['Locked', 'Unlocked'],
-        t: n => `Terminal ${n} of 3`, t0: 'Terminals closed', esc: 'Everything closed', modo: ['Light mode', 'Dark mode'], musica: 'Slow tide · Remanso' }
+        t: n => `Terminal ${n} of 3`, t0: 'Terminals closed', esc: 'Everything closed', modo: ['Light mode', 'Dark mode'], musica: 'Slow tide · Remanso',
+        isla: ['Island open', 'Island closed'] }
     }[lang];
-    let claro = false, cierraElige = 0;
+    let claro = false, cierraElige = 0, sonando = true;
+    const pintaIsla = () => {
+      if (!islaDin) return;
+      islaDin.innerHTML = `<span class="di-art" aria-hidden="true">♪</span><span class="di-txt"><span class="di-tit">${AVISO.musica}</span><br><span class="di-sub">${sonando ? (lang === 'es' ? 'Sonando' : 'Playing') : (lang === 'es' ? 'En pausa' : 'Paused')}</span></span><button type="button" class="di-btn" aria-label="${sonando ? (lang === 'es' ? 'Pausar' : 'Pause') : (lang === 'es' ? 'Reproducir' : 'Play')}">${sonando ? '⏸' : '▶'}</button>`;
+      const b = islaDin.querySelector('.di-btn');
+      if (b) b.addEventListener('click', e => { e.stopPropagation(); sonando = !sonando; pintaIsla(); });
+    };
+    const alternaIsla = () => {
+      if (!islaDin) return;
+      const si = islaDin.hidden;
+      if (si) pintaIsla();
+      islaDin.hidden = !si;
+      avisa(AVISO.isla[si ? 0 : 1]);
+    };
+    if (islaCentro) islaCentro.addEventListener('click', alternaIsla);
     const avisa = t => { if (aviso) aviso.textContent = t; };
     const tecla = k => demo.querySelector(`.tecla[data-tecla="${k}"]`);
 
@@ -198,20 +215,22 @@
       else if (k === 'x') abreCierra('x', panel, llenaPanel);
       else if (k === 'l') abreCierra('l', bloqueo, llenaBloqueo);
       else if (k === 't') { claro = !claro; pinta(); avisa(AVISO.modo[claro ? 0 : 1]); }
+      else if (k === 'm') alternaIsla();
       else if (k === 'enter') terminal();
       else if (k === 'escape') {
         clearTimeout(cierraElige); pon('w', elige, false); pon('x', panel, false); pon('l', bloqueo, false);
+        if (islaDin) islaDin.hidden = true;
         ventanas.replaceChildren(); ventanas.dataset.n = '0'; avisa(AVISO.esc);
       }
     }
     window.Portada.tecla = pulsa;
-    const hayAbierto = () => !elige.hidden || !panel.hidden || !bloqueo.hidden || ventanas.children.length > 0;
+    const hayAbierto = () => !elige.hidden || !panel.hidden || !bloqueo.hidden || (islaDin && !islaDin.hidden) || ventanas.children.length > 0;
     // El teclado de verdad también, pero solo con Pruébalo aquí a la vista y sin pisar nada:
     // ni atajos del navegador (Ctrl/Alt/Meta), ni campos de texto, ni Enter sobre un enlace o un botón
     const seccion = document.getElementById('prueba');
     document.addEventListener('keydown', e => {
       const k = (e.key || '').toLowerCase();
-      if (!['w', 'x', 'l', 't', 'enter', 'escape'].includes(k) || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
+      if (!['w', 'x', 'l', 't', 'm', 'enter', 'escape'].includes(k) || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
       const b = seccion.getBoundingClientRect();
       if (!(b.top < innerHeight && b.bottom > 0)) return;
       const f = document.activeElement;
@@ -320,9 +339,9 @@
       if (!entries.some(e => e.isIntersecting)) return;
       io.disconnect();
       // Empieza apenas asoma y escribe ligero: así no queda un recuadro negro esperando
-      await wait(120);
-      for (let i = 1; i <= full.length; i++) { vis.textContent = full.slice(0, i); hid.textContent = full.slice(i); await wait(10); }
-      for (const line of lines) { await wait(line.dataset.wait ? Number(line.dataset.wait) * .6 : 90); line.classList.add('is-on'); }   // las pausas de la salida real, más cortas
+      await wait(80);
+      for (let i = 1; i <= full.length; i++) { vis.textContent = full.slice(0, i); hid.textContent = full.slice(i); await wait(6); }
+      for (const line of lines) { await wait(line.dataset.wait ? Number(line.dataset.wait) * .35 : 55); line.classList.add('is-on'); }   // las pausas de la salida real, más cortas
     }, { threshold: 0.15 });
     io.observe(pre);
   }

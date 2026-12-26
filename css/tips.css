@@ -76,10 +76,18 @@
 /* ------------------------------------------------------------ La lista */
 #todos { padding: clamp(48px, 8vh, 90px) var(--borde) clamp(40px, 6vh, 70px); scroll-margin-top: 0; }
 .todos__cabeza { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: baseline; justify-content: space-between; border-top: 1px solid var(--linea); padding-top: 26px; }
+.todos__titulo { display: flex; align-items: baseline; gap: 12px; }
+.todos__cuenta { font-size: 13px; color: var(--apagada); font-variant-numeric: tabular-nums; }
 #todos h2, #seguir h2 { font: 400 clamp(30px, 3.4vw, 44px)/1.1 var(--serif); margin: 0; }
 #buscar { width: min(360px, 100%); font: 15px var(--sans); color: var(--tinta); background: var(--t-tarjeta); border: 1px solid var(--t-borde); border-radius: 99px; padding: 10px 18px; }
 #buscar::placeholder { color: var(--apagada); }
-.todos__nota { color: var(--apagada); font-size: 14px; margin: 10px 0 22px; }
+.todos__nota { color: var(--apagada); font-size: 14px; margin: 10px 0 14px; }
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.filtros button { appearance: none; cursor: pointer; font: 13px var(--sans); padding: 6px 14px; border-radius: 99px;
+  background: var(--t-tarjeta); border: 1px solid var(--t-borde); color: var(--tenue); }
+.filtros button:hover { color: var(--tinta); border-color: var(--t-borde-fuerte); }
+.filtros button[aria-pressed="true"] { background: color-mix(in oklab, #95cfde 22%, #071215); border-color: var(--t-borde-fuerte); color: var(--tinta); }
+.sin-js .filtros { display: none; }
 /* Las tarjetas y el buscador, con el color del mar (el mundo de Tips) */
 #todos { --t-tarjeta: color-mix(in oklab, #95cfde 7%, #071215); --t-borde: color-mix(in oklab, #95cfde 22%, transparent); --t-borde-fuerte: color-mix(in oklab, #95cfde 45%, transparent); }
 .tarjetas { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 12px; }

@@ -17,6 +17,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/portada.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Remanso","applicationCategory":"DesktopEnvironment","operatingSystem":"Linux (Arch Linux, CachyOS, Fedora)","license":"https://www.gnu.org/licenses/gpl-3.0.html","url":"https://alejandro11r.github.io/remanso/","description":"A quiet Hyprland desktop that takes its colors from your wallpaper and adapts to your computer.","author":{"@type":"Person","name":"@contentlinux","url":"https://www.youtube.com/@contentlinux"}}
+</script>
 <script>try{if(!navigator.webdriver&&localStorage.getItem('idioma')==='es')location.replace('./'+location.hash)}catch(e){}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-idioma]');if(a)try{localStorage.setItem('idioma',a.dataset.idioma)}catch(_){}});</script>
 <script>(function(){var h=document.documentElement,a=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);h.className='con-js';if(a)try{if(sessionStorage.getItem('niebla-vista'))a=false}catch(e){}if(a)h.classList.add('abre')})();</script>
 </head>
@@ -46,7 +49,7 @@
 
   <section id="confianza" class="confianza" aria-label="Why trust it">
     <ul class="franja">
-      <li class="cifra"><b><span class="pulso" aria-hidden="true"></span>590+</b><small>tests pass before every change</small></li>
+      <li class="cifra"><b><span class="pulso" aria-hidden="true"></span>600+</b><small>tests pass before every change</small></li>
       <li class="cifra"><b>Arch · Fedora</b><small>and CachyOS, tested on all three</small></li>
       <li class="cifra"><b>360 MB</b><small>at idle, measured on a Celeron</small></li>
       <li class="cifra"><b><a href="https://github.com/Alejandro11R/remanso">GPL-3.0</a></b><small>free software, the code is on GitHub</small></li>
@@ -63,6 +66,7 @@
       <div class="demo__pantalla" aria-hidden="true">
         <img class="demo__fondo" src="img/fondos/07-sea.webp" srcset="img/fondos/07-sea-480.webp 480w, img/fondos/07-sea.webp 960w" sizes="(min-width: 1000px) 900px, 92vw" width="960" height="540" alt="" loading="lazy" decoding="async">
         <div class="demo__barra"><span class="demo__isla"><i class="on"></i><i></i><i></i><b>10:42</b></span><span class="demo__isla"><b>100%</b></span></div>
+        <div class="demo__isla-din" hidden></div>
         <div class="demo__lugar"><p class="demo__lugar-nombre"></p><p class="demo__lugar-frase"></p></div>
         <div class="demo__ventanas" data-n="0"></div>
         <div class="demo__panel" hidden></div>
@@ -228,6 +232,7 @@
           <li><span>Pick a wallpaper</span><span><kbd>SUPER</kbd><kbd>W</kbd></span></li>
           <li><span>App and file launcher</span><span><kbd>SUPER</kbd><kbd>Space</kbd></span></li>
           <li><span>Open the panel</span><span><kbd>SUPER</kbd><kbd>X</kbd></span></li>
+          <li><span>Customize Remanso</span><span><kbd>SUPER</kbd><kbd>comma</kbd></span></li>
           <li><span>Workspace overview</span><span><kbd>SUPER</kbd><kbd>A</kbd></span></li>
           <li><span>Light or dark mode</span><span><kbd>SUPER</kbd><kbd>SHIFT</kbd><kbd>T</kbd></span></li>
           <li><span>Open a terminal</span><span><kbd>SUPER</kbd><kbd>Enter</kbd></span></li>
@@ -247,7 +252,7 @@
           <dt>Where are calendar notes stored?</dt>
           <dd>In one file on your PC, <code>~/.config/alejodots/notes.json</code>. You can also write them from the terminal: <code>alejo note 2026-12-24 Dinner</code>.</dd>
           <dt>Can the desktop have more effects?</dt>
-          <dd>Yes. Choose Full in the panel with SUPER + X, or run <code>alejo effects full</code> in your terminal.</dd>
+          <dd>Yes. Choose Full in the panel with SUPER + X, in <code>alejo customize</code> or run <code>alejo effects full</code> in your terminal.</dd>
           <dt>Is the terminal see-through?</dt>
           <dd>It follows the effects level: opaque on Saver, a little of the wallpaper on Balanced and more on Full, with a soft cursor trail. Only the background turns see-through: the text stays sharp. When you change the level, the new transparency shows in the terminals you open. Tabs take your world's color and follow light mode.</dd>
           <dt>Is there an installer for Ubuntu or Debian?</dt>

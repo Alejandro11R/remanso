@@ -69,10 +69,11 @@
 
   <section id="todos" aria-labelledby="todos-h">
     <div class="todos__cabeza">
-      <h2 id="todos-h">Todos los tips</h2>
+      <div class="todos__titulo"><h2 id="todos-h">Todos los tips</h2><span class="todos__cuenta" id="todos-cuenta"></span></div>
       <input type="search" id="buscar" placeholder="Buscar: grep, pacman, Ctrl…" aria-label="Buscar un tip" autocomplete="off" spellcheck="false">
     </div>
     <p class="todos__nota">Cada uno salió en un Short. Tócalo y sube a la terminal.</p>
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar por tema"></div>
     <ul class="tarjetas" id="tgrid"></ul>
     <p id="sin-resultados" hidden>No hay tips con eso. Prueba con otra palabra o borra la búsqueda.</p>
   </section>

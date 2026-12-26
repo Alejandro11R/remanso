@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://alejandro11r.github.io/remanso/sitemap.xml

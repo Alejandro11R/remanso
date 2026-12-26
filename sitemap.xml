@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://alejandro11r.github.io/remanso/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://alejandro11r.github.io/remanso/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://alejandro11r.github.io/remanso/en.html"/>
+  </url>
+  <url>
+    <loc>https://alejandro11r.github.io/remanso/en.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://alejandro11r.github.io/remanso/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://alejandro11r.github.io/remanso/en.html"/>
+  </url>
+  <url>
+    <loc>https://alejandro11r.github.io/remanso/tips.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://alejandro11r.github.io/remanso/tips.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://alejandro11r.github.io/remanso/tips-en.html"/>
+  </url>
+  <url>
+    <loc>https://alejandro11r.github.io/remanso/tips-en.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://alejandro11r.github.io/remanso/tips.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://alejandro11r.github.io/remanso/tips-en.html"/>
+  </url>
+</urlset>

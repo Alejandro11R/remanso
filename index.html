@@ -17,6 +17,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/portada.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Remanso","applicationCategory":"DesktopEnvironment","operatingSystem":"Linux (Arch Linux, CachyOS, Fedora)","license":"https://www.gnu.org/licenses/gpl-3.0.html","url":"https://alejandro11r.github.io/remanso/","description":"Escritorio Hyprland quieto que toma los colores de tu fondo y se adapta a tu equipo.","author":{"@type":"Person","name":"@contentlinux","url":"https://www.youtube.com/@contentlinux"}}
+</script>
 <script>try{var i=localStorage.getItem('idioma');if(!navigator.webdriver&&(i==='en'||(!i&&!/^es/i.test(navigator.language||''))))location.replace('en.html'+location.hash)}catch(e){}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-idioma]');if(a)try{localStorage.setItem('idioma',a.dataset.idioma)}catch(_){}});</script>
 <script>(function(){var h=document.documentElement,a=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);h.className='con-js';if(a)try{if(sessionStorage.getItem('niebla-vista'))a=false}catch(e){}if(a)h.classList.add('abre')})();</script>
 </head>
@@ -46,7 +49,7 @@
 
   <section id="confianza" class="confianza" aria-label="Por qué confiar">
     <ul class="franja">
-      <li class="cifra"><b><span class="pulso" aria-hidden="true"></span>590+</b><small>pruebas pasan antes de cada cambio</small></li>
+      <li class="cifra"><b><span class="pulso" aria-hidden="true"></span>600+</b><small>pruebas pasan antes de cada cambio</small></li>
       <li class="cifra"><b>Arch · Fedora</b><small>y CachyOS, probado en los tres</small></li>
       <li class="cifra"><b>360 MB</b><small>en reposo, medido en un Celeron</small></li>
       <li class="cifra"><b><a href="https://github.com/Alejandro11R/remanso">GPL-3.0</a></b><small>software libre, el código está en GitHub</small></li>
@@ -63,6 +66,7 @@
       <div class="demo__pantalla" aria-hidden="true">
         <img class="demo__fondo" src="img/fondos/07-sea.webp" srcset="img/fondos/07-sea-480.webp 480w, img/fondos/07-sea.webp 960w" sizes="(min-width: 1000px) 900px, 92vw" width="960" height="540" alt="" loading="lazy" decoding="async">
         <div class="demo__barra"><span class="demo__isla"><i class="on"></i><i></i><i></i><b>10:42</b></span><span class="demo__isla"><b>100%</b></span></div>
+        <div class="demo__isla-din" hidden></div>
         <div class="demo__lugar"><p class="demo__lugar-nombre"></p><p class="demo__lugar-frase"></p></div>
         <div class="demo__ventanas" data-n="0"></div>
         <div class="demo__panel" hidden></div>
@@ -228,6 +232,7 @@
           <li><span>Elegir un fondo</span><span><kbd>SUPER</kbd><kbd>W</kbd></span></li>
           <li><span>Buscador de apps y archivos</span><span><kbd>SUPER</kbd><kbd>Space</kbd></span></li>
           <li><span>Abrir el panel</span><span><kbd>SUPER</kbd><kbd>X</kbd></span></li>
+          <li><span>Personalizar Remanso</span><span><kbd>SUPER</kbd><kbd>comma</kbd></span></li>
           <li><span>Vista de espacios</span><span><kbd>SUPER</kbd><kbd>A</kbd></span></li>
           <li><span>Modo claro u oscuro</span><span><kbd>SUPER</kbd><kbd>SHIFT</kbd><kbd>T</kbd></span></li>
           <li><span>Abrir una terminal</span><span><kbd>SUPER</kbd><kbd>Enter</kbd></span></li>
@@ -247,7 +252,7 @@
           <dt>¿Dónde se guardan las notas del calendario?</dt>
           <dd>En un solo archivo de tu PC, <code>~/.config/alejodots/notes.json</code>. También puedes escribirlas desde la terminal: <code>alejo nota 2026-12-24 Cena</code>.</dd>
           <dt>¿Puedo tener más efectos en el escritorio?</dt>
-          <dd>Sí. Elige Completo en el panel con SUPER + X, o escribe <code>alejo efectos completo</code> en la terminal.</dd>
+          <dd>Sí. Elige Completo en el panel con SUPER + X, en <code>alejo personalizar</code> o escribe <code>alejo efectos completo</code> en la terminal.</dd>
           <dt>¿La terminal es transparente?</dt>
           <dd>Según el nivel de efectos: en Ahorro es opaca, en Equilibrado deja ver un poco del fondo y en Completo más, con un rastro suave del cursor. Solo el fondo se transparenta: el texto queda nítido. Al cambiar de nivel, la transparencia nueva sale en las terminales que abras. Las pestañas toman el color de tu mundo y siguen al modo claro.</dd>
           <dt>¿Hay instalador para Ubuntu o Debian?</dt>

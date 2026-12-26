@@ -135,18 +135,43 @@
   }
   construye();
 
-  // ---------- El buscador: por comando y por lo que hace, sin importar tildes ni mayúsculas ----------
+  // ---------- El buscador y filtros por tema ----------
   const normaliza = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
-  const buscar = $('#buscar'), sinRes = $('#sin-resultados');
-  buscar.addEventListener('input', () => {
+  const catDe = t => {
+    if (['pacnew', 'huerfanos'].includes(t.id)) return 'arch';
+    if (['startenable', 'tiempo', 'secureboot', 'blame'].includes(t.id)) return 'sistema';
+    return 'terminal';
+  };
+  const CATS = [['', L('Todos', 'All')], ['terminal', 'Terminal'], ['arch', 'Arch'], ['sistema', L('Sistema', 'System')]];
+  let catActiva = '';
+  const buscar = $('#buscar'), sinRes = $('#sin-resultados'), cuenta = $('#todos-cuenta'), filtros = $('#filtros');
+  const filtrar = () => {
     const q = normaliza(buscar.value); let hay = 0;
     document.querySelectorAll('#tgrid li').forEach(li => {
       const t = lista.find(x => x.id === li.firstChild.dataset.id);
-      const si = !q || normaliza([t.tit, ...t.alias, L(t.es, t.en)].join(' ')).includes(q);
+      const okCat = !catActiva || catDe(t) === catActiva;
+      const okTxt = !q || normaliza([t.tit, ...t.alias, L(t.es, t.en)].join(' ')).includes(q);
+      const si = okCat && okTxt;
       li.hidden = !si; if (si) hay++;
     });
+    if (cuenta) cuenta.textContent = hay === 1 ? '1 tip' : `${hay} tips`;
     sinRes.hidden = hay > 0;
-  });
+  };
+  if (filtros) {
+    CATS.forEach(([id, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = label; b.dataset.cat = id;
+      b.setAttribute('aria-pressed', String(id === catActiva));
+      b.addEventListener('click', () => {
+        catActiva = id;
+        filtros.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cat === id)));
+        filtrar();
+      });
+      filtros.append(b);
+    });
+  }
+  buscar.addEventListener('input', filtrar);
+  filtrar();
   linea([['d', L('# Terminal de tips · escribe un comando, pulsa Tab para completar o escribe ayuda.', '# Tips terminal · type a command, press Tab to complete or type help.')]]);
   // ---------- Cuál se ve: el del enlace (tips.html#id) o el más nuevo ----------
   // elige(id) pone ese tip arriba y lo reproduce; da false si no existe o todavía no sale
