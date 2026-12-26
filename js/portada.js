@@ -387,12 +387,12 @@
     const NIVELES = {
       es: {
         ahorro: [['360 MB', 'de memoria con el escritorio en reposo'], ['< 8 %', 'de un núcleo con ventanas abiertas'], ['12 MB', 'para cuidar el calor y la batería'], ['88 °C', 'durante 2 minutos y se apaga el desenfoque']],
-        equilibrado: [['141 MB', 'PSS de la barra Quickshell en reposo'], ['< 0.5 %', 'de un núcleo en la Isla Dinámica'], ['0 MB', 'overlays LazyLoader al cerrarse'], ['Waybar', 'solo como respaldo automático']],
+        equilibrado: [['410 MB', 'de memoria con el escritorio en reposo'], ['< 0.5 %', 'de un núcleo en la Isla Dinámica'], ['0 MB', 'overlays LazyLoader al cerrarse'], ['Waybar', 'solo como respaldo automático']],
         completo: [['Desenfoque', 'activo en ventanas, barra y vidrio'], ['Rastro', 'suave en el cursor de kitty'], ['1–2 W', 'extra según brillo y GPU integrada'], ['88 °C', 'baja a Ahorro si se calienta']]
       },
       en: {
         ahorro: [['360 MB', 'of memory with the desktop at rest'], ['< 8 %', 'of one core with windows open'], ['12 MB', 'to look after heat and battery'], ['88 °C', 'for 2 minutes and the blur turns off']],
-        equilibrado: [['141 MB', 'Quickshell bar PSS at idle'], ['< 0.5 %', 'of one core for Dynamic Island'], ['0 MB', 'LazyLoader overlays when closed'], ['Waybar', 'kept only as automatic fallback']],
+        equilibrado: [['410 MB', 'of memory with the desktop at rest'], ['< 0.5 %', 'of one core for Dynamic Island'], ['0 MB', 'LazyLoader overlays when closed'], ['Waybar', 'kept only as automatic fallback']],
         completo: [['Blur on', 'across windows, bar and glass'], ['Trail', 'soft cursor trail inside kitty'], ['1–2 W', 'extra depending on GPU and screen'], ['88 °C', 'drops to Saver when running hot']]
       }
     }[lang];
