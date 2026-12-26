@@ -103,3 +103,7 @@ bind("SUPER", "F3", exec_cmd("$HOME/.config/hypr/UserScripts/heavy-work-mode.sh"
 -- Personalizar Remanso (SUPER + ,)
 unbind("SUPER", "comma")
 bind("SUPER", "comma", exec_cmd("$HOME/.local/bin/alejo personalizar"), { description = "Customize Remanso" })
+
+-- Abrir la Isla Dinámica (SUPER + I)
+unbind("SUPER", "I")
+bind("SUPER", "I", exec_cmd("$HOME/.config/hypr/UserScripts/isla.sh abrir"), { description = "Open Dynamic Island" })

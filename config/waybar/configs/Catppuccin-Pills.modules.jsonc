@@ -46,7 +46,7 @@
       "stopped": ""
     },
     "tooltip-format": "{player} ({status})\n{dynamic}\n\nClic Izq: Play/Pausa\nClic Der: Siguiente\nClic Central: Anterior\nScroll: Volumen",
-    "on-click": "$HOME/.config/hypr/UserScripts/panel.sh musica",
+    "on-click": "$HOME/.config/hypr/UserScripts/isla.sh abrir",
     "on-click-right": "playerctl play-pause",
     "on-click-middle": "playerctl next",
     "on-scroll-up": "$HOME/.config/hypr/scripts/Volume.sh --inc",
@@ -59,6 +59,7 @@
     "format": "<span font_family='Instrument Serif' size='15pt'>{:%I:%M}</span>",
     "tooltip-format": "<tt><small>{calendar}</small></tt>",
     "on-click": "$HOME/.config/hypr/UserScripts/panel.sh todo",
+    "on-click-middle": "$HOME/.config/hypr/UserScripts/isla.sh abrir",
     "on-click-right": "swaync-client -t -sw",
     "calendar": {
       "mode": "month",
@@ -87,7 +88,8 @@
     "exec": "$HOME/.config/hypr/UserScripts/lockscreen-info.sh fecha-corta",
     "interval": 60,
     "tooltip": false,
-    "on-click": "$HOME/.config/hypr/UserScripts/panel.sh todo"
+    "on-click": "$HOME/.config/hypr/UserScripts/panel.sh todo",
+    "on-click-middle": "$HOME/.config/hypr/UserScripts/isla.sh abrir"
   },
 
   "custom/reloj": {

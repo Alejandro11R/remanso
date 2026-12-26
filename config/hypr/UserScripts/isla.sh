@@ -6,12 +6,14 @@
 #   isla.sh reloj TÍTULO [TEXTO]
 #   isla.sh estado TÍTULO [TEXTO] [ICONO]
 #   isla.sh grabacion ESTADO [ARCHIVO]                 (ESTADO: inicio | fin)
+#   isla.sh abrir                                      (abre la vista adecuada expandida: grabación, música, reloj o hub)
 # Vive en el proceso de la interfaz (quickshell/alejo, pieza "isla"): si está cerrado se abre y,
 # cuando la Isla se recoge, termina y no gasta memoria. Sale con 1 si no puede mostrarla (nivel de
 # efectos Ahorro o sin Quickshell): quien la llamó avisa entonces con una notificación, como siempre.
 set -uo pipefail
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 P="$CFG/quickshell/alejo"
+RUN="${XDG_RUNTIME_DIR:-/run/user/$UID}"
 tipo="${1:-}"; shift || true
 case "$tipo" in
   volumen|brillo) datos="$(jq -nc --arg t "$tipo" --arg v "${1:-}" '{tipo: $t, valor: $v}')" ;;
@@ -19,7 +21,28 @@ case "$tipo" in
   reloj) datos="$(jq -nc --arg ti "${1:-}" --arg tx "${2:-}" '{tipo: "reloj", titulo: $ti, texto: $tx}')" ;;
   estado) datos="$(jq -nc --arg ti "${1:-}" --arg tx "${2:-}" --arg ic "${3:-}" '{tipo: "estado", titulo: $ti, texto: $tx, icono: $ic}')" ;;
   grabacion) datos="$(jq -nc --arg e "${1:-}" --arg f "${2:-}" '{tipo: "grabacion", estado: $e, archivo: $f}')" ;;
-  *) echo "isla.sh volumen|brillo|musica|reloj|estado|grabacion ..." >&2; exit 2 ;;
+  abrir)
+    if pgrep -x wf-recorder >/dev/null 2>&1; then
+      datos='{"tipo":"grabacion","estado":"inicio","archivo":""}'
+    elif command -v playerctl >/dev/null && st="$(playerctl status 2>/dev/null)" && [[ "$st" == Playing || "$st" == Paused ]]; then
+      ti="$(playerctl metadata title 2>/dev/null || true)"
+      ar="$(playerctl metadata artist 2>/dev/null || true)"
+      im="$(playerctl metadata mpris:artUrl 2>/dev/null || true)"
+      datos="$(jq -nc --arg e "$st" --arg ti "${ti:-Música}" --arg a "$ar" --arg i "$im" '{tipo: "musica", estado: $e, titulo: $ti, artista: $a, imagen: $i, expandir: true}')"
+    elif [[ -s "$RUN/alejodots-reloj.json" ]]; then
+      et="$(jq -r '.etiqueta // "Temporizador"' "$RUN/alejodots-reloj.json" 2>/dev/null || echo "Temporizador")"
+      datos="$(jq -nc --arg ti "$et" '{tipo: "reloj", titulo: $ti, texto: "", expandir: true}')"
+    else
+      vol="$(pamixer --get-volume 2>/dev/null || echo 50)"
+      [[ "$(pamixer --get-mute 2>/dev/null)" == true ]] && mudo=true || mudo=false
+      bri=-1
+      if command -v brightnessctl >/dev/null && b="$(brightnessctl -m 2>/dev/null | cut -d, -f4 | tr -d '%')" && [[ "$b" =~ ^[0-9]+$ ]]; then
+        bri="$b"
+      fi
+      datos="$(jq -nc --argjson v "${vol:-50}" --argjson m "$mudo" --argjson b "$bri" '{tipo: "hub", volumen: $v, mudo: $m, brillo: $b}')"
+    fi
+    ;;
+  *) echo "isla.sh volumen|brillo|musica|reloj|estado|grabacion|abrir ..." >&2; exit 2 ;;
 esac
 [[ "$(cat "$CFG/alejodots/effects" 2>/dev/null)" != ahorro ]] || exit 1
 command -v qs >/dev/null || exit 1
