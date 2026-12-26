@@ -324,10 +324,10 @@ body.portada #instalar > * { position: relative; z-index: 1; }
 .demo .demo__elige { position: absolute; z-index: 4; left: 50%; bottom: 4%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; width: max-content; max-width: 96%;
   padding: 7px 10px; border-radius: 14px; background: color-mix(in srgb, var(--d-fondo) 95%, transparent);
   border: 1px solid color-mix(in srgb, var(--d-texto) 16%, transparent); }
-.demo__fondos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+.demo__fondos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; }
 .demo__extras { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px; padding-top: 5px; border-top: 1px solid color-mix(in srgb, var(--d-texto) 12%, transparent); }
-.demo__paletas, .demo__estilos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; }
-.demo__paletas button, .demo__estilos button { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px !important; font-size: 11px !important;
+.demo__paletas, .demo__estilos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 3px; }
+.demo__paletas button, .demo__estilos button { display: inline-flex; align-items: center; gap: 3px; padding: 2.5px 6px !important; font-size: 10.5px !important;
   color: var(--d-texto2) !important; border: 1px solid color-mix(in srgb, var(--d-texto) 16%, transparent) !important; border-radius: 99px !important; background: transparent !important; }
 .demo__paletas button[aria-pressed="true"], .demo__estilos button[aria-pressed="true"] { color: var(--d-texto) !important; border-color: var(--d-acento) !important; background: color-mix(in srgb, var(--d-acento) 16%, transparent) !important; }
 .pal-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }

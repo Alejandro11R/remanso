@@ -43,7 +43,7 @@
     <p class="llegada__hora"><time class="hora"></time> · <span class="fecha"></span></p>
     <a class="llegada__baja" href="#prueba" aria-label="Bajar">⌄</a>
     <div class="llegada__tapa" aria-hidden="true"></div>
-    <script type="application/json" id="mundos">{"01-sunset":{"nombre":"El atardecer","frase":"Hay luces que solo existen mientras se van."},"02-night":{"nombre":"La noche","frase":"El silencio también tiene movimiento."},"03-forest":{"nombre":"El bosque","frase":"Hay lugares que parecen recordarnos."},"04-lavender":{"nombre":"El campo","frase":"No todos los lugares existen para ser encontrados."},"05-sand":{"nombre":"La arena","frase":"Aquí el tiempo camina más despacio."},"06-city":{"nombre":"La ciudad","frase":"Una ciudad dormida también sueña."},"07-sea":{"nombre":"El mar","frase":"Siempre hay algo más allá."},"08-pines":{"nombre":"Los pinos","frase":"Quédate un rato. Nada se va a mover."},"09-mountains":{"nombre":"La montaña","frase":"A veces, el vacío también tiene respuestas."}}</script>
+    <script type="application/json" id="mundos">{"01-sunset":{"nombre":"El atardecer","frase":"Hay luces que solo existen mientras se van."},"02-night":{"nombre":"La noche","frase":"El silencio también tiene movimiento."},"03-forest":{"nombre":"El bosque","frase":"Hay lugares que parecen recordarnos."},"04-lavender":{"nombre":"El campo","frase":"No todos los lugares existen para ser encontrados."},"05-sand":{"nombre":"La arena","frase":"Aquí el tiempo camina más despacio."},"06-city":{"nombre":"La ciudad","frase":"Una ciudad dormida también sueña."},"07-sea":{"nombre":"El mar","frase":"Siempre hay algo más allá."},"08-pines":{"nombre":"Los pinos","frase":"Quédate un rato. Nada se va a mover."},"09-mountains":{"nombre":"La montaña","frase":"A veces, el vacío también tiene respuestas."},"10-rain":{"nombre":"La lluvia","frase":"Afuera llueve lento; adentro todo descansa."},"11-eclipse":{"nombre":"El eclipse","frase":"Incluso la sombra sabe guardar calma."}}</script>
     <script>(function(){var s=document.getElementById('llegada'),m;try{m=JSON.parse(document.getElementById('mundos').textContent)}catch(e){return}var k=Object.keys(m),id=k[Math.floor(Math.random()*k.length)],i=document.createElement('img'),b='img/fondos/'+id;i.className='llegada__fondo';i.alt='';i.width=1600;i.height=900;i.decoding='async';i.setAttribute('fetchpriority','high');i.sizes="(max-aspect-ratio: 16/9) 178vh, 100vw";i.srcset=b+'-480.webp 480w, '+b+'.webp 960w, '+b+'-1600.webp 1600w';i.src=b+'-1600.webp';s.insertBefore(i,s.firstChild);s.dataset.mundo=id;s.querySelector('.llegada__frase').textContent=m[id].frase})();</script>
   </section>
 
@@ -83,6 +83,8 @@
         <button type="button" data-fondo="07-sea" aria-pressed="true" aria-label="El mar"><img src="img/fondos/07-sea-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
         <button type="button" data-fondo="08-pines" aria-pressed="false" aria-label="Los pinos"><img src="img/fondos/08-pines-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
         <button type="button" data-fondo="09-mountains" aria-pressed="false" aria-label="La montaña"><img src="img/fondos/09-mountains-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="10-rain" aria-pressed="false" aria-label="La lluvia"><img src="img/fondos/10-rain-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
+        <button type="button" data-fondo="11-eclipse" aria-pressed="false" aria-label="El eclipse"><img src="img/fondos/11-eclipse-mini.webp" width="96" height="54" alt="" loading="lazy" decoding="async"></button>
           <button type="button" class="demo__modo" data-modo="dark" aria-pressed="false">Modo claro</button>
         </div>
         <div class="demo__extras">
@@ -165,6 +167,7 @@
         <button type="button" role="tab" data-vista="lanzador" aria-selected="false" aria-controls="panel-img" tabindex="-1">Lanzador</button>
         <button type="button" role="tab" data-vista="personalizar" aria-selected="false" aria-controls="panel-img" tabindex="-1">Personalizar</button>
         <button type="button" role="tab" data-vista="cuentagotas" aria-selected="false" aria-controls="panel-img" tabindex="-1">Cuentagotas</button>
+        <button type="button" role="tab" data-vista="notas" aria-selected="false" aria-controls="panel-img" tabindex="-1">Notas</button>
         <button type="button" role="tab" data-vista="sddm" aria-selected="false" aria-controls="panel-img" tabindex="-1">SDDM</button>
       </div>
     </div>

@@ -27,7 +27,8 @@
   // Las variables --m-* salen de la paleta real del mundo (la misma que usa el escritorio)
   const raiz = document.documentElement;
   const SILUETAS = { '07-sea': 'olas', '02-night': 'olas', '03-forest': 'pinos', '08-pines': 'pinos', '09-mountains': 'pinos',
-    '01-sunset': 'lomas', '04-lavender': 'lomas', '05-sand': 'lomas', '06-city': 'lomas' };
+    '01-sunset': 'lomas', '04-lavender': 'lomas', '05-sand': 'lomas', '06-city': 'lomas',
+    '10-rain': 'olas', '11-eclipse': 'pinos' };
   let MUNDOS = {};
   try { MUNDOS = JSON.parse(document.getElementById('mundos').textContent); } catch (_) {}
   let alMundo = () => {};   // la demo de Pruébalo aquí se repinta cuando cambia el mundo
@@ -348,6 +349,7 @@
         lanzador: 'El lanzador unificado de Remanso en modo de acciones rápidas.',
         personalizar: 'Ventana de personalización con paletas, estilos de Isla y ajustes en vivo.',
         cuentagotas: 'Cuentagotas con lupa 8× sobre el fondo del escritorio y formato de color.',
+        notas: 'Notas rápidas nativas de Remanso guardadas en local.',
         sddm: 'Pantalla de inicio de sesión SDDM Remanso en Qt6 puro.'
       },
       en: {
@@ -355,6 +357,7 @@
         lanzador: 'Remanso unified launcher in quick actions mode.',
         personalizar: 'Customize window with palettes, Island styles and live switches.',
         cuentagotas: 'Color picker with 8× loupe over the desktop wallpaper.',
+        notas: 'Remanso native quick notes stored locally.',
         sddm: 'Remanso SDDM login screen in pure Qt6.'
       }
     }[lang];
