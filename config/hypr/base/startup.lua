@@ -47,6 +47,7 @@ local startup_commands = {
   "@HOME@/.config/hypr/scripts/KeybindsLayoutInit.sh",
   "@HOME@/.config/hypr/UserScripts/isla-musica.sh", -- Remanso: la canción nueva aparece en la Isla
   "@HOME@/.config/hypr/UserScripts/escritorio-vigia.sh", -- Remanso: widgets solo con el escritorio vacío
+  "@HOME@/.config/hypr/UserScripts/bienvenida.sh", -- Remanso: tour visual la primera vez
 }
 
 local function run_startup_commands()

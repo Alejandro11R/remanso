@@ -36,7 +36,7 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 - **Battery care:** unplugged, it uses Eco mode; at 20 % it switches to Light. Plugging in the charger brings everything back.
 - **Heavy work mode:** turns effects off. If you use herdr, it also limits its agents to one core.
 - **Lock screen** in the same calm place: your wallpaper sharp, with a fog of its colour rising from the bottom. On the laptop, the hour, the date, the world's name and phrase and the password; on the other screens, only their world. The song that plays and a low battery appear at the top only when there is something to show. The music keys work without unlocking.
-- **The Island:** a pill at the top center that shows the volume, the brightness, the new song and the Pomodoro, changes shape when another notice arrives and tucks itself away. It only exists while you see it. On the Saver level the usual notifications stay.
+- **The Dynamic Island:** an interactive pill at the top center showing volume and brightness (click/drag slider and mute toggle), new tracks (expandable with cover art and `⏮ ⏯ ⏭` controls), Pomodoro (expandable with pause/stop), screen recording (with a stop button), and mood/effects/theme switches. It collapses automatically and quits when idle (0 MB RAM). On Saver level, regular notifications stay.
 - **Worlds:** while the desktop is empty, the name of the world (the Remanso wallpaper you have on) and its phrase show at the bottom left, in your language. A wallpaper of your own shows nothing. When a window opens it goes away and uses no memory. To turn it off: `echo no > ~/.config/alejodots/widgets`.
 - **Pomodoro, timer and stopwatch** (`SUPER + SHIFT + P`) in a side tab, with pause. Time keeps running when you close it. While a countdown runs, a thin line at the top of the screen fills up; on the Saver level the time shows in the bar instead.
 - **Overview** (`SUPER + A`): only the desktops in use, big, each with its screen's shape and wallpaper, plus "+" for a new one, under the wallpaper's world. It opens on the screen you are on and closes completely. ← → and `Enter` to go, `Esc` to close; drag a window to another desktop or to "+", middle click closes it.
@@ -115,6 +115,7 @@ Explain what you did, what you expected, and what happened. Include your distrib
 | `alejo keys` | Shows your real shortcuts |
 | `alejo wallpaper` | Opens the wallpaper picker |
 | `alejo theme [light\|dark\|toggle]` | Shows or switches between light and dark mode |
+| `alejo customize` | Opens the visual window to customize Remanso |
 | `alejo mode [name]` | Changes the mode: normal, study, night or light |
 | `alejo heat [off\|on]` | Shows the temperature; turns heat care off or on |
 | `alejo effects [saver\|balanced\|full]` | Shows or changes the effects level |
@@ -131,6 +132,7 @@ Your own changes go in `~/.config/hypr/custom`. Updating never touches that fold
 | `SUPER + Space` | Launcher |
 | `SUPER + W` / `CTRL + ALT + W` | Pick wallpaper / random wallpaper |
 | `SUPER + X` | Panel |
+| `SUPER + ,` | Customize Remanso |
 | `SUPER + SHIFT + T` | Light or dark mode |
 | `SUPER + A` | Workspace overview |
 | `SUPER + Y` | File preview |

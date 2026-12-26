@@ -279,6 +279,14 @@ ShellRoot {
                           encendido: raiz.estado.efectos === modelData[0]; onPulsado: raiz.hacer([raiz.alejo, "efectos", modelData[0]]) }
             }
             Item { Layout.fillWidth: true }
+            Chip {
+                icono: "\uf1de"
+                texto: raiz.t("Personalizar", "Customize")
+                onPulsado: {
+                    Quickshell.execDetached([raiz.casa + "/.config/hypr/UserScripts/alejo-shell.sh", "personalizar", "abrir"]);
+                    raiz.cerrar("personalizar");
+                }
+            }
         }
     }
     // Las cuatro fichas de ambiente

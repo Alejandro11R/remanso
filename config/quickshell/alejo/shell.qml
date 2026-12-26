@@ -11,6 +11,7 @@ import "pestana"
 import "progreso"
 import "isla"
 import "escritorio"
+import "personalizar"
 
 ShellRoot {
     id: raiz
@@ -66,5 +67,9 @@ ShellRoot {
     LazyLoader {
         active: raiz.abierta("isla")
         Isla { monitor: raiz.monitor; datos: raiz.islaDatos; vez: raiz.islaVez; onCerrar: raiz.poner("isla", false) }
+    }
+    LazyLoader {
+        active: raiz.abierta("personalizar")
+        Personalizar { monitor: raiz.monitor; onCerrar: raiz.poner("personalizar", false) }
     }
 }

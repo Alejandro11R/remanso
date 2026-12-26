@@ -10,6 +10,7 @@ mkdir -p "$SAVE_DIR"
 
 PID_FILE="/tmp/wf_recorder.pid"
 CURRENT_FILE="/tmp/wf_recorder_current_file"
+isla_grabacion() { "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/isla.sh" grabacion "$@" </dev/null >/dev/null 2>&1; }
 
 # Check if already recording
 if pgrep -x wf-recorder >/dev/null 2>&1; then
@@ -22,9 +23,10 @@ if pgrep -x wf-recorder >/dev/null 2>&1; then
 
   if [[ -f "$recorded_file" ]]; then
     printf '%s' "$recorded_file" | wl-copy
-    notify-send -u normal -a "Screen Recorder" -i "video-x-generic" \
-      "$(t "Grabación finalizada" "Recording finished")" \
-      "$(t "Guardado" "Saved"): $(basename "$recorded_file")\n$(t "(Ruta copiada al portapapeles)" "(Path copied to the clipboard)")"
+    isla_grabacion fin "$(basename "$recorded_file")" ||
+      notify-send -u normal -a "Screen Recorder" -i "video-x-generic" \
+        "$(t "Grabación finalizada" "Recording finished")" \
+        "$(t "Guardado" "Saved"): $(basename "$recorded_file")\n$(t "(Ruta copiada al portapapeles)" "(Path copied to the clipboard)")"
   else
     notify-send -u low -a "Screen Recorder" -i "video-x-generic" \
       "$(t "Grabación detenida" "Recording stopped")" "$(t "Proceso finalizado." "Done.")"
@@ -43,8 +45,9 @@ fi
 output_file="$SAVE_DIR/rec_$(date +%Y-%m-%d_%H-%M-%S).mp4"
 echo "$output_file" > "$CURRENT_FILE"
 
-notify-send -u low -a "Screen Recorder" -i "media-record" \
-  "$(t "Grabando selección" "Recording selection")" "$(t "Presiona SUPER+ALT+R para terminar y guardar." "Press SUPER+ALT+R to stop and save.")"
+isla_grabacion inicio ||
+  notify-send -u low -a "Screen Recorder" -i "media-record" \
+    "$(t "Grabando selección" "Recording selection")" "$(t "Presiona SUPER+ALT+R para terminar y guardar." "Press SUPER+ALT+R to stop and save.")"
 
 wf-recorder -g "$geometry" -f "$output_file" -c libx264 -p preset=ultrafast -p crf=26 -p tune=zerolatency -x yuv420p >/dev/null 2>&1 &
 echo "$!" > "$PID_FILE"

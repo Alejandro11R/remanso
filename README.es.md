@@ -36,7 +36,7 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 - **Cuidado de la batería:** sin cargador usa el modo Eco; con 20 % pasa a Ligero. Al conectar el cargador vuelve todo.
 - **Modo de trabajo pesado:** quita los efectos. Si usas herdr, también limita sus agentes a un núcleo.
 - **Pantalla de bloqueo** en el mismo lugar tranquilo: tu fondo nítido, con una niebla de su color que sube desde abajo. En la laptop, la hora, la fecha, el nombre del mundo con su frase y la contraseña; en las otras pantallas, solo su mundo. La canción que suena y la batería baja aparecen arriba solo cuando hay algo. Las teclas de música funcionan sin desbloquear.
-- **La Isla:** una píldora arriba al centro que muestra el volumen, el brillo, la canción nueva y el Pomodoro, cambia de forma si llega otro aviso y se recoge sola. Solo existe mientras se ve. Con el nivel Ahorro quedan las notificaciones de siempre.
+- **La Isla dinámica:** una píldora interactiva arriba al centro que muestra volumen y brillo (con barra clicable/arrastrable y silencio), canción nueva (expandible con carátula y controles `⏮ ⏯ ⏭`), Pomodoro (expandible con pausa y detener), grabación de pantalla (con botón para detener) y cambios de ambiente/efectos/tema. Se recoge sola y se cierra al terminar (0 MB en reposo). Con el nivel Ahorro quedan las notificaciones de siempre.
 - **Mundos:** con el escritorio vacío, abajo a la izquierda aparece el nombre del mundo (el fondo de Remanso que tienes puesto) y su frase, en tu idioma. Un fondo tuyo no muestra nada. Al abrir una ventana se va y no gasta memoria. Para quitarlo: `echo no > ~/.config/alejodots/widgets`.
 - **Pomodoro, temporizador y cronómetro** (`SUPER + SHIFT + P`) en una pestaña lateral, con pausa. El tiempo sigue corriendo al cerrarla. Mientras corre una cuenta atrás, una línea fina arriba de la pantalla se va llenando; con el nivel Ahorro el tiempo se ve en la barra.
 - **Overview** (`SUPER + A`): solo los escritorios en uso, grandes, cada uno con la forma y el fondo de su pantalla, y "+" para uno nuevo, bajo el mundo del fondo. Abre en la pantalla donde estás y se cierra del todo. ← → y `Enter` para ir, `Esc` para cerrar; arrastra una ventana a otro escritorio o a "+", el botón central la cierra.
@@ -114,6 +114,7 @@ Incluye qué hiciste, qué esperabas y qué pasó. Añade tu distro, tu gráfica
 | `alejo atajos` | Muestra tus atajos reales |
 | `alejo fondo` | Abre el selector de fondos |
 | `alejo tema [claro\|oscuro\|alternar]` | Muestra o cambia entre modo claro y oscuro |
+| `alejo personalizar` | Abre la ventana visual para ajustar Remanso |
 | `alejo ambiente [nombre]` | Cambia el ambiente: normal, estudio, noche o ligero |
 | `alejo calor [apagar\|encender]` | Muestra la temperatura; apaga o enciende el cuidado del calor |
 | `alejo efectos [ahorro\|equilibrado\|completo]` | Muestra o cambia el nivel de efectos |
@@ -130,6 +131,7 @@ Tus cambios van en `~/.config/hypr/custom`. Actualizar no toca esa carpeta.
 | `SUPER + Espacio` | Buscador |
 | `SUPER + W` / `CTRL + ALT + W` | Elegir fondo / fondo al azar |
 | `SUPER + X` | Panel |
+| `SUPER + ,` | Personalizar Remanso |
 | `SUPER + SHIFT + T` | Modo claro u oscuro |
 | `SUPER + A` | Vista de espacios |
 | `SUPER + Y` | Vista previa de archivos |

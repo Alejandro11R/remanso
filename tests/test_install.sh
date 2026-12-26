@@ -1648,6 +1648,28 @@ sys.exit(not ('theme[main_bg]=' in txt and 'theme[cpu_box]=' in txt and 'theme[p
 check "wlogout Spanish layout has 6 entries and style uses Inter and glass" eval '[[ $(grep -c "\"label\"" "$W/repo/config/wlogout/layout.es") -eq 6 ]] && grep -q "font-family: \"Inter\"" "$W/repo/config/wlogout/style.css" && grep -q "@vidrio" "$W/repo/config/wlogout/style.css"'
 check "Pestana uses dense glass and Instrument Serif" eval 'q="$W/repo/config/quickshell/alejo/pestana/Pestana.qml"; grep -q "Tema.vidrioDenso" "$q" && grep -q "Tema.bordeVidrio" "$q" && grep -q "Tema.serif" "$q"'
 check "Fondos shows localized world and panel has light/dark toggle" eval 'grep -q "elegidoMundo" "$W/repo/config/quickshell/alejo/fondos/Fondos.qml" && grep -q "wallpaper-theme.py" "$W/repo/config/quickshell/panel/shell.qml" && grep -q "Modo claro" "$W/repo/config/quickshell/panel/shell.qml"'
+# Dynamic Island upgrades & Personalizar.qml
+IH2="$W/isla2"; IU2="$IH2/cfg/hypr/UserScripts"; IQ2="$IH2/cfg/quickshell/alejo"
+mkdir -p "$IH2/bin" "$IU2" "$IH2/cfg/alejodots" "$IQ2"
+cp "$W/repo/config/hypr/UserScripts/isla.sh" "$IU2/"
+cat > "$IH2/bin/qs" <<'S'
+#!/bin/bash
+echo "$*" >> "$HOME/qs"
+S
+printf '#!/bin/bash\n[[ -e "$HOME/corre" ]]\n' > "$IH2/bin/pgrep"
+printf '#!/bin/bash\n[[ $1 == -f ]] && shift\nexec "$@"\n' > "$IH2/bin/setsid"
+printf '#!/bin/bash\necho %s\n' "'[{\"name\":\"eDP-1\",\"focused\":true}]'" > "$IH2/bin/hyprctl"
+chmod +x "$IH2/bin"/*
+ISLA2() { env -i HOME="$IH2" PATH="$IH2/bin:$PATH" XDG_CONFIG_HOME="$IH2/cfg" LANG=C.UTF-8 bash "$IU2/isla.sh" "$@" </dev/null >"$LOG" 2>&1; }
+check "isla estado sends valid JSON with title, text and icon" eval 'rm -f "$IH2/qs"; echo equilibrado > "$IH2/cfg/alejodots/effects"; touch "$IH2/corre"; ISLA2 estado "Ambiente: Noche" "Luz cálida" "X" && grep -q "\"tipo\":\"estado\"" "$IH2/qs" && grep -q "\"titulo\":\"Ambiente: Noche\"" "$IH2/qs" && grep -q "\"texto\":\"Luz cálida\"" "$IH2/qs" && grep -q "\"icono\":\"X\"" "$IH2/qs"'
+check "isla grabacion sends valid JSON and refuses Saver" eval 'rm -f "$IH2/qs"; echo equilibrado > "$IH2/cfg/alejodots/effects"; touch "$IH2/corre"; ISLA2 grabacion fin "rec.mp4" && grep -q "\"tipo\":\"grabacion\"" "$IH2/qs" && grep -q "\"estado\":\"fin\"" "$IH2/qs" && grep -q "\"archivo\":\"rec.mp4\"" "$IH2/qs" && rm -f "$IH2/qs" && echo ahorro > "$IH2/cfg/alejodots/effects" && not ISLA2 grabacion inicio && test ! -e "$IH2/qs"'
+check "Isla.qml is interactive, expandable, and keeps Remanso glass" eval 'q="$W/repo/config/quickshell/alejo/isla/Isla.qml"; grep -q "mask: Region { item: pildora }" "$q" && grep -q "expandida" "$q" && grep -q "grabacion" "$q" && grep -q "estado" "$q" && grep -q "Tema.vidrio" "$q" && grep -q "Tema.bordeVidrio" "$q"'
+check "Personalizar.qml exists, uses glass + serif, and alejo lists customize" eval 'q="$W/repo/config/quickshell/alejo/personalizar/Personalizar.qml"; test -s "$q" && grep -q "Tema.vidrioDenso" "$q" && grep -q "Tema.serif" "$q" && grep -q "\"personalizar\"" "$W/repo/config/quickshell/alejo/shell.qml" && A && grep -q "alejo customize" "$LOG"'
+# Fastfetch preset, SUPER + comma shortcut, and first-boot welcome
+check "Fastfetch Remanso preset is valid JSON and logo exists" eval 'python3 -m json.tool "$W/repo/config/fastfetch/config.jsonc" >/dev/null && test -s "$W/repo/config/fastfetch/remanso-logo.txt" && grep -q "remanso-logo.txt" "$W/repo/config/fastfetch/config.jsonc"'
+check "fastfetch-mundo.sh is executable and reports effects" eval 'test -x "$W/repo/config/hypr/UserScripts/fastfetch-mundo.sh" && [[ -n "$(env -i HOME="$W/ef" XDG_CONFIG_HOME="$W/ef/cfg" bash "$W/repo/config/hypr/UserScripts/fastfetch-mundo.sh" efectos)" ]]'
+check "SUPER + comma opens alejo personalizar and is translated" eval 'grep -q "bind(\"SUPER\", \"comma\", exec_cmd(\"\$HOME/.local/bin/alejo personalizar\")" "$W/repo/config/hypr/alejo/keybinds.lua" && grep -q "\"Customize Remanso\": \"Personalizar Remanso\"" "$W/repo/config/hypr/UserScripts/shortcuts.es.json"'
+check "bienvenida.sh creates its marker once and stays quiet on second run" eval 'BV="$W/bv"; mkdir -p "$BV/state"; env -i HOME="$BV" XDG_CONFIG_HOME="$BV/cfg" XDG_STATE_HOME="$BV/state" PATH="$W/bin:$PATH" bash "$W/repo/config/hypr/UserScripts/bienvenida.sh" && test -e "$BV/state/alejodots/bienvenida" && env -i HOME="$BV" XDG_CONFIG_HOME="$BV/cfg" XDG_STATE_HOME="$BV/state" PATH="$W/bin:$PATH" bash "$W/repo/config/hypr/UserScripts/bienvenida.sh"'
 
 printf '\n%s passed, %s failed\n' "$OK" "$BAD"
 # La portada dice cuántas pruebas pasan: guarda la última corrida que pasó entera (fuera de git)

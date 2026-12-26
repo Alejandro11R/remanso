@@ -99,3 +99,7 @@ end
 
 -- Modo de trabajo pesado (SUPER + F3): sin efectos y agentes limitados a 1 núcleo
 bind("SUPER", "F3", exec_cmd("$HOME/.config/hypr/UserScripts/heavy-work-mode.sh"), { description = "Heavy work mode" })
+
+-- Personalizar Remanso (SUPER + ,)
+unbind("SUPER", "comma")
+bind("SUPER", "comma", exec_cmd("$HOME/.local/bin/alejo personalizar"), { description = "Customize Remanso" })

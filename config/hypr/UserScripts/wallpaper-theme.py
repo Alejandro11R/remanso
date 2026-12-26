@@ -518,6 +518,8 @@ def cambiar_modo():
             foto_bloqueo(f.read_text().strip(), [f.stem], m)
         except OSError:
             pass
+    tit = ("Modo claro" if m == "claro" else "Modo oscuro") if es() else ("Light mode" if m == "claro" else "Dark mode")
+    correr(str(CFG / "hypr/UserScripts/isla.sh"), "estado", tit, "", "\uf185" if m == "claro" else "\uf186")
 
 
 def aplicar(imagen, monitor, en_vivo, m):

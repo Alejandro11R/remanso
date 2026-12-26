@@ -40,6 +40,17 @@ def corre(*a, limite=8):
     return r.stdout if r.returncode == 0 else None
 
 
+def avisa_isla(titulo, texto="", icono=""):
+    """Muestra un cambio corto en la Isla; si no está disponible (Ahorro o sin qs), usa notify-send."""
+    isla = HYPR / "UserScripts/isla.sh"
+    if isla.exists() and corre("bash", str(isla), "estado", titulo, texto, icono) is not None:
+        return
+    cmd = ["notify-send", "-u", "low", "-a", "Remanso", titulo]
+    if texto:
+        cmd.append(texto)
+    corre(*cmd)
+
+
 # ---------- atajos ----------
 TECLAS = {"return": "Enter", "space": t("Espacio", "Space"), "period": ".", "comma": ",", "bracketleft": "[", "bracketright": "]",
           "left": "←", "right": "→", "up": "↑", "down": "↓", "print": t("ImprPant", "Print"), "delete": t("Supr", "Delete"), "tab": "Tab", "escape": "Esc",
@@ -507,7 +518,8 @@ def c_ambiente(args):
     cambios = {**cambios, **entrar(nuevo)} if nuevo != "normal" else {}
     AMB.write_text(json.dumps({"ambiente": nuevo, "cambios": cambios}))
     m = t("Ambiente: ", "Mode: ") + t(*AMBIENTES[nuevo])
-    corre("notify-send", "-u", "low", "-a", "Remanso", m)
+    ic_amb = {"normal": "\uf00c", "estudio": "\uf02d", "noche": "\uf186", "ligero": "\uf06c"}.get(nuevo, "")
+    avisa_isla(m, "", ic_amb)
     print(m)
     return 0
 
@@ -592,7 +604,7 @@ def c_efectos(args):
     # kitty fija su transparencia al abrir cada ventana: los colores cambian ya, la transparencia en las nuevas
     nota = t("La transparencia de la terminal cambia en las terminales que abras desde ahora; la desplegable al volver a entrar.",
              "The terminal's transparency changes in the terminals you open from now on; the drop-down one at your next login.")
-    corre("notify-send", "-u", "low", "-a", "Remanso", m, nota)
+    avisa_isla(m, nota, "\uf013")
     print(m)
     print(nota)
     return 0
@@ -640,8 +652,20 @@ def c_tema(args):
     nuevo = leer(f_modo)
     if nuevo not in ("claro", "oscuro"):
         nuevo = "oscuro" if actual == "claro" else "claro"
-    print(t("Tema: ", "Theme: ") + t("Claro" if nuevo == "claro" else "Oscuro", "Light" if nuevo == "claro" else "Dark"))
+    m_tema = t("Tema: ", "Theme: ") + t("Claro" if nuevo == "claro" else "Oscuro", "Light" if nuevo == "claro" else "Dark")
+    avisa_isla(m_tema, "", "\uf185" if nuevo == "claro" else "\uf186")
+    print(m_tema)
     return 0
+
+
+def c_personalizar(_):
+    """Abre la ventana visual de personalización de Remanso (se cierra al salir: 0 MB en reposo)."""
+    sh = HYPR / "UserScripts/alejo-shell.sh"
+    if not sh.exists() or not shutil.which("qs"):
+        print(t("No encuentro la interfaz de personalización (Quickshell). Corre: alejo revisar",
+                "Could not find the customization interface (Quickshell). Run: alejo check"))
+        return 1
+    return subprocess.run(["bash", str(sh), "personalizar"]).returncode
 
 
 def c_actualizar(args):
@@ -697,6 +721,7 @@ def c_ayuda(_=None):
                              ("alejo atajos [palabra]", "alejo keys [word]", "muestra tus atajos reales", "shows your real shortcuts"),
                              ("alejo fondo [azar]", "alejo wallpaper [random]", "abre el selector de fondos, o pone uno al azar", "opens the wallpaper picker, or sets a random one"),
                              ("alejo tema [claro|oscuro|alternar]", "alejo theme [light|dark|toggle]", "cambia entre modo claro y oscuro", "switches between light and dark mode"),
+                             ("alejo personalizar", "alejo customize", "abre la ventana visual para ajustar Remanso", "opens the visual window to customize Remanso"),
                              ("alejo ambiente [nombre]", "alejo mode [name]", "normal, estudio, noche o ligero", "normal, study, night or light"),
                              ("alejo efectos [nivel]", "alejo effects [level]", "ahorro, equilibrado o completo, según tu equipo", "saver, balanced or full, to suit your computer"),
                              ("alejo calor [apagar|encender]", "alejo heat [off|on]", "quita efectos si el PC se calienta", "turns effects off when the PC gets hot"),
@@ -708,7 +733,7 @@ def c_ayuda(_=None):
 
 
 ORDENES = {"revisar": c_revisar, "check": c_revisar, "atajos": c_atajos, "keys": c_atajos, "fondo": c_fondo, "wallpaper": c_fondo,
-           "tema": c_tema, "theme": c_tema,
+           "tema": c_tema, "theme": c_tema, "personalizar": c_personalizar, "customize": c_personalizar,
            "calor": c_calor, "heat": c_calor, "bateria": c_bateria, "batería": c_bateria, "battery": c_bateria, "ambiente": c_ambiente, "mode": c_ambiente, "efectos": c_efectos, "effects": c_efectos, "actualizar": c_actualizar, "update": c_actualizar, "nota": c_nota, "note": c_nota, "ayuda": c_ayuda, "help": c_ayuda, "-h": c_ayuda, "--help": c_ayuda}
 
 if __name__ == "__main__":

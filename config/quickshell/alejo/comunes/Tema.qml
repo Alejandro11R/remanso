@@ -28,8 +28,10 @@ Singleton {
     FileView { path: tema.cfg + "/alejodots/colors.json"; blockLoading: true; printErrors: false; watchChanges: true
                onFileChanged: reload()
                onLoaded: { try { tema.c = Object.assign({}, tema.c, JSON.parse(text())); } catch (e) {} } }
-    FileView { path: tema.cfg + "/alejodots/language"; blockLoading: true; printErrors: false
+    FileView { path: tema.cfg + "/alejodots/language"; blockLoading: true; printErrors: false; watchChanges: true
+               onFileChanged: reload()
                onLoaded: { const l = text().trim() || Quickshell.env("LC_ALL") || Quickshell.env("LANG") || "en"; tema.es = l.startsWith("es"); } }
-    FileView { path: tema.cfg + "/alejodots/effects"; blockLoading: true; printErrors: false
+    FileView { path: tema.cfg + "/alejodots/effects"; blockLoading: true; printErrors: false; watchChanges: true
+               onFileChanged: reload()
                onLoaded: tema.efectos = text().trim() || "equilibrado" }
 }
