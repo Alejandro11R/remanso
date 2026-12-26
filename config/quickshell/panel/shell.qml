@@ -493,6 +493,10 @@ ShellRoot {
                     Estado { Layout.fillWidth: true }
                     Botoncito { icono: "\uf0eb"; nombre: raiz.t("Luz cálida", "Warm light"); encendido: raiz.estado.luz
                                 onPulsado: raiz.hacer([raiz.casa + "/.config/hypr/scripts/Hyprsunset.sh", "toggle"]) }
+                    Botoncito { icono: raiz.c.mode === "claro" ? "\uf185" : "\uf186"
+                                nombre: raiz.c.mode === "claro" ? raiz.t("Modo oscuro", "Dark mode") : raiz.t("Modo claro", "Light mode")
+                                encendido: raiz.c.mode === "claro"
+                                onPulsado: raiz.hacer([raiz.casa + "/.config/hypr/UserScripts/wallpaper-theme.py", "--toggle"]) }
                     Botoncito { icono: "\uf1f6"; nombre: raiz.t("No molestar", "Do not disturb"); encendido: raiz.estado.dnd
                                 onPulsado: raiz.hacer(["swaync-client", "--toggle-dnd"]) }
                     Botoncito { icono: "\uf2c9"; nombre: raiz.t("Cuidar calor", "Heat care"); encendido: raiz.estado.calor

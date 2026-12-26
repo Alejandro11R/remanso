@@ -9,7 +9,7 @@ NOTES_FILE="$(xdg-user-dir DOCUMENTS 2>/dev/null || echo "$HOME/Documents")/nota
 mkdir -p "$(dirname "$NOTES_FILE")"
 
 if [[ ! -f "$NOTES_FILE" ]]; then
-  echo "$(t "# 📝 Notas Rápidas" "# 📝 Quick notes")" > "$NOTES_FILE"
+  echo "$(t "# Notas rápidas" "# Quick notes")" > "$NOTES_FILE"
   echo "" >> "$NOTES_FILE"
 fi
 
@@ -19,7 +19,7 @@ if pidof rofi >/dev/null; then
 fi
 
 rofi_theme="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-clipboard.rasi"
-msg="$(t "💡 Escribe texto nuevo y Enter para guardar  |  Selecciona y Enter para copiar  |  Alt+Del para borrar" "💡 Type and press Enter to save  |  Select and press Enter to copy  |  Alt+Del to delete")"
+msg="$(t "Escribe texto nuevo y Enter para guardar · Selecciona y Enter para copiar · Alt+Del para borrar" "Type and press Enter to save · Select and press Enter to copy · Alt+Del to delete")"
 
 # Read existing bullet notes (reverse order: newest first)
 existing_notes=()
@@ -32,7 +32,7 @@ done < <(tac "$NOTES_FILE" 2>/dev/null || true)
 # Show Rofi prompt
 selected=$(
   printf '%s\n' "${existing_notes[@]}" | rofi -dmenu -i \
-    -p " 📝 QuickNotes " \
+    -p "$(t "notas" "notes")" \
     -mesg "$msg" \
     -kb-custom-1 "Alt-Delete" \
     -config "$rofi_theme"
@@ -49,7 +49,7 @@ case "$exit_code" in
       # Escape special characters for sed
       escaped_selected=$(printf '%s\n' "$selected" | sed 's/[][\/.^$*]/\\&/g')
       sed -i "/$escaped_selected/d" "$NOTES_FILE"
-      notify-send -u low -a "QuickNotes" -i "edit-delete" "$(t "🗑️ Nota eliminada" "🗑️ Note deleted")" "$selected"
+      notify-send -u low -a "QuickNotes" -i "edit-delete" "$(t "Nota eliminada" "Note deleted")" "$selected"
     fi
     exit 0
     ;;
@@ -71,13 +71,13 @@ case "$exit_code" in
       # Extract text without timestamp and copy
       clean_text=$(echo "$selected" | sed -E 's/^-\ \[[0-9]{4}-[0-9]{2}-[0-9]{2}\ [0-9]{2}:[0-9]{2}\]\ //')
       echo -n "$clean_text" | wl-copy
-      notify-send -u low -a "QuickNotes" -i "edit-paste" "$(t "📋 Nota copiada al portapapeles" "📋 Note copied to the clipboard")" "$clean_text"
+      notify-send -u low -a "QuickNotes" -i "edit-paste" "$(t "Nota copiada al portapapeles" "Note copied to the clipboard")" "$clean_text"
     else
       # It's a new note: append timestamp and save
       timestamp=$(date +"%Y-%m-%d %H:%M")
       echo "- [$timestamp] $selected" >> "$NOTES_FILE"
       echo -n "$selected" | wl-copy
-      notify-send -u low -a "QuickNotes" -i "document-save" "$(t "✨ Nota guardada" "✨ Note saved")" "$selected"
+      notify-send -u low -a "QuickNotes" -i "document-save" "$(t "Nota guardada" "Note saved")" "$selected"
     fi
     exit 0
     ;;

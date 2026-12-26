@@ -1,6 +1,5 @@
 -- ==================================================
---  Catppuccin Cyber-Glass - Modern Frosted Glass Aesthetic
---  Inspired by macOS Liquid Vibrancy, Tailored for Intel UHD 600
+--  Remanso - Bordes, esquinas y desenfoque (Equilibrado para Intel UHD 600)
 -- ==================================================
 
 hl.config({

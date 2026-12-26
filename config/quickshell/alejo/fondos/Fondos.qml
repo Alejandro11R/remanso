@@ -31,8 +31,15 @@ PanelWindow {
     property bool cargado: false
     property string grupo: ""
     readonly property string buscar: campo.text.trim().toLowerCase()
-    readonly property var lista: todos.filter(f => (!grupo || f.grupo === grupo) && (!buscar || f.nombre.toLowerCase().includes(buscar)))
+    readonly property string langKey: Tema.es ? "es" : "en"
+    readonly property var lista: todos.filter(f => {
+        if (grupo && f.grupo !== grupo) return false;
+        if (!buscar) return true;
+        const mn = f.mundo && f.mundo[langKey] && f.mundo[langKey].nombre ? String(f.mundo[langKey].nombre).toLowerCase() : "";
+        return f.nombre.toLowerCase().includes(buscar) || mn.includes(buscar);
+    })
     readonly property var elegido: lista.length ? lista[Math.min(vista.currentIndex, lista.length - 1)] : null
+    readonly property var elegidoMundo: elegido && elegido.mundo && elegido.mundo[langKey] ? elegido.mundo[langKey] : null
     readonly property real ancho: Math.min(width * 0.3, 440)
 
     function url(p) { return "file://" + p.split("/").map(encodeURIComponent).join("/"); }
@@ -215,8 +222,19 @@ PanelWindow {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             width: Math.min(implicitWidth, sel.width * 0.6); elide: Text.ElideMiddle; horizontalAlignment: Text.AlignHCenter
-            text: sel.elegido ? sel.elegido.nombre : ""
-            color: sel.c.texto; font.family: Tema.letra; font.pixelSize: 17; font.weight: Font.DemiBold
+            text: sel.elegidoMundo ? sel.elegidoMundo.nombre : (sel.elegido ? sel.elegido.nombre : "")
+            color: sel.c.texto
+            font.family: sel.elegidoMundo ? Tema.serif : Tema.letra
+            font.italic: !!sel.elegidoMundo
+            font.pixelSize: sel.elegidoMundo ? 24 : 17
+            font.weight: sel.elegidoMundo ? Font.Normal : Font.DemiBold
+        }
+        Text {
+            visible: !!(sel.elegidoMundo && sel.elegidoMundo.frase)
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.min(implicitWidth, sel.width * 0.6); elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter
+            text: sel.elegidoMundo ? sel.elegidoMundo.frase : ""
+            color: sel.c.texto2; font.family: Tema.letra; font.pixelSize: 13
         }
         Row {
             anchors.horizontalCenter: parent.horizontalCenter

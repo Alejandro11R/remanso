@@ -1,45 +1,45 @@
 @import '../alejodots/colors.css';
 /* ----------- 💫 https://github.com/LinuxBeginnings 💫 -------- */
-/* Remanso - Modern Catppuccin Glass wlogout */
+/* Remanso - Menú de apagado en vidrio */
 
 * {
-    font-family: "JetBrainsMono Nerd Font", "FantasqueSansM Nerd Font", sans-serif;
+    font-family: "Inter", "JetBrainsMono Nerd Font", sans-serif;
     background-image: none;
     transition: all 0.2s ease-in-out;
 }
 
 window {
-    background-color: alpha(@fondo, 0.75);
+    background-color: alpha(@fondo, 0.82);
 }
 
 button {
     color: @texto;
-    background-color: alpha(@fondo2, 0.70);
-    border: 2px solid alpha(@acento, 0.20);
-    border-radius: 20px;
+    background-color: @vidrio;
+    border: 1px solid alpha(@texto, 0.16);
+    border-radius: 18px;
     margin: 15px;
     background-repeat: no-repeat;
     background-position: center;
     background-size: 28%;
     outline: none;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+    box-shadow: none;
 }
 
 button:focus, button:active {
-    background-color: alpha(@fondo2, 0.85);
-    border-color: alpha(@acento, 0.80);
+    background-color: alpha(@fondo2, 0.90);
+    border-color: alpha(@acento, 0.75);
 }
 
 button:hover {
     background-color: alpha(@fondo2, 0.90);
-    border-color: alpha(@acento, 0.85);
-    box-shadow: 0 6px 20px alpha(@acento, 0.30);
+    border-color: alpha(@acento, 0.75);
+    box-shadow: none;
     color: @acento;
 }
 
 button span {
-    font-size: 1.1em;
-    font-weight: 600;
+    font-size: 1.05em;
+    font-weight: 500;
 }
 
 /* Iconos de un solo color: toman el "color" de su botón */
@@ -51,5 +51,5 @@ button span {
 #hibernate { background-image: -gtk-recolor(url("./icons/hibernate-symbolic.svg")); }
 
 /* Apagar y reiniciar conservan su color de aviso */
-#shutdown:hover, #shutdown:focus { color: @alerta; border-color: @alerta; box-shadow: 0 6px 20px alpha(@alerta, 0.30); }
-#reboot:hover, #reboot:focus { color: @aviso; border-color: @aviso; box-shadow: 0 6px 20px alpha(@aviso, 0.30); }
+#shutdown:hover, #shutdown:focus { color: @alerta; border-color: @alerta; box-shadow: none; }
+#reboot:hover, #reboot:focus { color: @aviso; border-color: @aviso; box-shadow: none; }

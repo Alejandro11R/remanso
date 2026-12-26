@@ -1619,6 +1619,36 @@ nhome
 check "Arch asks the same as before" eval 'env -i HOME="$H" PROC="$W/proc" PATH="$W/fa:$W/fs:$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" VCONSOLE="$H/.vconsole" bash "$W/repo/install.sh" --lang en </dev/null >"$LOG" 2>&1
   [[ "$(grep pacman "$H/sudo.log" | tr "\n" "|")" == "pacman -Syu|pacman -S --needed swaync|" ]]'
 
+# Polish & personalization additions: alejo tema, mundos.custom.json, btop theme, wlogout glass, Pestana, Fondos, panel toggle
+nhome; if setup; then
+  check "alejo theme shows current mode" eval 'A theme && grep -q "Theme: Dark" "$LOG" && grep -q "alejo theme \[light|dark|toggle\]" "$LOG"'
+  check "alejo theme rejects an invalid word" eval 'A theme sepia; [[ $? == 2 ]] && grep -q "Usage: alejo theme" "$LOG"'
+  check "alejo theme dark stays calm when already dark" eval 'echo oscuro > "$C/alejodots/mode"; A theme dark && grep -q "Already in dark mode." "$LOG"'
+  check "alejo theme light toggles mode via wallpaper-theme.py" eval 'echo oscuro > "$C/alejodots/mode"; echo "{\"image\": \"\"}" > "$C/alejodots/colors.json"; A theme light && grep -qx claro "$C/alejodots/mode" && grep -q "Theme: Light" "$LOG"'
+  check "alejo tema alternar toggles back to dark" eval 'echo claro > "$C/alejodots/mode"; echo es > "$C/alejodots/language"; A tema alternar && grep -qx oscuro "$C/alejodots/mode" && grep -q "Tema: Oscuro" "$LOG"; echo en > "$C/alejodots/language"'
+fi
+MU2() { env -i HOME="$W/mu2" XDG_CONFIG_HOME="$W/mu2/cfg" XDG_CACHE_HOME="$W/mu2/cache" PYTHONDONTWRITEBYTECODE=1 python3 -I -c "
+import importlib.util as u, json, sys; from pathlib import Path
+s = u.spec_from_file_location('t', sys.argv[1]); t = u.module_from_spec(s); s.loader.exec_module(t)
+$1" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" "$MT"; }
+mkdir -p "$W/mu2/cfg/alejodots" "$W/mu2/cache"
+cp "$MT" "$W/mu2/cfg/alejodots/mundos.json"
+check "mundos.custom.json merges and overrides mundos.json" eval 'printf "{\"mio.jpg\":{\"es\":{\"nombre\":\"Mi lugar\",\"frase\":\"Silencio.\"},\"en\":{\"nombre\":\"My place\",\"frase\":\"Silence.\"}},\"01-sunset.jpg\":{\"es\":{\"nombre\":\"Otro\",\"frase\":\"Otro.\"},\"en\":{\"nombre\":\"Other\",\"frase\":\"Other.\"}}}" > "$W/mu2/cfg/alejodots/mundos.custom.json"; MU2 "
+m1 = t.mundo(\"/x/mio.jpg\", t.TEMA / \"mundos.json\")
+m2 = t.mundo(\"/x/01-sunset.jpg\", t.TEMA / \"mundos.json\")
+m3 = t.mundo(\"/x/07-sea.jpg\", t.TEMA / \"mundos.json\")
+sys.exit(not (m1[\"es\"][\"nombre\"] == \"Mi lugar\" and m2[\"es\"][\"nombre\"] == \"Otro\" and m3 is not None))"'
+check "broken mundos.custom.json is ignored safely" eval 'echo "{ roto" > "$W/mu2/cfg/alejodots/mundos.custom.json"; MU2 "sys.exit(t.mundo(\"/x/07-sea.jpg\", t.TEMA / \"mundos.json\") is None)"'
+check "wallpaper-theme.py generates btop/themes/remanso.theme with hex colors" MU2 "
+import re
+t.generar(t.paleta_hc(210, .06), '/x/07-sea.jpg', 'oscuro')
+txt = (t.CFG / 'btop/themes/remanso.theme').read_text()
+vals = re.findall(r'^theme\[[a-z_]+\]=\"(#[0-9a-fA-F]{6})\"$', txt, re.M)
+sys.exit(not ('theme[main_bg]=' in txt and 'theme[cpu_box]=' in txt and 'theme[process_end]=' in txt and len(vals) >= 30))"
+check "wlogout Spanish layout has 6 entries and style uses Inter and glass" eval '[[ $(grep -c "\"label\"" "$W/repo/config/wlogout/layout.es") -eq 6 ]] && grep -q "font-family: \"Inter\"" "$W/repo/config/wlogout/style.css" && grep -q "@vidrio" "$W/repo/config/wlogout/style.css"'
+check "Pestana uses dense glass and Instrument Serif" eval 'q="$W/repo/config/quickshell/alejo/pestana/Pestana.qml"; grep -q "Tema.vidrioDenso" "$q" && grep -q "Tema.bordeVidrio" "$q" && grep -q "Tema.serif" "$q"'
+check "Fondos shows localized world and panel has light/dark toggle" eval 'grep -q "elegidoMundo" "$W/repo/config/quickshell/alejo/fondos/Fondos.qml" && grep -q "wallpaper-theme.py" "$W/repo/config/quickshell/panel/shell.qml" && grep -q "Modo claro" "$W/repo/config/quickshell/panel/shell.qml"'
+
 printf '\n%s passed, %s failed\n' "$OK" "$BAD"
 # La portada dice cuántas pruebas pasan: guarda la última corrida que pasó entera (fuera de git)
 (( BAD == 0 )) && printf '%s\n' "$OK" > "$(dirname "$0")/.ultima-corrida"

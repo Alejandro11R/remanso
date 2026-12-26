@@ -85,10 +85,11 @@ PanelWindow {
         height: contenido.implicitHeight + 48
         anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
         radius: 24
-        color: pes.c.fondo
-        border.width: 1; border.color: pes.c.fondo3
-        transform: Translate { id: corre; x: Tema.ahorro ? 0 : tarjeta.width + 40
-                               Behavior on x { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } } }
+        color: Tema.vidrioDenso
+        border.width: 1; border.color: Tema.bordeVidrio
+        opacity: velo.opacity
+        transform: Translate { id: corre; x: Tema.ahorro ? 0 : 14
+                               Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } } }
         Component.onCompleted: corre.x = 0
         MouseArea { anchors.fill: parent }    // los clics en la tarjeta no la cierran
 
@@ -142,7 +143,7 @@ PanelWindow {
                         : pes.modo === "pomodoro" ? "25:00"
                         : pes.modo === "temporizador" ? Reloj.texto(pes.minutos * 60) : "0:00"
                     color: pes.suyo && Reloj.pausado ? pes.c.texto2 : pes.c.texto
-                    font.family: Tema.iconos; font.pixelSize: 60
+                    font.family: Tema.serif; font.pixelSize: 68
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter

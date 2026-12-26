@@ -23,11 +23,11 @@ if pgrep -x wf-recorder >/dev/null 2>&1; then
   if [[ -f "$recorded_file" ]]; then
     printf '%s' "$recorded_file" | wl-copy
     notify-send -u normal -a "Screen Recorder" -i "video-x-generic" \
-      "$(t "🎥 Grabación Finalizada" "🎥 Recording finished")" \
+      "$(t "Grabación finalizada" "Recording finished")" \
       "$(t "Guardado" "Saved"): $(basename "$recorded_file")\n$(t "(Ruta copiada al portapapeles)" "(Path copied to the clipboard)")"
   else
     notify-send -u low -a "Screen Recorder" -i "video-x-generic" \
-      "$(t "🎥 Grabación Detenida" "🎥 Recording stopped")" "$(t "Proceso finalizado." "Done.")"
+      "$(t "Grabación detenida" "Recording stopped")" "$(t "Proceso finalizado." "Done.")"
   fi
   exit 0
 fi
@@ -44,7 +44,7 @@ output_file="$SAVE_DIR/rec_$(date +%Y-%m-%d_%H-%M-%S).mp4"
 echo "$output_file" > "$CURRENT_FILE"
 
 notify-send -u low -a "Screen Recorder" -i "media-record" \
-  "$(t "🔴 Grabando Selección" "🔴 Recording selection")" "$(t "Presiona SUPER+ALT+R para terminar y guardar." "Press SUPER+ALT+R to stop and save.")"
+  "$(t "Grabando selección" "Recording selection")" "$(t "Presiona SUPER+ALT+R para terminar y guardar." "Press SUPER+ALT+R to stop and save.")"
 
 wf-recorder -g "$geometry" -f "$output_file" -c libx264 -p preset=ultrafast -p crf=26 -p tune=zerolatency -x yuv420p >/dev/null 2>&1 &
 echo "$!" > "$PID_FILE"

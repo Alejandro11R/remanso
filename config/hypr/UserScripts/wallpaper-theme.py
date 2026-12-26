@@ -165,12 +165,78 @@ def rgba(x, a):
     return "rgba(%d, %d, %d, %.2f)" % (*(int(x[i:i+2], 16) for i in (1, 3, 5)), a)
 
 
+def btop_tema(p, m="oscuro"):
+    """Tema de btop con la paleta del fondo."""
+    bg = p["fondo"]
+    fg = p["texto"]
+    fg2 = p["texto2"]
+    dim = p["tenue"]
+    f2 = p["fondo2"]
+    f3 = p["fondo3"]
+    ac = p["acento"]
+    ac2 = p["acento2"]
+    ok = p["bien"]
+    av = p["aviso"]
+    al = p["alerta"]
+    return (
+        f'theme[main_bg]="{bg}"\n'
+        f'theme[main_fg]="{fg}"\n'
+        f'theme[title]="{fg}"\n'
+        f'theme[hi_fg]="{ac}"\n'
+        f'theme[selected_bg]="{f3}"\n'
+        f'theme[selected_fg]="{ac}"\n'
+        f'theme[inactive_fg]="{dim}"\n'
+        f'theme[graph_text]="{fg2}"\n'
+        f'theme[meter_bg]="{f3}"\n'
+        f'theme[proc_misc]="{fg2}"\n'
+        f'theme[cpu_box]="{ac}"\n'
+        f'theme[mem_box]="{ok}"\n'
+        f'theme[net_box]="{ac2}"\n'
+        f'theme[proc_box]="{fg2}"\n'
+        f'theme[div_line]="{dim}"\n'
+        f'theme[temp_start]="{ok}"\n'
+        f'theme[temp_mid]="{av}"\n'
+        f'theme[temp_end]="{al}"\n'
+        f'theme[cpu_start]="{ac2}"\n'
+        f'theme[cpu_mid]="{ac}"\n'
+        f'theme[cpu_end]="{al}"\n'
+        f'theme[free_start]="{ok}"\n'
+        f'theme[free_mid]="{ac2}"\n'
+        f'theme[free_end]="{ac}"\n'
+        f'theme[cached_start]="{fg2}"\n'
+        f'theme[cached_mid]="{ac2}"\n'
+        f'theme[cached_end]="{ac}"\n'
+        f'theme[available_start]="{f2}"\n'
+        f'theme[available_mid]="{fg2}"\n'
+        f'theme[available_end]="{ok}"\n'
+        f'theme[used_start]="{av}"\n'
+        f'theme[used_mid]="{av}"\n'
+        f'theme[used_end]="{al}"\n'
+        f'theme[download_start]="{ac2}"\n'
+        f'theme[download_mid]="{ac}"\n'
+        f'theme[download_end]="{ok}"\n'
+        f'theme[upload_start]="{ac}"\n'
+        f'theme[upload_mid]="{av}"\n'
+        f'theme[upload_end]="{al}"\n'
+        f'theme[process_start]="{ok}"\n'
+        f'theme[process_mid]="{av}"\n'
+        f'theme[process_end]="{al}"\n'
+    )
+
+
 def mundo(imagen, tabla):
-    """El mundo de un fondo de Remanso: {"es": {"nombre", "frase"}, "en": {...}}, o None (fondo propio, tabla rota)."""
-    try:
-        m = json.loads(Path(tabla).read_text()).get(Path(str(imagen)).name)
-    except (OSError, ValueError, AttributeError):
-        return None
+    """El mundo de un fondo de Remanso: {"es": {"nombre", "frase"}, "en": {...}}, o None (fondo propio, tabla rota).
+    Si existe mundos.custom.json al lado de la tabla, sus entradas se mezclan encima y ganan."""
+    base = {}
+    tpath = Path(tabla)
+    for ruta in (tpath, tpath.with_name("mundos.custom.json")):
+        try:
+            datos = json.loads(ruta.read_text())
+            if isinstance(datos, dict):
+                base.update(datos)
+        except (OSError, ValueError):
+            pass
+    m = base.get(Path(str(imagen)).name)
     return m if isinstance(m, dict) else None
 
 
@@ -209,6 +275,7 @@ def generar(p, imagen, m="oscuro"):
              f"/* {aviso} */\n* {{\n" + "".join(f"{k}: {v};\n" for k, v in r.items()) + "}\n")
 
     escribir(TEMA / "kitty.conf", kitty_conf(p, m, aviso))
+    escribir(CFG / "btop/themes/remanso.theme", f"# {aviso}\n" + btop_tema(p, m))
 
     h = lambda c, al: f"rgba({c[1:]}{al})"
     lua = (f'hl.config({{ general = {{ col = {{ active_border = {{ colors = {{ "{h(a,"dd")}", "{h(a2,"66")}" }}, angle = 45 }}, '

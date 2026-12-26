@@ -114,6 +114,7 @@ Explain what you did, what you expected, and what happened. Include your distrib
 | `alejo check` | Says if something is wrong and how to fix it |
 | `alejo keys` | Shows your real shortcuts |
 | `alejo wallpaper` | Opens the wallpaper picker |
+| `alejo theme [light\|dark\|toggle]` | Shows or switches between light and dark mode |
 | `alejo mode [name]` | Changes the mode: normal, study, night or light |
 | `alejo heat [off\|on]` | Shows the temperature; turns heat care off or on |
 | `alejo effects [saver\|balanced\|full]` | Shows or changes the effects level |

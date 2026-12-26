@@ -70,3 +70,10 @@ hl.config({
     hide_special_on_workspace_change = true,
   },
 })
+
+-- Gesto nativo de touchpad (Hyprland 0.57+): 3 dedos horizontal para cambiar de espacio
+hl.gesture({
+  fingers = 3,
+  direction = "horizontal",
+  action = "workspace",
+})

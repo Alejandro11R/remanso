@@ -113,6 +113,7 @@ Incluye qué hiciste, qué esperabas y qué pasó. Añade tu distro, tu gráfica
 | `alejo revisar` | Dice si algo está mal y cómo arreglarlo |
 | `alejo atajos` | Muestra tus atajos reales |
 | `alejo fondo` | Abre el selector de fondos |
+| `alejo tema [claro\|oscuro\|alternar]` | Muestra o cambia entre modo claro y oscuro |
 | `alejo ambiente [nombre]` | Cambia el ambiente: normal, estudio, noche o ligero |
 | `alejo calor [apagar\|encender]` | Muestra la temperatura; apaga o enciende el cuidado del calor |
 | `alejo efectos [ahorro\|equilibrado\|completo]` | Muestra o cambia el nivel de efectos |

@@ -68,7 +68,8 @@ for f in sorted(dirf.rglob("*"), key=lambda x: x.name.lower()):
         p = tema.paleta_hc(*hc, tema.modo()) if hc else None
         lista.append({"miniatura": str(m) if m.exists() else str(f), "ruta": str(f), "nombre": f.stem,
                       "colores": [p[c] for c in ("fondo", "fondo2", "acento", "acento2", "texto")] if p else None,
-                      "grupo": grupo(*hc) if hc else None})
+                      "grupo": grupo(*hc) if hc else None,
+                      "mundo": tema.mundo(f, tema.TEMA / "mundos.json")})
     elif not crear:
         print(f"{m if m.exists() else f'{f}'}\t{f}")
 if crear and nuevos:

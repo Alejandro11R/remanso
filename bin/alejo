@@ -610,6 +610,40 @@ def c_fondo(args):
     return subprocess.run(["bash", str(p), *(["random"] if args else [])]).returncode
 
 
+def c_tema(args):
+    """Cambia entre modo claro y oscuro, con los mismos colores del fondo."""
+    f_modo = CFG / "alejodots/mode"
+    actual = leer(f_modo)
+    if actual not in ("claro", "oscuro"):
+        actual = "oscuro"
+    if not args:
+        nombre = t("Claro" if actual == "claro" else "Oscuro", "Light" if actual == "claro" else "Dark")
+        print(t("Tema: ", "Theme: ") + nombre)
+        print("  " + t("Uso: alejo tema [claro|oscuro|alternar]", "Usage: alejo theme [light|dark|toggle]"))
+        return 0
+    mapa = {"claro": "claro", "light": "claro", "oscuro": "oscuro", "dark": "oscuro", "alternar": "alternar", "toggle": "alternar"}
+    pedido = mapa.get(args[0].lower()) if len(args) == 1 else None
+    if not pedido:
+        print(t("Uso: alejo tema [claro|oscuro|alternar]", "Usage: alejo theme [light|dark|toggle]"))
+        return 2
+    if pedido in ("claro", "oscuro") and pedido == actual:
+        print(t("Ya estás en modo claro." if actual == "claro" else "Ya estás en modo oscuro.",
+                "Already in light mode." if actual == "claro" else "Already in dark mode."))
+        return 0
+    script = HYPR / "UserScripts/wallpaper-theme.py"
+    if not script.exists():
+        print(t("No encuentro wallpaper-theme.py. Corre: alejo revisar", "Could not find wallpaper-theme.py. Run: alejo check"))
+        return 1
+    rc = subprocess.run([sys.executable, str(script), "--toggle"]).returncode
+    if rc != 0:
+        return rc
+    nuevo = leer(f_modo)
+    if nuevo not in ("claro", "oscuro"):
+        nuevo = "oscuro" if actual == "claro" else "claro"
+    print(t("Tema: ", "Theme: ") + t("Claro" if nuevo == "claro" else "Oscuro", "Light" if nuevo == "claro" else "Dark"))
+    return 0
+
+
 def c_actualizar(args):
     """Llama a update.sh, que muestra los cambios, pregunta antes y se niega en el equipo del autor."""
     for d in (leer(EST / "repo"), HOME / "remanso", HOME / "alejodots", HOME / "alejoDots"):
@@ -662,6 +696,7 @@ def c_ayuda(_=None):
     for es, en, des, den in (("alejo revisar", "alejo check", "dice si algo está mal y cómo arreglarlo", "says if something is wrong and how to fix it"),
                              ("alejo atajos [palabra]", "alejo keys [word]", "muestra tus atajos reales", "shows your real shortcuts"),
                              ("alejo fondo [azar]", "alejo wallpaper [random]", "abre el selector de fondos, o pone uno al azar", "opens the wallpaper picker, or sets a random one"),
+                             ("alejo tema [claro|oscuro|alternar]", "alejo theme [light|dark|toggle]", "cambia entre modo claro y oscuro", "switches between light and dark mode"),
                              ("alejo ambiente [nombre]", "alejo mode [name]", "normal, estudio, noche o ligero", "normal, study, night or light"),
                              ("alejo efectos [nivel]", "alejo effects [level]", "ahorro, equilibrado o completo, según tu equipo", "saver, balanced or full, to suit your computer"),
                              ("alejo calor [apagar|encender]", "alejo heat [off|on]", "quita efectos si el PC se calienta", "turns effects off when the PC gets hot"),
@@ -673,6 +708,7 @@ def c_ayuda(_=None):
 
 
 ORDENES = {"revisar": c_revisar, "check": c_revisar, "atajos": c_atajos, "keys": c_atajos, "fondo": c_fondo, "wallpaper": c_fondo,
+           "tema": c_tema, "theme": c_tema,
            "calor": c_calor, "heat": c_calor, "bateria": c_bateria, "batería": c_bateria, "battery": c_bateria, "ambiente": c_ambiente, "mode": c_ambiente, "efectos": c_efectos, "effects": c_efectos, "actualizar": c_actualizar, "update": c_actualizar, "nota": c_nota, "note": c_nota, "ayuda": c_ayuda, "help": c_ayuda, "-h": c_ayuda, "--help": c_ayuda}
 
 if __name__ == "__main__":
