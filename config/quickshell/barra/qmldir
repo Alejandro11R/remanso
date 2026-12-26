@@ -1,0 +1,2 @@
+singleton TemaBarra 1.0 TemaBarra.qml
+singleton EstadoSistema 1.0 EstadoSistema.qml

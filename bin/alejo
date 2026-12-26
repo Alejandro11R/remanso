@@ -169,6 +169,10 @@ def abierto(nombre):
     return corre("pgrep", "-u", str(os.getuid()), "-x", nombre[:15]) is not None
 
 
+def barra_abierta():
+    return abierto("waybar") or (corre("pgrep", "-u", str(os.getuid()), "-f", "quickshell/barra") is not None)
+
+
 def agente_polkit():
     """La ventana de contraseña: hyprpolkitagent o la que traiga el sistema (Fedora: mate-polkit)."""
     return any(abierto(n) for n in ("hyprpolkitagent", "polkit-mate-authentication-agent-1", "polkit-kde-authentication-agent-1",
@@ -222,9 +226,9 @@ def c_revisar(_):
         i.falla(t("Faltan programas: ", "Missing programs: ") + ", ".join(no), t("Corre otra vez install.sh", "Run install.sh again"))
     else:
         i.bien(t("Están todos los necesarios", "All the needed ones are installed"))
-    for c, es, en, arr in (("waybar", "Barra", "Bar", "waybar &"), ("swaync", "Notificaciones", "Notifications", "~/.config/hypr/UserScripts/notificaciones.sh &"), ("hypridle", "Bloqueo por inactividad", "Idle lock", "hypridle &"),
+    for c, es, en, arr in (("waybar", "Barra", "Bar", "~/.config/hypr/UserScripts/barra.sh iniciar"), ("swaync", "Notificaciones", "Notifications", "~/.config/hypr/UserScripts/notificaciones.sh &"), ("hypridle", "Bloqueo por inactividad", "Idle lock", "hypridle &"),
                            ("awww-daemon", "Fondo de pantalla", "Wallpaper", "~/.config/hypr/scripts/WallpaperDaemon.sh"), ("polkit", "Ventana de contraseña", "Password window", "~/.config/hypr/scripts/Polkit.sh &")):
-        if (agente_polkit() if c == "polkit" else abierto(c)):
+        if (agente_polkit() if c == "polkit" else barra_abierta() if c == "waybar" else abierto(c)):
             i.bien(t(es + ": en marcha", en + ": running"))
         else:
             i.aviso(t(es + ": no está en marcha", en + ": not running"), t("Ábrelo con: ", "Start it with: ") + arr)
@@ -600,6 +604,8 @@ def c_efectos(args):
     NIVEL.write_text(nuevo + "\n")
     corre(str(HYPR / "UserScripts/wallpaper-theme.py"), "--terminal")   # la transparencia de kitty sigue al nivel
     reaplicar()
+    if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE") and (HYPR / "UserScripts/barra.sh").exists():
+        corre("bash", str(HYPR / "UserScripts/barra.sh"), "iniciar")
     m = t("Efectos: ", "Effects: ") + t(*NIVELES[nuevo])
     # kitty fija su transparencia al abrir cada ventana: los colores cambian ya, la transparencia en las nuevas
     nota = t("La transparencia de la terminal cambia en las terminales que abras desde ahora; la desplegable al volver a entrar.",
@@ -655,6 +661,37 @@ def c_tema(args):
     m_tema = t("Tema: ", "Theme: ") + t("Claro" if nuevo == "claro" else "Oscuro", "Light" if nuevo == "claro" else "Dark")
     avisa_isla(m_tema, "", "\uf185" if nuevo == "claro" else "\uf186")
     print(m_tema)
+    return 0
+
+
+def c_barra(args):
+    """Cambia entre la barra unificada con Isla Dinámica (Quickshell) y Waybar."""
+    pref = CFG / "alejodots/bar"
+    sh = HYPR / "UserScripts/barra.sh"
+    if not args:
+        modo = leer(pref)
+        ef = nivel_actual()
+        en_isla = (ef != "ahorro") and (modo != "waybar") and bool(shutil.which("qs")) and (CFG / "quickshell/barra/shell.qml").exists()
+        nom = t("Isla Dinámica (Quickshell)" if en_isla else "Waybar", "Dynamic Island (Quickshell)" if en_isla else "Waybar")
+        print(t("Barra: ", "Bar: ") + nom)
+        if ef == "ahorro" and modo != "waybar":
+            print("  " + t("En nivel Ahorro se usa Waybar automáticamente.", "On Saver level, Waybar is used automatically."))
+        print("  " + t("Uso: alejo barra [isla|waybar]", "Usage: alejo bar [island|waybar]"))
+        return 0
+    mapa = {"isla": "isla", "island": "isla", "waybar": "waybar"}
+    nuevo = mapa.get(args[0].lower()) if len(args) == 1 else None
+    if not nuevo:
+        print(t("Uso: alejo barra [isla|waybar]", "Usage: alejo bar [island|waybar]"))
+        return 2
+    pref.parent.mkdir(parents=True, exist_ok=True)
+    pref.write_text(nuevo + "\n")
+    if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE") and sh.exists():
+        corre("bash", str(sh), nuevo)
+    m = t("Barra: ", "Bar: ") + t("Isla Dinámica (Quickshell)" if nuevo == "isla" else "Waybar",
+                                  "Dynamic Island (Quickshell)" if nuevo == "isla" else "Waybar")
+    if nuevo == "isla" and nivel_actual() == "ahorro":
+        m += t(" (en Ahorro se usa Waybar)", " (Waybar is used on Saver)")
+    print(m)
     return 0
 
 
@@ -721,6 +758,7 @@ def c_ayuda(_=None):
                              ("alejo atajos [palabra]", "alejo keys [word]", "muestra tus atajos reales", "shows your real shortcuts"),
                              ("alejo fondo [azar]", "alejo wallpaper [random]", "abre el selector de fondos, o pone uno al azar", "opens the wallpaper picker, or sets a random one"),
                              ("alejo tema [claro|oscuro|alternar]", "alejo theme [light|dark|toggle]", "cambia entre modo claro y oscuro", "switches between light and dark mode"),
+                             ("alejo barra [isla|waybar]", "alejo bar [island|waybar]", "cambia entre la Isla Dinámica (Quickshell) y Waybar", "switches between the Dynamic Island (Quickshell) and Waybar"),
                              ("alejo personalizar", "alejo customize", "abre la ventana visual para ajustar Remanso", "opens the visual window to customize Remanso"),
                              ("alejo ambiente [nombre]", "alejo mode [name]", "normal, estudio, noche o ligero", "normal, study, night or light"),
                              ("alejo efectos [nivel]", "alejo effects [level]", "ahorro, equilibrado o completo, según tu equipo", "saver, balanced or full, to suit your computer"),
@@ -733,7 +771,7 @@ def c_ayuda(_=None):
 
 
 ORDENES = {"revisar": c_revisar, "check": c_revisar, "atajos": c_atajos, "keys": c_atajos, "fondo": c_fondo, "wallpaper": c_fondo,
-           "tema": c_tema, "theme": c_tema, "personalizar": c_personalizar, "customize": c_personalizar,
+           "tema": c_tema, "theme": c_tema, "barra": c_barra, "bar": c_barra, "personalizar": c_personalizar, "customize": c_personalizar,
            "calor": c_calor, "heat": c_calor, "bateria": c_bateria, "batería": c_bateria, "battery": c_bateria, "ambiente": c_ambiente, "mode": c_ambiente, "efectos": c_efectos, "effects": c_efectos, "actualizar": c_actualizar, "update": c_actualizar, "nota": c_nota, "note": c_nota, "ayuda": c_ayuda, "help": c_ayuda, "-h": c_ayuda, "--help": c_ayuda}
 
 if __name__ == "__main__":

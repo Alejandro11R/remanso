@@ -34,18 +34,6 @@ pkill -f 'waybar-cava\..*\.conf' 2>/dev/null || true
 # quit ags if present
 command -v ags >/dev/null 2>&1 && { ags -q 2>/dev/null || true; ags & }
 
-# quit quickshell (overview desactivado para ahorrar CPU/RAM)
-pkill -x qs 2>/dev/null || true
-# if command -v qs >/dev/null 2>&1 && [ -d "$HOME/.config/quickshell/overview" ]; then
-#   qs -c overview >/dev/null 2>&1 &
-# fi
-
-# some process to kill (exclude waybar to avoid restart loops)
-for pid in $(pidof rofi swaync ags swaybg); do
-  kill -SIGUSR1 "$pid"
-  sleep 0.1
-done
-
 # Restart waybar once (works with systemd user unit or manual launch setups)
 restart_waybar() {
   local manage_with_systemd=0
@@ -78,7 +66,14 @@ restart_waybar() {
   fi
 }
 
-restart_waybar
+# Restart bar (unified Quickshell Island bar or Waybar fallback)
+if [ -x "${UserScripts}/barra.sh" ] && [ "$("${UserScripts}/barra.sh" modo 2>/dev/null)" = "isla" ]; then
+  pkill -f "^qs -p ${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/alejo\$" 2>/dev/null || true
+  "${UserScripts}/barra.sh" reiniciar
+else
+  pkill -x qs 2>/dev/null || true
+  restart_waybar
+fi
 
 # relaunch swaync
 sleep 0.3

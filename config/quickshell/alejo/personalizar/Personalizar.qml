@@ -29,6 +29,9 @@ PanelWindow {
     property bool bateriaOn: true
     property bool fastfetchOn: true
     property bool btopOn: false
+    property bool barraIsla: true
+    property bool climaBarraOn: true
+    property bool hoverBarraOn: false
 
     function refrescar() {
         leeEstado.running = false;
@@ -65,7 +68,10 @@ PanelWindow {
             "b=$(cat \"$1/alejodots/battery-care\" 2>/dev/null | tr -d ' \\n'); " +
             "f=$(cat \"$1/alejodots/fastfetch\" 2>/dev/null | tr -d ' \\n'); " +
             "bt=no; [ -f \"$1/btop/btop.conf\" ] && grep -q 'remanso.theme' \"$1/btop/btop.conf\" 2>/dev/null && bt=si; " +
-            "printf '%s|%s|%s|%s\\n' \"${w:-si}\" \"${b:-on}\" \"${f:-si}\" \"$bt\"", "_", Tema.cfg]
+            "bar=$(cat \"$1/alejodots/bar\" 2>/dev/null | tr -d ' \\n'); " +
+            "bw=$(cat \"$1/alejodots/bar-weather\" 2>/dev/null | tr -d ' \\n'); " +
+            "bh=$(cat \"$1/alejodots/bar-hover\" 2>/dev/null | tr -d ' \\n'); " +
+            "printf '%s|%s|%s|%s|%s|%s|%s\\n' \"${w:-si}\" \"${b:-on}\" \"${f:-si}\" \"$bt\" \"${bar:-isla}\" \"${bw:-si}\" \"${bh:-no}\"", "_", Tema.cfg]
         stdout: StdioCollector {
             onStreamFinished: {
                 const parts = text.trim().split("|");
@@ -73,6 +79,9 @@ PanelWindow {
                 per.bateriaOn = parts[1] !== "off";
                 per.fastfetchOn = parts[2] !== "no";
                 per.btopOn = parts[3] === "si";
+                per.barraIsla = parts[4] !== "waybar" && !Tema.ahorro;
+                per.climaBarraOn = parts[5] !== "no";
+                per.hoverBarraOn = parts[6] === "si";
             }
         }
     }
@@ -131,7 +140,7 @@ PanelWindow {
             anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
             spacing: 3
             Txt { width: parent.width; text: nc.titulo; font.pixelSize: 13; font.bold: nc.activo; color: nc.activo ? per.c.acento : per.c.texto }
-            Txt { width: parent.width; text: nc.detalle; font.pixelSize: 11; color: per.c.texto2; wrapMode: Text.Wrap; maximumLineCount: 2 }
+            Txt { width: parent.width; text: nc.detalle; font.pixelSize: 11; color: per.c.texto2; wrapMode: Text.Wrap; maximumLineCount: 3 }
         }
         MouseArea { id: ncMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: nc.pulsado() }
     }
@@ -143,7 +152,7 @@ PanelWindow {
         property bool encendido: false
         signal alternar()
         Layout.fillWidth: true
-        implicitHeight: 46
+        implicitHeight: 40
         radius: 12
         color: srMa.containsMouse ? Qt.alpha(per.c.texto, 0.07) : "transparent"
         RowLayout {
@@ -186,7 +195,7 @@ PanelWindow {
     Rectangle {
         id: tarjeta
         anchors.centerIn: parent
-        width: Math.min(560, parent.width - 36)
+        width: Math.min(596, parent.width - 36)
         height: cuerpo.implicitHeight + 36
         radius: 24
         color: Tema.vidrioDenso
@@ -306,6 +315,27 @@ PanelWindow {
                         id: swCol
                         anchors { fill: parent; margins: 5 }
                         spacing: 0
+                        SwitchRow {
+                            icono: "\uf2d0"
+                            titulo: Tema.t("Barra con Isla Dinámica", "Dynamic Island Bar")
+                            detalle: Tema.t("Barra unificada de Quickshell con Hub de 4 pestañas. Apagado usa Waybar.", "Unified Quickshell bar with 4-tab Hub. Off uses Waybar.")
+                            encendido: per.barraIsla
+                            onAlternar: per.ejecutar(["bash", Tema.cfg + "/hypr/UserScripts/barra.sh", per.barraIsla ? "waybar" : "isla"])
+                        }
+                        SwitchRow {
+                            icono: "\uf0c2"
+                            titulo: Tema.t("Clima en la píldora", "Weather in pill")
+                            detalle: Tema.t("Muestra la temperatura junto a la fecha en la Isla compacta.", "Shows temperature beside the date in the compact Island.")
+                            encendido: per.climaBarraOn
+                            onAlternar: per.guardarArchivo(Tema.cfg + "/alejodots/bar-weather", per.climaBarraOn ? "no" : "si")
+                        }
+                        SwitchRow {
+                            icono: "\uf245"
+                            titulo: Tema.t("Abrir Isla al pasar el mouse", "Open Island on hover")
+                            detalle: Tema.t("Despliega el Hub tras mantener el cursor sobre la píldora.", "Opens the Hub after hovering over the pill.")
+                            encendido: per.hoverBarraOn
+                            onAlternar: per.guardarArchivo(Tema.cfg + "/alejodots/bar-hover", per.hoverBarraOn ? "no" : "si")
+                        }
                         SwitchRow {
                             icono: "\uf0ac"
                             titulo: Tema.t("Mundos en escritorio vacío", "Worlds on empty desktop")

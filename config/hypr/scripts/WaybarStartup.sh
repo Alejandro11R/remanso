@@ -98,6 +98,12 @@ main() {
     sync_portal_env
     start_portal_services || true
 
+    local barra="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/barra.sh"
+    if [ -x "$barra" ] && [ "$("$barra" modo 2>/dev/null)" = "isla" ]; then
+        "$barra" iniciar
+        exit 0
+    fi
+
     is_waybar_running && exit 0
 
     if start_waybar_via_systemd; then

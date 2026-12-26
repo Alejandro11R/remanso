@@ -22,6 +22,7 @@ case "$tipo" in
   estado) datos="$(jq -nc --arg ti "${1:-}" --arg tx "${2:-}" --arg ic "${3:-}" '{tipo: "estado", titulo: $ti, texto: $tx, icono: $ic}')" ;;
   grabacion) datos="$(jq -nc --arg e "${1:-}" --arg f "${2:-}" '{tipo: "grabacion", estado: $e, archivo: $f}')" ;;
   abrir)
+    tab_abrir="${1:-}"
     if pgrep -x wf-recorder >/dev/null 2>&1; then
       datos='{"tipo":"grabacion","estado":"inicio","archivo":""}'
     elif command -v playerctl >/dev/null && st="$(playerctl status 2>/dev/null)" && [[ "$st" == Playing || "$st" == Paused ]]; then
@@ -48,6 +49,14 @@ esac
 command -v qs >/dev/null || exit 1
 [[ -n "$datos" ]] || exit 1
 mon="$(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused).name' 2>/dev/null)"
+BARRA="$CFG/quickshell/barra"
+if [[ -f "$BARRA/shell.qml" ]] && pgrep -f "^qs -p $BARRA\$" >/dev/null 2>&1; then
+  if [[ "$tipo" == abrir ]]; then
+    qs -p "$BARRA" ipc call barra abrir "$mon" "${tab_abrir:-}" >/dev/null 2>&1 && exit 0
+  else
+    qs -p "$BARRA" ipc call barra aviso "$datos" "$mon" >/dev/null 2>&1 && exit 0
+  fi
+fi
 if pgrep -f "^qs -p $P\$" >/dev/null; then
   # Si justo se estaba cerrando, no contesta: entonces se abre de nuevo abajo
   qs -p "$P" ipc call alejo isla "$datos" "$mon" >/dev/null 2>&1 && exit 0

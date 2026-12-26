@@ -15,7 +15,7 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 | Fondos (`SUPER + W`) | Pantalla vertical |
 | :---: | :---: |
 | ![Fondos](assets/wallpapers_preview.png) | <img src="assets/monitor_preview.png" alt="Pantalla vertical" width="180"> |
-| ![Pomodoro, temporizador y cronómetro](assets/pomodoro_preview.png) | |
+| ![Pomodoro, temporizador y cronómetro](assets/pomodoro_preview.png) | ![Isla Dinámica](assets/isla_preview.png) |
 
 ## Qué trae
 
@@ -36,7 +36,7 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 - **Cuidado de la batería:** sin cargador usa el modo Eco; con 20 % pasa a Ligero. Al conectar el cargador vuelve todo.
 - **Modo de trabajo pesado:** quita los efectos. Si usas herdr, también limita sus agentes a un núcleo.
 - **Pantalla de bloqueo** en el mismo lugar tranquilo: tu fondo nítido, con una niebla de su color que sube desde abajo. En la laptop, la hora, la fecha, el nombre del mundo con su frase y la contraseña; en las otras pantallas, solo su mundo. La canción que suena y la batería baja aparecen arriba solo cuando hay algo. Las teclas de música funcionan sin desbloquear.
-- **La Isla dinámica:** una píldora interactiva arriba al centro que muestra volumen y brillo (con barra clicable/arrastrable y silencio), canción nueva (expandible con carátula y controles `⏮ ⏯ ⏭`), Pomodoro (expandible con pausa y detener), grabación de pantalla (con botón para detener) y cambios de ambiente/efectos/tema. Se recoge sola y se cierra al terminar (0 MB en reposo). Con el nivel Ahorro quedan las notificaciones de siempre.
+- **La Isla dinámica y barra unificada (Quickshell):** una barra superior de vidrio falso en todos los monitores con píldora central (hora en Instrument Serif, fecha corta, clima opcional y **Burbuja Dividida** cuando hay dos actividades vivas a la vez) que se expande a un Hub de 4 pestañas (**Ahora** con música, seek, selector de reproductor, Pomodoro, notificaciones pendientes, grabación, captura y OCR · **Bandeja** con Estante fijado por drag & drop y recientes de `cliphist` · **Control** con sliders de volumen/brillo, selectores inline de Audio/Wi-Fi/Bluetooth, perfiles de energía, toggles, ambientes, actualizaciones y métricas · **Calendario** con clima y notas). `SUPER + X` la abre directo en Calendario y `SUPER + SHIFT + I` en Bandeja. Incluye OSD instantáneo de teclado y cambio de salida de audio. Waybar sigue intacto como respaldo en **Ahorro** o con `alejo barra waybar` / `alejo personalizar`.
 - **Mundos:** con el escritorio vacío, abajo a la izquierda aparece el nombre del mundo (el fondo de Remanso que tienes puesto) y su frase, en tu idioma. Un fondo tuyo no muestra nada. Al abrir una ventana se va y no gasta memoria. Para quitarlo: `echo no > ~/.config/alejodots/widgets`.
 - **Pomodoro, temporizador y cronómetro** (`SUPER + SHIFT + P`) en una pestaña lateral, con pausa. El tiempo sigue corriendo al cerrarla. Mientras corre una cuenta atrás, una línea fina arriba de la pantalla se va llenando; con el nivel Ahorro el tiempo se ve en la barra.
 - **Overview** (`SUPER + A`): solo los escritorios en uso, grandes, cada uno con la forma y el fondo de su pantalla, y "+" para uno nuevo, bajo el mundo del fondo. Abre en la pantalla donde estás y se cierra del todo. ← → y `Enter` para ir, `Esc` para cerrar; arrastra una ventana a otro escritorio o a "+", el botón central la cierra.
@@ -114,6 +114,7 @@ Incluye qué hiciste, qué esperabas y qué pasó. Añade tu distro, tu gráfica
 | `alejo atajos` | Muestra tus atajos reales |
 | `alejo fondo` | Abre el selector de fondos |
 | `alejo tema [claro\|oscuro\|alternar]` | Muestra o cambia entre modo claro y oscuro |
+| `alejo barra [isla|waybar]` | Cambia entre la barra con Isla Dinámica (Quickshell) y Waybar |
 | `alejo personalizar` | Abre la ventana visual para ajustar Remanso |
 | `alejo ambiente [nombre]` | Cambia el ambiente: normal, estudio, noche o ligero |
 | `alejo calor [apagar\|encender]` | Muestra la temperatura; apaga o enciende el cuidado del calor |
