@@ -100,7 +100,7 @@
     if (!sec || [x, y, w, h].some(n => !Number.isFinite(n))) return;
     const pon = () => setTimeout(() => {
       const s = document.createElement('span');
-      s.className = 'resalta'; s.setAttribute('aria-hidden', 'true');
+      s.className = y === 0 ? 'resalta resalta--arriba' : 'resalta'; s.setAttribute('aria-hidden', 'true');
       Object.assign(s.style, { left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` });
       s.addEventListener('animationend', () => s.remove(), { once: true });
       f.append(s);

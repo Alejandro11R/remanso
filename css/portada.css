@@ -463,9 +463,10 @@ html.revela .captura::after { content: ""; position: absolute; inset: 0; z-index
   transition: opacity 1.6s ease .15s, transform 1.6s cubic-bezier(.22, .61, .36, 1) .15s; }
 html.revela .vista .captura::after { opacity: 0; transform: translateY(-28px) scale(1.12); }
 html.revela .ya .captura::after { transition: none; }
-.resalta { position: absolute; z-index: 2; pointer-events: none; border-radius: 10px; border: 2px solid var(--m-acento);
-  box-shadow: 0 0 26px -2px color-mix(in oklab, var(--m-acento) 70%, transparent), inset 0 0 18px -6px color-mix(in oklab, var(--m-acento) 60%, transparent);
+.resalta { position: absolute; z-index: 2; pointer-events: none; border-radius: 10px; border: 1.5px solid var(--m-acento);
+  box-shadow: 0 0 18px -4px color-mix(in oklab, var(--m-acento) 55%, transparent), inset 0 0 12px -6px color-mix(in oklab, var(--m-acento) 40%, transparent);
   opacity: 0; animation: resalta 3.2s ease both; }
+.resalta--arriba { border-top: 0; border-radius: 0 0 14px 14px; }
 @keyframes resalta { 0% { opacity: 0; transform: scale(1.06); } 18%, 72% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
 
 /* ------------------------------------------------------------ El video: su propio botón de pausa */
