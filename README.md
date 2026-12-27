@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/portada/portada.webp" alt="Remanso: a Hyprland desktop that takes its colors from the wallpaper, with its panel open" width="100%"></p>
+<p align="center"><img src="assets/portada/portada.webp" alt="Remanso: the wallpaper picker and the worlds by the hour, on a Hyprland desktop that takes its colors from the wallpaper" width="100%"></p>
 
 [Español](README.es.md) · [See the web page](https://alejandro11r.github.io/remanso/) · [Getting started](#getting-started)
 
@@ -8,14 +8,17 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 
 ## Screenshots
 
-| Desktop | Panel (`SUPER + X`) |
+| Windows | Dynamic Island (`SUPER + I`) |
 | :---: | :---: |
-| ![Desktop](assets/laptop_preview.png) | ![Panel](assets/panel_preview.png) |
+| ![Three tidy windows](assets/capturas/ventanas-en.webp) | ![The open Dynamic Island](assets/capturas/panel-en.webp) |
 
-| Wallpapers (`SUPER + W`) | Vertical screen |
+| Wallpapers (`SUPER + W`) | Worlds by the hour |
 | :---: | :---: |
-| ![Wallpapers](assets/wallpapers_preview.png) | <img src="assets/monitor_preview.png" alt="Vertical screen" width="180"> |
-| ![Pomodoro, timer and stopwatch](assets/pomodoro_preview.png) | ![Dynamic Island](assets/isla_preview.png) |
+| ![The wallpaper picker with its colors](assets/capturas/fondos-en.webp) | ![A wallpaper for the morning, the day, the evening and the night](assets/capturas/horas-en.webp) |
+
+| Customize (`SUPER + ,`) | Lock screen (`CTRL + ALT + L`) |
+| :---: | :---: |
+| ![The Customize window](assets/capturas/personalizar-en.webp) | ![The lock screen](assets/capturas/bloqueo-en.webp) |
 
 ## What you get
 

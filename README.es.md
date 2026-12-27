@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/portada/portada.webp" alt="Remanso: escritorio Hyprland que toma los colores del fondo, con su panel abierto" width="100%"></p>
+<p align="center"><img src="assets/portada/portada.webp" alt="Remanso: el selector de fondos y los mundos según la hora, en un escritorio Hyprland que toma los colores del fondo" width="100%"></p>
 
 [English](README.md) · [Ver la página web](https://alejandro11r.github.io/remanso/) · [Primeros pasos](#primeros-pasos)
 
@@ -8,14 +8,17 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 
 ## Capturas
 
-| Escritorio | Panel (`SUPER + X`) |
+| Ventanas | Isla Dinámica (`SUPER + I`) |
 | :---: | :---: |
-| ![Escritorio](assets/laptop_preview.png) | ![Panel](assets/panel_preview.png) |
+| ![Tres ventanas ordenadas](assets/capturas/ventanas-es.webp) | ![La Isla Dinámica abierta](assets/capturas/panel-es.webp) |
 
-| Fondos (`SUPER + W`) | Pantalla vertical |
+| Fondos (`SUPER + W`) | Mundos según la hora |
 | :---: | :---: |
-| ![Fondos](assets/wallpapers_preview.png) | <img src="assets/monitor_preview.png" alt="Pantalla vertical" width="180"> |
-| ![Pomodoro, temporizador y cronómetro](assets/pomodoro_preview.png) | ![Isla Dinámica](assets/isla_preview.png) |
+| ![El selector de fondos con sus colores](assets/capturas/fondos-es.webp) | ![Un fondo para la mañana, el día, la tarde y la noche](assets/capturas/horas-es.webp) |
+
+| Personalizar (`SUPER + ,`) | Bloqueo (`CTRL + ALT + L`) |
+| :---: | :---: |
+| ![La ventana Personalizar](assets/capturas/personalizar-es.webp) | ![La pantalla de bloqueo](assets/capturas/bloqueo-es.webp) |
 
 ## Qué trae
 
