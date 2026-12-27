@@ -142,9 +142,9 @@
   <section id="barra" class="pantalla">
     <div class="pantalla__texto">
       <h2>Barra con Isla Dinámica.</h2>
-      <p>Tres estilos en vivo (Notch OLED, Vidrio y Píldora), Burbuja Dividida y Hub de 4 pestañas con espejo, letras, mezclador y Estante. En Ahorro vuelve a Waybar.</p>
+      <p>Arriba al centro está la Isla: muestra la música, el volumen y los avisos, y al tocarla se abre con tu música, tus archivos a mano, el sonido, la red y el calendario. Elige entre tres formas. En Ahorro vuelve la barra liviana.</p>
     </div>
-    <figure class="captura" data-resalta="44.2,0,11.6,4.8"><img src="img/portada/barra-es.webp" srcset="img/portada/barra-es-640.webp 640w, img/portada/barra-es.webp 1366w" sizes="(min-width: 1180px) 1100px, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="El escritorio vacío sobre una montaña nevada con la barra en dos islas y la Isla Dinámica Notch arriba al centro."></figure>
+    <figure class="captura" data-resalta="44.2,0,11.6,4.8"><img src="img/portada/barra-es.webp" srcset="img/portada/barra-es-640.webp 640w, img/portada/barra-es.webp 1366w" sizes="(min-width: 1180px) 1100px, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="El escritorio vacío sobre una montaña nevada con la barra en dos islas y la Isla arriba al centro."></figure>
   </section>
 
   <section id="ventanas" class="pantalla pantalla--derecha">
@@ -161,14 +161,14 @@
   <section id="panel" class="pantalla">
     <div class="pantalla__texto">
       <h2>Todo bajo demanda, en vidrio.</h2>
-      <p>Panel, lanzador con vista previa, cuentagotas con lupa, personalizar y tema Qt6 SDDM. Al cerrarse no gastan memoria.</p>
+      <p>El panel, el buscador de apps con vista previa, el cuentagotas con lupa, las notas y los ajustes de Remanso. Cerrados no gastan memoria.</p>
       <div class="vistas" role="tablist" aria-label="Piezas de Remanso">
         <button type="button" role="tab" data-vista="panel" aria-selected="true" aria-controls="panel-img">Panel</button>
         <button type="button" role="tab" data-vista="lanzador" aria-selected="false" aria-controls="panel-img" tabindex="-1">Lanzador</button>
         <button type="button" role="tab" data-vista="personalizar" aria-selected="false" aria-controls="panel-img" tabindex="-1">Personalizar</button>
         <button type="button" role="tab" data-vista="cuentagotas" aria-selected="false" aria-controls="panel-img" tabindex="-1">Cuentagotas</button>
         <button type="button" role="tab" data-vista="notas" aria-selected="false" aria-controls="panel-img" tabindex="-1">Notas</button>
-        <button type="button" role="tab" data-vista="sddm" aria-selected="false" aria-controls="panel-img" tabindex="-1">SDDM</button>
+        <button type="button" role="tab" data-vista="sddm" aria-selected="false" aria-controls="panel-img" tabindex="-1">Inicio de sesión</button>
       </div>
     </div>
     <figure class="captura" data-resalta="25.0,0,50.0,28.5"><img id="panel-img" src="img/portada/panel-es.webp" srcset="img/portada/panel-es-640.webp 640w, img/portada/panel-es.webp 1366w" sizes="(min-width: 1180px) 1100px, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="La Isla Dinámica expandida en calma sobre la montaña nevada: fecha, clima, espejo bajo demanda y controles."></figure>
@@ -256,10 +256,10 @@
       <details id="novedades">
         <summary>Qué hay de nuevo</summary>
         <ul class="novedades">
-          <li><b>Isla Dinámica v2</b> — Notch OLED, Vidrio y Píldora, espejo bajo demanda, letras LRCLIB, mezclador por app y Estante visual.</li>
-          <li><b>Suite nativa Quickshell</b> — Lanzador con vista previa, cuentagotas 8×, notas rápidas y menú de apagado: 0 MB al cerrarse.</li>
+          <li><b>La Isla, más completa</b> — Tres formas, espejo de cámara cuando lo pides, letras de canciones, volumen por app y una bandeja para dejar archivos.</li>
+          <li><b>Ventanas propias de Remanso</b> — Buscador con vista previa, cuentagotas con lupa, notas rápidas y menú de apagado. Cerradas no gastan memoria.</li>
           <li><b>7 paletas fijas + tipografía</b> — Nocturno, Catppuccin, Nord, Tokyo, Gruvbox, Everforest y Rosé Pine, más Inter, Instrument Serif y JetBrainsMono.</li>
-          <li><b>Tema SDDM Remanso</b> — Inicio de sesión Qt6 puro sin desenfoques, con el mismo estilo visual que GRUB y el escritorio.</li>
+          <li><b>Pantalla de inicio de sesión</b> — Con el mismo estilo que el escritorio. Se instala aparte y se quita con <code>--quitar</code>.</li>
         </ul>
         <p class="novedades__mas"><a href="https://github.com/Alejandro11R/remanso/blob/main/CHANGELOG.es.md">Ver historial completo de cambios →</a></p>
       </details>
@@ -277,7 +277,7 @@
           <li><span>Buscador de apps y archivos</span><span><kbd>SUPER</kbd><kbd>Space</kbd></span></li>
           <li><span>Abrir el panel</span><span><kbd>SUPER</kbd><kbd>X</kbd></span></li>
           <li><span>Abrir la Isla Dinámica</span><span><kbd>SUPER</kbd><kbd>I</kbd></span></li>
-          <li><span>Abrir Estante de la Isla</span><span><kbd>SUPER</kbd><kbd>SHIFT</kbd><kbd>I</kbd></span></li>
+          <li><span>Abrir la bandeja de la Isla</span><span><kbd>SUPER</kbd><kbd>SHIFT</kbd><kbd>I</kbd></span></li>
           <li><span>Personalizar Remanso</span><span><kbd>SUPER</kbd><kbd>comma</kbd></span></li>
           <li><span>Cuentagotas con lupa</span><span><kbd>SUPER</kbd><kbd>ALT</kbd><kbd>K</kbd></span></li>
           <li><span>Notas rápidas</span><span><kbd>SUPER</kbd><kbd>ALT</kbd><kbd>N</kbd></span></li>

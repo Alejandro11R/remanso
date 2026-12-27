@@ -142,9 +142,9 @@
   <section id="barra" class="pantalla">
     <div class="pantalla__texto">
       <h2>Bar with Dynamic Island.</h2>
-      <p>Three live styles (Notch, Glass, Pill), Split Bubble and a 4-tab Hub with mirror, lyrics, mixer and Shelf. On Saver it uses Waybar.</p>
+      <p>At the top center sits the Island: it shows your music, the volume and alerts, and a tap opens it with your music, files at hand, sound, network and calendar. Pick one of three shapes. On Saver the light bar comes back.</p>
     </div>
-    <figure class="captura" data-resalta="44.2,0,11.6,4.8"><img src="img/portada/barra-en.webp" srcset="img/portada/barra-en-640.webp 640w, img/portada/barra-en.webp 1366w" sizes="(min-width: 1180px) 1100px, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="The empty desktop over a snowy mountain with the bar in two islands and the Dynamic Island Notch centered on top."></figure>
+    <figure class="captura" data-resalta="44.2,0,11.6,4.8"><img src="img/portada/barra-en.webp" srcset="img/portada/barra-en-640.webp 640w, img/portada/barra-en.webp 1366w" sizes="(min-width: 1180px) 1100px, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="The empty desktop over a snowy mountain with the bar in two islands and the Island centered on top."></figure>
   </section>
 
   <section id="ventanas" class="pantalla pantalla--derecha">
@@ -161,14 +161,14 @@
   <section id="panel" class="pantalla">
     <div class="pantalla__texto">
       <h2>Everything on demand, in glass.</h2>
-      <p>Panel, launcher with preview, loupe picker, customize and Qt6 SDDM theme. Zero RAM when closed.</p>
+      <p>The panel, the app launcher with preview, the color picker with a loupe, notes and Remanso's settings. Closed, they use no memory.</p>
       <div class="vistas" role="tablist" aria-label="Remanso pieces">
         <button type="button" role="tab" data-vista="panel" aria-selected="true" aria-controls="panel-img">Panel</button>
         <button type="button" role="tab" data-vista="lanzador" aria-selected="false" aria-controls="panel-img" tabindex="-1">Launcher</button>
         <button type="button" role="tab" data-vista="personalizar" aria-selected="false" aria-controls="panel-img" tabindex="-1">Customize</button>
         <button type="button" role="tab" data-vista="cuentagotas" aria-selected="false" aria-controls="panel-img" tabindex="-1">Picker</button>
         <button type="button" role="tab" data-vista="notas" aria-selected="false" aria-controls="panel-img" tabindex="-1">Notes</button>
-        <button type="button" role="tab" data-vista="sddm" aria-selected="false" aria-controls="panel-img" tabindex="-1">SDDM</button>
+        <button type="button" role="tab" data-vista="sddm" aria-selected="false" aria-controls="panel-img" tabindex="-1">Login</button>
       </div>
     </div>
     <figure class="captura" data-resalta="25.0,0,50.0,28.5"><img id="panel-img" src="img/portada/panel-en.webp" srcset="img/portada/panel-en-640.webp 640w, img/portada/panel-en.webp 1366w" sizes="(min-width: 1180px) 1100px, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="The expanded Dynamic Island at rest over the snowy mountain: date, weather, on-demand mirror and controls."></figure>
@@ -228,13 +228,13 @@
       <div>
         <h3>Nothing gets lost.</h3>
         <ol class="pasos">
-          <li><b>First it saves yours</b><span>Your configuration is kept in <code>~/.config/_alejodots_backup_DATE</code></span></li>
+          <li><b>First it backs up your config</b><span>Your configuration is kept in <code>~/.config/_alejodots_backup_DATE</code></span></li>
           <li><b>Then it installs</b><span>You can try it first with <code>--dry-run</code>: it shows everything and changes nothing</span></li>
           <li><b>If you don't like it, go back</b><span><code>./uninstall.sh</code> leaves your desktop as it was</span></li>
         </ol>
       </div>
       <aside id="autor" class="autor" aria-label="Who makes it">
-        <p class="autor__top"><span class="autor__sol" aria-hidden="true"></span><span><b>Made by <a href="https://www.youtube.com/@contentlinux" rel="noopener">@contentlinux</a></b><small>Linux tips on Tuesday, Thursday and Saturday</small></span></p>
+        <p class="autor__top"><span class="autor__sol" aria-hidden="true"></span><span><b>Made by <a href="https://www.youtube.com/@contentlinux" rel="noopener">@contentlinux</a></b><small>Linux tips (in Spanish) on Tuesday, Thursday and Saturday</small></span></p>
         <a class="autor__tip" href="tips-en.html#find"><small>Latest tip</small><code>find -size</code></a>
         <p class="autor__nota">Everything on this page runs on my Celeron laptop.</p>
       </aside>
@@ -256,10 +256,10 @@
       <details id="novedades">
         <summary>What's new</summary>
         <ul class="novedades">
-          <li><b>Dynamic Island v2</b> — OLED Notch, Glass and Pill, on-demand camera mirror, LRCLIB lyrics, per-app mixer and visual Shelf.</li>
-          <li><b>Native Quickshell suite</b> — Launcher with preview, 8× color picker, quick notes and power menu: 0 MB when closed.</li>
+          <li><b>A fuller Island</b> — Three shapes, a camera mirror when you ask for it, song lyrics, per-app volume and a tray to drop files in.</li>
+          <li><b>Remanso's own windows</b> — Launcher with preview, color picker with a loupe, quick notes and power menu. Closed, they use no memory.</li>
           <li><b>7 curated palettes + typography</b> — Nocturne, Catppuccin, Nord, Tokyo, Gruvbox, Everforest and Rose Pine, plus Inter, Instrument Serif and JetBrainsMono.</li>
-          <li><b>SDDM Remanso theme</b> — Pure Qt6 login screen with zero blurs, matching GRUB and the desktop.</li>
+          <li><b>Login screen</b> — Matching the desktop. It installs separately and comes off with <code>--quitar</code>.</li>
         </ul>
         <p class="novedades__mas"><a href="https://github.com/Alejandro11R/remanso/blob/main/CHANGELOG.md">See full changelog →</a></p>
       </details>
@@ -277,7 +277,7 @@
           <li><span>App and file launcher</span><span><kbd>SUPER</kbd><kbd>Space</kbd></span></li>
           <li><span>Open the panel</span><span><kbd>SUPER</kbd><kbd>X</kbd></span></li>
           <li><span>Open Dynamic Island</span><span><kbd>SUPER</kbd><kbd>I</kbd></span></li>
-          <li><span>Open Dynamic Island shelf</span><span><kbd>SUPER</kbd><kbd>SHIFT</kbd><kbd>I</kbd></span></li>
+          <li><span>Open the Island's tray</span><span><kbd>SUPER</kbd><kbd>SHIFT</kbd><kbd>I</kbd></span></li>
           <li><span>Customize Remanso</span><span><kbd>SUPER</kbd><kbd>comma</kbd></span></li>
           <li><span>Color picker with loupe</span><span><kbd>SUPER</kbd><kbd>ALT</kbd><kbd>K</kbd></span></li>
           <li><span>Quick notes</span><span><kbd>SUPER</kbd><kbd>ALT</kbd><kbd>N</kbd></span></li>

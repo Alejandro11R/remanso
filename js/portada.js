@@ -346,19 +346,19 @@
     const VISTAS_ALT = {
       es: {
         panel: 'El panel abierto: fecha, clima, calendario con notas, la canción y los ambientes.',
-        lanzador: 'El lanzador unificado de Remanso en modo de acciones rápidas.',
+        lanzador: 'El buscador de Remanso con sus acciones rápidas.',
         personalizar: 'Ventana de personalización con paletas, estilos de Isla y ajustes en vivo.',
         cuentagotas: 'Cuentagotas con lupa 8× sobre el fondo del escritorio y formato de color.',
-        notas: 'Notas rápidas nativas de Remanso guardadas en local.',
-        sddm: 'Pantalla de inicio de sesión SDDM Remanso en Qt6 puro.'
+        notas: 'Notas rápidas, guardadas en tu equipo.',
+        sddm: 'La pantalla de inicio de sesión de Remanso, con el mismo estilo que el escritorio.'
       },
       en: {
         panel: 'The open panel: date, weather, calendar with notes, the song and the moods.',
-        lanzador: 'Remanso unified launcher in quick actions mode.',
+        lanzador: 'The Remanso launcher with its quick actions.',
         personalizar: 'Customize window with palettes, Island styles and live switches.',
         cuentagotas: 'Color picker with 8× loupe over the desktop wallpaper.',
-        notas: 'Remanso native quick notes stored locally.',
-        sddm: 'Remanso SDDM login screen in pure Qt6.'
+        notas: 'Quick notes, saved on your computer.',
+        sddm: 'Remanso login screen, matching the desktop.'
       }
     }[lang];
     const ponVista = (b, enfocar) => {
@@ -387,12 +387,12 @@
     const NIVELES = {
       es: {
         ahorro: [['360 MB', 'de memoria con el escritorio en reposo'], ['< 8 %', 'de un núcleo con ventanas abiertas'], ['12 MB', 'para cuidar el calor y la batería'], ['88 °C', 'durante 2 minutos y se apaga el desenfoque']],
-        equilibrado: [['410 MB', 'de memoria con el escritorio en reposo'], ['< 0.5 %', 'de un núcleo en la Isla Dinámica'], ['0 MB', 'overlays LazyLoader al cerrarse'], ['Waybar', 'solo como respaldo automático']],
+        equilibrado: [['410 MB', 'de memoria con el escritorio en reposo'], ['≈ 4 %', 'de un núcleo para la barra en reposo'], ['0 MB', 'gastan las ventanas cerradas'], ['Waybar', 'de respaldo, por si falta Quickshell']],
         completo: [['Desenfoque', 'activo en ventanas, barra y vidrio'], ['Rastro', 'suave en el cursor de kitty'], ['1–2 W', 'extra según brillo y GPU integrada'], ['88 °C', 'baja a Ahorro si se calienta']]
       },
       en: {
         ahorro: [['360 MB', 'of memory with the desktop at rest'], ['< 8 %', 'of one core with windows open'], ['12 MB', 'to look after heat and battery'], ['88 °C', 'for 2 minutes and the blur turns off']],
-        equilibrado: [['410 MB', 'of memory with the desktop at rest'], ['< 0.5 %', 'of one core for Dynamic Island'], ['0 MB', 'LazyLoader overlays when closed'], ['Waybar', 'kept only as automatic fallback']],
+        equilibrado: [['410 MB', 'of memory with the desktop at rest'], ['≈ 4 %', 'of one core for the bar at rest'], ['0 MB', 'for windows while closed'], ['Waybar', 'as backup, if Quickshell is missing']],
         completo: [['Blur on', 'across windows, bar and glass'], ['Trail', 'soft cursor trail inside kitty'], ['1–2 W', 'extra depending on GPU and screen'], ['88 °C', 'drops to Saver when running hot']]
       }
     }[lang];
