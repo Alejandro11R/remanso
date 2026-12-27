@@ -18,6 +18,7 @@ jobs:
       - name: Programs
         run: |
           pacman -Syu --noconfirm --needed git rsync python python-pillow lua shellcheck curl hyprland xdg-user-dirs jq nodejs sway quickshell ttf-dejavu
+          setcap -r /usr/bin/sway   # sway trae cap_sys_nice y el contenedor no deja ejecutar binarios con capacidades
           useradd -m tester
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Copy for a normal user
