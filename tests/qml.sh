@@ -132,7 +132,7 @@ done
 
 # Nada de lo que lanzó la prueba sigue corriendo (antes quedaban esperas colgadas de swaync-client)
 for p in "${QSP[@]}"; do mata "$p"; done; QSP=(); mata "$SWAY"; SWAY=""; sleep 0.5
-quedan=$(for e in /proc/[0-9]*/environ; do { tr '\0' '\n' < "$e" | grep -qxF "XDG_RUNTIME_DIR=$RUN" && echo "${e//[^0-9]/}"; } 2>/dev/null; done)
+quedan=$(for e in /proc/[0-9]*/environ; do { grep -qxF "XDG_RUNTIME_DIR=$RUN" < <(tr '\0' '\n' < "$e") && echo "${e//[^0-9]/}"; } 2>/dev/null; done)
 if [[ -z "$quedan" ]]; then ok "nothing the test started keeps running"
 else bad "nothing the test started keeps running"; ps -o pid=,args= -p "${quedan//$'\n'/,}" | cut -c1-120 | sed 's/^/        /'; fi
 
