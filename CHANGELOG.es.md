@@ -33,6 +33,7 @@
 
 ### Cambios
 
+- Pruebas: `tests/qml.sh` también carga la pantalla de inicio de sesión tal como la instala `installer/sddm-remanso.sh`, y falla si tiene un error o si SDDM tendría que mostrar su propia pantalla en vez de la de Remanso.
 - La barra gasta menos procesador: para saber si la cámara está en uso lee un contador del sistema en vez de revisar todos los programas cada 6 segundos. En un Celeron pasa de 9,5 % a 3,5 % de un núcleo en reposo. Y "Sin cámara" sale en inglés cuando Remanso está en inglés.
 - Pruebas: `tests/qml.sh` abre de verdad cada ventana de Quickshell (la barra, la Isla, el panel, el overview y las piezas a pedido) en un sway sin pantalla y falla si sale un error de QML. Corre también en GitHub. Las pruebas del instalador ya no lanzan el Quickshell real.
 - Arreglos de la revisión del 26 de diciembre. El cursor oscuro ya no se pierde al volver a entrar. Las pantallas de inicio (SDDM) y de arranque (Plymouth) de Remanso se quitan con `--quitar`, y vuelve la que tenías; `uninstall.sh` te dice cómo. Las letras de Remanso van en `fontconfig/conf.d/50-remanso.conf`, así tu `fonts.conf` queda como estaba, y la letra con serifa ya no se cambia a Instrument Serif en todo el sistema. La portada dice la memoria de Equilibrado (410 MB, con la barra nueva) y la de Ahorro (360 MB, con Waybar).

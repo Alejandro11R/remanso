@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # Carga de verdad cada ventana de Quickshell (barra, isla, panel, overview y las piezas a pedido)
 # en un sway sin pantalla, aparte de tu sesión, y falla si sale cualquier error de QML.
-# Uso: bash tests/qml.sh        Necesita sway, quickshell y jq; sin ellos avisa y no prueba nada.
+# También carga la pantalla de inicio de sesión (sddm/remanso) tal como la deja installer/sddm-remanso.sh.
+# Uso: bash tests/qml.sh [--todo]   Necesita sway, quickshell y jq; sin ellos avisa y no prueba nada.
+#      Sin sddm-greeter-qt6 se salta la pantalla de inicio. Con --todo (en GitHub) lo que falte es un fallo.
 # Primero se prueba a sí misma: una copia con un error puesto a propósito tiene que fallar.
 # Nunca abre el espejo de cámara (encendería la webcam), y lo que toca el sistema o la red
 # (volumen, red, Bluetooth, portapapeles, actualizaciones...) va a programas de mentira.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TODO=0; [[ "${1:-}" == --todo ]] && TODO=1
 for c in sway qs jq setsid timeout; do
-  command -v "$c" >/dev/null 2>&1 || { echo "skip: falta $c, no se cargaron los QML"; exit 0; }
+  command -v "$c" >/dev/null 2>&1 || { echo "skip: falta $c, no se cargaron los QML"; exit "$TODO"; }
 done
 
 W="$(mktemp -d /tmp/qml.XXXXXX)"   # ruta corta: el socket de Quickshell no puede pasar de 108 letras
@@ -129,6 +132,45 @@ for parte in barra alejo panel overview; do
   if grep -qx "$parte" "$W/malas"; then bad "$parte loads and opens every window without QML errors" "$W/h/$parte.log"
   else ok "$parte loads and opens every window without QML errors"; fi
 done
+
+# La pantalla de inicio de sesión. Si su QML se rompe, SDDM pone callado su tema de reserva y
+# nadie lo nota hasta ver otra pantalla al prender; por eso también falla si aparece "Fallback".
+GREETER="$(command -v sddm-greeter-qt6 || true)"
+pantalla() {   # pantalla <carpeta del tema> <log>: la carga en modo de prueba y dice si quedó la de Remanso, limpia
+  local tema="$1" log="$2" h="${2%.log}-home" pid vivo=1 _
+  mkdir -p "$h"
+  setsid env -i HOME="$h" XDG_RUNTIME_DIR="$RUN" PATH="$W/bin:/usr/bin:/bin" LANG=C.UTF-8 WAYLAND_DISPLAY=wayland-1 \
+    QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software QT_FORCE_STDERR_LOGGING=1 \
+    "$GREETER" --test-mode --theme "$tema" >"$log" 2>&1 &
+  QSP+=("$!"); pid="$!"
+  for _ in $(seq 1 60); do grep -qE 'Adding view|Fallback to embedded' "$log" 2>/dev/null && break; sleep 0.25; done
+  sleep 1.5
+  kill -0 "$pid" 2>/dev/null || vivo=0
+  mata "$pid"; unset 'QSP[-1]'
+  (( vivo )) && grep -qF "Loading file://$tema/Main.qml" "$log" && grep -q 'Adding view' "$log" \
+    && ! grep -q 'Fallback to embedded theme' "$log" && ! errores "$log" >/dev/null && ! grep -qE 'file://[^ ]*\.qml:[0-9]+' "$log"
+}
+if [[ -z "$GREETER" ]]; then
+  echo "skip: falta sddm-greeter-qt6, no se cargó la pantalla de inicio de sesión"
+  if (( TODO )); then bad "the login screen can be loaded (sddm-greeter-qt6 is missing)"; fi
+else
+  echo "Login screen"
+  # Un error que solo sale al cargarla (un nombre que no existe) y otro que SDDM no puede cargar (un módulo que no hay)
+  cp -a "$REPO/sddm/remanso" "$W/sddm-rota"; cp -a "$REPO/sddm/remanso" "$W/sddm-mala"
+  sed -i 's/Component.onCompleted: passInput.forceActiveFocus()/Component.onCompleted: { passInput.forceActiveFocus(); noExiste.x = 1 }/' "$W/sddm-rota/Main.qml"
+  sed -i 's/^import SddmComponents 2.0$/import SddmComponents 2.0\nimport NoExiste 1.0/' "$W/sddm-mala/Main.qml"
+  if grep -q noExiste "$W/sddm-rota/Main.qml" && ! pantalla "$W/sddm-rota" "$W/sddm-rota.log" && grep -q noExiste "$W/sddm-rota.log"; then
+    ok "a mistake that only shows when the login screen loads is caught"
+  else bad "a mistake that only shows when the login screen loads is caught" "$W/sddm-rota.log"; fi
+  if grep -q NoExiste "$W/sddm-mala/Main.qml" && ! pantalla "$W/sddm-mala" "$W/sddm-mala.log" && grep -q 'Fallback to embedded theme' "$W/sddm-mala.log"; then
+    ok "a login screen SDDM cannot load (it would quietly show its own instead) is caught"
+  else bad "a login screen SDDM cannot load (it would quietly show its own instead) is caught" "$W/sddm-mala.log"; fi
+  # La de verdad, instalada por el instalador en una raíz de mentira
+  if REMANSO_RAIZ="$W/raiz" bash "$REPO/installer/sddm-remanso.sh" >"$W/sddm-instala.log" 2>&1 \
+     && pantalla "$W/raiz/usr/share/sddm/themes/remanso" "$W/sddm.log"; then
+    ok "the login screen loads as installed, without QML errors"
+  else bad "the login screen loads as installed, without QML errors" "$W/sddm.log"; fi
+fi
 
 # Nada de lo que lanzó la prueba sigue corriendo (antes quedaban esperas colgadas de swaync-client)
 for p in "${QSP[@]}"; do mata "$p"; done; QSP=(); mata "$SWAY"; SWAY=""; sleep 0.5

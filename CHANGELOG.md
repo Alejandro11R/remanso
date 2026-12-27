@@ -33,6 +33,7 @@
 
 ### Changed
 
+- Tests: `tests/qml.sh` also loads the login screen as `installer/sddm-remanso.sh` installs it, and fails on any error or if SDDM would have to show its own screen instead of Remanso's.
 - The bar uses less CPU: to know whether the camera is in use it reads a system counter instead of checking every program every 6 seconds. On a Celeron it goes from 9.5 % to 3.5 % of one core at rest. And "No camera" shows in English when Remanso is in English.
 - Tests: `tests/qml.sh` really opens every Quickshell window (the bar, the Island, the panel, the overview and the on-demand pieces) in a headless sway and fails on any QML error. It runs on GitHub too. The installer tests no longer start the real Quickshell.
 - Fixes from the December 26 review. The dark cursor no longer gets lost when you log in again. The Remanso login (SDDM) and boot (Plymouth) screens come off with `--quitar`, bringing back the ones you had; `uninstall.sh` tells you how. Remanso's fonts go in `fontconfig/conf.d/50-remanso.conf`, so your own `fonts.conf` stays as it was, and serif text is no longer switched to Instrument Serif across the system. The homepage gives the memory for Balanced (410 MB, with the new bar) and for Saver (360 MB, with Waybar).
