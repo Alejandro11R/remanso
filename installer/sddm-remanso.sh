@@ -4,7 +4,12 @@
 #   sudo bash installer/sddm-remanso.sh
 #   sudo bash installer/sddm-remanso.sh --sync-wallpaper
 #   sudo bash installer/sddm-remanso.sh --quitar     (vuelve la pantalla de inicio que tenías)
+# Además deja un Xsetup (installer/sddm-pantallas.py) para que, antes de la pantalla de inicio, cada pantalla
+# tenga su modo, su giro y su lugar, como en tu escritorio (~/.config/hypr/monitors.lua). Sin él, X las enciende
+# todas a una resolución común, una encima de la otra, y la pantalla de inicio se ve corrida a una esquina.
+# Si cambias tus pantallas, vuelve a correr este script.
 # REMANSO_RAIZ es solo para las pruebas: instala en esa carpeta en vez de en el sistema.
+# REMANSO_MONITORES también: el monitors.lua que se lee.
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RAIZ="${REMANSO_RAIZ:-}"
@@ -38,8 +43,8 @@ fi
 mkdir -p "$DST" "$(dirname "$CONF")"
 cp -a "$SRC/." "$DST/"
 
+USER_HOME="$(getent passwd "${SUDO_USER:-${USER:-}}" 2>/dev/null | cut -d: -f6 || true)"
 if [[ "${1:-}" == "--sync-wallpaper" ]]; then
-  USER_HOME="$(getent passwd "${SUDO_USER:-$USER}" | cut -d: -f6)"
   IMG="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("image",""))' "$USER_HOME/.config/alejodots/colors.json" 2>/dev/null || true)"
   if [[ -n "$IMG" && -f "$IMG" ]]; then
     cp -f "$IMG" "$DST/background.png"
@@ -49,10 +54,29 @@ if [[ "${1:-}" == "--sync-wallpaper" ]]; then
   fi
 fi
 
+# Las pantallas como en el escritorio (si no se puede leer monitors.lua, la interna de principal y las demás a su derecha)
+MONITORES="${REMANSO_MONITORES:-${USER_HOME:+$USER_HOME/.config/hypr/monitors.lua}}"
+XSETUP=/usr/share/sddm/themes/remanso/Xsetup
+# El DisplayCommand que ya había (por ejemplo el de NVIDIA, que conecta la tarjeta de video): se sigue corriendo
+antes=""
+for f in "$RAIZ"/etc/sddm.conf.d/*.conf "$PRINCIPAL"; do
+  [[ -f "$f" && "$f" != "$CONF" ]] || continue
+  v="$(sed -n 's/^[[:space:]]*DisplayCommand[[:space:]]*=[[:space:]]*//p' "$f" | tail -n1)"
+  if [[ -n "$v" && "$v" != "$XSETUP" ]]; then antes="$v"; fi
+done
+if [[ -f "$PRINCIPAL" ]] && grep -qE '^[[:space:]]*DisplayCommand[[:space:]]*=' "$PRINCIPAL"; then
+  echo "Aviso: $PRINCIPAL ya tiene su propio DisplayCommand y gana sobre el de Remanso: las pantallas de la pantalla de inicio quedan como están."
+fi
+python3 "$REPO/installer/sddm-pantallas.py" "$MONITORES" "$RAIZ" "$antes" > "$DST/Xsetup"
+chmod 755 "$DST/Xsetup"
+
 chmod -R a+rX "$DST"
 cat > "$CONF" << 'EOF'
 [Theme]
 Current=remanso
+
+[X11]
+DisplayCommand=/usr/share/sddm/themes/remanso/Xsetup
 EOF
 
 # /etc/sddm.conf tiene mayor prioridad que /etc/sddm.conf.d/*.conf según man sddm.conf

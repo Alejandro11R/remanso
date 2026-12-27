@@ -584,11 +584,26 @@ def foto_bloqueo(imagen, nombres, m, fondo=None):
         pass                              # sin imagen, el bloqueo usa el color de fondo
 
 
+def profundidad(imagen=None):
+    """La hora detrás del personaje (profundidad.py). Sin imagen rehace el recorte de cada pantalla; con imagen
+    pide recortar ese fondo en segundo plano, si está encendido. Nunca impide cambiar el fondo."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import profundidad as pr
+        if imagen:
+            pr.lanzar(imagen)
+        else:
+            pr.rehacer()
+    except Exception:             # noqa: BLE001 - es un adorno del bloqueo: si falla, el bloqueo queda como siempre
+        pass
+
+
 def bloqueo(p, imagen, monitor, m="oscuro"):
     CACHE.mkdir(parents=True, exist_ok=True)
     foto_bloqueo(imagen, ["lock"] + (["lock-" + monitor] if monitor else []), m, p["fondo"])
     if monitor:                           # al cambiar de modo, cada pantalla se rehace con su propio fondo
         escribir(CACHE / f"lock-{monitor}.src", str(Path(imagen).resolve()))
+        profundidad()
     c = "".join(f"${k} = rgb({v[1:]})\n" for k, v in p.items())
     c += f"$campo = rgba({p['fondo'][1:]}d9)\n"
     c += f"$vidrio = rgba({p['fondo'][1:]}{'d1' if m == 'claro' else '8c'})\n"   # 82 % en claro, 55 % en oscuro, como la barra
@@ -771,6 +786,7 @@ def cambiar_modo():
             foto_bloqueo(f.read_text().strip(), [f.stem], m)
         except OSError:
             pass
+    profundidad()
     tit = ("Modo claro" if m == "claro" else "Modo oscuro") if es() else ("Light mode" if m == "claro" else "Dark mode")
     correr(str(CFG / "hypr/UserScripts/isla.sh"), "estado", tit, "", "\uf185" if m == "claro" else "\uf186")
 
@@ -824,6 +840,7 @@ def aplicar(imagen, monitor, en_vivo, m):
         pass                              # sin permiso o sin espacio: carpetas y ventanas quedan como estaban
     if imagen and os.path.isfile(imagen):
         bloqueo(p, imagen, "".join(x for x in monitor if x.isalnum() or x in "-_"), m)
+        profundidad(imagen)
     return p
 
 

@@ -230,7 +230,7 @@ nhome; mkdir -p "$C/hypr/UserConfigs"; echo '-- other dots' > "$C/hypr/UserConfi
 if setup; then check "folders of other dots are left alone" eval 'test -e "$C/hypr/UserConfigs/user_keybinds.lua" && ! test -e "$C/hypr/custom/replace"'; fi
 
 echo "The alejo command"
-A() { env -i HOME="$H" PROC="$W/proc" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" "$H/.local/bin/alejo" "$@" </dev/null >"$LOG" 2>&1; }
+A() { env -i HOME="$H" PROC="$W/proc" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" REMANSO_PYTHON="${RPY:-}" "$H/.local/bin/alejo" "$@" </dev/null >"$LOG" 2>&1; }
 nhome; if setup; then
   check "it is installed and shows its help" eval 'A && grep -q "alejo check" "$LOG"'
   check "it speaks the chosen language" eval 'echo es > "$C/alejodots/language"; A && grep -q "alejo revisar" "$LOG"; echo en > "$C/alejodots/language"'
@@ -252,6 +252,33 @@ S
   check "heat off is saved and check warns about it" eval 'A heat off && grep -qx off "$C/alejodots/heat-effects" && A check; grep -q "Heat care is off" "$LOG"'
   check "battery off and on are saved" eval 'A battery off && grep -qx off "$C/alejodots/battery-care" && A battery on && grep -qx on "$C/alejodots/battery-care"'
   check "battery with a wrong word shows how to use it" eval 'A battery nope; [[ $? == 2 ]] && grep -q "alejo battery \[off|on\]" "$LOG"'
+  # The hour behind the character: its own environment, with a fake Python (no internet in the tests)
+  mkdir -p "$W/prof"; RPY="$W/prof/python3"
+  cat > "$W/prof/venvpy" <<'S'
+#!/bin/bash
+echo "$*" >> "$HOME/venv.log"
+case "$1 $2" in "-m pip") [[ ! -e "$HOME/sin-red" ]]; exit ;; esac
+case "$2" in
+  --preparar) [[ ! -e "$HOME/sin-red" ]]; exit ;;
+  --recortar) python3 -c 'import sys; from PIL import Image; Image.new("L", (64, 36), 255).save(sys.argv[1], "PNG")' "$4"; exit ;;
+esac
+exit 1
+S
+  printf '#!/bin/bash\nif [[ "$1 $2" == "-m venv" ]]; then mkdir -p "$3/bin" && cp "%s/prof/venvpy" "$3/bin/python"; exit; fi\nexit 1\n' "$W" > "$RPY"; chmod +x "$RPY" "$W/prof/venvpy"
+  PE="$H/.local/share/alejodots/profundidad"
+  # shellcheck disable=SC2034  # se usa dentro de eval
+  PM="$H/.cache/alejodots/profundidad"
+  python3 -c 'import sys; from PIL import Image; Image.new("RGB", (64, 36), (9, 9, 9)).save(sys.argv[1])' "$H/fondo.png"; echo "$H/fondo.png" > "$H/.cache/alejodots/lock-eDP-1.src"
+  check "depth without a word says it is off and how to turn it on" eval 'A depth && grep -q "off" "$LOG" && grep -q "alejo depth on" "$LOG"'
+  check "depth on without internet says so and leaves nothing half done" eval 'touch "$H/sin-red"; ! A depth on; r=$?; rm -f "$H/sin-red"; grep -qi "internet" "$LOG" && ! test -e "$PE" && [[ "$(cat "$C/alejodots/profundidad" 2>/dev/null)" != on ]]'
+  check "depth on says how much it downloads, installs its own environment and the model, and cuts the wallpaper on screen" eval 'rm -f "$H/venv.log"; A depth on && grep -q "MB" "$LOG" && grep -qx on "$C/alejodots/profundidad" && grep -q "^-m pip install .*rembg\[cpu\]==2.0.98" "$H/venv.log" && grep -q -- "--preparar$" "$H/venv.log" && grep -q -- "--recortar $H/fondo.png " "$H/venv.log" && compgen -G "$PM/*.png" >/dev/null'
+  check "depth then lists the wallpaper and what happened with it" eval 'A depth && grep -q "on" "$LOG" && grep -q "fondo.png" "$LOG"'
+  check "check is quiet about depth while it works" eval 'A check; ! grep -qi "depth" "$LOG"'
+  check "check warns when depth is on but its environment is broken" eval 'mv "$PE" "$PE.x"; A check; mv "$PE.x" "$PE"; grep -q "alejo depth on" "$LOG"'
+  check "depth off takes away the environment, the masks and the cutouts, and says how much it freed" eval 'echo x > "$H/.cache/alejodots/lock-eDP-1-recorte.png"; echo "{}" > "$H/.cache/alejodots/lock-eDP-1-hora.json"; A depth off && grep -qx off "$C/alejodots/profundidad" && ! test -e "$PE" && ! test -e "$PM" && ! test -e "$H/.cache/alejodots/lock-eDP-1-recorte.png" && ! test -e "$H/.cache/alejodots/lock-eDP-1-hora.json" && grep -q "MB" "$LOG"'
+  check "depth with a wrong word shows how to use it" eval 'A depth nope; [[ $? == 2 ]] && grep -q "alejo depth \[on|off\]" "$LOG"'
+  check "help lists depth" eval 'A help && grep -q "alejo depth" "$LOG"'
+  unset RPY
   check "update without the downloaded folder says so" eval 'rm "$H/.local/state/alejodots/repo"; ! A update && grep -q "git clone" "$LOG"'
   if command -v lua >/dev/null; then
     cat > "$H/stub.lua" <<'S'
@@ -803,6 +830,124 @@ check "lock screen colours carry the glass" LK "
 t.bloqueo(t.paleta(d+'/gris.jpg'), d+'/gris.jpg', 'eDP-1'); c=(t.TEMA/'lockscreen.conf').read_text()
 sys.exit(not (re.search(r'^\\\$vidrio = rgba\([0-9a-f]{6}8c\)$', c, re.M) and '\$bordeVidrio = rgba(' in c))"
 
+# The hour behind the character: where the big hour goes, from a mask of the character (white = character)
+PF() { env -i HOME="$LKD" XDG_CONFIG_HOME="$LKD/cfg" XDG_CACHE_HOME="$LKD/cache" XDG_DATA_HOME="$LKD/datos" PATH="${PFPATH:-$PATH}" PYTHONDONTWRITEBYTECODE=1 python3 -I -c "
+import importlib.util as u, json, os, sys; from PIL import Image, ImageFont
+s = u.spec_from_file_location('p', sys.argv[1]); p = u.module_from_spec(s); s.loader.exec_module(p); d = sys.argv[2]; F = sys.argv[3]
+def tinta(r):   # arriba y abajo de los trazos de 12:59, en píxeles desde arriba de la pantalla
+    b = ImageFont.truetype(F, r['pt'] * 4 / 3).getbbox('12:59'); return r['y'] + b[1], r['y'] + b[3], b[2] - b[0]
+def figura(an, al, desde, ancho=0.3):   # un personaje en el centro, desde esa altura hasta abajo
+    m = Image.new('L', (an, al), 0); m.paste(255, (int(an * (0.5 - ancho / 2)), int(al * desde), int(an * (0.5 + ancho / 2)), al)); return m
+$1" "$W/repo/config/hypr/UserScripts/profundidad.py" "$LKD" "$W/repo/assets/fonts/InstrumentSerif-Regular.ttf" >>"$LKD/log" 2>&1; }
+check "depth: with a character from the middle down, the big hour goes behind its head and its top half stays free" PF "
+r = p.lugar_hora(figura(1366, 768, 0.45), 1366, 768, F); a, b, _ = tinta(r)
+sys.exit(not (r['an'] == 1366 and r['al'] == 768 and b - a >= 0.2 * 768 and a + (b - a) / 2 <= 0.45 * 768 < b))"
+check "depth: a character that fills the screen gives no effect" PF "sys.exit(p.lugar_hora(Image.new('L', (1366, 768), 255), 1366, 768, F) is not None)"
+check "depth: a landscape (nobody in the mask) gives no effect" PF "sys.exit(p.lugar_hora(Image.new('L', (1366, 768), 0), 1366, 768, F) is not None)"
+check "depth: a character that stays low on the screen gives no effect (the hour does not go down to the password)" PF "sys.exit(p.lugar_hora(figura(1366, 768, 0.8), 1366, 768, F) is not None)"
+check "depth: a vertical screen uses its own size and the hour fits its width" PF "
+r = p.lugar_hora(figura(1080, 1920, 0.45), 1080, 1920, F); a, b, w = tinta(r)
+sys.exit(not (r['an'] == 1080 and r['al'] == 1920 and w <= 0.9 * 1080 and a + (b - a) / 2 <= 0.45 * 1920 < b))"
+# The cutout for each screen, made from the lock picture the screen shows (with its fog and its mode)
+mkdir -p "$LKD/bin"; printf '#!/bin/bash\n[[ "$*" == "monitors -j" ]] && cat "$HOME/monitores.json"\n' > "$LKD/bin/hyprctl"; chmod +x "$LKD/bin/hyprctl"
+echo '[{"name":"eDP-1","width":1366,"height":768,"scale":1,"transform":0}]' > "$LKD/monitores.json"
+python3 - "$LKD" <<'PY'
+import sys; from PIL import Image
+d = sys.argv[1]
+im = Image.new("RGB", (640, 360), (200, 30, 30)); im.paste((30, 30, 200), (320, 0, 640, 360)); im.save(f"{d}/dos.png")
+PY
+PFPATH="$LKD/bin:$PATH"; mkdir -p "$LKD/datos/fonts/remanso"; cp "$W/repo/assets/fonts/InstrumentSerif-Regular.ttf" "$LKD/datos/fonts/remanso/"
+MASC="
+def con_mascara(img, desde=0.45):
+    m = figura(*Image.open(img).size, desde); p.MASCARAS.mkdir(parents=True, exist_ok=True); m.save(p.mascara(img))
+def wt():
+    s = u.spec_from_file_location('t', os.path.dirname(sys.argv[1]) + '/wallpaper-theme.py'); t = u.module_from_spec(s); s.loader.exec_module(t); return t
+"
+check "depth: the cutout has the screen's size, the lock picture where the character is and nothing elsewhere" PF "$MASC
+t = wt(); con_mascara(d+'/dos.png'); t.bloqueo(t.paleta(d+'/dos.png'), d+'/dos.png', 'eDP-1')
+r = Image.open(p.CACHE/'lock-eDP-1-recorte.png'); h = json.loads((p.CACHE/'lock-eDP-1-hora.json').read_text()); f = Image.open(p.CACHE/'lock-eDP-1.jpg').convert('RGB').resize((1366, 768))
+x, y = 600, 700; c = r.getpixel((x, y)); o = f.getpixel((x, y))
+sys.exit(not (r.size == (1366, 768) and r.mode == 'RGBA' and c[3] == 255 and max(abs(c[i] - o[i]) for i in range(3)) < 12 and r.getpixel((40, 40))[3] == 0 and h['an'] == 1366 and h['pt'] > 0))"
+check "depth: the cutout follows light mode (it comes from the light lock picture)" PF "$MASC
+t = wt(); t.bloqueo(t.paleta(d+'/dos.png', 'claro'), d+'/dos.png', 'eDP-1', 'claro')
+c = Image.open(p.CACHE/'lock-eDP-1-recorte.png').getpixel((600, 740)); o = Image.open(p.CACHE/'lock-eDP-1.jpg').convert('RGB').resize((1366, 768)).getpixel((600, 740))
+sys.exit(not (sum(c[:3]) > 300 and max(abs(c[i] - o[i]) for i in range(3)) < 12))"
+check "depth: a screen the hour does not fit keeps no cutout" PF "$MASC
+t = wt(); con_mascara(d+'/dos.png', 0.0); t.bloqueo(t.paleta(d+'/dos.png'), d+'/dos.png', 'eDP-1')
+sys.exit((p.CACHE/'lock-eDP-1-recorte.png').exists() or (p.CACHE/'lock-eDP-1-hora.json').exists())"
+check "depth: without a mask for the wallpaper there is no cutout" PF "$MASC
+t = wt(); con_mascara(d+'/dos.png'); t.bloqueo(t.paleta(d+'/dos.png'), d+'/dos.png', 'eDP-1'); p.mascara(d+'/dos.png').unlink()
+t.bloqueo(t.paleta(d+'/dos.png'), d+'/dos.png', 'eDP-1'); sys.exit((p.CACHE/'lock-eDP-1-recorte.png').exists())"
+check "depth: a screen with a scale other than 1 keeps no cutout" PF "$MASC
+t = wt(); con_mascara(d+'/dos.png'); open(d+'/monitores.json', 'w').write(json.dumps([{'name': 'eDP-1', 'width': 2732, 'height': 1536, 'scale': 2, 'transform': 0}]))
+t.bloqueo(t.paleta(d+'/dos.png'), d+'/dos.png', 'eDP-1'); open(d+'/monitores.json', 'w').write(json.dumps([{'name': 'eDP-1', 'width': 1366, 'height': 768, 'scale': 1, 'transform': 0}]))
+sys.exit((p.CACHE/'lock-eDP-1-recorte.png').exists())"
+check "depth: switching light/dark remakes the cutout of each screen" PF "$MASC
+t = wt(); con_mascara(d+'/dos.png'); t.bloqueo(t.paleta(d+'/dos.png'), d+'/dos.png', 'eDP-1'); a = Image.open(p.CACHE/'lock-eDP-1-recorte.png').getpixel((600, 740))
+(t.TEMA).mkdir(parents=True, exist_ok=True); (t.TEMA/'mode').write_text('oscuro'); (t.TEMA/'colors.json').write_text(json.dumps({'image': d+'/dos.png'})); t.correr = lambda *c: None; t.aplicar = lambda *a, **k: None; t.cambiar_modo()
+b = Image.open(p.CACHE/'lock-eDP-1-recorte.png').getpixel((600, 740)); sys.exit(not (sum(b[:3]) > sum(a[:3]) + 150))"
+# Cutting the character out, in the background: a fake rembg that writes down each call
+PV="$LKD/datos/alejodots/profundidad/venv/bin"; mkdir -p "$PV"
+cat > "$PV/python" <<'S'
+#!/bin/bash
+echo "inicio $3" >> "$HOME/recortes.log"; sleep "$(cat "$HOME/duerme" 2>/dev/null || echo 0)"
+if [[ -e "$HOME/falla" ]]; then echo "fin $3" >> "$HOME/recortes.log"; exit 1; fi
+cp "$HOME/masc.png" "$4"; echo "fin $3" >> "$HOME/recortes.log"
+S
+chmod +x "$PV/python"
+python3 - "$LKD" <<'PY'
+import sys; from PIL import Image
+d = sys.argv[1]; m = Image.new("L", (640, 360), 0); m.paste(255, (224, 162, 416, 360)); m.save(f"{d}/masc.png")
+for i, c in enumerate([(10, 120, 40), (90, 20, 90), (200, 200, 30), (40, 40, 40)]): Image.new("RGB", (640, 360), c).save(f"{d}/f{i}.png")
+PY
+FONDO="
+import time
+def esperar(cond, s=20):
+    t = time.time()
+    while time.time() - t < s:
+        if cond(): return True
+        time.sleep(0.2)
+    return cond()
+def llamadas(): return open(d+'/recortes.log').read().split('\n')[:-1] if os.path.exists(d+'/recortes.log') else []
+def limpio(estado='on', efectos='equilibrado'):
+    for f in ('recortes.log', 'falla', 'duerme'):
+        if os.path.exists(d+'/'+f): os.remove(d+'/'+f)
+    (p.TEMA).mkdir(parents=True, exist_ok=True); (p.TEMA/'profundidad').write_text(estado + '\n'); (p.TEMA/'effects').write_text(efectos + '\n')
+    import shutil; shutil.rmtree(p.MASCARAS, ignore_errors=True)
+    for f in p.CACHE.glob('lock-*.src'): f.unlink()
+"
+check "depth off: a new wallpaper cuts nothing" PF "$FONDO
+limpio('off'); p.lanzar(d+'/f0.png'); time.sleep(1.5); sys.exit(llamadas() != [])"
+check "depth on: a new wallpaper is cut once, in the background, and its screen gets the hour behind" PF "$MASC$FONDO
+limpio(); t = wt(); t.bloqueo(t.paleta(d+'/f0.png'), d+'/f0.png', 'eDP-1'); (p.CACHE/'lock-eDP-1-recorte.png').unlink(missing_ok=True)
+p.lanzar(d+'/f0.png'); ok = esperar(lambda: (p.CACHE/'lock-eDP-1-recorte.png').exists())
+sys.exit(not (ok and llamadas() == ['inicio ' + d + '/f0.png', 'fin ' + d + '/f0.png'] and p.mascara(d+'/f0.png').exists()))"
+check "depth on: a wallpaper already cut is not cut again" PF "$FONDO
+limpio(); p.lanzar(d+'/f1.png'); esperar(lambda: len(llamadas()) == 2); p.lanzar(d+'/f1.png'); time.sleep(1.5); sys.exit(len(llamadas()) != 2)"
+check "depth on, in Ahorro: no new cuts" PF "$FONDO
+limpio('on', 'ahorro'); p.lanzar(d+'/f2.png'); time.sleep(1.5); sys.exit(llamadas() != [])"
+check "depth on: never two cuts at a time, and the last wallpaper is the one that gets cut" PF "$FONDO
+limpio(); open(d+'/duerme', 'w').write('1'); [p.lanzar(d+'/f%d.png' % i) for i in (0, 1, 2)]
+esperar(lambda: p.mascara(d+'/f2.png').exists() and len(llamadas()) % 2 == 0, 30); l = llamadas()
+pares = all(l[i].startswith('inicio ') and l[i + 1] == 'fin ' + l[i][7:] for i in range(0, len(l), 2))
+sys.exit(not (pares and p.mascara(d+'/f2.png').exists() and len(l) <= 4))"
+check "depth on: a wallpaper still on a screen gets cut even if a newer one took its turn in line" PF "$FONDO
+limpio(); open(d+'/duerme', 'w').write('1'); p.CACHE.mkdir(parents=True, exist_ok=True)
+(p.CACHE/'lock-eDP-1.src').write_text(d+'/f1.png\\n'); (p.CACHE/'lock-HDMI-A-1.src').write_text(d+'/f2.png\\n')
+p.lanzar(d+'/f0.png'); esperar(lambda: len(llamadas()) == 1); p.lanzar(d+'/f1.png'); p.lanzar(d+'/f2.png')
+esperar(lambda: p.mascara(d+'/f1.png').exists() and p.mascara(d+'/f2.png').exists() and len(llamadas()) % 2 == 0, 30)
+sys.exit(not (p.mascara(d+'/f1.png').exists() and p.mascara(d+'/f2.png').exists()))"
+check "depth: two processes making the cutouts take turns (one cannot leave the other's half-written picture)" PF "$MASC$FONDO
+import fcntl, threading
+limpio(); t = wt(); con_mascara(d+'/dos.png'); t.bloqueo(t.paleta(d+'/dos.png'), d+'/dos.png', 'eDP-1'); r = p.CACHE/'lock-eDP-1-recorte.png'; r.unlink(missing_ok=True)
+turno = open(p.CACHE/'.componer', 'w'); fcntl.flock(turno, fcntl.LOCK_EX)
+h = threading.Thread(target=p.rehacer); h.start(); time.sleep(1.5); antes = r.exists()
+fcntl.flock(turno, fcntl.LOCK_UN); h.join(20); sys.exit(not (not antes and r.exists()))"
+check "depth on: a cut that failed is not tried again on every wallpaper change" PF "$FONDO
+limpio(); open(d+'/falla', 'w').write('1'); p.lanzar(d+'/f3.png'); esperar(lambda: len(llamadas()) == 2); time.sleep(0.5)
+p.lanzar(d+'/f3.png'); time.sleep(1.5); sys.exit(not (len(llamadas()) == 2 and not p.mascara(d+'/f3.png').exists()))"
+check "wallpaper-theme asks for the cut when the wallpaper changes" eval 'grep -q "^def aplicar" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" && sed -n "/^def aplicar/,/^def /p" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" | grep -q "profundidad(imagen)"'
+
 # The script that locks: the password on the main screen, the world on the others
 BH="$W/bloquear"; LC="$BH/.cache/alejodots"; BU="$BH/cfg/hypr/UserScripts"
 mkdir -p "$BH/bin" "$BU" "$BH/cfg/alejodots" "$LC" "$BH/vacio" "$BH/solo-hyprlock"; mkdir -m 700 "$BH/run"
@@ -828,6 +973,20 @@ GENT() { env -i HOME="$BH" XDG_CONFIG_HOME="$BH/cfg" XDG_RUNTIME_DIR="$BH/run" P
 check "lock: with the lid closed the password goes to the monitor, even if the laptop had the focus" eval 'echo "[{\"name\":\"eDP-1\",\"width\":1366,\"height\":768,\"scale\":1,\"transform\":0,\"focused\":true},{\"name\":\"HDMI-A-1\",\"width\":1920,\"height\":1080,\"scale\":1,\"transform\":1,\"focused\":false}]" > "$BH/monitores.json"; GENT; bloque HDMI-A-1 | grep -q "^input-field" && ! bloque eDP-1 | grep -q "^input-field"'
 check "lock: with the lid closed and no other screen, the laptop keeps the password" eval 'echo "[{\"name\":\"eDP-1\",\"width\":1366,\"height\":768,\"scale\":1,\"transform\":0,\"focused\":true}]" > "$BH/monitores.json"; GENT; bloque eDP-1 | grep -q "^input-field"'
 check "lock: with the lid open the laptop keeps the password" eval 'echo "state:      open" > "$BH/tapa/LID0/state"; echo "$MON2" > "$BH/monitores.json"; GENT; bloque eDP-1 | grep -q "^input-field"'
+# The hour behind the character: only with a cutout made for this screen as it is now
+pieza() { awk -v m="monitor = $1" -v p="# $2" 'BEGIN{RS=""} index($0, m) && index($0, p "\n") == 1' "$BH/g.conf"; }
+HORAJ() { printf '{"an": %s, "al": %s, "pt": 150, "y": 80}\n' "$1" "$2" > "$LC/lock-$3-hora.json"; echo png > "$LC/lock-$3-recorte.png"; }
+SINPROF() { rm -f "$LC"/lock-*-hora.json "$LC"/lock-*-recorte.png; }
+check "lock with depth: the big hour (zindex 1), the character over it covering the screen (zindex 2), the rest on top (zindex 3)" eval 'echo "$MON2" > "$BH/monitores.json"; HORAJ 1366 768 eDP-1; GEN >/dev/null; SINPROF
+  h="$(pieza eDP-1 hora)"; r="$(pieza eDP-1 recorte)"; z=0; for p in fecha contraseña caratula musica bateria mundo frase; do pieza eDP-1 "$p" | grep -qx "    zindex = 3" || z=1; done
+  grep -qx "    font_size = 150" <<<"$h" && grep -qx "    position = 0, -80" <<<"$h" && grep -qx "    halign = center" <<<"$h" && grep -qx "    valign = top" <<<"$h" && grep -qx "    zindex = 1" <<<"$h" &&
+  grep -qx "    path = $LC/lock-eDP-1-recorte.png" <<<"$r" && grep -qx "    size = 768" <<<"$r" && grep -qx "    rounding = 0" <<<"$r" && grep -qx "    border_size = 0" <<<"$r" && grep -qx "    halign = center" <<<"$r" && grep -qx "    valign = center" <<<"$r" && grep -qx "    zindex = 2" <<<"$r" && (( z == 0 ))'
+check "lock with depth: the big hour and the date keep a halo of the theme colour (at the top there is no fog, readable in light mode)" eval 'echo "$MON2" > "$BH/monitores.json"; HORAJ 1366 768 eDP-1; GEN >/dev/null; SINPROF; pieza eDP-1 hora | grep -qx "    shadow_color = \$fondo" && pieza eDP-1 fecha | grep -qx "    shadow_color = \$fondo"'
+check "lock with depth: a cutout made for another screen size is not used" eval 'echo "$MON2" > "$BH/monitores.json"; HORAJ 1920 1080 eDP-1; GEN >/dev/null; SINPROF; [[ -z "$(pieza eDP-1 recorte)" ]] && pieza eDP-1 hora | grep -qx "    halign = left"'
+check "lock with depth: a screen with a scale other than 1 does not use it" eval 'echo "[{\"name\":\"eDP-1\",\"width\":2732,\"height\":1536,\"scale\":2,\"transform\":0,\"focused\":true}]" > "$BH/monitores.json"; HORAJ 1366 768 eDP-1; GEN >/dev/null; SINPROF; echo "$MON2" > "$BH/monitores.json"; [[ -z "$(pieza eDP-1 recorte)" ]] && pieza eDP-1 hora | grep -qx "    halign = left"'
+check "lock with depth: without the cutout picture, the usual layout" eval 'echo "$MON2" > "$BH/monitores.json"; HORAJ 1366 768 eDP-1; rm -f "$LC/lock-eDP-1-recorte.png"; GEN >/dev/null; SINPROF; [[ -z "$(pieza eDP-1 recorte)" ]] && pieza eDP-1 hora | grep -qx "    halign = left"'
+check "lock with depth: a broken hour file gives the usual layout and still locks" eval 'echo "$MON2" > "$BH/monitores.json"; HORAJ 1366 768 eDP-1; echo "{roto" > "$LC/lock-eDP-1-hora.json"; rm -f "$BH/hyprlock.log"; BLQ; SINPROF; cp "$BH/run/remanso-bloqueo.conf" "$BH/g.conf"; [[ -z "$(pieza eDP-1 recorte)" ]] && pieza eDP-1 hora | grep -qx "    halign = left" && grep -q -- "-c " "$BH/hyprlock.log"'
+check "lock with depth: the other screens keep only their world" eval 'echo "$MON2" > "$BH/monitores.json"; HORAJ 1080 1920 HDMI-A-1; HORAJ 1366 768 eDP-1; GEN >/dev/null; SINPROF; [[ -z "$(pieza HDMI-A-1 recorte)" && -z "$(pieza HDMI-A-1 hora)" && -n "$(pieza eDP-1 recorte)" ]]'
 check "lock: an own wallpaper shows no world, the laptop keeps the password" eval 'echo "$MON2" > "$BH/monitores.json"; echo /x/mio.png > "$LC/lock-eDP-1.src"; GEN >/dev/null; r=0; bloque eDP-1 | grep -q "^# mundo" && r=1; echo /x/07-sea.jpg > "$LC/lock-eDP-1.src"; (( r == 0 )) && bloque eDP-1 | grep -q "^input-field"'
 check "lock: a screen without its picture keeps lock.jpg and no world" eval 'rm -f "$LC/lock-HDMI-A-1.src"; GEN >/dev/null; r=0; bloque HDMI-A-1 | grep -q "^# mundo" && r=1; echo /x/02-night.jpg > "$LC/lock-HDMI-A-1.src"; (( r == 0 )) && bloque eDP-1 | grep -q "^input-field"'
 check "lock: the hour in 12 h without AM/PM, on time every second" eval 'GEN >/dev/null; h="$(bloque eDP-1 | grep -A3 "^# hora$")"; grep -q "text = cmd\[update:1000\] date +%-I:%M$" <<<"$h" && ! grep -rq "TIME12" "$BH/g.conf" "$W/repo/config/hypr/hyprlock.conf"'
@@ -842,7 +1001,7 @@ check "lock: the fallback in hyprlock.conf is the one the script knows" eval 'r=
 check "hypridle locks through the script, and with plain hyprlock if the script cannot run" grep -q "^ *lock_cmd = pidof hyprlock || bash \$HOME/.config/hypr/UserScripts/bloquear.sh || hyprlock" "$W/repo/config/hypr/hypridle.conf"
 check "the lock screen writes in Remanso's letters" eval '! grep -qi "JetBrains" "$W/repo/config/hypr/hyprlock.conf" "$W/repo/config/hypr/hyprlock-base.conf" && grep -q "Instrument Serif" "$W/repo/config/hypr/hyprlock-base.conf"'
 nhome
-check "install brings the lock script" eval 'setup && test -x "$C/hypr/UserScripts/bloquear.sh" && test -s "$C/hypr/hyprlock-base.conf"'
+check "install brings the lock script" eval 'setup && test -x "$C/hypr/UserScripts/bloquear.sh" && test -x "$C/hypr/UserScripts/profundidad.py" && test -s "$C/hypr/hyprlock-base.conf"'
 
 echo "Desktop widgets"
 EH="$W/escritorio"; EU="$EH/cfg/hypr/UserScripts"; mkdir -p "$EH/bin" "$EU" "$EH/cfg/alejodots" "$EH/run"
@@ -1357,6 +1516,7 @@ nhome
 check "install puts the fonts in the home folder" eval 'setup && [[ $(find "$H/.local/share/fonts/remanso" -name "*.ttf" | wc -l) == 3 ]]'
 check "fonts are installed once" eval 'setup && [[ $(find "$H/.local/share/fonts" -name "*.ttf" | wc -l) == 3 ]]'
 check "uninstall puts the fonts aside" eval 'run uninstall.sh --yes && [[ ! -e "$H/.local/share/fonts/remanso" ]] && one "$C/_alejodots_removed_*/fonts/InterVariable.ttf"'
+check "uninstall puts the depth environment aside (the hour behind the character)" eval 'setup && mkdir -p "$H/.local/share/alejodots/profundidad/venv/bin" && run uninstall.sh --yes && [[ ! -e "$H/.local/share/alejodots/profundidad" ]] && one "$C/_alejodots_removed_*/profundidad/venv/bin"'
 # Windows: air and a thin border of light also with one window; they appear softly
 HA="$W/repo/config/hypr/alejo"
 check "one window keeps its air and its border" eval '! grep -q "w\[tv1\]" "$HA/workspaces.lua" && grep -q "workspace = \"f\[1\]\"" "$HA/workspaces.lua"'
@@ -1758,8 +1918,53 @@ check "without a choice, login keeps the cursor from the environment" eval 'rm -
 check "Hyprland applies the saved cursor at login" eval 'grep -q "UserScripts/cursor.sh.* aplicar" "$W/repo/config/hypr/base/startup.lua" && ! grep -q "hyprctl setcursor" "$W/repo/config/hypr/base/startup.lua"'
 
 SR="$W/sddm-raiz"; mkdir -p "$SR/etc"; printf '[General]\nNumlock=on\n[Theme]\nCurrent=breeze\n' > "$SR/etc/sddm.conf"
-SDDM() { env -i HOME="$W" PATH="$PATH" LANG=C.UTF-8 REMANSO_RAIZ="$SR" bash "$W/repo/installer/sddm-remanso.sh" "$@" </dev/null >"$LOG" 2>&1; }
+# shellcheck disable=SC2120  # los argumentos (--quitar…) llegan dentro de eval
+SDDM() { env -i HOME="$W" PATH="$PATH" LANG=C.UTF-8 REMANSO_RAIZ="$SR" REMANSO_MONITORES="${SMON:-$W/sddm-monitors.lua}" bash "$W/repo/installer/sddm-remanso.sh" "$@" </dev/null >"$LOG" 2>&1; }
+# The screens of the login screen, as on the desktop: an Xsetup made from monitors.lua (X starts them all at 1280x720, one over the other)
+cat > "$W/sddm-monitors.lua" <<'S'
+-- Generated by nwg-displays. Do not edit manually.
+hl.monitor({
+    output = "eDP-1",
+    mode = "1366x768@60.06",
+    position = "3286x0",
+    scale = 1.0,
+    vrr = 0
+})
+hl.monitor({
+    output = "HDMI-A-1",
+    mode = "1920x1080@60.0",
+    position = "2206x0",
+    scale = 1,
+    vrr = 0,
+    transform = 1
+})
+S
+SX="$W/sddm-x"; mkdir -p "$SX"
+cat > "$SX/xrandr" <<'S'
+#!/bin/sh
+if [ "$1" = --query ]; then for o in $(cat "$XR/salidas"); do echo "$o connected 1280x720+0+0 (normal left inverted right x axis y axis) 300mm x 170mm"; done; echo "VGA-1 disconnected (normal left inverted right x axis y axis)"; exit 0; fi
+echo "$*" >> "$XR/xrandr.log"
+case "$*" in *--mode*) [ -e "$XR/sin-modo" ] && exit 1 ;; esac
+exit 0
+S
+chmod +x "$SX/xrandr"
+XSET() { rm -f "$SX/xrandr.log"; echo "$1" > "$SX/salidas"; env -i PATH="$SX:/usr/bin:/bin" XR="$SX" sh "$SR/usr/share/sddm/themes/remanso/Xsetup" >/dev/null 2>&1; }
 check "the login screen theme installs and turns on" eval 'SDDM && test -s "$SR/usr/share/sddm/themes/remanso/Main.qml" && grep -qx "Current=remanso" "$SR/etc/sddm.conf.d/remanso.conf" && grep -qx "Current=remanso" "$SR/etc/sddm.conf"'
+check "the login screen sets its screens with its own Xsetup" eval 'SDDM && test -x "$SR/usr/share/sddm/themes/remanso/Xsetup" && grep -qx "\[X11\]" "$SR/etc/sddm.conf.d/remanso.conf" && grep -qx "DisplayCommand=/usr/share/sddm/themes/remanso/Xsetup" "$SR/etc/sddm.conf.d/remanso.conf" && sh -n "$SR/usr/share/sddm/themes/remanso/Xsetup"'
+check "login Xsetup: each screen with its mode, its turn and its place, the laptop as main (X names, from 0)" eval 'XSET "eDP-1 HDMI-1"; [[ $(wc -l < "$SX/xrandr.log") == 1 ]] && grep -q -- "--output eDP-1 --mode 1366x768 --pos 1080x0 --rotate normal --primary" "$SX/xrandr.log" && grep -q -- "--output HDMI-1 --mode 1920x1080 --pos 0x0 --rotate left" "$SX/xrandr.log"'
+check "login Xsetup: a screen that is not plugged in is left out" eval 'XSET "eDP-1"; grep -q -- "--output eDP-1 --mode 1366x768" "$SX/xrandr.log" && ! grep -q HDMI "$SX/xrandr.log"'
+check "login Xsetup: if X does not know the mode, each screen still gets its own" eval 'touch "$SX/sin-modo"; XSET "eDP-1 HDMI-1"; rm -f "$SX/sin-modo"; tail -1 "$SX/xrandr.log" | grep -q -- "--output eDP-1 --auto --pos 1080x0 --rotate normal --primary" && tail -1 "$SX/xrandr.log" | grep -q -- "--output HDMI-1 --auto --pos 0x0 --rotate left"'
+check "login Xsetup without monitors.lua: the laptop is main and the others go to its right" eval 'SMON="$W/no-hay.lua" SDDM && XSET "HDMI-1 eDP-1"; grep -q -- "--output eDP-1 --auto --primary" "$SX/xrandr.log" && grep -q -- "--output HDMI-1 --auto --right-of eDP-1" "$SX/xrandr.log"'
+LUA() { printf '%s\n' "$@" > "$W/sddm-otro.lua"; SMON="$W/sddm-otro.lua" SDDM; }
+check "login Xsetup: names X does not have still get side by side, the laptop as main" eval 'LUA "hl.monitor({ output = \"DP-9\", mode = \"1920x1080@60\", position = \"0x0\", scale = 1 })"; XSET "eDP-1 HDMI-1"; grep -q -- "--output eDP-1 --auto --primary" "$SX/xrandr.log" && grep -q -- "--output HDMI-1 --auto --right-of eDP-1" "$SX/xrandr.log"'
+check "login Xsetup: a plugged screen that monitors.lua does not list goes to the right of the others" eval 'SDDM && XSET "eDP-1 HDMI-1 DP-1"; grep -q -- "--output DP-1 --auto --right-of eDP-1" "$SX/xrandr.log"'
+check "login Xsetup: screens with position auto go side by side, not one over the other" eval 'LUA "hl.monitor({ output = \"eDP-1\", mode = \"1366x768@60\", position = \"auto\", scale = 1 })" "hl.monitor({ output = \"HDMI-A-1\", mode = \"1920x1080@60\", position = \"auto\", scale = 1 })"; XSET "eDP-1 HDMI-1"; grep -q -- "--output eDP-1 --mode 1366x768 --pos 0x0" "$SX/xrandr.log" && grep -q -- "--output HDMI-1 --mode 1920x1080 --pos 1366x0" "$SX/xrandr.log"'
+check "login Xsetup: a screen named by its description cannot break the script (it runs as root)" eval 'LUA "hl.monitor({ output = \"desc:LG Electronics LG ULTRAGEAR (0x0001A2B3) \$(touch $W/pwned)\", mode = \"1920x1080@60\", position = \"0x0\", scale = 1 })"; sh -n "$SR/usr/share/sddm/themes/remanso/Xsetup" && XSET "eDP-1 HDMI-1"; ! test -e "$W/pwned" && grep -q -- "--output eDP-1 --auto --primary" "$SX/xrandr.log"'
+check "login Xsetup: with the lid closed and a monitor, the laptop screen goes off and the monitor is main" eval 'SDDM; mkdir -p "$SR/proc/acpi/button/lid/LID0"; echo "state:      closed" > "$SR/proc/acpi/button/lid/LID0/state"; XSET "eDP-1 HDMI-1"; rm -r "$SR/proc"; grep -q -- "--output eDP-1 --off" "$SX/xrandr.log" && grep -q -- "--output HDMI-1 --mode 1920x1080 --pos 0x0 --rotate left --primary" "$SX/xrandr.log" && ! grep -q -- "eDP-1 --mode" "$SX/xrandr.log"'
+check "login Xsetup: with the lid closed and no monitor, the laptop stays on" eval 'SDDM; mkdir -p "$SR/proc/acpi/button/lid/LID0"; echo "state:      closed" > "$SR/proc/acpi/button/lid/LID0/state"; XSET "eDP-1"; rm -r "$SR/proc"; grep -q -- "--output eDP-1 --mode 1366x768" "$SX/xrandr.log" && ! grep -q -- "--off" "$SX/xrandr.log"'
+check "login Xsetup: it keeps running what the system ran before (another DisplayCommand, like NVIDIA's)" eval 'printf "[X11]\nDisplayCommand=/opt/nvidia-xsetup.sh\n" > "$SR/etc/sddm.conf.d/10-nvidia.conf"; SDDM; r=0; grep -q "/opt/nvidia-xsetup.sh" "$SR/usr/share/sddm/themes/remanso/Xsetup" || r=1; rm "$SR/etc/sddm.conf.d/10-nvidia.conf"; SDDM; (( r == 0 )) && ! grep -q nvidia "$SR/usr/share/sddm/themes/remanso/Xsetup"'
+check "login Xsetup: without another one, it runs the distro Xsetup, the admin one in /etc first" eval 'SDDM; a=$(grep -n "/etc/sddm/Xsetup" "$SR/usr/share/sddm/themes/remanso/Xsetup" | cut -d: -f1); b=$(grep -n "/usr/share/sddm/scripts/Xsetup" "$SR/usr/share/sddm/themes/remanso/Xsetup" | cut -d: -f1); [[ -n $a && -n $b ]] && (( a <= b )) && [[ $(grep "/etc/sddm/Xsetup" "$SR/usr/share/sddm/themes/remanso/Xsetup") == *"/etc/sddm/Xsetup "*"/usr/share/sddm/scripts/Xsetup"* ]]'
+check "the login card shows on every screen (with no window manager one screen can cover another, and a click there takes the keyboard)" eval '! grep -q "root.principal" "$W/repo/sddm/remanso/Main.qml" && ! grep -q "primaryScreen" "$W/repo/sddm/remanso/Main.qml"'
 check "taking it off brings back the login screen you had" eval 'SDDM --quitar && ! test -e "$SR/usr/share/sddm/themes/remanso" && ! test -e "$SR/etc/sddm.conf.d/remanso.conf" && grep -qx "Current=breeze" "$SR/etc/sddm.conf" && grep -qx "Numlock=on" "$SR/etc/sddm.conf"'
 
 PR="$W/ply-raiz"; mkdir -p "$PR/bin"; echo bgrt > "$PR/tema"

@@ -85,6 +85,8 @@ if command -v gsettings >/dev/null && [[ "$(gsettings get org.gnome.desktop.inte
 aparta "${XDG_DATA_HOME:-$HOME/.local/share}/icons/alejo-dots" "$X/folder-icons"
 aparta "${XDG_DATA_HOME:-$HOME/.local/share}/themes/alejo-dots" "$X/window-theme"
 aparta "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/remanso" "$X/fonts"
+aparta "${XDG_DATA_HOME:-$HOME/.local/share}/alejodots/profundidad" "$X/profundidad"   # la hora detrás del personaje (alejo profundidad)
+rmdir "${XDG_DATA_HOME:-$HOME/.local/share}/alejodots" 2>/dev/null || true
 aparta "$CFG/btop/themes/remanso.theme" "$X/btop-remanso.theme"
 rmdir "$CFG/btop/themes" "$CFG/btop" 2>/dev/null || true
 systemctl --user daemon-reload >/dev/null 2>&1 || true

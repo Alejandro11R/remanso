@@ -292,6 +292,9 @@ def c_revisar(_):
         i.aviso(t("Cuidar el calor está apagado", "Heat care is off"), "alejo " + t("calor encender", "heat on"))
     if leer(BATERIA) == "off" and fuentes()[0] is not None:
         i.aviso(t("Pasar a Ligero con batería baja está apagado", "Switching to Light with low battery is off"), "alejo " + t("bateria encender", "battery on"))
+    if leer(PROF_ESTADO) == "on" and not (PROF_ENTORNO / "venv/bin/python").exists():
+        i.aviso(t("La hora detrás del personaje está encendida, pero su entorno no está", "The hour behind the character is on, but its environment is missing"),
+                "alejo " + t("profundidad encender", "depth on"))
     nuevos = [p for d in ("hypr", "waybar", "rofi", "swaync", "wlogout", "quickshell", "kitty", "fastfetch") for p in (CFG / d).rglob("*.new")]
     if nuevos:
         i.aviso(t(f"Hay {len(nuevos)} archivos .new de una actualización, por ejemplo: ", f"There are {len(nuevos)} .new files from an update, for example: ") + str(nuevos[0].relative_to(CFG)), t("Compáralos con los tuyos y borra el .new cuando termines", "Compare them with yours and delete the .new when done"))
@@ -305,6 +308,125 @@ def c_revisar(_):
         print(pinta("1;32", t("Todo bien.", "All good.")))
     print(t("No se cambió nada: solo revisé.", "Nothing was changed: this only checks."))
     return 1 if i.mal else 0
+
+
+# ---------- profundidad ----------
+PROF_ESTADO = CFG / "alejodots/profundidad"
+PROF_ENTORNO = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share") / "alejodots/profundidad"
+PROF_CACHE = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache") / "alejodots"
+PROF_SCRIPT = HYPR / "UserScripts/profundidad.py"
+REMBG = "rembg[cpu]==2.0.98"
+
+
+def tam_mb(*ps):
+    n = 0
+    for p in ps:
+        if p.is_file():
+            n += p.stat().st_size
+        for raiz, _, archivos in os.walk(p):
+            for a in archivos:
+                try:
+                    n += os.lstat(os.path.join(raiz, a)).st_size
+                except OSError:
+                    pass
+    return n / 1e6
+
+
+def prof_lista(salida):
+    nombres = {"listo": t("la hora va detrás del personaje", "the hour goes behind the character"),
+               "sin-efecto": t("sin efecto: no hay un personaje o la hora no cabe", "no effect: there is no character or the hour does not fit"),
+               "fallo": t("no se pudo recortar", "could not be cut out"), "pendiente": t("todavía sin recortar", "not cut out yet")}
+    for l in (salida or "").splitlines():
+        src, _, e = l.partition("\t")
+        print(f"  {Path(src).name}: {nombres.get(e, e)}")
+
+
+def prof_apagar():
+    recortes = list(PROF_CACHE.glob("lock-*-recorte.png")) + list(PROF_CACHE.glob("lock-*-hora.json"))
+    mb = tam_mb(PROF_ENTORNO, PROF_CACHE / "profundidad", *recortes)
+    PROF_ESTADO.parent.mkdir(parents=True, exist_ok=True)
+    PROF_ESTADO.write_text("off\n")
+    shutil.rmtree(PROF_ENTORNO, ignore_errors=True)
+    shutil.rmtree(PROF_CACHE / "profundidad", ignore_errors=True)
+    for f in recortes:
+        try:
+            f.unlink()
+        except OSError:
+            pass
+    print(t(f"Listo: apagada. Liberé {mb:.0f} MB. El bloqueo vuelve a tener la hora abajo a la izquierda.",
+            f"Done: off. Freed {mb:.0f} MB. The lock screen has its hour at the bottom left again."))
+    return 0
+
+
+def prof_encender():
+    if not PROF_SCRIPT.exists():
+        print(t("Falta profundidad.py. Corre: alejo revisar", "profundidad.py is missing. Run: alejo check"))
+        return 1
+    venv = PROF_ENTORNO / "venv"
+    vpy = venv / "bin/python"
+
+    def deshacer(es, en):
+        shutil.rmtree(PROF_ENTORNO, ignore_errors=True)
+        print(pinta("1;31", t(es, en)) + " " + t("No dejé nada a medias.", "Nothing was left half done."))
+        return 1
+
+    print(t(f"Voy a descargar unos 640 MB (rembg, onnxruntime y el modelo isnet-anime) en {PROF_ENTORNO}.",
+            f"This downloads about 640 MB (rembg, onnxruntime and the isnet-anime model) into {PROF_ENTORNO}."))
+    print(t("Solo se usa al cambiar de fondo, unos 15 segundos por fondo y con la prioridad más baja.",
+            "It only runs when the wallpaper changes, about 15 seconds per wallpaper and at the lowest priority."))
+    PROF_ENTORNO.mkdir(parents=True, exist_ok=True)
+    print("  " + t("1/3 Su propio entorno de Python…", "1/3 Its own Python environment…"), flush=True)
+    try:
+        r = subprocess.run([os.environ.get("REMANSO_PYTHON") or sys.executable, "-m", "venv", str(venv)], capture_output=True, text=True, timeout=300)
+        bien = r.returncode == 0 and vpy.exists()
+    except (OSError, subprocess.TimeoutExpired):
+        bien = False
+    if not bien:
+        return deshacer("No pude crear el entorno de Python (en Fedora instala python3; en Arch, python).",
+                        "Could not create the Python environment (on Fedora install python3; on Arch, python).")
+    print("  " + t("2/3 rembg y onnxruntime…", "2/3 rembg and onnxruntime…"), flush=True)
+    try:
+        r = subprocess.run([str(vpy), "-m", "pip", "install", "--disable-pip-version-check", "--no-input", "-q", REMBG],
+                           capture_output=True, text=True, timeout=3600)
+        bien = r.returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        bien = False
+    if not bien:
+        return deshacer("No pude descargar rembg. ¿Hay internet?", "Could not download rembg. Is there internet?")
+    print("  " + t("3/3 El modelo isnet-anime (unos 170 MB)…", "3/3 The isnet-anime model (about 170 MB)…"), flush=True)
+    try:
+        r = subprocess.run([str(vpy), str(PROF_SCRIPT), "--preparar"], capture_output=True, text=True, timeout=1800,
+                           env=dict(os.environ, U2NET_HOME=str(PROF_ENTORNO / "modelos")))
+        bien = r.returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        bien = False
+    if not bien:
+        return deshacer("No pude descargar el modelo. ¿Hay internet?", "Could not download the model. Is there internet?")
+    PROF_ESTADO.parent.mkdir(parents=True, exist_ok=True)
+    PROF_ESTADO.write_text("on\n")
+    print(t("Recortando los fondos que tienes puestos…", "Cutting out the wallpapers you have on…"), flush=True)
+    prof_lista(corre(sys.executable, str(PROF_SCRIPT), "--todos", limite=1800))
+    print(pinta("1;32", t("Listo: encendida. Ocupa ", "Done: on. It uses ")) + f"{tam_mb(PROF_ENTORNO, PROF_CACHE / 'profundidad'):.0f} MB.")
+    print(t("Cada fondo nuevo se recorta solo. Para quitarla: alejo profundidad apagar", "Each new wallpaper is cut out by itself. To take it away: alejo depth off"))
+    return 0
+
+
+def c_profundidad(args):
+    if args in (["encender"], ["on"]):
+        return prof_encender()
+    if args in (["apagar"], ["off"]):
+        return prof_apagar()
+    if args:
+        print(t("Uso: alejo profundidad [encender|apagar]", "Usage: alejo depth [on|off]"))
+        return 2
+    on = leer(PROF_ESTADO) == "on"
+    print(t("La hora detrás del personaje, en la pantalla de bloqueo: ", "The hour behind the character, on the lock screen: ") + (t("encendida", "on") if on else t("apagada", "off")))
+    if not on:
+        print("  " + t("Para encenderla: alejo profundidad encender (descarga unos 640 MB)", "To turn it on: alejo depth on (downloads about 640 MB)"))
+        return 0
+    print("  " + t("Ocupa ", "It uses ") + f"{tam_mb(PROF_ENTORNO, PROF_CACHE / 'profundidad'):.0f} MB")
+    prof_lista(corre(sys.executable, str(PROF_SCRIPT), "--estado"))
+    return 0
 
 
 # ---------- calor ----------
@@ -794,6 +916,7 @@ def c_ayuda(_=None):
                              ("alejo efectos [nivel]", "alejo effects [level]", "ahorro, equilibrado o completo, según tu equipo", "saver, balanced or full, to suit your computer"),
                              ("alejo calor [apagar|encender]", "alejo heat [off|on]", "quita efectos si el PC se calienta", "turns effects off when the PC gets hot"),
                              ("alejo bateria [apagar|encender]", "alejo battery [off|on]", "pasa a Ligero con batería baja", "switches to Light with low battery"),
+                             ("alejo profundidad [encender|apagar]", "alejo depth [on|off]", "la hora detrás del personaje en el bloqueo (descarga unos 640 MB)", "the hour behind the character on the lock screen (downloads about 640 MB)"),
                              ("alejo nota [fecha] [texto]", "alejo note [date] [text]", "notas del calendario del panel; texto vacío la borra", "notes in the panel calendar; empty text deletes one"),
                              ("alejo actualizar", "alejo update", "busca una versión nueva y pregunta antes de instalarla", "looks for a new version and asks before installing it")):
         print(f"  {pinta('1', f'{t(es, en):<31}')} {t(des, den)}")
@@ -802,7 +925,7 @@ def c_ayuda(_=None):
 
 ORDENES = {"revisar": c_revisar, "check": c_revisar, "atajos": c_atajos, "keys": c_atajos, "fondo": c_fondo, "wallpaper": c_fondo,
            "tema": c_tema, "theme": c_tema, "barra": c_barra, "bar": c_barra, "paleta": c_paleta, "palette": c_paleta, "personalizar": c_personalizar, "customize": c_personalizar,
-           "calor": c_calor, "heat": c_calor, "bateria": c_bateria, "batería": c_bateria, "battery": c_bateria, "ambiente": c_ambiente, "mode": c_ambiente, "efectos": c_efectos, "effects": c_efectos, "actualizar": c_actualizar, "update": c_actualizar, "nota": c_nota, "note": c_nota, "ayuda": c_ayuda, "help": c_ayuda, "-h": c_ayuda, "--help": c_ayuda}
+           "calor": c_calor, "heat": c_calor, "bateria": c_bateria, "profundidad": c_profundidad, "depth": c_profundidad, "batería": c_bateria, "battery": c_bateria, "ambiente": c_ambiente, "mode": c_ambiente, "efectos": c_efectos, "effects": c_efectos, "actualizar": c_actualizar, "update": c_actualizar, "nota": c_nota, "note": c_nota, "ayuda": c_ayuda, "help": c_ayuda, "-h": c_ayuda, "--help": c_ayuda}
 
 if __name__ == "__main__":
     orden = sys.argv[1] if len(sys.argv) > 1 else "ayuda"
