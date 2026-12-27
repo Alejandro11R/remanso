@@ -111,7 +111,10 @@
   });
 
   // ------------------------------------------------------------ … y se inclinan un poco siguiendo el mouse (solo con mouse de verdad)
-  if (!quieto && window.matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelectorAll('.captura').forEach(f => {
+  // html.inclina pone la perspectiva en el CSS: sin mouse (celulares) o con movimiento reducido no se crean esas capas
+  const inclina = !quieto && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (inclina) document.documentElement.classList.add('inclina');
+  if (inclina) document.querySelectorAll('.captura').forEach(f => {
     if (!f.querySelector('img')) return;
     const quita = () => { f.style.setProperty('--rx', '0deg'); f.style.setProperty('--ry', '0deg'); };
     // Eventos de puntero, solo del mouse: en laptops táctiles un dedo también genera eventos de mouse y la dejaba torcida
@@ -438,11 +441,13 @@
       if (video.paused) { pausadoAMano = false; video.play().catch(pinta); } else { pausadoAMano = true; video.pause(); }
       pinta();   // ya: el aviso de pausa del video llega un instante después
     });
+    // Corre con la mitad a la vista. Se mira cuánto se ve: en Firefox y Safari isIntersecting ya es verdadero con un pixel
     if (hayIO && !quieto) new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting && !pausadoAMano) video.play().catch(pinta);
-      else if (!e.isIntersecting) video.pause();
+      const aLaVista = e.intersectionRatio >= 0.5;
+      if (aLaVista && !pausadoAMano) video.play().catch(pinta);
+      else if (!aLaVista) video.pause();
       pinta();
-    }), { threshold: 0.5 }).observe(video);
+    }), { threshold: [0, 0.5] }).observe(video);
   }
   pestanas.forEach((b, i) => {
     b.addEventListener('click', () => elige(b));

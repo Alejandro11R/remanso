@@ -452,7 +452,7 @@ body.portada #instalar > * { position: relative; z-index: 1; }
 
 /* ------------------------------------------------------------ Las capturas: salen de la niebla, responden al mouse y señalan lo que dice el texto */
 .pantalla > .captura, .capturas-dos .captura:first-child { position: relative; }
-body.portada .captura img { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .45s cubic-bezier(.22, .61, .36, 1); }
+html.inclina body.portada .captura img { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .45s cubic-bezier(.22, .61, .36, 1); }
 /* El brillo al pasar el mouse va en una capa aparte: así solo cambia su opacidad */
 .captura::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 12px; pointer-events: none; opacity: 0;
   box-shadow: 0 0 90px -6px color-mix(in oklab, var(--m-acento) 55%, transparent); transition: opacity .45s ease; }
