@@ -264,7 +264,7 @@ if command -v pipewire >/dev/null 2>&1 && command -v pw-cli >/dev/null 2>&1; the
   # node.name es el del programa (xdg-desktop-portal-hyprland), porque el portal no fija otro
   nodo() { "${PWE[@]}" pw-cli create-node adapter "{ factory.name=support.null-audio-sink node.name=\"$1\" media.name=\"$2\" media.class=Video/Source object.linger=true }" >/dev/null 2>&1; }
   hay() {   # el nodo recién creado tarda un momento en aparecer en la lista (más en un contenedor lento)
-    local _; for _ in $(seq 1 12); do "${PWE[@]}" pw-cli ls Node 2>/dev/null | grep -qF "node.name = \"$1\"" && return 0; sleep 0.25; done; return 1
+    local _; for _ in $(seq 1 12); do grep -qF "node.name = \"$1\"" < <("${PWE[@]}" pw-cli ls Node 2>/dev/null) && return 0; sleep 0.25; done; return 1
   }
   idde() { "${PWE[@]}" pw-cli ls Node 2>/dev/null | awk -v n="node.name = \"$1\"" '/^[[:space:]]*id [0-9]+,/ { gsub(",", "", $2); id = $2 } index($0, n) { print id; exit }'; }
   empieza_compartir() { nodo xdg-desktop-portal-hyprland xdph-streaming-7; hay xdg-desktop-portal-hyprland || bad "the fake portal node is created" "$W/pipewire.log"; }
