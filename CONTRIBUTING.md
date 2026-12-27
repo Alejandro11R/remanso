@@ -22,6 +22,7 @@ Check that your text and screenshots don't show passwords or personal data.
 
    ```bash
    tests/lint.sh           # syntax
+   tests/qml.sh            # opens every Quickshell window in a headless sway (needs sway)
    tests/test_install.sh   # install, update and uninstall (about 6 minutes)
    ```
 

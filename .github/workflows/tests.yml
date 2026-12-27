@@ -17,7 +17,7 @@ jobs:
     steps:
       - name: Programs
         run: |
-          pacman -Syu --noconfirm --needed git rsync python python-pillow lua shellcheck curl hyprland xdg-user-dirs jq nodejs
+          pacman -Syu --noconfirm --needed git rsync python python-pillow lua shellcheck curl hyprland xdg-user-dirs jq nodejs sway quickshell ttf-dejavu
           useradd -m tester
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Copy for a normal user
@@ -26,6 +26,9 @@ jobs:
           chown -R tester:tester /home/tester/repo
       - name: Syntax
         run: runuser -u tester -- bash /home/tester/repo/tests/lint.sh
+      - name: Quickshell windows load
+        timeout-minutes: 5
+        run: runuser -u tester -- bash /home/tester/repo/tests/qml.sh
       - name: Install and uninstall
         run: runuser -u tester -- bash /home/tester/repo/tests/test_install.sh
       - name: Programs in packages.txt exist

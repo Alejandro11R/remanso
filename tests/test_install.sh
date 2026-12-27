@@ -44,7 +44,8 @@ esac
 v=""; if [[ $2 == input:kb_layout ]]; then v="$(cat "$HOME/.hyprkb")"; fi
 printf '{"option": "%s", "str": "%s", "set": true}\n' "$2" "$v"
 S
-for c in Hyprland waybar rofi swaync awww qs kitty jq playerctl wlogout hyprlock pacman; do
+printf '#!/bin/bash\n' > "$W/bin/qs"   # siempre de mentira: el Quickshell real se cae sin pantalla (tests/qml.sh lo prueba de verdad)
+for c in Hyprland waybar rofi swaync awww kitty jq playerctl wlogout hyprlock pacman; do
   command -v "$c" >/dev/null || printf '#!/bin/bash\n' > "$W/bin/$c"      # only the ones this machine lacks
 done
 chmod +x "$W/bin"/*

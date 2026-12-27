@@ -33,6 +33,7 @@
 
 ### Cambios
 
+- Pruebas: `tests/qml.sh` abre de verdad cada ventana de Quickshell (la barra, la Isla, el panel, el overview y las piezas a pedido) en un sway sin pantalla y falla si sale un error de QML. Corre también en GitHub. Las pruebas del instalador ya no lanzan el Quickshell real.
 - Arreglos de la revisión del 26 de diciembre. El cursor oscuro ya no se pierde al volver a entrar. Las pantallas de inicio (SDDM) y de arranque (Plymouth) de Remanso se quitan con `--quitar`, y vuelve la que tenías; `uninstall.sh` te dice cómo. Las letras de Remanso van en `fontconfig/conf.d/50-remanso.conf`, así tu `fonts.conf` queda como estaba, y la letra con serifa ya no se cambia a Instrument Serif en todo el sistema. La portada dice la memoria de Equilibrado (410 MB, con la barra nueva) y la de Ahorro (360 MB, con Waybar).
 - Ambientes: Estudio, Noche y Ligero, desde el panel (`SUPER + X`) o con `alejo ambiente`. El panel también trae luz cálida, no molestar y cuidar el calor.
 - Si el PC sigue caliente, el escritorio quita el desenfoque, las sombras y luego las animaciones, y los devuelve al enfriarse. `alejo calor apagar` lo desactiva.

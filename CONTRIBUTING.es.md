@@ -22,6 +22,7 @@ Revisa que tu texto y tus capturas no muestren claves ni datos personales.
 
    ```bash
    tests/lint.sh           # errores de escritura
+   tests/qml.sh            # abre cada ventana de Quickshell en un sway sin pantalla (necesita sway)
    tests/test_install.sh   # instalar, actualizar y desinstalar (unos 6 minutos)
    ```
 
