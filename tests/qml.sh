@@ -4,12 +4,19 @@
 # También carga la pantalla de inicio de sesión (sddm/remanso) tal como la deja installer/sddm-remanso.sh.
 # Uso: bash tests/qml.sh [--todo]   Necesita sway, quickshell y jq; sin ellos avisa y no prueba nada.
 #      Sin sddm-greeter-qt6 se salta la pantalla de inicio. Con --todo (en GitHub) lo que falte es un fallo.
+#      Con --sin-inicio se salta la pantalla de inicio a propósito (Fedora en GitHub).
 # Primero se prueba a sí misma: una copia con un error puesto a propósito tiene que fallar.
 # Nunca abre el espejo de cámara (encendería la webcam), y lo que toca el sistema o la red
 # (volumen, red, Bluetooth, portapapeles, actualizaciones...) va a programas de mentira.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TODO=0; [[ "${1:-}" == --todo ]] && TODO=1
+TODO=0; SIN_INICIO=0
+for a in "$@"; do
+  case "$a" in
+    --todo) TODO=1 ;;
+    --sin-inicio) SIN_INICIO=1 ;;   # en el contenedor de Fedora el greeter de SDDM no llega a mostrar ninguna pantalla, ni la suya
+  esac
+done
 for c in sway qs jq setsid timeout; do
   command -v "$c" >/dev/null 2>&1 || { echo "skip: falta $c, no se cargaron los QML"; exit "$TODO"; }
 done
@@ -63,7 +70,7 @@ done
 chmod +x "$W/bin"/*
 
 # Un error de QML: lo que Quickshell marca como ERROR, o un aviso con archivo y línea (@pieza/Archivo.qml[12:3])
-errores() { grep -E ' ERROR|@[^ ]*\.qml\[[0-9]+:[0-9]+\]|ReferenceError|TypeError|is not a type|non-existent property|Cannot assign' "$1" | grep -v 'built against'; }
+errores() { grep -E ' ERROR|@[^ ]*\.qml\[[0-9]+:[0-9]+\]|ReferenceError|TypeError|is not a type|non-existent property|Cannot assign' "$1" | grep -v 'built against' | grep -v 'Failed to connect pipewire context' | grep -v 'Network will not work. Could not find an available backend'; }   # sin PipeWire ni NetworkManager (GitHub) el sonido y la red van por su plan B
 
 # Revisa una copia de config/quickshell y escribe en $3 el nombre de cada parte que falló.
 # Corre en este mismo shell (no en una subshell), así la limpieza ve todos los qs que lanzó.
@@ -133,6 +140,112 @@ for parte in barra alejo panel overview; do
   else ok "$parte loads and opens every window without QML errors"; fi
 done
 
+# Lo que la barra cree del sistema (EstadoSistema), leído con "qs ipc call barra estado".
+# /sys y /proc de mentira (REMANSO_SYSFS, REMANSO_PROCFS), sin PipeWire ni el bus del sistema (las piezas que
+# escuchan no tienen nada detrás y la barra pregunta con sus planes B, a programas de mentira que anotan cada llamada).
+F="$W/falso"; FS="$F/sys"; FP="$F/proc"; FB="$F/bin"; LL="$F/llamadas"; HZ="$(getconf CLK_TCK)"
+mkdir -p "$FS/class/hwmon/hwmon3" "$FS/class/power_supply/BAT0" "$FS/class/power_supply/AC" "$FS/class/backlight/intel" \
+  "$FS/class/video4linux/video0/device/driver/module" "$FP/asound/card0/pcm0c/sub0" "$FP/4242" "$FB"
+printf 'cpu  100 0 100 800 0 0 0 0 0 0\nbtime 1700000000\n' > "$FP/stat"
+printf 'MemTotal:        8000000 kB\nMemFree:         1000000 kB\nMemAvailable:    6000000 kB\n' > "$FP/meminfo"
+echo 'state: RUNNING' > "$FP/asound/card0/pcm0c/sub0/status"
+echo coretemp > "$FS/class/hwmon/hwmon3/name"; echo 48000 > "$FS/class/hwmon/hwmon3/temp1_input"
+echo Battery > "$FS/class/power_supply/BAT0/type"; echo 77 > "$FS/class/power_supply/BAT0/capacity"
+echo Mains > "$FS/class/power_supply/AC/type"; echo 1 > "$FS/class/power_supply/AC/online"
+echo 30 > "$FS/class/backlight/intel/brightness"; echo 120 > "$FS/class/backlight/intel/max_brightness"
+echo 1 > "$FS/class/video4linux/video0/device/driver/module/refcnt"
+# Una grabación que empezó hace 30 s: wf-recorder con su número en el archivo de ScreenRecord.sh
+echo 4242 > "$F/rec.pid"; echo wf-recorder > "$FP/4242/comm"
+inicio=$(( ($(date +%s) - 30 - 1700000000) * HZ ))
+echo "4242 (wf-recorder) S 1 4242 4242 0 -1 4194304 0 0 0 0 0 0 0 0 20 0 1 0 $inicio 0 0" > "$FP/4242/stat"
+falso() { printf '#!/bin/sh\necho "%s $*" >> "%s"\n%s\n' "$1" "$LL" "$2" > "$FB/$1"; chmod +x "$FB/$1"; }
+falso pamixer 'case "$1" in --get-volume) echo 37;; --get-mute) echo true;; esac'
+falso pactl 'case "$1" in get-default-sink) echo falsa.salida;; list) printf "Sink #1\n\tName: falsa.salida\n\tDescription: Altavoz falso\n";; esac'
+falso nmcli 'case "$*" in "radio wifi") echo enabled;; *TYPE,STATE*) echo wifi:connected:RedFalsa;; *ACTIVE,SIGNAL*) echo yes:71;; esac'
+falso bluetoothctl 'echo "Controller 00:00 falso"; echo "	Powered: yes"'
+falso jq 'exit 1'
+falso cat 'exec /usr/bin/cat "$@"'; falso pgrep 'exec /usr/bin/pgrep "$@"'; falso brightnessctl 'exit 0'; falso fuser 'exit 1'
+# swaync-client escuchando: el primero avisa 4 con "no molestar" y se cae; el segundo avisa 6 y se queda
+falso swaync-client 'case "$1" in -swb|-s) n=0; read -r n < "'"$F"'/swaync-n" 2>/dev/null; n=$((n + 1)); echo $n > "'"$F"'/swaync-n"
+  if [ $n = 1 ]; then echo "{\"text\": \"4\", \"alt\": \"dnd-notification\"}"; sleep 1; exit 0; fi
+  echo "{\"text\": \"6\", \"alt\": \"notification\"}"; exec sleep 1000;; -c) echo 9;; -D) echo false;; esac'
+valores() {   # valores <config de quickshell> <home> <salida.json> [cambio]: arranca la barra, espera y le pregunta su estado;
+  # con [cambio], después corre esa función y le vuelve a preguntar una vuelta de 6 s más tarde (<salida>-despues.json)
+  local origen="$1" h="$2" salida="$3" cambio="${4:-}" pid _
+  rm -rf "$h"; mkdir -p "$h/.config" "$h/.local/bin"; cp -a "$origen" "$h/.config/quickshell"
+  printf '#!/bin/sh\necho "remanso-chip $*" >> "%s"\necho "{\\"text\\": \\"chip\\", \\"tooltip\\": \\"hola\\"}"\n' "$LL" > "$h/.local/bin/remanso-chip"; chmod +x "$h/.local/bin/remanso-chip"
+  rm -f "$LL" "$F/swaync-n"
+  V=(env -i HOME="$h" XDG_CONFIG_HOME="$h/.config" XDG_RUNTIME_DIR="$RUN" PATH="$FB:$W/bin:/usr/bin:/bin" LANG=C.UTF-8
+     WAYLAND_DISPLAY=wayland-1 QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software DBUS_SYSTEM_BUS_ADDRESS="unix:path=$F/no-hay-bus"
+     REMANSO_SYSFS="$FS" REMANSO_PROCFS="$FP" REMANSO_GRABACION_PID="$F/rec.pid")
+  setsid "${V[@]}" qs -p "$h/.config/quickshell/barra" >"$h/barra.log" 2>&1 &
+  pid=$!; QSP+=("$pid")
+  for _ in $(seq 1 60); do grep -qE 'Configuration Loaded|Failed to load' "$h/barra.log" 2>/dev/null && break; sleep 0.25; done
+  sleep 9   # dos vueltas de 6 s: la primera lectura del procesador no da porcentaje, y el swaync-client que se cae vuelve
+  timeout 5 "${V[@]}" qs -p "$h/.config/quickshell/barra" ipc call barra estado > "$salida" 2>/dev/null || echo '{}' > "$salida"
+  if [[ -n "$cambio" ]]; then
+    "$cambio"; sleep 7
+    timeout 5 "${V[@]}" qs -p "$h/.config/quickshell/barra" ipc call barra estado > "${salida%.json}-despues.json" 2>/dev/null || echo '{}' > "${salida%.json}-despues.json"
+  fi
+  kill -0 "$pid" 2>/dev/null || echo "qs terminó antes de tiempo" >> "$h/barra.log"
+  mata "$pid"; unset 'QSP[-1]'
+}
+es() { jq -e "$2" "$1" >/dev/null 2>&1; }   # es <estado.json> <expresión de jq que debe dar verdadero>
+
+echo "What the bar knows"
+desenchufa() { rm -rf "${FS:?}/class/video4linux/video0" "${FP:?}/asound/card0"; }   # la cámara USB con su micrófono, en plena llamada
+valores "$REPO/config/quickshell" "$W/hv" "$W/estado.json" desenchufa
+E="$W/estado.json"; cp "$LL" "$W/llamadas-todas" 2>/dev/null || : > "$W/llamadas-todas"
+if es "$E" '.temp == 48 and .bateria == 77 and .acOnline == true and .brillo == 25 and .micActivo == true and .camActivo == true and (.ramTxt | test("^1[,.]9 GB$"))'; then
+  ok "it reads temperature, battery, charger, brightness, memory, mic and camera from the system files"
+else bad "it reads temperature, battery, charger, brightness, memory, mic and camera from the system files" "$W/hv/barra.log"; jq -c . "$E" 2>/dev/null | cut -c1-400 | sed 's/^/        /'; fi
+if es "$E" '.grabando == true and .recSeg >= 25 and .recSeg <= 50'; then ok "it sees a recording and counts from when it started"
+else bad "it sees a recording and counts from when it started"; jq -c '{grabando, recSeg}' "$E" 2>/dev/null | sed 's/^/        /'; fi
+if es "$E" '.volumen == 37 and .mute == true and .sinkDesc == "Altavoz falso" and .netTipo == "wifi" and .netNombre == "RedFalsa" and .netSenal == 71 and .wifiOn == true and .btOn == true' \
+   && es "$E" '(.planB | index("sonido")) and (.planB | index("red")) and (.planB | index("bluetooth"))'; then
+  ok "with nothing behind PipeWire, NetworkManager or BlueZ it asks with the old commands"
+else bad "with nothing behind PipeWire, NetworkManager or BlueZ it asks with the old commands"; jq -c '{volumen, mute, sinkDesc, netTipo, netNombre, netSenal, wifiOn, btOn, planB}' "$E" 2>/dev/null | sed 's/^/        /'; fi
+if es "$E" '.notifCount == 6 and .dnd == false' && [[ "$(cat "$F/swaync-n" 2>/dev/null)" == 2 ]] && ! grep -qE '^swaync-client -[cD]' "$W/llamadas-todas"; then
+  ok "notifications come from one swaync-client that listens, and it comes back when it dies"
+else bad "notifications come from one swaync-client that listens, and it comes back when it dies"; jq -c '{notifCount, dnd}' "$E" 2>/dev/null | sed 's/^/        /'; echo "        lanzados: $(cat "$F/swaync-n" 2>/dev/null)"; fi
+if es "$E" '.chipTexto == "chip" and .chipTooltip == "hola"' && ! grep -q '^jq' "$W/llamadas-todas"; then ok "the optional chip is read without jq"
+else bad "the optional chip is read without jq"; jq -c '{chipTexto, chipTooltip}' "$E" 2>/dev/null | sed 's/^/        /'; fi
+# pgrep una sola vez: la búsqueda de archivos al arrancar (se repite cada 60 s, más de lo que dura la prueba)
+if ! grep -qE '^(cat|brightnessctl|fuser)( |$)' "$W/llamadas-todas" && (( $(grep -c '^pgrep' "$W/llamadas-todas") <= 1 )); then ok "no program is started to read the system files"
+else bad "no program is started to read the system files"; grep -E '^(cat|brightnessctl|fuser|pgrep)( |$)' "$W/llamadas-todas" | sort | uniq -c | head -6 | sed 's/^/        /'; fi
+
+if es "$W/estado-despues.json" '.micActivo == false and .camActivo == false'; then ok "a camera and microphone unplugged while in use go off in one round"
+else bad "a camera and microphone unplugged while in use go off in one round"; jq -c '{micActivo, camActivo}' "$W/estado-despues.json" 2>/dev/null | sed 's/^/        /'; fi
+
+# Una pieza lista manda y sus programas ya no se llaman; una que no carga (falta su módulo) no rompe la barra
+cp -a "$REPO/config/quickshell" "$W/qs-piezas"
+printf 'import QtQuick\nQtObject {\n    readonly property bool listo: true\n    readonly property int volumen: 55\n    readonly property bool mute: false\n    readonly property string nombre: "pieza"\n    readonly property string descripcion: "Salida de la pieza"\n}\n' > "$W/qs-piezas/barra/PiezaSonido.qml"
+printf 'import QtQuick\nQtObject {\n    readonly property bool listo: true\n    readonly property bool wifiOn: true\n    readonly property string tipo: "wifi"\n    readonly property string nombre: "RedPieza"\n    readonly property int senal: 50\n}\n' > "$W/qs-piezas/barra/PiezaRed.qml"
+sed -i 's/^import Quickshell.Bluetooth$/import Quickshell.NoExiste/' "$W/qs-piezas/barra/PiezaBluetooth.qml"
+# Un cable que NetworkManager no maneja (systemd-networkd, por ejemplo): la pieza no lo ve, /sys sí
+mkdir -p "$FS/class/net/enp9s0/device" "$FS/class/net/docker0"; echo up > "$FS/class/net/enp9s0/operstate"; echo up > "$FS/class/net/docker0/operstate"
+# Sin bluetoothd, bluetoothctl se queda esperando para siempre
+falso bluetoothctl 'exec sleep 1000'
+# … y de paso: una cámara sin contador (se revisa con fuser, solo esa) y la grabación que se cerró sola
+mkdir -p "$FS/class/video4linux/video0/device/driver/module" "$FS/class/video4linux/video1"; echo 0 > "$FS/class/video4linux/video0/device/driver/module/refcnt"
+falso fuser '[ "$1" = /dev/video1 ]'; rm -rf "${FP:?}/4242"
+valores "$W/qs-piezas" "$W/hp" "$W/estado-piezas.json"
+E="$W/estado-piezas.json"
+if es "$E" '.camActivo == true' && [[ "$(grep '^fuser' "$LL" | sort -u)" == "fuser /dev/video1" ]]; then ok "a camera whose driver has no count is checked with fuser, only that one"
+else bad "a camera whose driver has no count is checked with fuser, only that one"; jq -c '{camActivo}' "$E" 2>/dev/null | sed 's/^/        /'; grep '^fuser' "$LL" | sort | uniq -c | sed 's/^/        /'; fi
+if es "$E" '.grabando == false and .recSeg == 0'; then ok "when wf-recorder is gone the recording ends, even with its number still in the file"
+else bad "when wf-recorder is gone the recording ends, even with its number still in the file"; jq -c '{grabando, recSeg}' "$E" 2>/dev/null | sed 's/^/        /'; fi
+if es "$E" '.volumen == 55 and .sinkDesc == "Salida de la pieza" and ((.planB | index("sonido")) | not)' && ! grep -q '^pamixer' "$LL" 2>/dev/null; then
+  ok "a piece that is ready takes over and its commands are no longer called"
+else bad "a piece that is ready takes over and its commands are no longer called" "$W/hp/barra.log"; jq -c '{volumen, sinkDesc, planB}' "$E" 2>/dev/null | sed 's/^/        /'; fi
+if grep -q NoExiste "$W/qs-piezas/barra/PiezaBluetooth.qml" && grep -q 'Configuration Loaded' "$W/hp/barra.log" && grep -q 'PiezaBluetooth' "$W/hp/barra.log" && es "$E" '(.planB | index("bluetooth")) and .btOn == false'; then
+  ok "a piece whose module is missing does not break the bar: that part asks as before"
+else bad "a piece whose module is missing does not break the bar: that part asks as before" "$W/hp/barra.log"; jq -c '{btOn, planB}' "$E" 2>/dev/null | sed 's/^/        /'; fi
+if es "$E" '.camActivo == true and .btOn == false'; then ok "a command that never answers (bluetoothctl without bluetoothd) does not freeze the rest"
+else bad "a command that never answers (bluetoothctl without bluetoothd) does not freeze the rest"; jq -c '{camActivo, btOn}' "$E" 2>/dev/null | sed 's/^/        /'; fi
+if es "$E" '.netTipo == "eth" and .netNombre == "enp9s0"'; then ok "a cable the network piece does not see is read from /sys (virtual ones do not count)"
+else bad "a cable the network piece does not see is read from /sys (virtual ones do not count)"; jq -c '{netTipo, netNombre}' "$E" 2>/dev/null | sed 's/^/        /'; fi
+
 # La pantalla de inicio de sesión. Si su QML se rompe, SDDM pone callado su tema de reserva y
 # nadie lo nota hasta ver otra pantalla al prender; por eso también falla si aparece "Fallback".
 GREETER="$(command -v sddm-greeter-qt6 || true)"
@@ -150,7 +263,9 @@ pantalla() {   # pantalla <carpeta del tema> <log>: la carga en modo de prueba y
   (( vivo )) && grep -qF "Loading file://$tema/Main.qml" "$log" && grep -q 'Adding view' "$log" \
     && ! grep -q 'Fallback to embedded theme' "$log" && ! errores "$log" >/dev/null && ! grep -qE 'file://[^ ]*\.qml:[0-9]+' "$log"
 }
-if [[ -z "$GREETER" ]]; then
+if (( SIN_INICIO )); then
+  echo "skip: --sin-inicio, no se cargó la pantalla de inicio de sesión"
+elif [[ -z "$GREETER" ]]; then
   echo "skip: falta sddm-greeter-qt6, no se cargó la pantalla de inicio de sesión"
   if (( TODO )); then bad "the login screen can be loaded (sddm-greeter-qt6 is missing)"; fi
 else

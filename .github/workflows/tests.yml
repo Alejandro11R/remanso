@@ -28,7 +28,7 @@ jobs:
       - name: Syntax
         run: runuser -u tester -- bash /home/tester/repo/tests/lint.sh
       - name: Quickshell windows and login screen load
-        timeout-minutes: 5
+        timeout-minutes: 8
         run: runuser -u tester -- bash /home/tester/repo/tests/qml.sh --todo
       - name: Install and uninstall
         run: runuser -u tester -- bash /home/tester/repo/tests/test_install.sh
@@ -43,3 +43,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Fedora names, downloads, and Hyprland reading the configuration
         run: bash tests/packages-fedora.sh
+      - name: Quickshell windows load, with Fedora's Quickshell
+        timeout-minutes: 15
+        run: |
+          dnf -q -y install quickshell sway jq nodejs procps-ng util-linux psmisc dejavu-sans-fonts findutils
+          if command -v setcap >/dev/null; then setcap -r /usr/bin/sway 2>/dev/null || true; fi
+          useradd -m tester
+          cp -r . /home/tester/repo
+          chown -R tester:tester /home/tester/repo
+          runuser -u tester -- bash /home/tester/repo/tests/qml.sh --todo --sin-inicio   # el greeter de SDDM no muestra nada en este contenedor

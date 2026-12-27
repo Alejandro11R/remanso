@@ -33,6 +33,7 @@
 
 ### Cambios
 
+- La barra escucha en vez de preguntar. El volumen, el silencio, la salida de audio, la red y el Bluetooth cambian en la barra en el momento en que cambian, y las notificaciones llegan por un solo oyente; la temperatura, la batería, el brillo, la memoria, el micrófono y la cámara se leen directo de los archivos del sistema, sin arrancar un programa para eso. En reposo pasa de 3,8 % a 0,3 % de un núcleo (medido aparte de la sesión). Si una pieza no tiene nada detrás (sin PipeWire, sin NetworkManager, sin BlueZ, o un Quickshell sin ese módulo), la barra pregunta esa parte como antes. Arreglado: el tiempo de una grabación volvía a cero cada pocos segundos; ahora cuenta desde que arrancó `wf-recorder`. `tests/medir-barra.sh` mide cuánto procesador usa la barra.
 - Pruebas: `tests/qml.sh` también carga la pantalla de inicio de sesión tal como la instala `installer/sddm-remanso.sh`, y falla si tiene un error o si SDDM tendría que mostrar su propia pantalla en vez de la de Remanso.
 - La barra gasta menos procesador: para saber si la cámara está en uso lee un contador del sistema en vez de revisar todos los programas cada 6 segundos. En un Celeron pasa de 9,5 % a 3,5 % de un núcleo en reposo. Y "Sin cámara" sale en inglés cuando Remanso está en inglés.
 - Pruebas: `tests/qml.sh` abre de verdad cada ventana de Quickshell (la barra, la Isla, el panel, el overview y las piezas a pedido) en un sway sin pantalla y falla si sale un error de QML. Corre también en GitHub. Las pruebas del instalador ya no lanzan el Quickshell real.

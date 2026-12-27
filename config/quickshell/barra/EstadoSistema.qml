@@ -1,11 +1,13 @@
 // Estado ligero del sistema para la barra unificada y la Isla Dinámica.
-// Usa una sola sonda shell cada 6 s, MPRIS nativo y cargadores bajo demanda
-// para Bandeja, Control y Clima (cero polling innecesario en reposo).
+// Escucha lo que avisa solo, relee /proc y /sys sin arrancar programas, MPRIS nativo y cargadores
+// bajo demanda para Bandeja, Control y Clima (cero polling innecesario en reposo).
 pragma Singleton
+import QtQml
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
+import "SondaPartes.js" as SondaPartes
 
 Singleton {
     id: sys
@@ -140,7 +142,66 @@ Singleton {
         onTriggered: sys.cargarClima(false)
     }
 
-    // Sonda única y liviana cada 6 s
+    // ------------------------------------------------------------ Lo que la barra sabe del sistema
+    // Escucha lo que avisa solo (sonido, red, Bluetooth con sus piezas; notificaciones con un swaync-client
+    // suscrito) y cada 6 s relee los archivos de /proc y /sys sin arrancar programas. Lo que no puede escuchar
+    // (una pieza sin su módulo o sin nada detrás) se pregunta con sh como antes: SondaPartes.js.
+    readonly property string sysfs: Quickshell.env("REMANSO_SYSFS") || "/sys"     // las pruebas usan otros
+    readonly property string procfs: Quickshell.env("REMANSO_PROCFS") || "/proc"
+    readonly property string grabacionPid: Quickshell.env("REMANSO_GRABACION_PID") || "/tmp/wf_recorder.pid"   // ScreenRecord.sh
+
+    // Las piezas: cada una en su archivo, para que un módulo que falta no rompa la barra
+    property var pSonido: null
+    property var pRed: null
+    property var pBt: null
+    function cargaPieza(archivo, que) {
+        const c = Qt.createComponent(archivo);
+        if (c.status === Component.Ready) return c.createObject(sys);
+        console.warn("barra: " + archivo + " no cargó (" + c.errorString().trim() + "); " + que + " se pregunta como antes");
+        return null;
+    }
+    Component.onCompleted: {
+        pSonido = cargaPieza("PiezaSonido.qml", "el sonido");
+        pRed = cargaPieza("PiezaRed.qml", "la red");
+        pBt = cargaPieza("PiezaBluetooth.qml", "el Bluetooth");
+    }
+    readonly property bool sonidoEscucha: pSonido !== null && pSonido.listo
+    readonly property bool redEscucha: pRed !== null && pRed.listo
+    readonly property bool btEscucha: pBt !== null && pBt.listo
+    readonly property var planB: [sonidoEscucha ? "" : "sonido", redEscucha ? "" : "red", btEscucha ? "" : "bluetooth"].filter(x => x)
+
+    readonly property var _sonido: sonidoEscucha ? [pSonido.volumen, pSonido.mute, pSonido.nombre, pSonido.descripcion] : null
+    on_SonidoChanged: if (_sonido) { volumen = _sonido[0]; mute = _sonido[1]; aplicaSalida(_sonido[2], _sonido[3]); }
+    readonly property var _red: redEscucha ? [pRed.tipo, pRed.nombre, pRed.senal, pRed.wifiOn] : null
+    on_RedChanged: aplicaRed()
+    // La pieza ve lo que maneja NetworkManager; un cable que maneja otro (systemd-networkd, por ejemplo) se ve en /sys
+    function aplicaRed() {
+        if (!_red) return;
+        const cable = _red[0] === "eth" ? "" : (sys.rutas.cables.find(c => sys._cables[c] === true) || "");
+        netTipo = cable ? "eth" : _red[0];
+        netNombre = cable ? cable.split("/").slice(-2)[0] : _red[1];
+        netSenal = cable ? 0 : _red[2];
+        wifiOn = _red[3];
+    }
+    readonly property bool _bt: btEscucha && pBt.encendido
+    on_BtChanged: if (btEscucha) btOn = _bt
+    onBtEscuchaChanged: if (btEscucha) btOn = _bt
+
+    // Salida de audio por defecto (aviso estilo Alcove al cambiar, tras el arranque)
+    function aplicaSalida(nombre, desc) {
+        const nuevoSink = String(nombre || "").trim();
+        const nuevaDesc = String(desc || "").trim() || nuevoSink;
+        if (nuevoSink === "") return;
+        if (sys.sinkInicializado && nuevoSink !== sys.sinkNombre) {
+            const esBt = /bluez|bluetooth/i.test(nuevoSink + " " + nuevaDesc);
+            sys.evento({ tipo: "estado", titulo: TemaBarra.t("Salida de audio", "Audio output"), texto: nuevaDesc, icono: esBt ? "\uf293" : "\uf028" });
+        }
+        sys.sinkNombre = nuevoSink;
+        sys.sinkDesc = nuevaDesc;
+        sys.sinkInicializado = true;
+    }
+
+    // Cada 6 s: relee los archivos, el chip y, si hace falta, los planes B
     Timer {
         interval: 6000
         repeat: true
@@ -148,214 +209,285 @@ Singleton {
         triggeredOnStart: true
         onTriggered: sys.refrescar()
     }
-
-    function refrescar() {
-        if (!sonda.running) sonda.running = true;
+    Timer {
+        interval: 60000
+        repeat: true
+        running: true
+        onTriggered: if (!descubre.running) descubre.running = true
     }
 
-    function procesarSonda(raw) {
-        const kv = {};
-        const lines = String(raw || "").split("\n");
-        for (let i = 0; i < lines.length; i++) {
-            const line = lines[i];
-            const eq = line.indexOf("=");
-            if (eq > 0) kv[line.slice(0, eq)] = line.slice(eq + 1);
-        }
+    function refrescar() {
+        fStat.reload(); fMem.reload();
+        if (rutas.temp) fTemp.reload();
+        if (rutas.bat) fBat.reload();
+        if (rutas.bri) { fBri.reload(); fBriMax.reload(); }
+        for (const ins of [insAc, insMic, insCam, insCable]) for (let i = 0; i < ins.count; i++) { const o = ins.objectAt(i); if (o) o.reload(); }
+        fRecPid.reload();
+        if (rutas.chip && !chip.running) { chip.running = true; chipCorte.restart(); }
+        let partes = "";
+        if (!sonidoEscucha) partes += SondaPartes.sonido;
+        if (!redEscucha) partes += SondaPartes.red;
+        if (!btEscucha) partes += SondaPartes.bluetooth;
+        if (rutas.camf.length) partes += SondaPartes.camarasSinContador(rutas.camf);
+        if (partes && !sonda.running) { sonda.command = ["sh", "-c", partes]; sonda.running = true; }
+    }
 
-        // CPU delta
-        if (kv.cpu) {
-            const parts = kv.cpu.trim().split(/\s+/).map(Number);
-            if (parts.length >= 5) {
-                let total = 0;
-                for (let j = 0; j < parts.length; j++) total += (parts[j] || 0);
-                const libre = (parts[3] || 0) + (parts[4] || 0);
-                if (sys.cpuPrev && total > sys.cpuPrev[0]) {
-                    sys.cpu = Math.max(0, Math.min(1, 1 - (libre - sys.cpuPrev[1]) / (total - sys.cpuPrev[0])));
+    // Qué archivos leer: una búsqueda al arrancar y cada 60 s (SondaPartes.descubre)
+    property var rutas: ({ temp: "", bat: "", acs: [], bri: "", mics: [], cams: [], camf: [], cables: [], chip: false, recPid: "" })
+    Process {
+        id: descubre
+        running: true
+        command: ["sh", "-c", SondaPartes.descubre]
+        environment: ({ SYSFS: sys.sysfs, PROCFS: sys.procfs })
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const r = { temp: "", bat: "", acs: [], bri: "", mics: [], cams: [], camf: [], cables: [], chip: false, recPid: "" };
+                for (const l of String(text || "").split("\n")) {
+                    const i = l.indexOf("="); if (i < 1) continue;
+                    const k = l.slice(0, i), v = l.slice(i + 1);
+                    if (k === "temp") r.temp = v; else if (k === "bat") r.bat = v; else if (k === "bri") r.bri = v;
+                    else if (k === "ac") r.acs.push(v); else if (k === "mic") r.mics.push(v);
+                    else if (k === "cam") r.cams.push(v); else if (k === "camf") r.camf.push(v); else if (k === "cable") r.cables.push(v);
+                    else if (k === "chip") r.chip = true; else if (k === "rec_pid") r.recPid = v;
                 }
-                sys.cpuPrev = [total, libre];
+                // Lo que ya no está (una cámara USB desenchufada) no deja su último valor encendido
+                sys._acs = sys.soloDe(sys._acs, r.acs); sys._mics = sys.soloDe(sys._mics, r.mics);
+                sys._cams = sys.soloDe(sys._cams, r.cams); sys._cables = sys.soloDe(sys._cables, r.cables);
+                if (JSON.stringify(r) !== JSON.stringify(sys.rutas)) sys.rutas = r;   // igual: no rehace los lectores
+                sys.micActivo = r.mics.some(x => sys._mics[x] === true);
+                sys._camContador = r.cams.some(x => sys._cams[x] === true);
+                sys.aplicaRed();
+                if (!r.bat) sys.bateria = -1;
+                if (!r.bri) sys.brillo = -1;
+                if (!r.temp) sys.temp = 0;
+                if (!r.chip) { sys.chipTexto = ""; sys.chipTooltip = ""; }
+                if (!r.camf.length) sys._camFuser = false;
+                sys.camActivo = sys._camContador || sys._camFuser;
+                sys.refrescar();
             }
         }
+    }
 
-        // RAM
-        if (kv.memt && kv.mema) {
-            const mt = Number(kv.memt) || 0;
-            const ma = Number(kv.mema) || 0;
-            if (mt > 0) {
-                sys.ram = Math.max(0, Math.min(1, 1 - ma / mt));
-                const gb = ((mt - ma) / 1048576).toFixed(1);
-                sys.ramTxt = (TemaBarra.es ? gb.replace(".", ",") : gb) + " GB";
-            }
+    function soloDe(mapa, claves) { const m = {}; for (const c of claves) if (c in mapa) m[c] = mapa[c]; return m; }
+    function marca(nombre, clave, valor) { const m = Object.assign({}, sys[nombre]); m[clave] = valor; sys[nombre] = m; }
+
+    // Procesador y memoria
+    FileView {
+        id: fStat; path: sys.procfs + "/stat"; printErrors: false
+        onLoaded: {
+            const t = text();
+            const b = /^btime (\d+)/m.exec(t); if (b) sys._btime = Number(b[1]);
+            const l = t.split("\n")[0];
+            if (!l.startsWith("cpu ")) return;
+            const parts = l.trim().split(/\s+/).slice(1, 9).map(Number);
+            let total = 0;
+            for (let j = 0; j < parts.length; j++) total += (parts[j] || 0);
+            const libre = (parts[3] || 0) + (parts[4] || 0);
+            if (sys.cpuPrev && total > sys.cpuPrev[0]) sys.cpu = Math.max(0, Math.min(1, 1 - (libre - sys.cpuPrev[1]) / (total - sys.cpuPrev[0])));
+            sys.cpuPrev = [total, libre];
         }
-
-        // Temperatura
-        if (kv.temp !== undefined) sys.temp = Math.round((Number(kv.temp) || 0) / 1000);
-
-        // Batería y cargador (emite evento solo en cambios reales tras el arranque)
-        const bat = Number(kv.bat);
-        sys.bateria = isNaN(bat) ? -1 : bat;
-        const nuevoAc = kv.ac === "1";
-        if (sys.bateria >= 0) {
-            if (sys.acInicializado && nuevoAc !== sys.acOnline) {
-                sys.evento({
-                    tipo: "estado",
-                    titulo: nuevoAc
-                        ? TemaBarra.t("Cargador conectado", "Charger plugged in")
-                        : TemaBarra.t("En batería", "On battery"),
-                    texto: sys.bateria + "%",
-                    icono: nuevoAc ? "\uf0e7" : "\uf242"
-                });
-            }
-            sys.acOnline = nuevoAc;
-            sys.acInicializado = true;
+    }
+    FileView {
+        id: fMem; path: sys.procfs + "/meminfo"; printErrors: false
+        onLoaded: {
+            const t = text(), mt = Number((/^MemTotal:\s+(\d+)/m.exec(t) || [])[1]) || 0, ma = Number((/^MemAvailable:\s+(\d+)/m.exec(t) || [])[1]) || 0;
+            if (mt <= 0) return;
+            sys.ram = Math.max(0, Math.min(1, 1 - ma / mt));
+            const gb = ((mt - ma) / 1048576).toFixed(1);
+            sys.ramTxt = (TemaBarra.es ? gb.replace(".", ",") : gb) + " GB";
         }
+    }
+    // Temperatura (coretemp o k10temp)
+    FileView { id: fTemp; path: sys.rutas.temp; printErrors: false; onLoaded: sys.temp = Math.round((Number(text().trim()) || 0) / 1000) }
+    // Batería y cargador (avisa solo en cambios reales tras el arranque)
+    FileView { id: fBat; path: sys.rutas.bat; printErrors: false; onLoaded: { const b = Number(text().trim()); sys.bateria = isNaN(b) ? -1 : b; sys.aplicaCargador(); } }
+    property var _acs: ({})
+    Instantiator {
+        id: insAc
+        model: sys.rutas.acs
+        delegate: FileView {
+            required property string modelData
+            path: modelData; printErrors: false
+            onLoaded: { sys.marca("_acs", modelData, text().trim() === "1"); sys.aplicaCargador(); }
+            onLoadFailed: { sys.marca("_acs", modelData, false); sys.aplicaCargador(); }
+        }
+    }
+    function aplicaCargador() {
+        const nuevoAc = sys.rutas.acs.some(a => sys._acs[a] === true);
+        if (sys.bateria < 0) return;
+        if (sys.acInicializado && nuevoAc !== sys.acOnline) {
+            sys.evento({
+                tipo: "estado",
+                titulo: nuevoAc ? TemaBarra.t("Cargador conectado", "Charger plugged in") : TemaBarra.t("En batería", "On battery"),
+                texto: sys.bateria + "%",
+                icono: nuevoAc ? "\uf0e7" : "\uf242"
+            });
+        }
+        sys.acOnline = nuevoAc;
+        sys.acInicializado = true;
+    }
+    // Brillo, en porcentaje como lo daba brightnessctl
+    FileView { id: fBri; path: sys.rutas.bri ? sys.rutas.bri + "/brightness" : ""; printErrors: false; onLoaded: sys.aplicaBrillo() }
+    FileView { id: fBriMax; path: sys.rutas.bri ? sys.rutas.bri + "/max_brightness" : ""; printErrors: false; onLoaded: sys.aplicaBrillo() }
+    function aplicaBrillo() {
+        const b = Number(fBri.text().trim()), m = Number(fBriMax.text().trim());
+        sys.brillo = (m > 0 && !isNaN(b)) ? Math.round(b * 100 / m) : -1;
+    }
+    // Micrófono: algún capturador de ALSA en RUNNING
+    property var _mics: ({})
+    Instantiator {
+        id: insMic
+        model: sys.rutas.mics
+        delegate: FileView {
+            required property string modelData
+            path: modelData; printErrors: false
+            onLoaded: sys.aplicaMic(modelData, /^state: RUNNING/m.test(text()))
+            onLoadFailed: sys.aplicaMic(modelData, false)
+        }
+    }
+    function aplicaMic(ruta, on) { sys.marca("_mics", ruta, on); sys.micActivo = sys.rutas.mics.some(x => sys._mics[x] === true); }
+    function aplicaCam(ruta, on) {
+        sys.marca("_cams", ruta, on);
+        sys._camContador = sys.rutas.cams.some(x => sys._cams[x] === true);
+        sys.camActivo = sys._camContador || sys._camFuser;
+    }
+    // Cámara: el contador de su driver sube cuando alguien la abre (las que no tienen contador van con fuser, en la sonda)
+    property var _cams: ({})
+    property bool _camContador: false
+    property bool _camFuser: false
+    Instantiator {
+        id: insCam
+        model: sys.rutas.cams
+        delegate: FileView {
+            required property string modelData
+            path: modelData; printErrors: false
+            onLoaded: sys.aplicaCam(modelData, (Number(text().trim()) || 0) > 0)
+            onLoadFailed: sys.aplicaCam(modelData, false)
+        }
+    }
 
-        // Volumen, brillo, red, notificaciones
-        if (kv.vol !== undefined && kv.vol !== "") sys.volumen = Math.max(0, Math.min(100, Number(kv.vol) || 0));
-        if (kv.mute !== undefined) sys.mute = kv.mute === "1";
-        const bri = Number(kv.bri);
-        sys.brillo = (kv.bri === undefined || kv.bri === "" || isNaN(bri)) ? -1 : bri;
-        sys.netTipo = kv.net_tipo || "off";
-        sys.netNombre = kv.net_nom || "";
-        sys.netSenal = Number(kv.net_sig) || 0;
-        sys.notifCount = Math.max(0, Number(kv.notif) || 0);
-        sys.dnd = kv.dnd === "1";
+    // Cables con su aparato: solo cuentan si la pieza de red no ve ninguno (ver aplicaRed)
+    property var _cables: ({})
+    Instantiator {
+        id: insCable
+        model: sys.rutas.cables
+        delegate: FileView {
+            required property string modelData
+            path: modelData; printErrors: false
+            onLoaded: { sys.marca("_cables", modelData, text().trim() === "up"); sys.aplicaRed(); }
+            onLoadFailed: { sys.marca("_cables", modelData, false); sys.aplicaRed(); }
+        }
+    }
 
-        // Grabación
-        const recOn = kv.rec === "1";
+    // Grabación: el número de wf-recorder que deja ScreenRecord.sh (o el que halló la búsqueda de cada minuto)
+    // y su /proc: grabando si sigue vivo, y desde cuándo según la hora de arranque del proceso
+    property double _btime: 0
+    property string _recPid: ""
+    FileView {
+        id: fRecPid; path: sys.grabacionPid; printErrors: false
+        onLoaded: sys.mirarGrabacion(text().trim())
+        onLoadFailed: sys.mirarGrabacion("")
+    }
+    function mirarGrabacion(pidArchivo) {
+        const pid = /^\d+$/.test(pidArchivo) ? pidArchivo : sys.rutas.recPid;
+        if (!pid) { sys.aplicaGrabacion(false, 0); return; }
+        if (sys._recPid === pid) fRecProc.reload(); else sys._recPid = pid;
+    }
+    FileView {
+        id: fRecProc; path: sys._recPid ? sys.procfs + "/" + sys._recPid + "/stat" : ""; printErrors: false
+        onLoaded: {
+            const t = text(), cierre = t.lastIndexOf(")");
+            const nombre = t.slice(t.indexOf("(") + 1, cierre), campos = t.slice(cierre + 2).trim().split(/\s+/);
+            // campo 22 de /proc/<pid>/stat: arranque en ticks (100 por segundo) desde btime
+            const arranque = Number(campos[19]) || 0;
+            sys.aplicaGrabacion(nombre === "wf-recorder", sys._btime > 0 && arranque > 0 ? Math.floor(sys._btime + arranque / 100) : 0);
+        }
+        onLoadFailed: sys.aplicaGrabacion(false, 0)
+    }
+    function aplicaGrabacion(recOn, inicio) {
         if (recOn) {
-            const inicio = Number(kv.rec_ini) || 0;
-            if (!sys.grabando || inicio > 0) {
-                sys.recInicioEpoch = inicio > 0 ? inicio : Math.floor(Date.now() / 1000);
-            }
+            if (!sys.grabando || inicio > 0) sys.recInicioEpoch = inicio > 0 ? inicio : Math.floor(Date.now() / 1000);
             sys.recSeg = Math.max(0, Math.floor(Date.now() / 1000) - sys.recInicioEpoch);
         } else {
             sys.recInicioEpoch = 0;
             sys.recSeg = 0;
         }
         sys.grabando = recOn;
-
-        // Privacidad y radios
-        sys.micActivo = kv.mic === "1";
-        sys.camActivo = kv.cam === "1";
-        sys.wifiOn = kv.wifi_on === "1";
-        sys.btOn = kv.bt_on === "1";
-
-        // Chip opcional genérico del usuario ($HOME/.local/bin/remanso-chip)
-        sys.chipTexto = (kv.chip_txt || "").trim();
-        sys.chipTooltip = (kv.chip_tip || "").trim();
-
-        // Salida de audio por defecto (aviso estilo Alcove al cambiar, tras el arranque)
-        const nuevoSink = (kv.sink_nom || "").trim();
-        const nuevaDesc = (kv.sink_desc || "").trim() || nuevoSink;
-        if (nuevoSink !== "") {
-            if (sys.sinkInicializado && nuevoSink !== sys.sinkNombre) {
-                const esBt = /bluez|bluetooth/i.test(nuevoSink + " " + nuevaDesc);
-                sys.evento({
-                    tipo: "estado",
-                    titulo: TemaBarra.t("Salida de audio", "Audio output"),
-                    texto: nuevaDesc,
-                    icono: esBt ? "\uf293" : "\uf028"
-                });
-            }
-            sys.sinkNombre = nuevoSink;
-            sys.sinkDesc = nuevaDesc;
-            sys.sinkInicializado = true;
-        }
     }
 
+    // Notificaciones: un solo swaync-client que avisa con cada cambio; si se cae, vuelve con una espera creciente
+    Process {
+        id: escuchaNotif
+        running: true
+        command: ["swaync-client", "-swb"]
+        stdout: SplitParser {
+            onRead: linea => {
+                try {
+                    const d = JSON.parse(linea);
+                    sys.notifCount = Math.max(0, Number(d.text) || 0);
+                    sys.dnd = String(d.alt || "").startsWith("dnd");
+                    reNotif.interval = 2000;
+                } catch (e) {}
+            }
+        }
+        onRunningChanged: if (!running) reNotif.start()
+    }
+    Timer {
+        id: reNotif
+        interval: 2000
+        onTriggered: { interval = Math.min(60000, interval * 2); escuchaNotif.running = true; }
+    }
+
+    // Chip opcional genérico del usuario ($HOME/.local/bin/remanso-chip): su JSON, leído aquí sin jq
+    Process {
+        id: chip
+        command: [TemaBarra.casa + "/.local/bin/remanso-chip"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let d = {};
+                try { d = JSON.parse(String(text || "").trim() || "{}"); } catch (e) { d = {}; }
+                sys.chipTexto = String(d.text || "").replace(/[\n\r=]/g, " ").trim();
+                sys.chipTooltip = String(d.tooltip || "").replace(/[\n\r=]/g, " ").trim();
+            }
+        }
+    }
+    Timer { id: chipCorte; interval: 1000; onTriggered: if (chip.running) chip.running = false }
+
+    // Los planes B: solo lo que no escucha
+    function procesarSonda(raw) {
+        const kv = {};
+        for (const line of String(raw || "").split("\n")) {
+            const eq = line.indexOf("=");
+            if (eq > 0) kv[line.slice(0, eq)] = line.slice(eq + 1);
+        }
+        if (!sonidoEscucha && kv.vol !== undefined) {
+            if (kv.vol !== "") sys.volumen = Math.max(0, Math.min(100, Number(kv.vol) || 0));
+            sys.mute = kv.mute === "1";
+            aplicaSalida(kv.sink_nom, kv.sink_desc);
+        }
+        if (!redEscucha && kv.net_tipo !== undefined) {
+            sys.netTipo = kv.net_tipo || "off";
+            sys.netNombre = kv.net_nom || "";
+            sys.netSenal = Number(kv.net_sig) || 0;
+            sys.wifiOn = kv.wifi_on === "1";
+        }
+        if (!btEscucha && kv.bt_on !== undefined) sys.btOn = kv.bt_on === "1";
+        if (kv.cam_fuser !== undefined) { sys._camFuser = kv.cam_fuser === "1"; sys.camActivo = sys._camContador || sys._camFuser; }
+    }
     Process {
         id: sonda
-        command: ["sh", "-c",
-            "awk '/^cpu /{print \"cpu=\"$2,$3,$4,$5,$6,$7,$8,$9; exit}' /proc/stat 2>/dev/null; " +
-            "awk '/^MemTotal:/{print \"memt=\"$2}/^MemAvailable:/{print \"mema=\"$2}' /proc/meminfo 2>/dev/null; " +
-            "t=0; for h in /sys/class/hwmon/hwmon*; do n=$(cat \"$h/name\" 2>/dev/null); " +
-            "if [ \"$n\" = coretemp ] || [ \"$n\" = k10temp ]; then t=$(cat \"$h/temp1_input\" 2>/dev/null || echo 0); break; fi; done; " +
-            "printf 'temp=%s\\n' \"${t:-0}\"; " +
-            "bat=-1; ac=0; " +
-            "for p in /sys/class/power_supply/*; do " +
-            "[ -d \"$p\" ] || continue; " +
-            "sc=$(cat \"$p/scope\" 2>/dev/null); [ \"$sc\" = Device ] && continue; " +
-            "tp=$(cat \"$p/type\" 2>/dev/null); " +
-            "if [ \"$tp\" = Battery ] && [ \"$bat\" = -1 ]; then bat=$(cat \"$p/capacity\" 2>/dev/null || echo -1); fi; " +
-            "if [ \"$tp\" = Mains ] && [ \"$(cat \"$p/online\" 2>/dev/null)\" = 1 ]; then ac=1; fi; " +
-            "done; " +
-            "printf 'bat=%s\\nac=%s\\n' \"${bat:--1}\" \"$ac\"; " +
-            "vol=''; mute=0; " +
-            "if command -v pamixer >/dev/null 2>&1; then " +
-            "vol=$(pamixer --get-volume 2>/dev/null || echo 0); " +
-            "[ \"$(pamixer --get-mute 2>/dev/null)\" = true ] && mute=1; " +
-            "elif command -v wpctl >/dev/null 2>&1; then " +
-            "w=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null || echo ''); " +
-            "case \"$w\" in *MUTED*) mute=1;; esac; " +
-            "vol=$(printf '%s' \"$w\" | awk '{printf \"%d\", $2*100}'); " +
-            "fi; " +
-            "printf 'vol=%s\\nmute=%s\\n' \"${vol:-0}\" \"$mute\"; " +
-            "bri=-1; " +
-            "if command -v brightnessctl >/dev/null 2>&1; then " +
-            "b=$(brightnessctl -m -c backlight 2>/dev/null | head -n1 | cut -d, -f4 | tr -d '%'); " +
-            "case \"$b\" in ''|*[!0-9]*) ;; *) bri=\"$b\";; esac; " +
-            "fi; " +
-            "printf 'bri=%s\\n' \"$bri\"; " +
-            "net_t=off; net_n=''; net_s=0; wifi_on=0; " +
-            "if command -v nmcli >/dev/null 2>&1; then " +
-            "[ \"$(nmcli radio wifi 2>/dev/null)\" = enabled ] && wifi_on=1; " +
-            "nl=$(nmcli -t -f TYPE,STATE,CONNECTION dev 2>/dev/null | awk -F: '$2==\"connected\"{print $1\"|\"$3; exit}'); " +
-            "case \"$nl\" in " +
-            "wifi\\|*) net_t=wifi; net_n=\"${nl#wifi|}\"; net_s=$(nmcli -t -f ACTIVE,SIGNAL dev wifi 2>/dev/null | awk -F: '$1==\"yes\"{print $2; exit}');; " +
-            "ethernet\\|*) net_t=eth; net_n=\"${nl#ethernet|}\";; " +
-            "esac; " +
-            "else " +
-            "for st in /sys/class/net/*/operstate; do " +
-            "iface=$(basename \"$(dirname \"$st\")\"); [ \"$iface\" = lo ] && continue; " +
-            "if [ \"$(cat \"$st\" 2>/dev/null)\" = up ]; then " +
-            "case \"$iface\" in wl*) net_t=wifi; wifi_on=1;; *) net_t=eth;; esac; net_n=\"$iface\"; break; fi; done; " +
-            "fi; " +
-            "printf 'net_tipo=%s\\nnet_nom=%s\\nnet_sig=%s\\nwifi_on=%s\\n' \"$net_t\" \"$(printf '%s' \"$net_n\" | tr '\\n\\r=' '   ')\" \"${net_s:-0}\" \"$wifi_on\"; " +
-            "nc=0; dnd=0; " +
-            "if command -v swaync-client >/dev/null 2>&1; then " +
-            "nc=$(swaync-client -c 2>/dev/null || echo 0); " +
-            "[ \"$(swaync-client -D 2>/dev/null)\" = true ] && dnd=1; " +
-            "fi; " +
-            "printf 'notif=%s\\ndnd=%s\\n' \"${nc:-0}\" \"$dnd\"; " +
-            "rec=0; rec_ini=0; " +
-            "if pgrep -x wf-recorder >/dev/null 2>&1; then " +
-            "rec=1; cf=$(cat /tmp/wf_recorder_current_file 2>/dev/null); " +
-            "if [ -n \"$cf\" ] && [ -e \"$cf\" ]; then rec_ini=$(stat -c %Y \"$cf\" 2>/dev/null || echo 0); fi; " +
-            "fi; " +
-            "printf 'rec=%s\\nrec_ini=%s\\n' \"$rec\" \"${rec_ini:-0}\"; " +
-            "mic=0; " +
-            "if grep -q '^state: RUNNING' /proc/asound/card*/pcm*c/sub*/status 2>/dev/null; then mic=1; fi; " +
-            "cam=0; " +
-            // La cámara está en uso si el contador de su driver sube (un archivo, sin recorrer los procesos);
-            // fuser, que tarda ~200 ms, queda solo para una cámara cuyo driver no tiene contador
-            "for v in \"${SYSFS:-/sys}\"/class/video4linux/video*; do [ -e \"$v\" ] || continue; " +
-            "if [ -r \"$v/device/driver/module/refcnt\" ]; then " +
-            "[ \"$(cat \"$v/device/driver/module/refcnt\")\" -gt 0 ] 2>/dev/null && { cam=1; break; }; " +
-            "elif command -v fuser >/dev/null 2>&1 && fuser \"/dev/${v##*/}\" >/dev/null 2>&1; then cam=1; break; fi; done; " +
-            "printf 'mic=%s\\ncam=%s\\n' \"$mic\" \"$cam\"; " +
-            "bt=0; " +
-            "if command -v bluetoothctl >/dev/null 2>&1; then " +
-            "bluetoothctl show 2>/dev/null | grep -q 'Powered: yes' && bt=1; fi; " +
-            "printf 'bt_on=%s\\n' \"$bt\"; " +
-            "chip_t=''; chip_p=''; " +
-            "if [ -x \"$HOME/.local/bin/remanso-chip\" ] && command -v jq >/dev/null 2>&1; then " +
-            "cj=$(timeout 1 \"$HOME/.local/bin/remanso-chip\" 2>/dev/null || true); " +
-            "if [ -n \"$cj\" ]; then " +
-            "chip_t=$(printf '%s' \"$cj\" | jq -r '.text // \"\"' 2>/dev/null | tr '\\n\\r=' '   '); " +
-            "chip_p=$(printf '%s' \"$cj\" | jq -r '.tooltip // \"\"' 2>/dev/null | tr '\\n\\r=' '   '); " +
-            "fi; fi; " +
-            "printf 'chip_txt=%s\\nchip_tip=%s\\n' \"$chip_t\" \"$chip_p\"; " +
-            "sn=''; sd=''; " +
-            "if command -v pactl >/dev/null 2>&1; then " +
-            "sn=$(pactl get-default-sink 2>/dev/null | tr '\\n\\r=' '   '); " +
-            "if [ -n \"$sn\" ]; then " +
-            "sd=$(pactl list sinks 2>/dev/null | awk -v s=\"$sn\" '$1==\"Name:\"{f=($2==s)} f&&/^[[:space:]]*Description:/{sub(/^[[:space:]]*Description:[[:space:]]*/,\"\"); print; exit}' | tr '\\n\\r=' '   '); " +
-            "fi; fi; " +
-            "printf 'sink_nom=%s\\nsink_desc=%s\\n' \"$sn\" \"$sd\""
-        ]
+        environment: ({ SYSFS: sys.sysfs })
         stdout: StdioCollector {
             onStreamFinished: sys.procesarSonda(text)
         }
+    }
+
+    // Para las pruebas (tests/qml.sh): lo que la barra cree del sistema
+    function estadoPrueba() {
+        return { cpu: cpu, ramTxt: ramTxt, temp: temp, bateria: bateria, acOnline: acOnline, volumen: volumen, mute: mute, brillo: brillo,
+                 netTipo: netTipo, netNombre: netNombre, netSenal: netSenal, wifiOn: wifiOn, btOn: btOn, notifCount: notifCount, dnd: dnd,
+                 grabando: grabando, recSeg: recSeg, micActivo: micActivo, camActivo: camActivo, chipTexto: chipTexto, chipTooltip: chipTooltip,
+                 sinkNombre: sinkNombre, sinkDesc: sinkDesc, planB: planB };
     }
 
     // --- Control bajo demanda ---

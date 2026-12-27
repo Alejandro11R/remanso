@@ -180,6 +180,8 @@ ShellRoot {
 
     IpcHandler {
         target: "barra"
+        // Solo para las pruebas (tests/qml.sh): lo que la barra cree del sistema
+        function estado(): string { return JSON.stringify(EstadoSistema.estadoPrueba()); }
         function aviso(datos: string, mon: string): void {
             try {
                 const obj = JSON.parse(datos);

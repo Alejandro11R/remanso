@@ -1706,19 +1706,46 @@ check "shell-theme.zsh, yazi/theme.toml, and cava/themes/remanso are generated d
 check "obsidian cursor script, Island rhythm bars, and Plymouth Remanso theme exist and are valid" eval 'test -x "$W/repo/config/hypr/UserScripts/cursor.sh" && bash -n "$W/repo/config/hypr/UserScripts/cursor.sh" && grep -q "cursorOscuroOn" "$W/repo/config/quickshell/alejo/personalizar/Personalizar.qml" && grep -q "eqBars" "$W/repo/config/quickshell/barra/shell.qml" && test -s "$W/repo/plymouth/remanso/remanso.plymouth" && test -s "$W/repo/plymouth/remanso/remanso.script" && test -s "$W/repo/plymouth/remanso/wordmark.png" && test -s "$W/repo/plymouth/remanso/dot.png" && test -x "$W/repo/installer/plymouth-remanso.sh" && bash -n "$W/repo/installer/plymouth-remanso.sh"'
 
 echo "Bar probe"
-SD="$W/sonda"; mkdir -p "$SD/bin" "$SD/sys/class/video4linux/video0/device/driver" "$SD/sys/module/uvcvideo" "$SD/sys/bus/usb/drivers/uvcvideo"
+# Los planes B de la barra y su búsqueda de archivos, sacados tal cual de SondaPartes.js y corridos con sh, sin Quickshell
+SD="$W/sonda"; mkdir -p "$SD/bin" "$SD/sys/class/video4linux/video0/device/driver" "$SD/sys/module/uvcvideo" "$SD/sys/bus/usb/drivers/uvcvideo" \
+  "$SD/sys/class/video4linux/video2" "$SD/sys/class/hwmon/hwmon1" "$SD/sys/class/hwmon/hwmon2" "$SD/sys/class/power_supply/BAT0" \
+  "$SD/sys/class/power_supply/ADP1" "$SD/sys/class/power_supply/hidpp_battery_0" "$SD/sys/class/backlight/intel" "$SD/sys/class/net/wlan0" \
+  "$SD/sys/class/net/lo" "$SD/proc/asound/card0/pcm0c/sub0"
 ln -s "$SD/sys/module/uvcvideo" "$SD/sys/bus/usb/drivers/uvcvideo/module"; rmdir "$SD/sys/class/video4linux/video0/device/driver"
-ln -s "$SD/sys/bus/usb/drivers/uvcvideo" "$SD/sys/class/video4linux/video0/device/driver"
-printf '#!/bin/sh\necho "$*" >> "%s/fuser.log"\nexit 1\n' "$SD" > "$SD/bin/fuser"; chmod +x "$SD/bin/fuser"
-for c in swaync-client playerctl; do printf '#!/bin/sh\nexit 0\n' > "$SD/bin/$c"; chmod +x "$SD/bin/$c"; done   # sin DBus se quedarían esperando
-# El comando de la sonda, sacado tal cual del QML de la barra
-node -e 'const t = require("fs").readFileSync(process.argv[1], "utf8"); const i = t.indexOf("command:", t.indexOf("id: sonda"));
-  let s = t.slice(i + 8), d = 0, f = 0; for (let k = 0; k < s.length; k++) { if (s[k] == "[") d++; if (s[k] == "]" && !--d) { f = k + 1; break; } }
-  process.stdout.write(eval(s.slice(0, f))[2]);' "$W/repo/config/quickshell/barra/EstadoSistema.qml" > "$SD/sonda.sh"
-CAM() { rm -f "$SD/fuser.log"; env -i HOME="$SD" PATH="$SD/bin:/usr/bin:/bin" SYSFS="$SD/sys" LANG=C.UTF-8 timeout 20 sh "$SD/sonda.sh" 2>/dev/null | sed -n 's/^cam=//p'; }
-check "the bar sees the camera in use from its driver's count, without scanning every process" eval 'echo 1 > "$SD/sys/module/uvcvideo/refcnt"; [[ "$(CAM)" == 1 ]] && ! test -e "$SD/fuser.log"'
-check "the bar sees the camera off when nothing holds it" eval 'echo 0 > "$SD/sys/module/uvcvideo/refcnt"; [[ "$(CAM)" == 0 ]] && ! test -e "$SD/fuser.log"'
-check "a camera whose driver has no count is still checked, only that one" eval 'mkdir -p "$SD/sys/class/video4linux/video2"; c="$(CAM)"; l="$(cat "$SD/fuser.log" 2>/dev/null)"; rmdir "$SD/sys/class/video4linux/video2"; [[ "$c" == 0 && "$l" == /dev/video2 ]]'
+ln -s "$SD/sys/bus/usb/drivers/uvcvideo" "$SD/sys/class/video4linux/video0/device/driver"; echo 0 > "$SD/sys/module/uvcvideo/refcnt"
+echo acpitz > "$SD/sys/class/hwmon/hwmon1/name"; echo coretemp > "$SD/sys/class/hwmon/hwmon2/name"
+echo Battery > "$SD/sys/class/power_supply/BAT0/type"; echo Mains > "$SD/sys/class/power_supply/ADP1/type"
+echo Battery > "$SD/sys/class/power_supply/hidpp_battery_0/type"; echo Device > "$SD/sys/class/power_supply/hidpp_battery_0/scope"   # la del mouse no cuenta
+echo 10 > "$SD/sys/class/backlight/intel/brightness"; echo up > "$SD/sys/class/net/wlan0/operstate"; echo unknown > "$SD/sys/class/net/lo/operstate"
+echo 'state: CLOSED' > "$SD/proc/asound/card0/pcm0c/sub0/status"
+falso_sd() { printf '#!/bin/sh\necho "%s $*" >> "%s/llamadas"\n%s\n' "$1" "$SD" "$2" > "$SD/bin/$1"; chmod +x "$SD/bin/$1"; }
+falso_sd fuser 'exit 1'
+node -e 'const fs = require("fs"), vm = require("vm"), d = process.argv[2];
+  const p = vm.runInNewContext(fs.readFileSync(process.argv[1], "utf8").replace(/^\.pragma library\n/, "") + ";({ sonido, red, bluetooth, descubre, camaras: camarasSinContador([\"/dev/video2\"]) })");
+  for (const [k, v] of Object.entries(p)) fs.writeFileSync(`${d}/${k}.sh`, v);' "$W/repo/config/quickshell/barra/SondaPartes.js" "$SD"
+PARTE() { rm -f "$SD/llamadas"; env -i HOME="$SD" PATH="${RUTA:-$SD/bin:/usr/bin:/bin}" SYSFS="$SD/sys" PROCFS="$SD/proc" LANG=C.UTF-8 timeout 20 sh "$SD/$1.sh" 2>/dev/null; }
+check "the bar finds which files to read: temperature, battery, charger, brightness, mic and each camera" eval 'o="$(PARTE descubre)"
+  grep -qx "temp=$SD/sys/class/hwmon/hwmon2/temp1_input" <<<"$o" && grep -qx "bat=$SD/sys/class/power_supply/BAT0/capacity" <<<"$o" \
+  && grep -qx "ac=$SD/sys/class/power_supply/ADP1/online" <<<"$o" && ! grep -q hidpp <<<"$o" && grep -qx "bri=$SD/sys/class/backlight/intel" <<<"$o" \
+  && grep -qx "mic=$SD/proc/asound/card0/pcm0c/sub0/status" <<<"$o" && grep -qx "cam=$SD/sys/class/video4linux/video0/device/driver/module/refcnt" <<<"$o" \
+  && grep -qx "camf=/dev/video2" <<<"$o" && ! test -e "$SD/llamadas"'
+mkdir -p "$SD/sys/class/net/enp3s0/device" "$SD/sys/class/net/virbr0" "$SD/sys/class/net/wlan0/device"
+check "it also finds the cables, not the virtual ones nor Wi-Fi" eval 'o="$(PARTE descubre)"; [[ "$(grep "^cable=" <<<"$o")" == "cable=$SD/sys/class/net/enp3s0/operstate" ]]'
+check "a camera whose driver has no count is checked with fuser, only that one" eval '[[ "$(PARTE camaras)" == cam_fuser=0 && "$(cat "$SD/llamadas")" == "fuser /dev/video2" ]]'
+falso_sd pamixer 'case "$1" in --get-volume) echo 37;; --get-mute) echo true;; esac'
+falso_sd pactl 'case "$1" in get-default-sink) echo falsa.salida;; list) printf "Sink #1\n\tName: falsa.salida\n\tDescription: Altavoz falso\n";; esac'
+check "without PipeWire behind its piece, the sound is asked with pamixer and pactl, description included" \
+  eval '[[ "$(PARTE sonido)" == $'"'"'vol=37\nmute=1\nsink_nom=falsa.salida\nsink_desc=Altavoz falso'"'"' ]]'
+falso_sd nmcli 'case "$*" in "radio wifi") echo enabled;; *TYPE,STATE*) printf "ethernet:unavailable:\nwifi:connected:RedFalsa\n";; *ACTIVE,SIGNAL*) printf "no:30\nyes:71\n";; esac'
+check "without NetworkManager behind its piece, the network is asked with nmcli" \
+  eval '[[ "$(PARTE red)" == $'"'"'net_tipo=wifi\nnet_nom=RedFalsa\nnet_sig=71\nwifi_on=1'"'"' ]]'
+# Sin nmcli de verdad: solo lo que ese trozo usa, en una carpeta aparte
+mkdir -p "$SD/minimo"; for c in sh timeout basename dirname cat tr awk; do ln -sf "$(command -v "$c")" "$SD/minimo/$c"; done
+check "and without nmcli, from /sys/class/net" eval 'rm "$SD/bin/nmcli"; [[ "$(RUTA="$SD/minimo" PARTE red)" == $'"'"'net_tipo=wifi\nnet_nom=wlan0\nnet_sig=0\nwifi_on=1'"'"' ]]'
+falso_sd bluetoothctl 'printf "Controller 00:00 falso\n\tPowered: yes\n"'
+check "without BlueZ behind its piece, Bluetooth is asked with bluetoothctl" eval '[[ "$(PARTE bluetooth)" == bt_on=1 ]]'
+falso_sd bluetoothctl 'exec sleep 1000'   # sin bluetoothd no responde nunca
+check "a bluetoothctl that never answers is cut in a few seconds" eval 'a=$SECONDS; o="$(PARTE bluetooth)"; [[ "$o" == bt_on=0 ]] && (( SECONDS - a <= 5 ))'
 check "every word the bar shows follows your language (no text fixed in Spanish or English)" \
   eval '! grep -nE "text: *\"[^\"]*[a-zA-Záéíóúñ]{3,}[^\"]*\"" "$W/repo/config/quickshell/barra/"*.qml | grep -v "\"CPU \"" | grep -vF "\"\u"'   # los íconos son \u…
 

@@ -33,6 +33,7 @@
 
 ### Changed
 
+- The bar listens instead of asking. Volume, mute, the audio output, the network and Bluetooth change on the bar the moment they change, and notifications arrive from a single listener; temperature, battery, brightness, memory, microphone and camera are read straight from the system files, with no program started for them. At rest it goes from 3.8 % to 0.3 % of one core (measured apart from the session). If a piece has nothing behind it (no PipeWire, no NetworkManager, no BlueZ, or a Quickshell without that module) the bar asks for that part as before. Fixed: the recording timer went back to zero every few seconds; it now counts from when `wf-recorder` started. `tests/medir-barra.sh` measures how much CPU the bar uses.
 - Tests: `tests/qml.sh` also loads the login screen as `installer/sddm-remanso.sh` installs it, and fails on any error or if SDDM would have to show its own screen instead of Remanso's.
 - The bar uses less CPU: to know whether the camera is in use it reads a system counter instead of checking every program every 6 seconds. On a Celeron it goes from 9.5 % to 3.5 % of one core at rest. And "No camera" shows in English when Remanso is in English.
 - Tests: `tests/qml.sh` really opens every Quickshell window (the bar, the Island, the panel, the overview and the on-demand pieces) in a headless sway and fails on any QML error. It runs on GitHub too. The installer tests no longer start the real Quickshell.
