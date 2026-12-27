@@ -216,6 +216,32 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 .videos button[aria-selected="true"], .vistas button[aria-selected="true"], .niveles button[aria-selected="true"] { color: var(--tinta); border-color: var(--m-acento, var(--tinta)); }
 @media (max-width: 899px) { .videos, .vistas, .niveles { justify-content: center; margin-top: 12px; } }
 
+/* ------------------------------------------------------------ Un mundo para cada hora */
+/* El sol recorre la línea del día: sube hacia el mediodía y baja en la noche. Solo transform y opacity */
+.horas { --i: 1; position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 25rem; margin-top: 22px; padding-top: 30px; }
+.horas::before { content: ""; position: absolute; left: 12.5%; right: 12.5%; top: 24px; height: 1px; background: var(--linea); }
+.horas button { appearance: none; border: 0; background: none; cursor: pointer; padding: 6px 2px 4px; border-radius: 10px; display: grid; gap: 1px; justify-items: center;
+  font: 14px var(--sans); color: var(--tenue); transition: color .3s ease; }
+.horas button b { font-weight: 500; }
+.horas button small { font-family: var(--serif); font-size: 16px; font-variant-numeric: tabular-nums; }
+.horas button:hover, .horas button[aria-selected="true"] { color: var(--tinta); }
+.horas__astro { position: absolute; top: 0; left: 0; width: 25%; height: 48px; pointer-events: none; transform: translateX(calc(var(--i) * 100%)); transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
+.horas__astro::after { content: ""; position: absolute; left: 50%; top: 17px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--m-acento);
+  box-shadow: 0 0 22px 2px color-mix(in oklab, var(--m-acento) 60%, transparent); transform: translateY(var(--alto, -12px)); transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
+.horas[data-i="0"] { --i: 0; --alto: -4px; } .horas[data-i="1"] { --i: 1; --alto: -12px; } .horas[data-i="2"] { --i: 2; --alto: -6px; } .horas[data-i="3"] { --i: 3; --alto: 0px; }
+.escena { position: relative; width: min(1100px, 100%); padding-right: 15%; }
+.escena__pc, .escena__alta { position: relative; overflow: hidden; border-radius: 12px; background: var(--fondo-2);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .7), 0 0 0 1px var(--linea), 0 0 70px -20px color-mix(in oklab, var(--m-acento) 35%, transparent); }
+.escena__pc { aspect-ratio: 16 / 9; }
+.escena__alta { position: absolute; right: 0; bottom: -5%; width: 25%; aspect-ratio: 9 / 16; border-radius: 10px; }
+.escena img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.escena img.entra { animation: entra .9s ease both; }
+@keyframes entra { from { opacity: 0; } to { opacity: 1; } }
+.escena p { position: absolute; left: 4%; margin: 0; z-index: 1; font-family: var(--serif); color: #f1efe9; text-shadow: 0 1px 14px rgba(0, 0, 0, .5); }
+.escena__hora { bottom: calc(5% + clamp(24px, 2.2vw, 31px)); font-size: clamp(26px, 3.4vw, 46px); line-height: 1; font-variant-numeric: tabular-nums; }
+.escena__nombre { bottom: 5%; font-style: italic; font-size: clamp(14px, 1.3vw, 18px); }
+@media (max-width: 899px) { .horas { margin-inline: auto; margin-top: 8px; } .escena { margin-bottom: 12px; } }
+
 /* ------------------------------------------------------------ Liviano de verdad */
 .cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(1000px, 100%); margin: 0; border-top: 1px solid var(--linea); }
 @media (min-width: 900px) {   /* al lado del texto, en 2×2 */
@@ -230,12 +256,30 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 @media (max-width: 699px) { .cifras { grid-template-columns: 1fr 1fr; } .cifras div:nth-child(3) { border-left: 0; } .cifras div:nth-child(n+3) { padding-top: 28px; } }
 
 /* ------------------------------------------------------------ Quédate */
-.final { justify-content: flex-start; padding-top: clamp(42px, 6vh, 92px); gap: clamp(16px, 2.4vh, 28px); }
+.final { justify-content: flex-start; padding-top: clamp(38px, 5vh, 92px); gap: clamp(14px, 2vh, 28px); }
+@media (min-width: 900px) { .final .pantalla__texto, .final .pantalla__texto p { max-width: 46rem; } }
 .comando { display: flex; align-items: center; gap: 10px; width: min(760px, 100%); padding: 10px 10px 10px 18px; border-radius: 12px;
   background: var(--fondo-2); box-shadow: 0 0 0 1px var(--linea); text-align: left; }
 .comando code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-family: var(--mono); font-size: 14px; scrollbar-width: none; }
 .comando button { flex: none; appearance: none; border: 0; cursor: pointer; padding: 9px 16px; border-radius: 9px; font: 600 14px var(--sans);
   background: var(--tinta); color: var(--fondo); }
+/* Tu distribución: una luz se desliza a la elegida y toma su color */
+.distro { display: grid; justify-items: center; gap: 8px; width: min(760px, 100%); margin-bottom: -4px; }
+.distros { position: relative; display: flex; padding: 4px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--linea); }
+.distros button { position: relative; appearance: none; border: 0; background: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 7px 15px; border-radius: 99px;
+  font: 14px var(--sans); color: var(--tenue); transition: color .25s ease; }
+.distros button:hover, .distros button[aria-selected="true"] { color: var(--tinta); }
+.distros i { width: 8px; height: 8px; border-radius: 50%; background: var(--distro); opacity: .5; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), opacity .25s ease; }
+.distros button:hover i { opacity: 1; transform: scale(1.25); }
+.distros button[aria-selected="true"] i { opacity: 1; transform: scale(1.35); }
+.distros button:active i { transform: scale(.8); }
+.distros__luz { position: absolute; top: 4px; bottom: 4px; left: 0; width: var(--w, 0); border-radius: 99px; transform: translateX(var(--x, 0));
+  background: color-mix(in oklab, var(--distro, var(--m-acento)) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--distro, var(--m-acento)) 55%, transparent); }
+.distros--lista .distros__luz { transition: transform .45s cubic-bezier(.3, 1.2, .4, 1), background-color .3s ease; }
+.distro__nota { margin: 0; min-height: 3em; max-width: 38rem; font-size: 14px; line-height: 1.5; color: var(--tenue); text-align: center; text-wrap: balance; }
+.distro__nota.entra { animation: nota .4s ease both; }
+@keyframes nota { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@media (max-width: 599px) { .distros button { padding: 7px 10px; gap: 6px; font-size: 13px; } }
 .term { width: min(760px, 100%); margin: 0; padding: 18px 20px; border-radius: 12px; background: #07090d; box-shadow: 0 0 0 1px var(--linea);
   font: 13px/1.6 var(--mono); color: #c9cdd4; text-align: left; overflow-x: auto; white-space: pre; }
 .term .p { color: #8fb8c9; }
@@ -264,6 +308,7 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 .novedades { list-style: none; padding: 0; display: grid; gap: 9px; color: var(--tenue); font-size: 14.5px; }
 .novedades li { position: relative; padding-left: 16px; }
 .novedades li::before { content: ""; position: absolute; left: 0; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--m-acento); }
+.novedades code { font-family: var(--mono); font-size: .88em; color: var(--tinta); }
 .novedades b { color: var(--tinta); font-weight: 600; }
 .novedades__mas { margin: -8px 0 22px; font-size: 14px; }
 .novedades__mas a { color: var(--m-acento); text-underline-offset: 3px; }
@@ -272,7 +317,7 @@ html.abre .llegada__hora { animation: aparece 4.5s ease-out both; }
 .sin-curl a { color: var(--tenue); text-underline-offset: 3px; }
 .sin-curl a:hover { color: var(--tinta); }
 /* Sin JS los botones no harían nada: no se muestran */
-.sin-js #prueba button, .sin-js [data-copiar], .sin-js [data-video], .sin-js [data-vista], .sin-js [data-nivel] { display: none; }
+.sin-js #prueba button, .sin-js [data-copiar], .sin-js [data-video], .sin-js [data-vista], .sin-js [data-nivel], .sin-js .horas, .sin-js .escena__hora, .sin-js .distro { display: none; }
 
 /* ------------------------------------------------------------ El pie */
 .pie { padding: 36px var(--borde) 42px; text-align: center; color: var(--apagada); font-size: 14px; border-top: 1px solid var(--linea); }

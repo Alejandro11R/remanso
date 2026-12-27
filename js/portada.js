@@ -353,6 +353,7 @@
         personalizar: 'Ventana de personalización con paletas, estilos de Isla y ajustes en vivo.',
         cuentagotas: 'Cuentagotas con lupa 8× sobre el fondo del escritorio y formato de color.',
         notas: 'Notas rápidas, guardadas en tu equipo.',
+        bloqueo: 'La pantalla de bloqueo: la hora grande, la fecha y el campo de contraseña.',
         sddm: 'La pantalla de inicio de sesión de Remanso, con el mismo estilo que el escritorio.'
       },
       en: {
@@ -361,6 +362,7 @@
         personalizar: 'Customize window with palettes, Island styles and live switches.',
         cuentagotas: 'Color picker with 8× loupe over the desktop wallpaper.',
         notas: 'Quick notes, saved on your computer.',
+        bloqueo: 'The lock screen: the big time, the date and the password field.',
         sddm: 'Remanso login screen, matching the desktop.'
       }
     }[lang];
@@ -381,6 +383,79 @@
         if (d) { e.preventDefault(); ponVista(vistasBtns[(i + d + vistasBtns.length) % vistasBtns.length], true); }
       });
     });
+  }
+
+  // Pestañas: clic, y flechas para pasar de una a otra
+  const pestanear = (bs, elige) => bs.forEach((b, i) => {
+    const ir = (x, foco) => { bs.forEach(y => { const si = y === x; y.setAttribute('aria-selected', si); y.tabIndex = si ? 0 : -1; }); if (foco) x.focus(); elige(x, bs.indexOf(x)); };
+    b.addEventListener('click', () => ir(b));
+    b.addEventListener('keydown', e => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (d) { e.preventDefault(); ir(bs[(i + d + bs.length) % bs.length], true); }
+    });
+  });
+
+  // ------------------------------------------------------------ Un mundo para cada hora: empieza en el momento de quien mira
+  const linea = document.querySelector('.horas'), escena = document.getElementById('horas-escena');
+  if (linea && escena) {
+    const momentos = [...linea.querySelectorAll('[data-momento]')];
+    const elHoraE = escena.querySelector('.escena__hora'), elNombreE = escena.querySelector('.escena__nombre');
+    // La imagen nueva aparece encima de la anterior cuando ya cargó: nunca se ve un hueco
+    const cambiaImg = (caja, src, srcset) => {
+      const n = new Image(), base = caja.querySelector('img');
+      n.alt = ''; n.width = base.width; n.height = base.height; n.sizes = base.sizes;
+      const turno = caja.dataset.turno = String(Number(caja.dataset.turno || 0) + 1);
+      n.onload = () => {
+        if (caja.dataset.turno !== turno) return;   // ya se eligió otro momento
+        const antes = [...caja.querySelectorAll('img')], limpia = () => antes.forEach(x => x.remove());
+        antes[antes.length - 1].after(n);
+        if (quieto) limpia(); else { n.classList.add('entra'); setTimeout(limpia, 950); }   // la animación dura .9 s
+      };
+      if (srcset) n.srcset = srcset;
+      n.src = src;
+    };
+    const ponMomento = (b, i) => {
+      const id = b.dataset.momento, r = 'img/fondos/' + id;
+      linea.dataset.i = i; elHoraE.textContent = b.dataset.hora; elNombreE.textContent = MUNDOS[id] ? MUNDOS[id].nombre : '';
+      cambiaImg(escena.querySelector('.escena__pc'), `${r}.webp`, `${r}-480.webp 480w, ${r}.webp 960w`);
+      cambiaImg(escena.querySelector('.escena__alta'), `${r}-vertical.webp`);
+    };
+    pestanear(momentos, (b, i) => { ponMomento(b, i); ponMundo(b.dataset.momento); });
+    // Como mundos-hora.py: el último momento que ya empezó; antes del primero sigue la noche
+    const momentoDe = d => { const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, k = momentos.filter(b => b.dataset.hora <= hm).length; return k ? k - 1 : momentos.length - 1; };
+    window.Portada.momentoDe = momentoDe;
+    const k = momentoDe(new Date());   // no toca el color de la página: ese es el del mundo que salió al llegar
+    momentos.forEach((b, i) => { b.setAttribute('aria-selected', i === k); b.tabIndex = i === k ? 0 : -1; });
+    ponMomento(momentos[k], k);
+  }
+
+  // ------------------------------------------------------------ Tu distribución: la nota y el comando de cada una
+  const distros = document.querySelector('.distros'), nota = document.getElementById('distro-nota'), comando = document.getElementById('comando');
+  if (distros && nota && comando) {
+    const NOTAS = {
+      es: { arch: nota.textContent, cachyos: 'Instala igual que en Arch. Es la que uso a diario, en la laptop del Celeron.',
+        fedora: 'Instala con dnf. Pregunta antes de activar los tres repositorios COPR que traen Hyprland y sus herramientas. Las pruebas corren en Fedora 45 con cada cambio.',
+        otra: 'Con Hyprland 0.57 o superior, este comando copia solo la configuración: los programas los instalas tú. Todavía no se ha probado en otras.' },
+      en: { arch: nota.textContent, cachyos: 'Installs just like on Arch. It is the one I use every day, on the Celeron laptop.',
+        fedora: 'Installs with dnf. It asks before enabling the three COPR repositories that bring Hyprland and its tools. The tests run on Fedora 45 with every change.',
+        otra: 'With Hyprland 0.57 or later, this command copies only the configuration: you install the programs. It has not been tested on others yet.' }
+    }[lang];
+    const base = comando.textContent, bs = [...distros.querySelectorAll('[data-distro]')], luz = distros.querySelector('.distros__luz');
+    const alumbra = () => {
+      const b = distros.querySelector('[aria-selected="true"]');
+      luz.style.setProperty('--x', `${b.offsetLeft}px`); luz.style.setProperty('--w', `${b.offsetWidth}px`);
+      luz.style.setProperty('--distro', b.style.getPropertyValue('--distro'));
+    };
+    pestanear(bs, b => {
+      alumbra();
+      nota.textContent = NOTAS[b.dataset.distro];
+      comando.textContent = b.dataset.distro === 'otra' ? `${base} -s -- --no-packages` : base;
+      nota.classList.remove('entra'); void nota.offsetWidth; nota.classList.add('entra');
+    });
+    alumbra();
+    requestAnimationFrame(() => distros.classList.add('distros--lista'));   // la primera vez no se desliza
+    window.addEventListener('resize', alumbra);
+    if (document.fonts) document.fonts.ready.then(alumbra);
   }
 
   // ------------------------------------------------------------ Comparador de consumo (#liviano)
@@ -458,7 +533,7 @@
   });
 
   // ------------------------------------------------------------ Los enlaces de la página vieja (README, videos) llegan a su parte
-  const VIEJOS = { colores: 'prueba', escritorio: 'movimiento', isla: 'barra', notas: 'panel', rendimiento: 'liviano', atajos: 'atajos', preguntas: 'preguntas', top: 'llegada' };
+  const VIEJOS = { colores: 'prueba', escritorio: 'movimiento', isla: 'barra', notas: 'panel', bloqueo: 'panel', rendimiento: 'liviano', atajos: 'atajos', preguntas: 'preguntas', top: 'llegada' };
   const irViejo = () => {
     const id = VIEJOS[decodeURIComponent(location.hash.slice(1))];
     const el = id && document.getElementById(id);
@@ -470,6 +545,12 @@
     el.scrollIntoView({ block: 'start', behavior: 'instant' });
   };
   irViejo();
+  // Al llegar las letras cambia el alto de lo de arriba: se acomoda otra vez, si la persona todavía no se movió
+  if (document.fonts && document.fonts.status !== 'loaded') {
+    let quieta = true; const y = () => { quieta = false; };
+    for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.addEventListener(ev, y, { once: true, passive: true });
+    document.fonts.ready.then(() => { if (quieta) irViejo(); });
+  }
   window.addEventListener('hashchange', irViejo);
 
   // ------------------------------------------------------------ Copiar el comando
