@@ -30,7 +30,7 @@ ShellRoot {
     property real ram: 0
     property string ramTxt: ""
     property real temp: 0
-    property real bateria: 0
+    property real bateria: -1   // hasta leerla no sale (y sin batería, nunca)
     property var cpuPrev: null
     property var clima: null
     property bool es: true

@@ -693,7 +693,7 @@ mkdir -p "$FH/bin" "$FH/run" "$FU" "$FH/cfg/alejodots" "$FH/cfg/rofi" "$FH/cfg/h
 cp "$W/repo/config/hypr/UserScripts/lang.sh" "$FU/"; : > "$FH/Pictures/wallpapers/a.jpg"
 printf '#!/bin/bash\n[[ $2 == --create ]] || printf "%%s\\t%%s\\n" "$HOME/.cache/alejodots/thumbs-wide/a.jpg" "$1/a.jpg"\n' > "$FU/thumbnails.py"
 printf '#!/bin/bash\necho "$*" >> "$HOME/tema"\n' > "$FU/wallpaper-theme.py"
-printf '#!/bin/bash\n[[ $1 == img && -e "$HOME/awww-falla" && $* == */verticales/* ]] && exit 1\n[[ $1 == img ]] && echo "$*" > "$HOME/awww"; exit 0\n' > "$FH/bin/awww"
+printf '#!/bin/bash\n[[ $1 == img && -e "$HOME/awww-falla" && $* == */verticales/* ]] && exit 1\n[[ $1 == query ]] && { [[ -e "$HOME/sin-demonio" ]] && exit 1; cat "$HOME/mostrando" 2>/dev/null; }\n[[ $1 == img ]] && echo "$*" > "$HOME/awww"; exit 0\n' > "$FH/bin/awww"
 printf '#!/bin/bash\necho %s\n' "'[{\"name\":\"eDP-1\",\"focused\":true,\"width\":1366,\"height\":768,\"scale\":1,\"transform\":0}]'" > "$FH/bin/hyprctl"
 printf '#!/bin/bash\necho "$HOME/Pictures"\n' > "$FH/bin/xdg-user-dir"
 printf '#!/bin/bash\nexit 1\n' > "$FH/bin/pidof"; printf '#!/bin/bash\nexit 0\n' > "$FH/bin/notify-send"
@@ -745,6 +745,21 @@ check "logging in, an upright screen gets the vertical version back" eval 'ENTRA
 check "logging in after turning the screen, its lock picture is made again" eval 'ENTRA "$VERT" "$A"; grep -qx -- "--lock-photo $A HDMI-A-1" "$FH/tema"'
 check "logging in after turning it back, too" eval 'ENTRA "${VERT/\"transform\":1/\"transform\":0}" "$FV/a.jpg"; grep -q " $A$" "$FH/awww" && grep -qx -- "--lock-photo $A HDMI-A-1" "$FH/tema"'
 check "logging in with a damaged vertical version, the wallpaper itself is shown" eval 'touch "$FH/awww-falla"; ENTRA "$VERT" "$FV/a.jpg"; rm -f "$FH/awww-falla"; grep -q " $A$" "$FH/awww"'
+# Turning a screen with the session open: GIRA <monitors> <picture it shows now>
+GIRA() { rm -f "$FH/awww" "$FH/tema" "$FH/cfg/hypr/wallpaper_effects/.wallpaper_base_HDMI-A-1"; echo "$1" > "$FH/monitores"; echo "$2" > "$FH/.cache/alejodots/lock-HDMI-A-1.src"
+  echo ": HDMI-A-1: 1080x1920, scale: 1, currently displaying: image: $2" > "$FH/mostrando"
+  env -i HOME="$FH" PATH="$FH/bin:$PATH" XDG_CONFIG_HOME="$FH/cfg" XDG_RUNTIME_DIR="$FH/run" LANG=C.UTF-8 timeout 20 bash "$FH/cfg/hypr/scripts/WallpaperDaemon.sh" giro </dev/null >"$LOG" 2>&1; local r=$?; sleep 0.5; rm -f "$FH/monitores" "$FH/mostrando"; return "$r"; }
+# shellcheck disable=SC2034  # se usa dentro de eval
+ANCHA="${VERT/\"transform\":1/\"transform\":0}"
+check "turning a screen upright changes to the vertical version at once, lock picture included" eval 'GIRA "$VERT" "$A" && grep -q " $FV/a.jpg$" "$FH/awww" && grep -qx -- "--lock-photo $A HDMI-A-1" "$FH/tema"'
+check "turning it, the effects menu starts from the picture it shows now" eval 'GIRA "$VERT" "$A" && IGUAL "$FV/a.jpg" "$FH/cfg/hypr/wallpaper_effects/.wallpaper_base_HDMI-A-1"'
+check "turning it back brings the wide wallpaper" eval 'GIRA "$ANCHA" "$FV/a.jpg" && grep -q " $A$" "$FH/awww"'
+check "a screen change that turns nothing leaves the wallpaper alone" eval 'GIRA "$VERT" "$FV/a.jpg" && GIRA "$ANCHA" "$A" && test ! -e "$FH/awww"'
+check "turning a screen keeps an effect put on its wallpaper" eval 'GIRA "$VERT" "$FH/cfg/hypr/wallpaper_effects/.wallpaper_modified" && test ! -e "$FH/awww"'
+check "turning a screen before the wallpaper program starts does nothing" eval 'touch "$FH/sin-demonio"; GIRA "$VERT" "$A"; r=$?; rm -f "$FH/sin-demonio"; (( r == 0 )) && test ! -e "$FH/awww"'
+check "a screen that never got a wallpaper of its own turns and comes back too" eval 'L="$FH/cfg/rofi/.current_wallpaper"; E="$FH/cfg/hypr/wallpaper_effects/.wallpaper_current_HDMI-A-1"; mv "${L}_HDMI-A-1" "$FH/enlace"; ln -sfn "$A" "$L"; rm -f "$E"
+  GIRA "$VERT" "$A"; grep -q " $FV/a.jpg$" "$FH/awww"; r=$?; GIRA "$ANCHA" "$FV/a.jpg"; grep -q " $A$" "$FH/awww"; q=$?; mv "$FH/enlace" "${L}_HDMI-A-1"; (( r == 0 && q == 0 ))'
+check "Hyprland tells the wallpaper when the screens change" eval 'grep "monitor.layout_changed" "$W/repo/config/hypr/base/startup.lua" | grep -q "scripts/WallpaperDaemon.sh giro"'
 
 echo "Wallpaper colors"
 TH="$W/miniaturas"; mkdir -p "$TH/fondos/sub"; LOG="$TH/log"
@@ -1333,6 +1348,7 @@ check "the four modes are still one click away" PQY "c=q[q.index('component Ambi
 check "heat turns yellow at 80 and red at 90" PQY "sys.exit(not re.search(r'raiz\.temp >= 90 \? raiz\.c\.alerta : raiz\.temp >= 80 \? raiz\.c\.aviso', q))"
 check "battery turns red under 20 percent" PQY "sys.exit(not re.search(r'raiz\.bateria < \.2 \? raiz\.c\.alerta', q))"
 check "processor and memory turn yellow at 85 percent" PQY "sys.exit(not (re.search(r'raiz\.cpu >= \.85 \? raiz\.c\.aviso', q) and re.search(r'raiz\.ram >= \.85 \? raiz\.c\.aviso', q)))"
+check "opening the panel, the battery does not show until it is read" PQY "sys.exit(not re.search(r'property real bateria: -1\b', q))"
 check "no battery or no heat sensor: that part does not show" PQY "c=q[q.index('component Estado'):]; sys.exit(not (re.search(r'visible: raiz\.bateria >= 0', c) and re.search(r'visible: raiz\.temp > 0', c)))"
 check "the quick buttons say their name" PQY "c=q[q.index('component Botoncito'):]; sys.exit(not (re.search(r'ToolTip', c) and all(re.search(r'nombre: raiz\.t\(\"%s\"' % n, q) for n in ('Luz cálida', 'No molestar', 'Cuidar calor', 'Efectos'))))"
 check "the effects row starts closed and opens with the gear" PQY "sys.exit(not (re.search(r'property bool verEfectos: false', q) and re.search(r'raiz\.verEfectos = !raiz\.verEfectos', q) and re.search(r'visible: raiz\.verEfectos', q) and 'Muestra {' in q))"

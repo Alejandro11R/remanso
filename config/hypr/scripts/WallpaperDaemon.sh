@@ -6,17 +6,19 @@
 #  SPDX-License-Identifier: GPL-3.0-or-later
 # ==================================================
 # Start wallpaper daemon, preferring awww with swww fallback
+#   WallpaperDaemon.sh         al iniciar sesión: arranca el programa y pone el fondo de cada pantalla
+#   WallpaperDaemon.sh giro    Remanso: cambió una pantalla (base/startup.lua); si se giró, le pone la versión que le toca
 
 SCRIPTSDIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts"
 # shellcheck source=/dev/null
 . "$SCRIPTSDIR/WallpaperCmd.sh"
 
-if command -v "$WWW_DAEMON" >/dev/null 2>&1 && command -v "$WWW_CMD" >/dev/null 2>&1 && ! pgrep -x "$WWW_DAEMON" >/dev/null 2>&1; then
+if [ "${1:-}" != giro ] && command -v "$WWW_DAEMON" >/dev/null 2>&1 && command -v "$WWW_CMD" >/dev/null 2>&1 && ! pgrep -x "$WWW_DAEMON" >/dev/null 2>&1; then
   "$WWW_DAEMON" "${WWW_DAEMON_ARGS[@]}" &
 fi
 
 # Give the daemon a moment to become ready
-for _ in {1..50}; do
+[ "${1:-}" = giro ] || for _ in {1..50}; do
   "$WWW_CMD" query >/dev/null 2>&1 && break
   sleep 0.1
 done
@@ -103,7 +105,9 @@ apply_wallpaper_for_monitor() {
   if [ -n "$wallpaper_path" ] && [ -f "$wallpaper_path" ]; then
     local resize_mode
     resize_mode="$(wallpaper_resize_mode "$wallpaper_path" "$monitor")"
-    if ! "$WWW_CMD" img -o "$monitor" --resize "$resize_mode" "$wallpaper_path" >/dev/null 2>&1; then
+    if "$WWW_CMD" img -o "$monitor" --resize "$resize_mode" "$wallpaper_path" >/dev/null 2>&1; then
+      puesto="$wallpaper_path"
+    else
       sleep 0.3
       # Remanso: si la versión vertical está dañada, el fondo tal cual
       { "$WWW_CMD" img -o "$monitor" --resize "$resize_mode" "$wallpaper_path" ||
@@ -121,6 +125,39 @@ apply_wallpaper_for_monitor() {
     fi
   fi
 }
+
+# Remanso: solo toca la pantalla que muestra la otra versión de su fondo. Si ya muestra la que le toca,
+# o un efecto u otra imagen, la deja como está.
+girar_pantalla() {
+  local monitor="$1" enlace="${wallpaper_link}_$1" muestra original toca a b puesto=""
+  if [ ! -e "$enlace" ]; then
+    # Sin enlace propio: si hay una copia suya no se sabe de qué fondo salió; si no, usa el de todas
+    [ ! -f "${wallpaper_current}_$monitor" ] || return 0
+    enlace="$wallpaper_link"
+  fi
+  original="$(readlink -f "$enlace")"
+  muestra="$("$WWW_CMD" query 2>/dev/null | grep -F "$monitor: " | sed -n 's/.*currently displaying: image: //p' | head -n1)"
+  [ -f "$original" ] && [ -n "$muestra" ] || return 0
+  toca="$("${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/fondo-pantalla.sh" "$original" "$monitor" 2>/dev/null)"
+  a="${muestra##*/}" b="${original##*/}"
+  [ -f "$toca" ] && [ "${a%.*}" = "${b%.*}" ] && [ "$(readlink -f "$muestra")" != "$(readlink -f "$toca")" ] || return 0
+  apply_wallpaper_for_monitor "$monitor"
+  # Los efectos de fondo parten de estas copias. Sin enlace propio no se crean: taparían el fondo de todas
+  if [ -n "$puesto" ] && [ "$enlace" != "$wallpaper_link" ]; then
+    cp -f "$puesto" "${wallpaper_current}_$monitor"
+    cp -f "$puesto" "${wallpaper_current%_current}_base_$monitor"
+  fi
+}
+
+if [ "${1:-}" = giro ]; then
+  "$WWW_CMD" query >/dev/null 2>&1 || exit 0   # al iniciar sesión el fondo todavía no está: lo pone el arranque
+  exec 9>"${XDG_RUNTIME_DIR:-/tmp}/remanso-giro.lock"; flock 9   # un giro puede avisar dos veces: de a uno
+  sleep 0.5                                      # que la pantalla termine de acomodarse
+  while read -r monitor; do
+    if [ -n "$monitor" ]; then girar_pantalla "$monitor" 9>&-; fi
+  done < <(get_monitors)
+  exit 0
+fi
 
 while read -r monitor; do
   [ -n "$monitor" ] || continue

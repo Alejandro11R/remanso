@@ -58,6 +58,8 @@ end
 
 if hl and hl.on then
   hl.on("hyprland.start", run_startup_commands)
+  -- Remanso: al girar una pantalla, su fondo pasa a la versión vertical o vuelve a la horizontal
+  hl.on("monitor.layout_changed", function() hl.exec_cmd("@HOME@/.config/hypr/scripts/WallpaperDaemon.sh giro") end)
 else
   run_startup_commands()
 end
