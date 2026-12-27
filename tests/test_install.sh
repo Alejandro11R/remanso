@@ -1705,6 +1705,23 @@ check "video-inspired features: per-app mixer, clipboard filters, QuickNotes QML
 check "shell-theme.zsh, yazi/theme.toml, and cava/themes/remanso are generated dynamically" eval 'SH="$W/sh"; mkdir -p "$SH/cfg/alejodots" "$SH/cfg/yazi" "$SH/cfg/cava/themes" "$SH/cfg/waybar/wallust" "$SH/cfg/rofi/wallust" "$SH/cfg/swaync" "$SH/cfg/kitty" "$SH/cfg/btop/themes"; env -i HOME="$SH" XDG_CONFIG_HOME="$SH/cfg" PATH="$W/bin:$PATH" python3 "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" --palette nocturno && grep -q "FZF_DEFAULT_OPTS=" "$SH/cfg/alejodots/shell-theme.zsh" && python3 -c "import tomllib,sys; tomllib.load(open(sys.argv[1],\"rb\"))" "$SH/cfg/yazi/theme.toml" && grep -q "gradient_count = 6" "$SH/cfg/cava/themes/remanso"'
 check "obsidian cursor script, Island rhythm bars, and Plymouth Remanso theme exist and are valid" eval 'test -x "$W/repo/config/hypr/UserScripts/cursor.sh" && bash -n "$W/repo/config/hypr/UserScripts/cursor.sh" && grep -q "cursorOscuroOn" "$W/repo/config/quickshell/alejo/personalizar/Personalizar.qml" && grep -q "eqBars" "$W/repo/config/quickshell/barra/shell.qml" && test -s "$W/repo/plymouth/remanso/remanso.plymouth" && test -s "$W/repo/plymouth/remanso/remanso.script" && test -s "$W/repo/plymouth/remanso/wordmark.png" && test -s "$W/repo/plymouth/remanso/dot.png" && test -x "$W/repo/installer/plymouth-remanso.sh" && bash -n "$W/repo/installer/plymouth-remanso.sh"'
 
+echo "Bar probe"
+SD="$W/sonda"; mkdir -p "$SD/bin" "$SD/sys/class/video4linux/video0/device/driver" "$SD/sys/module/uvcvideo" "$SD/sys/bus/usb/drivers/uvcvideo"
+ln -s "$SD/sys/module/uvcvideo" "$SD/sys/bus/usb/drivers/uvcvideo/module"; rmdir "$SD/sys/class/video4linux/video0/device/driver"
+ln -s "$SD/sys/bus/usb/drivers/uvcvideo" "$SD/sys/class/video4linux/video0/device/driver"
+printf '#!/bin/sh\necho "$*" >> "%s/fuser.log"\nexit 1\n' "$SD" > "$SD/bin/fuser"; chmod +x "$SD/bin/fuser"
+for c in swaync-client playerctl; do printf '#!/bin/sh\nexit 0\n' > "$SD/bin/$c"; chmod +x "$SD/bin/$c"; done   # sin DBus se quedarían esperando
+# El comando de la sonda, sacado tal cual del QML de la barra
+node -e 'const t = require("fs").readFileSync(process.argv[1], "utf8"); const i = t.indexOf("command:", t.indexOf("id: sonda"));
+  let s = t.slice(i + 8), d = 0, f = 0; for (let k = 0; k < s.length; k++) { if (s[k] == "[") d++; if (s[k] == "]" && !--d) { f = k + 1; break; } }
+  process.stdout.write(eval(s.slice(0, f))[2]);' "$W/repo/config/quickshell/barra/EstadoSistema.qml" > "$SD/sonda.sh"
+CAM() { rm -f "$SD/fuser.log"; env -i HOME="$SD" PATH="$SD/bin:/usr/bin:/bin" SYSFS="$SD/sys" LANG=C.UTF-8 timeout 20 sh "$SD/sonda.sh" 2>/dev/null | sed -n 's/^cam=//p'; }
+check "the bar sees the camera in use from its driver's count, without scanning every process" eval 'echo 1 > "$SD/sys/module/uvcvideo/refcnt"; [[ "$(CAM)" == 1 ]] && ! test -e "$SD/fuser.log"'
+check "the bar sees the camera off when nothing holds it" eval 'echo 0 > "$SD/sys/module/uvcvideo/refcnt"; [[ "$(CAM)" == 0 ]] && ! test -e "$SD/fuser.log"'
+check "a camera whose driver has no count is still checked, only that one" eval 'mkdir -p "$SD/sys/class/video4linux/video2"; c="$(CAM)"; l="$(cat "$SD/fuser.log" 2>/dev/null)"; rmdir "$SD/sys/class/video4linux/video2"; [[ "$c" == 0 && "$l" == /dev/video2 ]]'
+check "every word the bar shows follows your language (no text fixed in Spanish or English)" \
+  eval '! grep -nE "text: *\"[^\"]*[a-zA-Záéíóúñ]{3,}[^\"]*\"" "$W/repo/config/quickshell/barra/"*.qml | grep -v "\"CPU \"" | grep -vF "\"\u"'   # los íconos son \u…
+
 echo "Cursor, login and boot screens"
 CU="$W/cursor"; mkdir -p "$CU/bin" "$CU/cfg/alejodots" "$CU/.icons/Bibata-Modern-Classic/cursors"
 printf '#!/bin/sh\necho "$*" >> "%s/hyprctl.log"\n' "$CU" > "$CU/bin/hyprctl"; printf '#!/bin/sh\nexit 0\n' > "$CU/bin/gsettings"; chmod +x "$CU/bin/hyprctl" "$CU/bin/gsettings"

@@ -36,6 +36,6 @@ Item {
         color: "#a4a4b2"
         font.family: "Inter"
         font.pixelSize: 11
-        text: "Sin cámara"
+        text: TemaBarra.t("Sin cámara", "No camera")
     }
 }

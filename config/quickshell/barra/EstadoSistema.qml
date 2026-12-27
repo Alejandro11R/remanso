@@ -326,8 +326,12 @@ Singleton {
             "mic=0; " +
             "if grep -q '^state: RUNNING' /proc/asound/card*/pcm*c/sub*/status 2>/dev/null; then mic=1; fi; " +
             "cam=0; " +
-            "for v in /dev/video*; do [ -e \"$v\" ] || continue; " +
-            "if command -v fuser >/dev/null 2>&1 && fuser \"$v\" >/dev/null 2>&1; then cam=1; break; fi; done; " +
+            // La cámara está en uso si el contador de su driver sube (un archivo, sin recorrer los procesos);
+            // fuser, que tarda ~200 ms, queda solo para una cámara cuyo driver no tiene contador
+            "for v in \"${SYSFS:-/sys}\"/class/video4linux/video*; do [ -e \"$v\" ] || continue; " +
+            "if [ -r \"$v/device/driver/module/refcnt\" ]; then " +
+            "[ \"$(cat \"$v/device/driver/module/refcnt\")\" -gt 0 ] 2>/dev/null && { cam=1; break; }; " +
+            "elif command -v fuser >/dev/null 2>&1 && fuser \"/dev/${v##*/}\" >/dev/null 2>&1; then cam=1; break; fi; done; " +
             "printf 'mic=%s\\ncam=%s\\n' \"$mic\" \"$cam\"; " +
             "bt=0; " +
             "if command -v bluetoothctl >/dev/null 2>&1; then " +
