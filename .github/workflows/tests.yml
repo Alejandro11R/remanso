@@ -17,7 +17,7 @@ jobs:
     steps:
       - name: Programs
         run: |
-          pacman -Syu --noconfirm --needed git rsync python python-pillow lua shellcheck curl hyprland xdg-user-dirs jq nodejs sway quickshell ttf-dejavu sddm
+          pacman -Syu --noconfirm --needed git rsync python python-pillow lua shellcheck curl hyprland xdg-user-dirs jq nodejs sway quickshell ttf-dejavu sddm pipewire
           setcap -r /usr/bin/sway   # sway trae cap_sys_nice y el contenedor no deja ejecutar binarios con capacidades
           useradd -m tester
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -46,7 +46,7 @@ jobs:
       - name: Quickshell windows load, with Fedora's Quickshell
         timeout-minutes: 15
         run: |
-          dnf -q -y install quickshell sway jq nodejs procps-ng util-linux psmisc dejavu-sans-fonts findutils
+          dnf -q -y install quickshell sway jq nodejs procps-ng util-linux psmisc dejavu-sans-fonts findutils pipewire pipewire-utils
           if command -v setcap >/dev/null; then setcap -r /usr/bin/sway 2>/dev/null || true; fi
           id tester >/dev/null 2>&1 || useradd -m tester   # packages-fedora.sh ya lo crea
           cp -r . /home/tester/repo

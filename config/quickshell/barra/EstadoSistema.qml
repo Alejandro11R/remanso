@@ -154,6 +154,7 @@ Singleton {
     property var pSonido: null
     property var pRed: null
     property var pBt: null
+    property var pPantalla: null
     function cargaPieza(archivo, que) {
         const c = Qt.createComponent(archivo);
         if (c.status === Component.Ready) return c.createObject(sys);
@@ -164,10 +165,12 @@ Singleton {
         pSonido = cargaPieza("PiezaSonido.qml", "el sonido");
         pRed = cargaPieza("PiezaRed.qml", "la red");
         pBt = cargaPieza("PiezaBluetooth.qml", "el Bluetooth");
+        pPantalla = cargaPieza("PiezaPantalla.qml", "la pantalla compartida");
     }
     readonly property bool sonidoEscucha: pSonido !== null && pSonido.listo
     readonly property bool redEscucha: pRed !== null && pRed.listo
     readonly property bool btEscucha: pBt !== null && pBt.listo
+    readonly property bool pantallaCompartida: pPantalla !== null && pPantalla.compartiendo
     readonly property var planB: [sonidoEscucha ? "" : "sonido", redEscucha ? "" : "red", btEscucha ? "" : "bluetooth"].filter(x => x)
 
     readonly property var _sonido: sonidoEscucha ? [pSonido.volumen, pSonido.mute, pSonido.nombre, pSonido.descripcion] : null
@@ -486,7 +489,7 @@ Singleton {
     function estadoPrueba() {
         return { cpu: cpu, ramTxt: ramTxt, temp: temp, bateria: bateria, acOnline: acOnline, volumen: volumen, mute: mute, brillo: brillo,
                  netTipo: netTipo, netNombre: netNombre, netSenal: netSenal, wifiOn: wifiOn, btOn: btOn, notifCount: notifCount, dnd: dnd,
-                 grabando: grabando, recSeg: recSeg, micActivo: micActivo, camActivo: camActivo, chipTexto: chipTexto, chipTooltip: chipTooltip,
+                 grabando: grabando, recSeg: recSeg, micActivo: micActivo, camActivo: camActivo, pantallaCompartida: pantallaCompartida, chipTexto: chipTexto, chipTooltip: chipTooltip,
                  sinkNombre: sinkNombre, sinkDesc: sinkDesc, planB: planB };
     }
 

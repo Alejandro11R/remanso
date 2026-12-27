@@ -177,7 +177,7 @@ valores() {   # valores <config de quickshell> <home> <salida.json> [cambio]: ar
   rm -f "$LL" "$F/swaync-n"
   V=(env -i HOME="$h" XDG_CONFIG_HOME="$h/.config" XDG_RUNTIME_DIR="$RUN" PATH="$FB:$W/bin:/usr/bin:/bin" LANG=C.UTF-8
      WAYLAND_DISPLAY=wayland-1 QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software DBUS_SYSTEM_BUS_ADDRESS="unix:path=$F/no-hay-bus"
-     REMANSO_SYSFS="$FS" REMANSO_PROCFS="$FP" REMANSO_GRABACION_PID="$F/rec.pid")
+     REMANSO_SYSFS="$FS" REMANSO_PROCFS="$FP" REMANSO_GRABACION_PID="$F/rec.pid" PIPEWIRE_RUNTIME_DIR="${PWDIR:-$F/sin-pipewire}")
   setsid "${V[@]}" qs -p "$h/.config/quickshell/barra" >"$h/barra.log" 2>&1 &
   pid=$!; QSP+=("$pid")
   for _ in $(seq 1 60); do grep -qE 'Configuration Loaded|Failed to load' "$h/barra.log" 2>/dev/null && break; sleep 0.25; done
@@ -194,11 +194,16 @@ es() { jq -e "$2" "$1" >/dev/null 2>&1; }   # es <estado.json> <expresión de jq
 
 echo "What the bar knows"
 desenchufa() { rm -rf "${FS:?}/class/video4linux/video0" "${FP:?}/asound/card0"; }   # la cámara USB con su micrófono, en plena llamada
+printf '{"tipo":"cronometro","inicio":%s,"acumulado":0}\n' "$(date +%s)" > "$RUN/alejodots-reloj.json"   # y un cronómetro andando
 valores "$REPO/config/quickshell" "$W/hv" "$W/estado.json" desenchufa
+rm -f "$RUN/alejodots-reloj.json"
 E="$W/estado.json"; cp "$LL" "$W/llamadas-todas" 2>/dev/null || : > "$W/llamadas-todas"
 if es "$E" '.temp == 48 and .bateria == 77 and .acOnline == true and .brillo == 25 and .micActivo == true and .camActivo == true and (.ramTxt | test("^1[,.]9 GB$"))'; then
   ok "it reads temperature, battery, charger, brightness, memory, mic and camera from the system files"
 else bad "it reads temperature, battery, charger, brightness, memory, mic and camera from the system files" "$W/hv/barra.log"; jq -c . "$E" 2>/dev/null | cut -c1-400 | sed 's/^/        /'; fi
+# Solo caben dos actividades (la píldora y la burbuja): grabando, con un cronómetro y el micrófono abierto, la privacidad no se queda fuera
+if es "$E" '(.actividades[0:2] | index("privacidad")) != null'; then ok "with a recording and a timer running, the privacy dots still show"
+else bad "with a recording and a timer running, the privacy dots still show"; jq -c '{actividades}' "$E" 2>/dev/null | sed 's/^/        /'; fi
 if es "$E" '.grabando == true and .recSeg >= 25 and .recSeg <= 50'; then ok "it sees a recording and counts from when it started"
 else bad "it sees a recording and counts from when it started"; jq -c '{grabando, recSeg}' "$E" 2>/dev/null | sed 's/^/        /'; fi
 if es "$E" '.volumen == 37 and .mute == true and .sinkDesc == "Altavoz falso" and .netTipo == "wifi" and .netNombre == "RedFalsa" and .netSenal == 71 and .wifiOn == true and .btOn == true' \
@@ -245,6 +250,43 @@ if es "$E" '.camActivo == true and .btOn == false'; then ok "a command that neve
 else bad "a command that never answers (bluetoothctl without bluetoothd) does not freeze the rest"; jq -c '{camActivo, btOn}' "$E" 2>/dev/null | sed 's/^/        /'; fi
 if es "$E" '.netTipo == "eth" and .netNombre == "enp9s0"'; then ok "a cable the network piece does not see is read from /sys (virtual ones do not count)"
 else bad "a cable the network piece does not see is read from /sys (virtual ones do not count)"; jq -c '{netTipo, netNombre}' "$E" 2>/dev/null | sed 's/^/        /'; fi
+
+# La pantalla compartida: un PipeWire propio, en una carpeta temporal, con los nodos que crearía el portal de Hyprland
+echo "Shared screen"
+if command -v pipewire >/dev/null 2>&1 && command -v pw-cli >/dev/null 2>&1; then
+  PWD_="$W/pw"; mkdir -p "$PWD_"; chmod 700 "$PWD_"
+  PWE=(env -i HOME="$W" XDG_RUNTIME_DIR="$PWD_" PIPEWIRE_RUNTIME_DIR="$PWD_" PATH=/usr/bin:/bin DBUS_SESSION_BUS_ADDRESS="unix:path=$W/no-hay-bus")
+  setsid "${PWE[@]}" pipewire >"$W/pipewire.log" 2>&1 &
+  QSP+=("$!"); PWPID="$!"
+  for _ in $(seq 1 40); do [[ -S "$PWD_/pipewire-0" ]] && break; sleep 0.25; done
+  [[ -S "$PWD_/pipewire-0" ]] || bad "a private pipewire starts" "$W/pipewire.log"
+  # Como lo deja el portal de Hyprland: pw_stream_new(…, "xdph-streaming-…") pone ese nombre en media.name, y
+  # node.name es el del programa (xdg-desktop-portal-hyprland), porque el portal no fija otro
+  nodo() { "${PWE[@]}" pw-cli create-node adapter "{ factory.name=support.null-audio-sink node.name=\"$1\" media.name=\"$2\" media.class=Video/Source object.linger=true }" >/dev/null 2>&1; }
+  hay() {   # el nodo recién creado tarda un momento en aparecer en la lista (más en un contenedor lento)
+    local _; for _ in $(seq 1 12); do "${PWE[@]}" pw-cli ls Node 2>/dev/null | grep -qF "node.name = \"$1\"" && return 0; sleep 0.25; done; return 1
+  }
+  idde() { "${PWE[@]}" pw-cli ls Node 2>/dev/null | awk -v n="node.name = \"$1\"" '/^[[:space:]]*id [0-9]+,/ { gsub(",", "", $2); id = $2 } index($0, n) { print id; exit }'; }
+  empieza_compartir() { nodo xdg-desktop-portal-hyprland xdph-streaming-7; hay xdg-desktop-portal-hyprland || bad "the fake portal node is created" "$W/pipewire.log"; }
+  termina_compartir() { "${PWE[@]}" pw-cli destroy "$(idde xdg-desktop-portal-hyprland)" >/dev/null 2>&1; }
+  nodo v4l2_input.pci-0000_00_14.0-usb-camara "Cámara USB"   # una cámara, que también es video y no cuenta
+  hay v4l2_input.pci-0000_00_14.0-usb-camara || bad "the fake camera node is created" "$W/pipewire.log"
+  # Con la barra ya andando empieza a compartir, y después termina
+  PWDIR="$PWD_" valores "$REPO/config/quickshell" "$W/hs" "$W/estado-pantalla.json" empieza_compartir
+  PWDIR="$PWD_" valores "$REPO/config/quickshell" "$W/hs2" "$W/estado-pantalla2.json" termina_compartir
+  if es "$W/estado-pantalla.json" '.pantallaCompartida == false'; then ok "a camera does not count as your screen"
+  else bad "a camera does not count as your screen" "$W/hs/barra.log"; jq -c '{pantallaCompartida}' "$W/estado-pantalla.json" 2>/dev/null | sed 's/^/        /'; fi
+  if es "$W/estado-pantalla-despues.json" '.pantallaCompartida == true' && es "$W/estado-pantalla2.json" '.pantallaCompartida == true'; then
+    ok "when you start sharing your screen, the bar knows"
+  else bad "when you start sharing your screen, the bar knows" "$W/hs/barra.log"; jq -c '{pantallaCompartida}' "$W/estado-pantalla-despues.json" "$W/estado-pantalla2.json" 2>/dev/null | sed 's/^/        /'; fi
+  if es "$W/estado-pantalla2-despues.json" '.pantallaCompartida == false' && [[ -z "$(idde xdg-desktop-portal-hyprland)" ]]; then ok "when the sharing ends it goes off"
+  else bad "when the sharing ends it goes off"; jq -c '{pantallaCompartida}' "$W/estado-pantalla2-despues.json" 2>/dev/null | sed 's/^/        /'; fi
+  mata "$PWPID"; unset 'QSP[-1]'
+elif (( TODO )); then
+  bad "pipewire is installed to try the shared screen"
+else
+  echo "skip: falta pipewire, no se probó la pantalla compartida"
+fi
 
 # La pantalla de inicio de sesión. Si su QML se rompe, SDDM pone callado su tema de reserva y
 # nadie lo nota hasta ver otra pantalla al prender; por eso también falla si aparece "Fallback".

@@ -181,7 +181,7 @@ ShellRoot {
     IpcHandler {
         target: "barra"
         // Solo para las pruebas (tests/qml.sh): lo que la barra cree del sistema
-        function estado(): string { return JSON.stringify(EstadoSistema.estadoPrueba()); }
+        function estado(): string { return JSON.stringify(Object.assign(EstadoSistema.estadoPrueba(), { actividades: raiz.actividadesVivas })); }
         function aviso(datos: string, mon: string): void {
             try {
                 const obj = JSON.parse(datos);
@@ -196,13 +196,14 @@ ShellRoot {
         }
     }
 
-    // Actividades vivas ordenadas por prioridad: grabacion > reloj > musica > privacidad
+    // Actividades vivas ordenadas por prioridad: grabacion > privacidad > reloj > musica. Solo caben dos (la píldora y
+    // la burbuja), y quién usa el micrófono, la cámara o tu pantalla nunca se queda fuera
     readonly property var actividadesVivas: {
         const lista = [];
         if (EstadoSistema.grabando) lista.push("grabacion");
+        if (EstadoSistema.micActivo || EstadoSistema.camActivo || EstadoSistema.pantallaCompartida) lista.push("privacidad");
         if (TemaBarra.relojHay) lista.push("reloj");
         if (EstadoSistema.player && (EstadoSistema.player.isPlaying || EstadoSistema.player.trackTitle)) lista.push("musica");
-        if (EstadoSistema.micActivo || EstadoSistema.camActivo) lista.push("privacidad");
         return lista;
     }
     readonly property string actPrincipal: actividadesVivas.length > 0 ? actividadesVivas[0] : ""
@@ -474,7 +475,7 @@ ShellRoot {
                 interval: 850
                 repeat: true
                 property bool bajo: false
-                running: !TemaBarra.ahorro && (ca.kind === "grabacion" || (ca.kind === "privacidad" && (EstadoSistema.micActivo || EstadoSistema.camActivo)))
+                running: !TemaBarra.ahorro && (ca.kind === "grabacion" || (ca.kind === "privacidad" && (EstadoSistema.micActivo || EstadoSistema.camActivo || EstadoSistema.pantallaCompartida)))
                 onRunningChanged: if (!running) bajo = false
                 onTriggered: bajo = !bajo
             }
@@ -595,6 +596,15 @@ ShellRoot {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 7; height: 7; radius: 3.5
                 color: "#22c55e"
+                opacity: (visible && !TemaBarra.ahorro && pulsoTimer.bajo) ? 0.35 : 1.0
+                Behavior on opacity { NumberAnimation { duration: 480; easing.type: Easing.InOutSine } }
+            }
+            Rectangle {
+                id: pantallaDot   // alguien recibe tu pantalla
+                visible: ca.kind === "privacidad" && EstadoSistema.pantallaCompartida
+                anchors.verticalCenter: parent.verticalCenter
+                width: 7; height: 7; radius: 3.5
+                color: "#60a5fa"
                 opacity: (visible && !TemaBarra.ahorro && pulsoTimer.bajo) ? 0.35 : 1.0
                 Behavior on opacity { NumberAnimation { duration: 480; easing.type: Easing.InOutSine } }
             }
