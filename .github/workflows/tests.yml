@@ -48,7 +48,7 @@ jobs:
         run: |
           dnf -q -y install quickshell sway jq nodejs procps-ng util-linux psmisc dejavu-sans-fonts findutils
           if command -v setcap >/dev/null; then setcap -r /usr/bin/sway 2>/dev/null || true; fi
-          useradd -m tester
+          id tester >/dev/null 2>&1 || useradd -m tester   # packages-fedora.sh ya lo crea
           cp -r . /home/tester/repo
           chown -R tester:tester /home/tester/repo
           runuser -u tester -- bash /home/tester/repo/tests/qml.sh --todo --sin-inicio   # el greeter de SDDM no muestra nada en este contenedor

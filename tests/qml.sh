@@ -70,7 +70,7 @@ done
 chmod +x "$W/bin"/*
 
 # Un error de QML: lo que Quickshell marca como ERROR, o un aviso con archivo y línea (@pieza/Archivo.qml[12:3])
-errores() { grep -E ' ERROR|@[^ ]*\.qml\[[0-9]+:[0-9]+\]|ReferenceError|TypeError|is not a type|non-existent property|Cannot assign' "$1" | grep -v 'built against' | grep -v 'Failed to connect pipewire context' | grep -v 'Network will not work. Could not find an available backend'; }   # sin PipeWire ni NetworkManager (GitHub) el sonido y la red van por su plan B
+errores() { grep -E ' ERROR|@[^ ]*\.qml\[[0-9]+:[0-9]+\]|ReferenceError|TypeError|is not a type|non-existent property|Cannot assign' "$1" | grep -v 'built against' | grep -vE 'Failed to (connect|create) pipewire context' | grep -v 'Network will not work. Could not find an available backend'; }   # sin PipeWire ni NetworkManager (GitHub) el sonido y la red van por su plan B
 
 # Revisa una copia de config/quickshell y escribe en $3 el nombre de cada parte que falló.
 # Corre en este mismo shell (no en una subshell), así la limpieza ve todos los qs que lanzó.
