@@ -759,7 +759,53 @@ check "turning a screen keeps an effect put on its wallpaper" eval 'GIRA "$VERT"
 check "turning a screen before the wallpaper program starts does nothing" eval 'touch "$FH/sin-demonio"; GIRA "$VERT" "$A"; r=$?; rm -f "$FH/sin-demonio"; (( r == 0 )) && test ! -e "$FH/awww"'
 check "a screen that never got a wallpaper of its own turns and comes back too" eval 'L="$FH/cfg/rofi/.current_wallpaper"; E="$FH/cfg/hypr/wallpaper_effects/.wallpaper_current_HDMI-A-1"; mv "${L}_HDMI-A-1" "$FH/enlace"; ln -sfn "$A" "$L"; rm -f "$E"
   GIRA "$VERT" "$A"; grep -q " $FV/a.jpg$" "$FH/awww"; r=$?; GIRA "$ANCHA" "$FV/a.jpg"; grep -q " $A$" "$FH/awww"; q=$?; mv "$FH/enlace" "${L}_HDMI-A-1"; (( r == 0 && q == 0 ))'
+# The same wallpaper on every screen (worlds by the hour)
+# shellcheck disable=SC2034  # se usa dentro de eval
+DOS='[{"name":"eDP-1","focused":true,"width":1366,"height":768,"scale":1,"transform":0},{"name":"HDMI-A-1","focused":false,"width":1920,"height":1080,"scale":1,"transform":1}]'
+sed -i 's|echo "$\*" > "$HOME/awww"|echo "$*" >> "$HOME/awww"|' "$FH/bin/awww"
+check "a wallpaper can go to every screen at once, each with its own version, and the colors change once" eval 'echo "$DOS" > "$FH/monitores"; echo v > "$FV/a.jpg"; rm -f "$FH/tema"; PICKER pon "$A" --todas; r=$?; rm -f "$FH/monitores"; (( r == 0 )) && grep -q -- "-o eDP-1 .* $A$" "$FH/awww" && grep -q -- "-o HDMI-A-1 .* $FV/a.jpg$" "$FH/awww" && grep -qx -- "--lock-photo $A HDMI-A-1" "$FH/tema" && [[ "$(grep -c -- "--monitor=" "$FH/tema")" == 1 ]] && test "$(readlink "$FH/cfg/rofi/.current_wallpaper_HDMI-A-1")" = "$A"'
+check "without --todas only the screen in use changes" eval 'echo "$DOS" > "$FH/monitores"; PICKER pon "$A"; rm -f "$FH/monitores"; ! grep -q HDMI-A-1 "$FH/awww"'
 check "Hyprland tells the wallpaper when the screens change" eval 'grep "monitor.layout_changed" "$W/repo/config/hypr/base/startup.lua" | grep -q "scripts/WallpaperDaemon.sh giro"'
+
+echo "Worlds by the hour"
+MH="$W/horas"; MS="$W/repo/config/hypr/UserScripts/mundos-hora.py"
+mkdir -p "$MH/bin" "$MH/run" "$MH/cfg/alejodots" "$MH/cfg/hypr/UserScripts" "$MH/Pictures/wallpapers"
+for f in 04-lavender 07-sea 01-sunset 02-night mio; do echo x > "$MH/Pictures/wallpapers/$f.jpg"; done
+printf '#!/bin/bash\necho "$HOME/Pictures"\n' > "$MH/bin/xdg-user-dir"
+printf '#!/bin/bash\ncase "$*" in *clients*) cat "$HOME/clientes" 2>/dev/null || echo "[]" ;; *monitors*) echo "[{\\"activeWorkspace\\":{\\"id\\":1},\\"specialWorkspace\\":{\\"id\\":0}}]" ;; esac\n' > "$MH/bin/hyprctl"
+for c in systemd-run systemctl notify-send; do printf '#!/bin/bash\necho "%s $*" >> "$HOME/llamadas"\n' "$c" > "$MH/bin/$c"; done
+printf '#!/bin/bash\necho "$*" >> "$HOME/puestos"\n[[ ! -e "$HOME/falla" ]]\n' > "$MH/cfg/hypr/UserScripts/wallpaper-picker.sh"
+chmod +x "$MH/bin"/* "$MH/cfg/hypr/UserScripts"/*
+# HORA <YYYY-MM-DDTHH:MM> <args>: the real script, with that time on its clock
+HORA() { env -i HOME="$MH" PATH="$MH/bin:$PATH" XDG_CONFIG_HOME="$MH/cfg" XDG_RUNTIME_DIR="$MH/run" LANG=C.UTF-8 python3 -B -c "
+import importlib.util, sys, datetime
+s = importlib.util.spec_from_file_location('mh', sys.argv[1]); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
+m.ahora = lambda: datetime.datetime.fromisoformat(sys.argv[2])
+def pausa(_):
+    (m.Path.home() / 'clientes').unlink(missing_ok=True); m.ahora = lambda: datetime.datetime.fromisoformat('2026-12-27T19:45')
+m.pausa = pausa
+sys.exit(m.main(sys.argv[3:]))" "$MS" "$@" </dev/null >"$LOG" 2>&1; }
+HNUEVO() { rm -rf "${MH:?}/cfg/alejodots/mundos-hora.json" "$MH/.local" "$MH/puestos" "$MH/llamadas" "$MH/clientes" "$MH/falla"; }
+PUESTO() { [[ "$(tail -1 "$MH/puestos" 2>/dev/null)" == "pon $MH/Pictures/wallpapers/$1.jpg --todas" ]]; }
+check "it comes turned off: nothing changes by itself" eval 'HNUEVO; HORA 2026-12-27T12:00 iniciar && HORA 2026-12-27T12:00 aplicar && test ! -e "$MH/puestos" && ! grep -q systemd-run "$MH/llamadas"'
+check "turning it on sets the world of this moment on every screen" eval 'HNUEVO; HORA 2026-12-27T12:00 encender && PUESTO 07-sea'
+check "each moment has its world, and after midnight it is still night" eval 'ok=1; for x in 06:00=04-lavender 10:59=04-lavender 11:00=07-sea 17:00=01-sunset 19:30=02-night 03:00=02-night; do HNUEVO; HORA "2026-12-27T${x%=*}" encender; PUESTO "${x#*=}" || ok=0; done; (( ok ))'
+check "turning it on sets one clock with the four times" eval 'HNUEVO; HORA 2026-12-27T12:00 encender; l="$(grep "^systemd-run" "$MH/llamadas")"; ok=1; [[ "$(wc -l <<< "$l")" == 1 ]] || ok=0; for h in 06:00 11:00 17:00 19:30; do grep -q -- "--on-calendar=\*-\*-\* $h:00" <<< "$l" || ok=0; done; (( ok ))'
+check "a wallpaper set by hand stays until the next moment, also after logging in again" eval 'HNUEVO; HORA 2026-12-27T12:00 encender; rm "$MH/puestos"; HORA 2026-12-27T16:00 iniciar; HORA 2026-12-27T16:00 aplicar; test ! -e "$MH/puestos" && HORA 2026-12-27T17:00 aplicar && PUESTO 01-sunset'
+check "the night does not start over at midnight" eval 'HNUEVO; HORA 2026-12-27T20:00 encender; rm "$MH/puestos"; HORA 2026-12-28T00:30 aplicar; test ! -e "$MH/puestos"'
+check "the same moment of the next day counts as new" eval 'HNUEVO; HORA 2026-12-27T12:00 encender; rm "$MH/puestos"; HORA 2026-12-28T12:00 iniciar; PUESTO 07-sea'
+check "with something in full screen it waits, and then sets the moment it is by then" eval 'HNUEVO; HORA 2026-12-27T12:00 encender; rm "$MH/puestos"; echo "[{\"fullscreen\":2,\"workspace\":{\"id\":1}}]" > "$MH/clientes"; HORA 2026-12-27T17:00 aplicar; [[ "$(wc -l < "$MH/puestos")" == 1 ]] && PUESTO 02-night'
+check "a maximized window or one full screen in a hidden workspace does not make it wait" eval 'HNUEVO; HORA 2026-12-27T12:00 encender; echo "[{\"fullscreen\":1,\"workspace\":{\"id\":1}},{\"fullscreen\":2,\"workspace\":{\"id\":7}}]" > "$MH/clientes"; HORA 2026-12-27T17:00 aplicar; PUESTO 01-sunset'
+check "turning it off stops the clock and leaves the wallpaper" eval 'HNUEVO; HORA 2026-12-27T12:00 encender; rm "$MH/puestos" "$MH/llamadas"; HORA 2026-12-27T12:01 apagar && grep -q "^systemctl --user stop remanso-mundos.timer" "$MH/llamadas" && HORA 2026-12-27T17:00 aplicar && test ! -e "$MH/puestos"'
+check "a moment takes a wallpaper of yours, by name or by path, and shows it if it is on now" eval 'HNUEVO; HORA 2026-12-27T17:30 encender; HORA 2026-12-27T17:30 tarde mio.jpg && PUESTO mio && HORA 2026-12-27T17:30 evening "$MH/Pictures/wallpapers/07-sea.jpg" && PUESTO 07-sea'
+check "changing another moment does not touch the wallpaper you have now" eval 'HNUEVO; HORA 2026-12-27T17:30 encender; rm "$MH/puestos"; HORA 2026-12-27T17:30 noche mio && test ! -e "$MH/puestos"'
+check "a moment can start at another time, and the clock follows" eval 'HNUEVO; HORA 2026-12-27T12:00 encender; HORA 2026-12-27T12:00 tarde 16:15 && tail -1 "$MH/llamadas" | grep -q "16:15:00" && HORA 2026-12-27T16:20 aplicar && PUESTO 01-sunset'
+check "times out of order, impossible times and unknown wallpapers are refused and change nothing" eval 'HNUEVO; HORA 2026-12-27T12:00 tarde 17:10; cp "$MH/cfg/alejodots/mundos-hora.json" "$MH/antes"; ok=1; for a in "tarde 20:00" "tarde 25:00" "tarde 11:00" "noche noexiste.jpg" "siesta 15:00"; do HORA 2026-12-27T12:00 $a; (( $? == 2 )) || ok=0; done; (( ok )) && IGUAL "$MH/antes" "$MH/cfg/alejodots/mundos-hora.json"'
+check "a wallpaper that was deleted is skipped, and it says so" eval 'HNUEVO; HORA 2026-12-27T12:00 noche mio; HORA 2026-12-27T12:00 encender; rm "$MH/puestos"; mv "$MH/Pictures/wallpapers/mio.jpg" "$MH/x"; HORA 2026-12-27T20:00 aplicar; HORA 2026-12-27T20:00; mv "$MH/x" "$MH/Pictures/wallpapers/mio.jpg"; test ! -e "$MH/puestos" && grep -q "mio.jpg.*missing" "$LOG"'
+check "if the wallpaper could not be set, it is tried again next time" eval 'HNUEVO; touch "$MH/falla"; HORA 2026-12-27T12:00 encender; rm -f "$MH/falla" "$MH/puestos"; HORA 2026-12-27T12:30 iniciar; PUESTO 07-sea'
+check "a damaged settings file falls back to the usual worlds, turned off" eval 'HNUEVO; echo "{rota" > "$MH/cfg/alejodots/mundos-hora.json"; HORA 2026-12-27T12:00 iniciar && test ! -e "$MH/puestos" && HORA 2026-12-27T12:00 --json && python3 -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(not (d[\"encendido\"] is False and [m[\"hora\"] for m in d[\"momentos\"]]==[\"06:00\",\"11:00\",\"17:00\",\"19:30\"] and d[\"ahora\"]==\"dia\"))" "$LOG"'
+check "Customize has its view: the switch, and each moment with its wallpaper and time" eval 'q="$W/repo/config/quickshell/alejo/personalizar/Personalizar.qml"; grep -q "per.mundosHora, \"--json\"" "$q" && grep -q "Según la hora" "$q" && grep -q "id: horasCol" "$q"'
+check "alejo worlds reaches it, and Hyprland starts it when you log in" eval 'grep -q "\"mundos\": c_mundos, \"worlds\": c_mundos" "$W/repo/bin/alejo" && grep -q "UserScripts/mundos-hora.py.* iniciar" "$W/repo/config/hypr/base/startup.lua" && test -x "$MS"'
 
 echo "Wallpaper colors"
 TH="$W/miniaturas"; mkdir -p "$TH/fondos/sub"; LOG="$TH/log"

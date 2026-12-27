@@ -115,6 +115,7 @@ Incluye qué hiciste, qué esperabas y qué pasó. Añade tu distro, tu gráfica
 | `alejo revisar` | Dice si algo está mal y cómo arreglarlo |
 | `alejo atajos` | Muestra tus atajos reales |
 | `alejo fondo` | Abre el selector de fondos |
+| `alejo mundos [encender\|apagar]` | Un fondo para cada momento del día; `alejo mundos tarde 17:30 05-sand.jpg` cambia uno |
 | `alejo tema [claro\|oscuro\|alternar]` | Muestra o cambia entre modo claro y oscuro |
 | `alejo barra [isla|waybar]` | Cambia entre la barra con Isla Dinámica (Quickshell) y Waybar |
 | `alejo paleta [nombre]` | Del fondo o Catppuccin, Nord, Tokyo, Gruvbox, Everforest, Rosé Pine |

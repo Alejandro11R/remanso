@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Selector de fondos (SUPER+W), fondo al azar (wallpaper-picker.sh random)
-# y aplicar uno ya elegido (wallpaper-picker.sh pon RUTA, lo usa el selector de Quickshell).
+# y aplicar uno ya elegido (wallpaper-picker.sh pon RUTA, lo usa el selector de Quickshell;
+# con --todas al final, en todas las pantallas: lo usa mundos-hora.py).
 # Cambia el fondo del monitor con foco y saca de ahí los colores del escritorio.
 set -uo pipefail
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
@@ -45,6 +46,7 @@ fi
 img="${filas[$i]#*$'\t'}"
 mon="$(hyprctl monitors -j | jq -r '.[]|select(.focused).name')"
 [[ -n "$mon" ]] || exit 1
+otras=(); if [[ "${1:-}" == pon && "${3:-}" == --todas ]]; then mapfile -t otras < <(hyprctl monitors -j | jq -r '.[]|select(.focused|not).name'); fi
 
 awww query >/dev/null 2>&1 || { setsid -f awww-daemon >/dev/null 2>&1; sleep 1; }
 # La transición sigue el nivel de efectos (alejo efectos): en Niebla, el fondo viejo se disuelve
@@ -60,16 +62,19 @@ case "$nivel" in
 esac
 # En una pantalla girada, la versión vertical del fondo (si la tiene): se ve entera y más clara.
 # Si esa versión está dañada, el fondo tal cual.
-ver="$("$US/fondo-pantalla.sh" "$img" "$mon" 2>/dev/null)"; [[ -f "$ver" ]] || ver="$img"
-poner() { awww img -o "$mon" --resize crop "${paso[@]}" "$ver"; }
-poner || { [[ "$ver" != "$img" ]] && ver="$img" && poner; } || { notify-send "$(t Fondos Wallpapers)" "$(t "No se pudo aplicar" "Could not apply it")"; exit 1; }
-
-# WallpaperDaemon.sh lee estos enlaces al iniciar sesión
-ln -sfn "$img" "$CFG/rofi/.current_wallpaper_$mon"
+poner() { awww img -o "$1" --resize crop "${paso[@]}" "$ver"; }
+pantalla() {   # pantalla MONITOR: le pone el fondo y lo deja anotado (WallpaperDaemon.sh lee el enlace al iniciar sesión)
+  ver="$("$US/fondo-pantalla.sh" "$img" "$1" 2>/dev/null)"; [[ -f "$ver" ]] || ver="$img"
+  poner "$1" || { [[ "$ver" != "$img" ]] && ver="$img" && poner "$1"; } || return 1
+  ln -sfn "$img" "$CFG/rofi/.current_wallpaper_$1"
+  cp -f "$ver" "$CFG/hypr/wallpaper_effects/.wallpaper_current_$1"
+  cp -f "$ver" "$CFG/hypr/wallpaper_effects/.wallpaper_base_$1"
+}
+pantalla "$mon" || { notify-send "$(t Fondos Wallpapers)" "$(t "No se pudo aplicar" "Could not apply it")"; exit 1; }
+listas=(); for m in "${otras[@]}"; do pantalla "$m" && listas+=("$m"); done
 ln -sfn "$img" "$CFG/rofi/.current_wallpaper"
 cp -f "$img" "$CFG/hypr/wallpaper_effects/.wallpaper_current"
-cp -f "$ver" "$CFG/hypr/wallpaper_effects/.wallpaper_current_$mon"
-cp -f "$ver" "$CFG/hypr/wallpaper_effects/.wallpaper_base_$mon"
 "$US/wallpaper-theme.py" "$img" --monitor="$mon" >/dev/null || notify-send "$(t Fondos Wallpapers)" "$(t "El fondo cambió, pero no los colores" "The wallpaper changed, but not the colors")"
+for m in "${listas[@]}"; do nice -n 19 "$US/wallpaper-theme.py" --lock-photo "$img" "$m" >/dev/null; done   # su foto de bloqueo
 # Si agregaste fondos nuevos, deja listas sus miniaturas
 setsid -f nice -n 19 "$US/thumbnails.py" "$DIRF" --create >/dev/null 2>&1

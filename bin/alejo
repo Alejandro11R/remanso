@@ -750,6 +750,15 @@ def c_fondo(args):
     return subprocess.run(["bash", str(p), *(["random"] if args else [])]).returncode
 
 
+def c_mundos(args):
+    """Un fondo para cada momento del día. Todo lo hace mundos-hora.py."""
+    p = HYPR / "UserScripts/mundos-hora.py"
+    if not p.exists():
+        print(t("Falta mundos-hora.py. Corre: alejo revisar", "mundos-hora.py is missing. Run: alejo check"))
+        return 1
+    return subprocess.run([sys.executable, str(p), *(args if args not in (["iniciar"], ["aplicar"]) else ["?"])]).returncode
+
+
 def c_tema(args):
     """Cambia entre modo claro y oscuro, con los mismos colores del fondo."""
     f_modo = CFG / "alejodots/mode"
@@ -908,6 +917,7 @@ def c_ayuda(_=None):
     for es, en, des, den in (("alejo revisar", "alejo check", "dice si algo está mal y cómo arreglarlo", "says if something is wrong and how to fix it"),
                              ("alejo atajos [palabra]", "alejo keys [word]", "muestra tus atajos reales", "shows your real shortcuts"),
                              ("alejo fondo [azar]", "alejo wallpaper [random]", "abre el selector de fondos, o pone uno al azar", "opens the wallpaper picker, or sets a random one"),
+                             ("alejo mundos [encender|apagar]", "alejo worlds [on|off]", "un fondo para la mañana, el día, la tarde y la noche", "a wallpaper for the morning, the day, the evening and the night"),
                              ("alejo tema [claro|oscuro|alternar]", "alejo theme [light|dark|toggle]", "cambia entre modo claro y oscuro", "switches between light and dark mode"),
                              ("alejo barra [isla|waybar]", "alejo bar [island|waybar]", "cambia entre la Isla Dinámica (Quickshell) y Waybar", "switches between the Dynamic Island (Quickshell) and Waybar"),
                              ("alejo paleta [nombre]", "alejo palette [name]", "del fondo o nocturno, catppuccin, nord, tokyo, gruvbox, everforest, rose-pine", "wallpaper or nocturne, catppuccin, nord, tokyo, gruvbox, everforest, rose-pine"),
@@ -923,7 +933,7 @@ def c_ayuda(_=None):
     return 0
 
 
-ORDENES = {"revisar": c_revisar, "check": c_revisar, "atajos": c_atajos, "keys": c_atajos, "fondo": c_fondo, "wallpaper": c_fondo,
+ORDENES = {"revisar": c_revisar, "check": c_revisar, "atajos": c_atajos, "keys": c_atajos, "fondo": c_fondo, "wallpaper": c_fondo, "mundos": c_mundos, "worlds": c_mundos,
            "tema": c_tema, "theme": c_tema, "barra": c_barra, "bar": c_barra, "paleta": c_paleta, "palette": c_paleta, "personalizar": c_personalizar, "customize": c_personalizar,
            "calor": c_calor, "heat": c_calor, "bateria": c_bateria, "profundidad": c_profundidad, "depth": c_profundidad, "batería": c_bateria, "battery": c_bateria, "ambiente": c_ambiente, "mode": c_ambiente, "efectos": c_efectos, "effects": c_efectos, "actualizar": c_actualizar, "update": c_actualizar, "nota": c_nota, "note": c_nota, "ayuda": c_ayuda, "help": c_ayuda, "-h": c_ayuda, "--help": c_ayuda}
 

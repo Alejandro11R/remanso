@@ -37,6 +37,73 @@ PanelWindow {
     property bool sonidosOn: false
     property bool cursorOscuroOn: true
 
+    // Mundos según la hora: su propia vista, en el lugar de los demás ajustes (juntos no caben en 768 de alto)
+    property bool verHoras: false
+    property var horas: null          // lo que dice mundos-hora.py --json
+    property var fondos: []           // lo que dice thumbnails.py --json
+    property var cambios: ({})        // momento → { ruta, hora } sin guardar todavía
+    readonly property string mundosHora: Tema.cfg + "/hypr/UserScripts/mundos-hora.py"
+    function abrirHoras() { verHoras = true; leeHoras.running = true; }
+    function fondoDe(ruta) { return fondos.find(f => f.ruta === ruta) ?? null; }
+    function nombreDe(ruta) {
+        const f = fondoDe(ruta), m = f?.mundo?.[Tema.es ? "es" : "en"];
+        return m?.nombre ?? String(ruta).split("/").pop().replace(/\.[^.]+$/, "");
+    }
+    // Se guarda cuando dejas de tocar: pasar por diez fondos no cambia el escritorio diez veces
+    function cambiar(id, que, valor) {
+        const n = Object.assign({}, cambios); n[id] = Object.assign({}, n[id]); n[id][que] = valor;
+        cambios = n; guardaHoras.restart();
+    }
+    function otroFondo(m, paso) {
+        if (!fondos.length) return;
+        const i = fondos.findIndex(f => f.ruta === m.ruta);
+        cambiar(m.id, "ruta", fondos[((i < 0 ? 0 : i + paso) + fondos.length) % fondos.length].ruta);
+    }
+    function minutos(h) { const p = h.split(":").map(Number); return p[0] * 60 + p[1]; }
+    // Media hora antes o después, sin pasar al momento de al lado
+    function otraHora(i, paso) {
+        const l = momentos, v = minutos(l[i].hora) + paso * 30;
+        if (v < 0 || v > 1439 || (i > 0 && v <= minutos(l[i - 1].hora)) || (i < l.length - 1 && v >= minutos(l[i + 1].hora))) return;
+        cambiar(l[i].id, "hora", String(Math.floor(v / 60)).padStart(2, "0") + ":" + String(v % 60).padStart(2, "0"));
+    }
+    readonly property var momentos: (horas?.momentos ?? []).map(m => Object.assign({}, m, cambios[m.id]))
+    function guardarHoras() {
+        guardaHoras.stop();
+        const ordenes = [];
+        // Las horas de una en una podrían cruzarse a medio camino: van primero las que se alejan
+        for (const m of (horas?.momentos ?? [])) {
+            const n = cambios[m.id]; if (!n) continue;
+            const a = [m.id]; if (n.hora && n.hora !== m.hora) a.push(n.hora); if (n.ruta && n.ruta !== m.ruta) a.push(n.ruta);
+            if (a.length > 1) ordenes.push({ a: a, sube: !!n.hora && n.hora > m.hora });
+        }
+        const bajan = ordenes.filter(o => !o.sube), suben = ordenes.filter(o => o.sube).reverse();
+        const todo = bajan.concat(suben).map(o => o.a);
+        if (!todo.length) return;
+        const args = ["sh", "-c", "p=$1; shift; while [ $# -gt 0 ]; do n=$1; shift; case $n in 2) python3 \"$p\" \"$1\" \"$2\"; shift 2 ;; 3) python3 \"$p\" \"$1\" \"$2\" \"$3\"; shift 3 ;; esac; done", "_", mundosHora];
+        for (const a of todo) args.push(String(a.length), ...a);
+        Quickshell.execDetached(args);
+        // Lo guardado pasa a ser lo leído, sin esperar al disco
+        horas = Object.assign({}, horas, { momentos: momentos });
+        cambios = {};
+    }
+    Timer { id: guardaHoras; interval: 1200; onTriggered: per.guardarHoras() }
+    Component.onDestruction: guardarHoras()
+    Process {
+        id: leeHoras
+        command: ["python3", per.mundosHora, "--json"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try { per.horas = JSON.parse(text); } catch (e) { return; }
+                leeFondos.running = true;
+            }
+        }
+    }
+    Process {
+        id: leeFondos
+        command: ["python3", Tema.cfg + "/hypr/UserScripts/thumbnails.py", per.horas?.carpeta ?? "", "--json"]
+        stdout: StdioCollector { onStreamFinished: { try { per.fondos = JSON.parse(text); } catch (e) {} } }
+    }
+
     function refrescar() {
         leeEstado.running = false;
         leeEstado.running = true;
@@ -131,6 +198,18 @@ PanelWindow {
             Txt { anchors.verticalCenter: parent.verticalCenter; text: p.texto; font.pixelSize: 12; font.bold: p.activo; color: p.activo ? per.c.sobre_acento : per.c.texto }
         }
         MouseArea { id: pMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: p.pulsado() }
+    }
+    // Botón chico de anterior, siguiente, menos y más
+    component Paso: Rectangle {
+        id: pa
+        property string texto: ""
+        property string nombre: ""
+        signal pulsado()
+        implicitWidth: 30; implicitHeight: 30; radius: 15
+        color: paMa.containsMouse ? Qt.alpha(per.c.texto, 0.14) : Qt.alpha(per.c.texto, 0.06)
+        Accessible.role: Accessible.Button; Accessible.name: nombre
+        Ico { anchors.centerIn: parent; text: pa.texto; font.pixelSize: 11 }
+        MouseArea { id: paMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pa.pulsado() }
     }
     component NivelCard: Rectangle {
         id: nc
@@ -284,11 +363,81 @@ PanelWindow {
                             per.cerrar();
                         }
                     }
+                    Pill {
+                        icono: "\uf017"
+                        texto: per.verHoras ? Tema.t("Volver a los ajustes", "Back to settings") : Tema.t("Según la hora", "By the hour")
+                        activo: per.verHoras
+                        onPulsado: { if (per.verHoras) { per.guardarHoras(); per.verHoras = false; } else per.abrirHoras(); }
+                    }
                     Item { Layout.fillWidth: true }
+                }
+
+                // 2a) Mundos según la hora
+                ColumnLayout {
+                    id: horasCol
+                    visible: per.verHoras
+                    Layout.fillWidth: true
+                    spacing: 10
+                    SwitchRow {
+                        icono: "\uf017"
+                        implicitHeight: 40
+                        titulo: Tema.t("Mundos según la hora", "Worlds by the hour")
+                        detalle: Tema.t("Un fondo por momento. Uno puesto a mano se queda hasta el siguiente.", "A wallpaper per moment. One set by hand stays until the next.")
+                        encendido: per.horas?.encendido ?? false
+                        onAlternar: {
+                            if (!per.horas) return;
+                            per.guardarHoras();
+                            const e = !per.horas.encendido;
+                            per.horas = Object.assign({}, per.horas, { encendido: e });
+                            Quickshell.execDetached(["python3", per.mundosHora, e ? "encender" : "apagar"]);
+                        }
+                    }
+                    Repeater {
+                        model: per.momentos.length
+                        Rectangle {
+                            id: mo
+                            required property int index
+                            readonly property var m: per.momentos[index] ?? ({ id: "", nombre: "", hora: "00:00", ruta: "" })
+                            readonly property bool ahora: (per.horas?.encendido ?? false) && per.horas.ahora === m.id
+                            Layout.fillWidth: true
+                            implicitHeight: 84
+                            radius: 14
+                            color: Qt.alpha(per.c.texto, 0.04)
+                            border.width: ahora ? 1.5 : 1
+                            border.color: ahora ? per.c.acento : Qt.alpha(per.c.texto, 0.12)
+                            RowLayout {
+                                anchors { fill: parent; margins: 8; rightMargin: 12 }
+                                spacing: 12
+                                Rectangle {
+                                    Layout.preferredWidth: 121; Layout.fillHeight: true
+                                    radius: 8; clip: true
+                                    color: Qt.alpha(per.c.texto, 0.08)
+                                    Image {
+                                        anchors.fill: parent
+                                        source: per.fondoDe(mo.m.ruta) ? "file://" + per.fondoDe(mo.m.ruta).miniatura : ""
+                                        sourceSize.width: 242; fillMode: Image.PreserveAspectCrop; asynchronous: true
+                                    }
+                                }
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 1
+                                    Txt { Layout.fillWidth: true; text: mo.m.nombre; color: mo.ahora ? per.c.acento : per.c.texto2; font.pixelSize: 12 }
+                                    Txt { Layout.fillWidth: true; text: per.nombreDe(mo.m.ruta); font.family: Tema.serif; font.pixelSize: 21 }
+                                }
+                                Paso { texto: "\uf053"; nombre: Tema.t("Fondo anterior", "Previous wallpaper"); onPulsado: per.otroFondo(mo.m, -1) }
+                                Paso { texto: "\uf054"; nombre: Tema.t("Fondo siguiente", "Next wallpaper"); onPulsado: per.otroFondo(mo.m, 1) }
+                                Item { implicitWidth: 6 }
+                                Paso { texto: "\uf068"; nombre: Tema.t("Media hora antes", "Half an hour earlier"); onPulsado: per.otraHora(mo.index, -1) }
+                                Txt { text: mo.m.hora; font.family: Tema.serif; font.pixelSize: 21; horizontalAlignment: Text.AlignHCenter; Layout.preferredWidth: 50 }
+                                Paso { texto: "\uf067"; nombre: Tema.t("Media hora después", "Half an hour later"); onPulsado: per.otraHora(mo.index, 1) }
+                            }
+                        }
+                    }
                 }
 
                 // 2b) Paleta de color: extraída del fondo o 7 paletas curadas (incluye Nocturno)
                 Flow {
+                    visible: !per.verHoras
                     Layout.fillWidth: true
                     spacing: 5
                     Txt { height: 24; verticalAlignment: Text.AlignVCenter; text: Tema.t("Paleta:", "Palette:"); color: per.c.tenue; font.pixelSize: 11 }
@@ -327,6 +476,7 @@ PanelWindow {
 
                 // 3) Nivel de efectos + estilo de Isla
                 ColumnLayout {
+                    visible: !per.verHoras
                     Layout.fillWidth: true
                     spacing: 8
                     RowLayout {
@@ -378,6 +528,7 @@ PanelWindow {
 
                 // 4) Módulos y cuidados
                 Rectangle {
+                    visible: !per.verHoras
                     Layout.fillWidth: true
                     implicitHeight: swCol.implicitHeight + 10
                     radius: 16
@@ -480,6 +631,7 @@ PanelWindow {
 
                 // 5) Ambiente e idioma
                 RowLayout {
+                    visible: !per.verHoras
                     Layout.fillWidth: true
                     spacing: 6
                     Repeater {

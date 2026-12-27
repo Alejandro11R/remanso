@@ -116,6 +116,7 @@ Explain what you did, what you expected, and what happened. Include your distrib
 | `alejo check` | Says if something is wrong and how to fix it |
 | `alejo keys` | Shows your real shortcuts |
 | `alejo wallpaper` | Opens the wallpaper picker |
+| `alejo worlds [on\|off]` | A wallpaper for each moment of the day; `alejo worlds evening 17:30 05-sand.jpg` changes one |
 | `alejo theme [light\|dark\|toggle]` | Shows or switches between light and dark mode |
 | `alejo bar [island|waybar]` | Switches between the Dynamic Island bar (Quickshell) and Waybar |
 | `alejo palette [name]` | Wallpaper or Catppuccin, Nord, Tokyo, Gruvbox, Everforest, Rosé Pine |
