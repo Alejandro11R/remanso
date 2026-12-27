@@ -58,14 +58,18 @@ case "$nivel" in
   completo) paso=(--transition-type fade --transition-duration 2 --transition-fps 60 --transition-bezier ".4,0,.2,1") ;;
   *)        paso=(--transition-type fade --transition-duration 1.5 --transition-fps 30 --transition-bezier ".4,0,.2,1") ;;
 esac
-awww img -o "$mon" --resize crop "${paso[@]}" "$img" || { notify-send "$(t Fondos Wallpapers)" "$(t "No se pudo aplicar" "Could not apply it")"; exit 1; }
+# En una pantalla girada, la versión vertical del fondo (si la tiene): se ve entera y más clara.
+# Si esa versión está dañada, el fondo tal cual.
+ver="$("$US/fondo-pantalla.sh" "$img" "$mon" 2>/dev/null)"; [[ -f "$ver" ]] || ver="$img"
+poner() { awww img -o "$mon" --resize crop "${paso[@]}" "$ver"; }
+poner || { [[ "$ver" != "$img" ]] && ver="$img" && poner; } || { notify-send "$(t Fondos Wallpapers)" "$(t "No se pudo aplicar" "Could not apply it")"; exit 1; }
 
 # WallpaperDaemon.sh lee estos enlaces al iniciar sesión
 ln -sfn "$img" "$CFG/rofi/.current_wallpaper_$mon"
 ln -sfn "$img" "$CFG/rofi/.current_wallpaper"
 cp -f "$img" "$CFG/hypr/wallpaper_effects/.wallpaper_current"
-cp -f "$img" "$CFG/hypr/wallpaper_effects/.wallpaper_current_$mon"
-cp -f "$img" "$CFG/hypr/wallpaper_effects/.wallpaper_base_$mon"
+cp -f "$ver" "$CFG/hypr/wallpaper_effects/.wallpaper_current_$mon"
+cp -f "$ver" "$CFG/hypr/wallpaper_effects/.wallpaper_base_$mon"
 "$US/wallpaper-theme.py" "$img" --monitor="$mon" >/dev/null || notify-send "$(t Fondos Wallpapers)" "$(t "El fondo cambió, pero no los colores" "The wallpaper changed, but not the colors")"
 # Si agregaste fondos nuevos, deja listas sus miniaturas
 setsid -f nice -n 19 "$US/thumbnails.py" "$DIRF" --create >/dev/null 2>&1

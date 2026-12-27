@@ -42,8 +42,11 @@ def grupo(h, c):
 
 
 lista = []
-for f in sorted(dirf.rglob("*"), key=lambda x: x.name.lower()):
-    if f.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp") or not f.is_file():
+fotos = [f for f in sorted(dirf.rglob("*"), key=lambda x: x.name.lower())
+         if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp") and f.is_file()]
+nombres = {(f.parent, f.stem) for f in fotos}
+for f in fotos:
+    if f.parent.name == "verticales" and (f.parent.parent, f.stem) in nombres:   # la versión vertical de un fondo no es otro fondo
         continue
     k = hashlib.md5(f"{f}{f.stat().st_mtime_ns}".encode()).hexdigest()
     m = cache / f"{k}.jpg"

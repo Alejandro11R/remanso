@@ -289,7 +289,7 @@ if [[ -z "$(find -L "$W" -type f -print -quit)" ]]; then
   cp "$AQUI"/assets/wallpapers/*.jpg "$W/" || ojo "$(t "Pon una imagen en $W" "Put an image in $W")"
 fi
 if [[ ! -e "$CFG/rofi/.current_wallpaper" ]]; then
-  f="$(find -L "$W" -type f \( -iname '*.jpg' -o -iname '*.png' -o -iname '*.webp' \) | sort | head -1)"
+  f="$(find -L "$W" -type f -not -path '*/verticales/*' \( -iname '*.jpg' -o -iname '*.png' -o -iname '*.webp' \) | sort | head -1)"
   if [[ -n "$f" ]]; then
     ln -sfn "$f" "$CFG/rofi/.current_wallpaper"; cp -f "$f" "$CFG/hypr/wallpaper_effects/.wallpaper_current"
     "$CFG/hypr/UserScripts/wallpaper-theme.py" "$f" --no-apply >/dev/null || ojo "$(t "No se pudieron sacar los colores del fondo" "Could not get colors from the wallpaper")"
@@ -363,6 +363,18 @@ if (( conf_mal )) && [[ -n "${REMANSO_VOLVER_SI_FALLA:-}" ]]; then
   echo "$(t "  Lo que trajo la versión nueva quedó aparte en: $ROTO" "  What the new version brought is kept aside in: $ROTO")"
   exit 3
 fi
+# La versión vertical de cada fondo de Remanso que tengas, para una pantalla girada. Va después de la revisión:
+# si se vuelve a la versión anterior, no quedan ahí. Nunca pisa ni tapa una tuya, y un fondo propio que solo
+# comparte el nombre no la recibe.
+sin_v=0
+for v in "$AQUI"/assets/wallpapers/verticales/*.jpg; do
+  n="${v##*/}"; d="$W/verticales"
+  if [[ ! -f "$v" || ! -f "$W/$n" || "$(sha256sum < "$W/$n")" != "$(sha256sum < "$AQUI/assets/wallpapers/$n")" ]]; then continue; fi
+  ya=0; for e in jpg jpeg png webp JPG JPEG PNG WEBP; do if [[ -e "$d/${n%.*}.$e" || -L "$d/${n%.*}.$e" ]]; then ya=1; fi; done
+  if (( ya )); then continue; fi
+  if ! { mkdir -p "$d" && cp "$v" "$d/.$n.tmp" && mv "$d/.$n.tmp" "$d/$n"; } 2>/dev/null; then rm -f "$d/.$n.tmp" 2>/dev/null || true; sin_v=1; fi
+done
+if (( sin_v )); then ojo "$(t "No se pudieron copiar las versiones verticales de los fondos a $W/verticales" "Could not copy the vertical versions of the wallpapers to $W/verticales")"; fi
 for c in Hyprland waybar rofi swaync awww qs kitty jq playerctl wlogout hyprlock; do command -v $c >/dev/null || { ojo "$(t "Falta el programa: $c" "Missing program: $c")"; mal=1; }; done
 printf '\n'
 if (( ${#AVISOS[@]} )); then echo "$(t "Pendientes:" "To do:")"; printf '  - %s\n' "${AVISOS[@]}"; fi

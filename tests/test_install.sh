@@ -71,6 +71,7 @@ if setup; then
   check "the terminal has the wallpaper colors" eval 'grep -qx "background $(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"fondo\"])" "$C/alejodots/colors.json")" "$C/alejodots/kitty.conf" && grep -q "alejodots/kitty.conf" "$C/kitty/alejo.conf"'
   check "the terminal is as clear as the chosen effects level" eval 'o=$(sed -n "s/^background_opacity //p" "$C/alejodots/kitty.conf"); case "$(cat "$C/alejodots/effects")" in ahorro) [[ $o == 1.0 ]];; completo) [[ $o == 0.8 ]];; *) [[ $o == 0.86 ]];; esac'
   check "the power menu icons exist" eval 'n=0; for f in $(grep -o "icons/[a-z-]*\.svg" "$C/wlogout/style.css"); do test -s "$C/wlogout/$f" && n=$((n+1)); done; (( n == 6 ))'
+  check "each Remanso wallpaper comes with its vertical version, for screens turned upright" eval 'nv=0; for f in "$H/Pictures/wallpapers/"*.jpg; do test -s "$H/Pictures/wallpapers/verticales/${f##*/}" && nv=$((nv+1)); done; (( nv == 11 ))'
   check "the language is saved" grep -qx en "$C/alejodots/language"
   check "an effects level is chosen for this computer and announced" eval 'grep -Eqx "ahorro|equilibrado|completo" "$C/alejodots/effects" && grep -q "Effects:" "$LOG"'
   check "no password was asked" not test -e "$H/sudo.log"
@@ -124,8 +125,15 @@ own() { mkdir -p "$C"/{hypr,kitty,nvim,systemd/user} "$H/.local/bin" "$H/dots/wa
   ln -s "$H/dots/waybar" "$C/waybar"; echo '#mine' > "$H/.local/bin/heat-report"; chmod 700 "$H/.local/bin/heat-report"
   echo unit > "$C/systemd/user/heat-monitor.service"; }
 nhome; own; printf '%s\n' '-- personal monitor configuration' > "$C/hypr/monitors.lua"; before="$(snap)"
+mkdir -p "$H/Pictures/wallpapers/verticales"; cp "$W/repo/assets/wallpapers/01-sunset.jpg" "$H/Pictures/wallpapers/"; echo mia > "$H/Pictures/wallpapers/verticales/02-night.jpg"; cp "$W/repo/assets/wallpapers/02-night.jpg" "$H/Pictures/wallpapers/"
+cp "$W/repo/assets/wallpapers/"{04-lavender,07-sea}.jpg "$H/Pictures/wallpapers/"; echo mia > "$H/Pictures/wallpapers/verticales/04-lavender.png"; ln -s /no/existe "$H/Pictures/wallpapers/verticales/07-sea.jpg"; echo otra > "$H/Pictures/wallpapers/06-city.jpg"
 check "install dry run distinguishes replaced and protected paths" eval 'run install.sh --dry-run --no-packages --lang en && grep -Eq "^  Keep +hypr/monitors.lua$" "$LOG" && grep -Eq "^  Replace +kitty/kitty.conf$" "$LOG" && grep -Fq "waybar (symbolic link)" "$LOG" && ! grep -Eq "^  (Replace|Copy) +hypr/monitors.lua$" "$LOG" && [[ "$(snap)" == "$before" ]]'
 if setup; then
+  check "with wallpapers of your own, Remanso adds only the verticals of its wallpapers you have" eval 'test -s "$H/Pictures/wallpapers/verticales/01-sunset.jpg" && ! test -e "$H/Pictures/wallpapers/verticales/03-forest.jpg" && ! test -e "$H/Pictures/wallpapers/03-forest.jpg"'
+  check "a vertical version you already had is not replaced" grep -qx mia "$H/Pictures/wallpapers/verticales/02-night.jpg"
+  check "a vertical version of yours in another format is not shadowed by ours" not test -e "$H/Pictures/wallpapers/verticales/04-lavender.jpg"
+  check "a wallpaper of yours that only shares the name does not get our vertical version" not test -e "$H/Pictures/wallpapers/verticales/06-city.jpg"
+  check "a broken link among the vertical versions is left alone" eval '[[ "$(readlink "$H/Pictures/wallpapers/verticales/07-sea.jpg")" == /no/existe ]]'
   check "a linked folder is not written into" test "$(cat "$H/dots/waybar/config")" = bar
   check "a dry run changes nothing" eval 's1="$(snap)"; run uninstall.sh --dry-run && [[ "$(snap)" == "$s1" ]] && ! one "$C/_alejodots_removed_*"'
   check "without a terminal it does nothing" eval 's1="$(snap)"; refuses uninstall.sh && [[ "$(snap)" == "$s1" ]]'
@@ -138,6 +146,9 @@ if setup; then
   setup
   check "after reinstalling, the newest state comes back" eval 'run uninstall.sh --yes && [[ "$(snap)" == "$before" ]]'
 fi
+
+nhome; mkdir -p "$H/Pictures/wallpapers"; cp "$W/repo/assets/wallpapers/01-sunset.jpg" "$H/Pictures/wallpapers/"; echo x > "$H/Pictures/wallpapers/verticales"
+check "if the vertical versions cannot be copied, the install still finishes and says so" eval 'setup && grep -q "vertical versions" "$LOG" && test -s "$C/alejodots/colors.json"'
 
 echo "Theme changed later by the person"
 nhome; if setup; then echo "'other'" > "$H/gsettings.color-scheme"; check "their theme is kept" eval 'run uninstall.sh --yes && [[ "$(cat "$H/gsettings.color-scheme")" == *other* ]]'; fi
@@ -509,9 +520,11 @@ mkdir -p "$W/hb"; printf '#!/bin/bash\nif [[ "$1" == --verify-config ]]; then ! 
 upr() { env -i HOME="$H" PROC="$W/proc" PATH="$W/hb:$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$H/clone/update.sh" "$@" </dev/null >"$LOG" 2>&1; }
 # shellcheck disable=SC2034  # prev is read inside the eval checks below
 prev="$(git -C "$H/clone" rev-parse HEAD)"; cp "$C/hypr/hyprland.lua" "$W/hl.before"; b="$(backups)"
+rm -rf "$H/Pictures/wallpapers/verticales"
 sleep 1; publish config/hypr/hyprland.lua '-- ROMPE'; publish config/kitty/kitty-themes/alejo-bad.conf '# came with the bad version'
 check "broken new version: the update says it went back" eval 'upr --yes --no-packages; [[ $? == 3 ]] && grep -q "went back to the one you had" "$LOG"'
 check "broken new version: my configuration is as it was" eval '[[ $(sha256sum < "$W/hl.before") == $(sha256sum < "$C/hypr/hyprland.lua") ]] && ! test -e "$C/kitty/kitty-themes/alejo-bad.conf"'
+check "broken new version: it leaves no vertical wallpapers, which the version I had would list" not test -e "$H/Pictures/wallpapers/verticales"
 check "broken new version: my edits are still there" eval 'grep -qx "# my own line" "$K" && grep -qx "# my own line" "$V"'
 check "broken new version: it is kept aside, not deleted" eval 'grep -qx -- "-- ROMPE" "$C"/_alejodots_roto_*/hypr/hyprland.lua'
 check "broken new version: the folder is back on the version I had" eval '[[ $(git -C "$H/clone" rev-parse HEAD) == "$prev" ]] && [[ -z $(git -C "$H/clone" status --porcelain --untracked-files=no) ]]'
@@ -679,8 +692,8 @@ FH="$W/fondo"; LOG="$FH/log"; FU="$FH/cfg/hypr/UserScripts"
 mkdir -p "$FH/bin" "$FH/run" "$FU" "$FH/cfg/alejodots" "$FH/cfg/rofi" "$FH/cfg/hypr/wallpaper_effects" "$FH/Pictures/wallpapers"
 cp "$W/repo/config/hypr/UserScripts/lang.sh" "$FU/"; : > "$FH/Pictures/wallpapers/a.jpg"
 printf '#!/bin/bash\n[[ $2 == --create ]] || printf "%%s\\t%%s\\n" "$HOME/.cache/alejodots/thumbs-wide/a.jpg" "$1/a.jpg"\n' > "$FU/thumbnails.py"
-printf '#!/bin/bash\nexit 0\n' > "$FU/wallpaper-theme.py"
-printf '#!/bin/bash\n[[ $1 == img ]] && echo "$*" > "$HOME/awww"; exit 0\n' > "$FH/bin/awww"
+printf '#!/bin/bash\necho "$*" >> "$HOME/tema"\n' > "$FU/wallpaper-theme.py"
+printf '#!/bin/bash\n[[ $1 == img && -e "$HOME/awww-falla" && $* == */verticales/* ]] && exit 1\n[[ $1 == img ]] && echo "$*" > "$HOME/awww"; exit 0\n' > "$FH/bin/awww"
 printf '#!/bin/bash\necho %s\n' "'[{\"name\":\"eDP-1\",\"focused\":true,\"width\":1366,\"height\":768,\"scale\":1,\"transform\":0}]'" > "$FH/bin/hyprctl"
 printf '#!/bin/bash\necho "$HOME/Pictures"\n' > "$FH/bin/xdg-user-dir"
 printf '#!/bin/bash\nexit 1\n' > "$FH/bin/pidof"; printf '#!/bin/bash\nexit 0\n' > "$FH/bin/notify-send"
@@ -705,6 +718,34 @@ check "without the new picker it opens the rofi one" eval 'mv "$FH/cfg/quickshel
 check "the picker applies the wallpaper it is given" eval 'PICKER pon "$FH/Pictures/wallpapers/a.jpg" && grep -q " $FH/Pictures/wallpapers/a.jpg$" "$FH/awww" && test "$(readlink "$FH/cfg/rofi/.current_wallpaper")" = "$FH/Pictures/wallpapers/a.jpg"'
 check "a wallpaper that does not exist is not applied" eval 'not PICKER pon "$FH/Pictures/wallpapers/no.jpg" && test ! -e "$FH/awww"'
 
+# A screen turned upright shows the wallpaper's vertical version, when it has one
+printf '#!/bin/bash\ncat "$HOME/monitores" 2>/dev/null || echo %s\n' "'[{\"name\":\"eDP-1\",\"focused\":true,\"width\":1366,\"height\":768,\"scale\":1,\"transform\":0}]'" > "$FH/bin/hyprctl"; chmod +x "$FH/bin/hyprctl"
+cp "$W/repo/config/hypr/UserScripts/fondo-pantalla.sh" "$FU/" 2>/dev/null; chmod +x "$FU/fondo-pantalla.sh" 2>/dev/null
+# shellcheck disable=SC2034  # se usa dentro de eval
+VERT='[{"name":"HDMI-A-1","focused":true,"width":1920,"height":1080,"scale":1,"transform":1}]'
+# shellcheck disable=SC2034  # se usa dentro de eval
+FV="$FH/Pictures/wallpapers/verticales"
+check "on an upright screen the picker shows the vertical version, and the wallpaper stays the same one" eval 'echo "$VERT" > "$FH/monitores"; mkdir -p "$FV"; echo vertical > "$FV/a.jpg"; PICKER pon "$FH/Pictures/wallpapers/a.jpg"; r=$?; rm -f "$FH/monitores"; (( r == 0 )) && grep -q " $FV/a.jpg$" "$FH/awww" && test "$(readlink "$FH/cfg/rofi/.current_wallpaper_HDMI-A-1")" = "$FH/Pictures/wallpapers/a.jpg" && [[ "$(cat "$FH/cfg/hypr/wallpaper_effects/.wallpaper_base_HDMI-A-1")" == vertical ]]'
+check "a vertical version saved as png is found too" eval 'echo "$VERT" > "$FH/monitores"; rm -f "$FV"/*; echo v > "$FV/a.png"; PICKER pon "$FH/Pictures/wallpapers/a.jpg"; rm -f "$FH/monitores" "$FV"/*; grep -q " $FV/a.png$" "$FH/awww"'
+check "an upright screen without a vertical version shows the wallpaper as before" eval 'echo "$VERT" > "$FH/monitores"; rm -f "$FV"/*; PICKER pon "$FH/Pictures/wallpapers/a.jpg"; rm -f "$FH/monitores"; grep -q " $FH/Pictures/wallpapers/a.jpg$" "$FH/awww"'
+check "a wide screen keeps the wallpaper even if it has a vertical version" eval 'echo vertical > "$FV/a.jpg"; PICKER pon "$FH/Pictures/wallpapers/a.jpg"; grep -q " $FH/Pictures/wallpapers/a.jpg$" "$FH/awww"'
+# shellcheck disable=SC2034  # se usa dentro de eval
+A="$FH/Pictures/wallpapers/a.jpg"
+FP() { env -i HOME="$FH" PATH="$FH/bin:$PATH" bash "$FU/fondo-pantalla.sh" "$A" HDMI-A-1; }
+check "every way of turning a screen counts, and a panel that is tall by itself too" eval 'echo v > "$FV/a.jpg"; ok=1
+  for t in 1 3 5 7; do echo "${VERT/\"transform\":1/\"transform\":$t}" > "$FH/monitores"; [[ "$(FP)" == "$FV/a.jpg" ]] || ok=0; done
+  for t in 0 2 4 6; do echo "${VERT/\"transform\":1/\"transform\":$t}" > "$FH/monitores"; [[ "$(FP)" == "$A" ]] || ok=0; done
+  echo "[{\"name\":\"HDMI-A-1\",\"width\":1080,\"height\":1920,\"scale\":1,\"transform\":0}]" > "$FH/monitores"; [[ "$(FP)" == "$FV/a.jpg" ]] || ok=0
+  rm -f "$FH/monitores"; (( ok ))'
+check "a damaged vertical version does not stop the wallpaper: the wallpaper itself is shown" eval 'echo "$VERT" > "$FH/monitores"; touch "$FH/awww-falla"; PICKER pon "$A"; r=$?; rm -f "$FH/monitores" "$FH/awww-falla"; (( r == 0 )) && grep -q " $A$" "$FH/awww" && IGUAL "$A" "$FH/cfg/hypr/wallpaper_effects/.wallpaper_base_HDMI-A-1"'
+mkdir -p "$FH/cfg/hypr/scripts" "$FH/.cache/alejodots"; cp "$W/repo/config/hypr/scripts/WallpaperDaemon.sh" "$W/repo/config/hypr/scripts/WallpaperCmd.sh" "$FH/cfg/hypr/scripts/"; ln -sfn "$FH/Pictures/wallpapers/a.jpg" "$FH/cfg/rofi/.current_wallpaper_HDMI-A-1"
+ENTRA() { rm -f "$FH/awww" "$FH/tema"; echo "$1" > "$FH/monitores"; echo "$2" > "$FH/.cache/alejodots/lock-HDMI-A-1.src"
+  env -i HOME="$FH" PATH="$FH/bin:$PATH" XDG_CONFIG_HOME="$FH/cfg" XDG_RUNTIME_DIR="$FH/run" LANG=C.UTF-8 bash "$FH/cfg/hypr/scripts/WallpaperDaemon.sh" </dev/null >"$LOG" 2>&1; sleep 1; rm -f "$FH/monitores"; }
+check "logging in, an upright screen gets the vertical version back" eval 'ENTRA "$VERT" "$FV/a.jpg"; grep -q " $FV/a.jpg$" "$FH/awww" && test ! -e "$FH/tema"'
+check "logging in after turning the screen, its lock picture is made again" eval 'ENTRA "$VERT" "$A"; grep -qx -- "--lock-photo $A HDMI-A-1" "$FH/tema"'
+check "logging in after turning it back, too" eval 'ENTRA "${VERT/\"transform\":1/\"transform\":0}" "$FV/a.jpg"; grep -q " $A$" "$FH/awww" && grep -qx -- "--lock-photo $A HDMI-A-1" "$FH/tema"'
+check "logging in with a damaged vertical version, the wallpaper itself is shown" eval 'touch "$FH/awww-falla"; ENTRA "$VERT" "$FV/a.jpg"; rm -f "$FH/awww-falla"; grep -q " $A$" "$FH/awww"'
+
 echo "Wallpaper colors"
 TH="$W/miniaturas"; mkdir -p "$TH/fondos/sub"; LOG="$TH/log"
 python3 - "$TH/fondos" <<'PY'
@@ -727,6 +768,8 @@ import json,sys,importlib.util as u
 s=u.spec_from_file_location(\"t\", sys.argv[1]); m=u.module_from_spec(s); s.loader.exec_module(m)
 x=next(x for x in json.load(sys.stdin) if x[\"nombre\"] == \"azul\"); p=m.paleta(x[\"ruta\"])
 sys.exit(x[\"colores\"] != [p[k] for k in (\"fondo\", \"fondo2\", \"acento\", \"acento2\", \"texto\")])" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py"'
+check "the vertical versions are not listed as wallpapers of their own" eval 'mkdir -p "$TH/fondos/verticales"; cp "$TH/fondos/rojo.jpg" "$TH/fondos/verticales/rojo.jpg"; MIN --create; l="$(MIN --json)"; m="$(MIN)"; rm -r "$TH/fondos/verticales"; [[ $l != */verticales/* && $m != */verticales/* ]]'
+check "a picture in a folder called verticales that belongs to no wallpaper is still listed" eval 'mkdir -p "$TH/fondos/verticales"; cp "$TH/fondos/rojo.jpg" "$TH/fondos/verticales/suelto.jpg"; l="$(MIN --json)"; rm -r "$TH/fondos/verticales"; [[ $l == */verticales/suelto.jpg* ]]'
 check "the old list (thumbnail and path) still works" eval 'MIN | grep -q "thumbs-wide/.*\.jpg	$TH/fondos/rojo.jpg$"'
 
 echo "Laptop install"
@@ -868,6 +911,41 @@ t = wt(); con_mascara(d+'/dos.png'); t.bloqueo(t.paleta(d+'/dos.png'), d+'/dos.p
 r = Image.open(p.CACHE/'lock-eDP-1-recorte.png'); h = json.loads((p.CACHE/'lock-eDP-1-hora.json').read_text()); f = Image.open(p.CACHE/'lock-eDP-1.jpg').convert('RGB').resize((1366, 768))
 x, y = 600, 700; c = r.getpixel((x, y)); o = f.getpixel((x, y))
 sys.exit(not (r.size == (1366, 768) and r.mode == 'RGBA' and c[3] == 255 and max(abs(c[i] - o[i]) for i in range(3)) < 12 and r.getpixel((40, 40))[3] == 0 and h['an'] == 1366 and h['pt'] > 0))"
+check "an upright screen's lock picture comes from the vertical version, the others from the wallpaper" PF "$MASC
+os.makedirs(d+'/verticales', exist_ok=True); Image.new('RGB', (360, 640), (30, 200, 30)).save(d+'/verticales/dos.png')
+open(d+'/monitores.json', 'w').write(json.dumps([{'name': 'eDP-1', 'width': 1366, 'height': 768, 'scale': 1, 'transform': 0}, {'name': 'HDMI-A-1', 'width': 1920, 'height': 1080, 'scale': 1, 'transform': 1}]))
+t = wt(); t.bloqueo(t.paleta(d+'/dos.png'), d+'/dos.png', 'HDMI-A-1')
+src = (p.CACHE/'lock-HDMI-A-1.src').read_text().strip(); v = Image.open(p.CACHE/'lock-HDMI-A-1.jpg'); g = Image.open(p.CACHE/'lock.jpg')
+t.bloqueo(t.paleta(d+'/dos.png'), d+'/dos.png', 'eDP-1'); e = (p.CACHE/'lock-eDP-1.src').read_text().strip()
+open(d+'/monitores.json', 'w').write(json.dumps([{'name': 'eDP-1', 'width': 1366, 'height': 768, 'scale': 1, 'transform': 0}]))
+for f in p.CACHE.glob('lock-HDMI-A-1*'): f.unlink()
+import shutil; shutil.rmtree(d+'/verticales')
+sys.exit(not (src == d+'/verticales/dos.png' and v.height > v.width and v.convert('RGB').getpixel((10, 10))[1] > 60 and g.width > g.height and e == d+'/dos.png'))"
+VERTPY="$MASC
+def monitor(an, al, tr): open(d+'/monitores.json', 'w').write(json.dumps([{'name': 'HDMI-A-1', 'width': an, 'height': al, 'scale': 1, 'transform': tr}]))
+def fin(bien):
+    import shutil
+    open(d+'/monitores.json', 'w').write(json.dumps([{'name': 'eDP-1', 'width': 1366, 'height': 768, 'scale': 1, 'transform': 0}]))
+    for f in p.CACHE.glob('lock-HDMI-A-1*'): f.unlink()
+    shutil.rmtree(d+'/verticales'); sys.exit(not bien)
+os.makedirs(d+'/verticales', exist_ok=True); v = d+'/verticales/dos.png'; o = d+'/dos.png'; Image.new('RGB', (360, 640), (30, 200, 30)).save(v); t = wt()
+def src(): return (p.CACHE/'lock-HDMI-A-1.src').read_text().strip()
+def alta(): i = Image.open(p.CACHE/'lock-HDMI-A-1.jpg'); return i.height > i.width
+"
+check "the lock picture and the desktop agree on which screens are upright" PF "$VERTPY
+bien = True
+for an, al, tr, q in [(1920, 1080, x, v if x % 2 else o) for x in range(8)] + [(1080, 1920, 0, v), (1080, 1920, 1, o)]:
+    monitor(an, al, tr); bien = bien and t.para_pantalla(o, 'HDMI-A-1') == q
+fin(bien)"
+check "a damaged vertical version: the lock picture comes from the wallpaper, not from the one before" PF "$VERTPY
+monitor(1920, 1080, 1); open(v, 'w').write('roto'); r = t.bloqueo(t.paleta(o), o, 'HDMI-A-1'); fin(r == o and src() == o and not alta())"
+check "turning the screen: its lock picture is made again without touching the colours" PF "$VERTPY
+monitor(1920, 1080, 0); t.bloqueo(t.paleta(o), o, 'HDMI-A-1'); a = src() == o and not alta()
+antes = (p.CACHE/'lock.jpg').stat().st_mtime_ns; monitor(1920, 1080, 1); t.generar = t.correr = None
+sys.argv = ['x', '--lock-photo', o, 'HDMI-A-1']; t.main(); b = src() == v and alta()
+monitor(1920, 1080, 0); t.main(); fin(a and b and src() == o and not alta() and (p.CACHE/'lock.jpg').stat().st_mtime_ns == antes)"
+check "the picture to cut for the depth is the one that screen shows" PF "$VERTPY
+monitor(1920, 1080, 1); r = t.bloqueo(t.paleta(o), o, 'HDMI-A-1'); fin(r == v and t.bloqueo(t.paleta(o), o, '') == o)"
 check "depth: the cutout follows light mode (it comes from the light lock picture)" PF "$MASC
 t = wt(); t.bloqueo(t.paleta(d+'/dos.png', 'claro'), d+'/dos.png', 'eDP-1', 'claro')
 c = Image.open(p.CACHE/'lock-eDP-1-recorte.png').getpixel((600, 740)); o = Image.open(p.CACHE/'lock-eDP-1.jpg').convert('RGB').resize((1366, 768)).getpixel((600, 740))
@@ -943,10 +1021,14 @@ limpio(); t = wt(); con_mascara(d+'/dos.png'); t.bloqueo(t.paleta(d+'/dos.png'),
 turno = open(p.CACHE/'.componer', 'w'); fcntl.flock(turno, fcntl.LOCK_EX)
 h = threading.Thread(target=p.rehacer); h.start(); time.sleep(1.5); antes = r.exists()
 fcntl.flock(turno, fcntl.LOCK_UN); h.join(20); sys.exit(not (not antes and r.exists()))"
+check "depth on: a screen showing another picture of the wallpaper (its vertical version) gets it cut too" PF "$FONDO
+limpio(); p.lanzar(d+'/f0.png'); esperar(lambda: p.mascara(d+'/f0.png').exists() and len(llamadas()) == 2)
+p.CACHE.mkdir(parents=True, exist_ok=True); (p.CACHE/'lock-HDMI-A-1.src').write_text(d+'/f3.png\\n')
+(p.MASCARAS/'pendiente').unlink(missing_ok=True); p.lanzar(d+'/f0.png'); esperar(lambda: p.mascara(d+'/f3.png').exists(), 20); sys.exit(not p.mascara(d+'/f3.png').exists())"
 check "depth on: a cut that failed is not tried again on every wallpaper change" PF "$FONDO
 limpio(); open(d+'/falla', 'w').write('1'); p.lanzar(d+'/f3.png'); esperar(lambda: len(llamadas()) == 2); time.sleep(0.5)
 p.lanzar(d+'/f3.png'); time.sleep(1.5); sys.exit(not (len(llamadas()) == 2 and not p.mascara(d+'/f3.png').exists()))"
-check "wallpaper-theme asks for the cut when the wallpaper changes" eval 'grep -q "^def aplicar" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" && sed -n "/^def aplicar/,/^def /p" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" | grep -q "profundidad(imagen)"'
+check "wallpaper-theme asks for the cut when the wallpaper changes" eval 'grep -q "^def aplicar" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" && sed -n "/^def aplicar/,/^def /p" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" | grep -q "profundidad(bloqueo("'
 
 # The script that locks: the password on the main screen, the world on the others
 BH="$W/bloquear"; LC="$BH/.cache/alejodots"; BU="$BH/cfg/hypr/UserScripts"
@@ -964,6 +1046,8 @@ fs() { bloque "$1" | grep -A12 "^# $2$" | grep -m1 -o "font_size = [0-9]*" | gre
 MON2='[{"name":"eDP-1","width":1366,"height":768,"scale":1,"transform":0,"focused":false},{"name":"HDMI-A-1","width":1920,"height":1080,"scale":1,"transform":1,"focused":true}]'
 echo /x/07-sea.jpg > "$LC/lock-eDP-1.src"; echo /x/02-night.jpg > "$LC/lock-HDMI-A-1.src"
 check "lock: the password only on the laptop screen" eval 'echo "$MON2" > "$BH/monitores.json"; g="$(GEN)"; [[ $(grep -c "^input-field" <<<"$g") == 1 ]] && bloque eDP-1 | grep -q "^input-field" && ! bloque HDMI-A-1 | grep -qE "^input-field|TIME"'
+check "lock: a vertical version in another format keeps the name of its world" eval 'echo /x/verticales/02-night.png > "$LC/lock-HDMI-A-1.src"; GEN >/dev/null; echo /x/02-night.jpg > "$LC/lock-HDMI-A-1.src"; bloque HDMI-A-1 | grep -q "La noche"'
+check "lock: a wallpaper of yours in another format does not take the name of a world" eval 'echo /x/02-night.png > "$LC/lock-HDMI-A-1.src"; GEN >/dev/null; echo /x/02-night.jpg > "$LC/lock-HDMI-A-1.src"; ! bloque HDMI-A-1 | grep -q "La noche"'
 check "lock: each screen shows its own world" eval 'GEN >/dev/null; bloque eDP-1 | grep -q "El mar" && bloque HDMI-A-1 | grep -q "La noche" && bloque HDMI-A-1 | grep -q "El silencio también tiene movimiento."'
 check "lock: in English" eval 'echo en > "$BH/cfg/alejodots/language"; g="$(GEN)"; echo es > "$BH/cfg/alejodots/language"; grep -q "The sea" <<<"$g" && grep -q "placeholder_text = Password" <<<"$g"'
 check "lock: without an inside screen the password goes where the focus is" eval 'echo "[{\"name\":\"DP-1\",\"width\":1920,\"height\":1080,\"scale\":1,\"transform\":0,\"focused\":false},{\"name\":\"HDMI-A-1\",\"width\":1920,\"height\":1080,\"scale\":1,\"transform\":0,\"focused\":true}]" > "$BH/monitores.json"; GEN >/dev/null; bloque HDMI-A-1 | grep -q "^input-field" && ! bloque DP-1 | grep -q "^input-field"'

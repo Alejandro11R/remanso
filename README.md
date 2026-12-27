@@ -72,7 +72,7 @@ If it looks right, install everything:
 ```
 
 - It saves what it replaces in `~/.config/_alejodots_backup_DATE`. To go back: `./uninstall.sh`. It deletes nothing.
-- It adapts to your graphics, battery, backlight and charger. Arrange your screens with `nwg-displays`.
+- It adapts to your graphics, battery, backlight and charger. Arrange your screens with `nwg-displays`; a rotated screen uses the vertical version of the wallpaper when it is in `verticales/`.
 - You can run it again. It keeps your current screens and colors.
 - Language: `./install.sh --lang en` or `--lang es`.
 - Weather is optional: write your city in `~/.config/alejodots/weather.json`.

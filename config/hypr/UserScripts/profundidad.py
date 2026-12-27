@@ -243,13 +243,14 @@ def lanzar(imagen):
         if not encendido() or ahorro() or not PYTHON.is_file():
             return False
         imagen = str(Path(imagen).resolve())
-        m = mascara(imagen)
-        if m.exists() or _falla(m).exists():
+        hecho = lambda i: mascara(i).exists() or _falla(mascara(i)).exists()
+        if hecho(imagen) and all(hecho(i) for i in _fuentes()):    # también lo que muestra cada pantalla (su vertical)
             return False
         MASCARAS.mkdir(parents=True, exist_ok=True)
-        tmp = MASCARAS / "pendiente.tmp"
-        tmp.write_text(imagen + "\n")
-        os.replace(tmp, MASCARAS / "pendiente")      # si llegan varios fondos seguidos, gana el último
+        if not hecho(imagen):
+            tmp = MASCARAS / "pendiente.tmp"
+            tmp.write_text(imagen + "\n")
+            os.replace(tmp, MASCARAS / "pendiente")      # si llegan varios fondos seguidos, gana el último
         subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--trabajar"], stdin=subprocess.DEVNULL,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         return True
@@ -296,7 +297,7 @@ def trabajar():
             try:
                 imagen = (MASCARAS / "pendiente").read_text().strip()
             except OSError:
-                return
+                break
             if imagen in vistos or not os.path.isfile(imagen):
                 break
             vistos.add(imagen)

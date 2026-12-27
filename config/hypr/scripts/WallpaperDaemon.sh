@@ -91,12 +91,33 @@ apply_wallpaper_for_monitor() {
     fi
   fi
 
+  # Remanso: en una pantalla girada, la versión vertical del fondo si la tiene
+  local original="$wallpaper_path"
+  local vertical="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/fondo-pantalla.sh"
+  if [ -n "$wallpaper_path" ] && [ -x "$vertical" ]; then
+    local v
+    v="$("$vertical" "$wallpaper_path" "$monitor" 2>/dev/null)"
+    if [ -n "$v" ] && [ -f "$v" ]; then wallpaper_path="$v"; fi
+  fi
+
   if [ -n "$wallpaper_path" ] && [ -f "$wallpaper_path" ]; then
     local resize_mode
     resize_mode="$(wallpaper_resize_mode "$wallpaper_path" "$monitor")"
     if ! "$WWW_CMD" img -o "$monitor" --resize "$resize_mode" "$wallpaper_path" >/dev/null 2>&1; then
       sleep 0.3
-      "$WWW_CMD" img -o "$monitor" --resize "$resize_mode" "$wallpaper_path" >/dev/null 2>&1 &
+      # Remanso: si la versión vertical está dañada, el fondo tal cual
+      { "$WWW_CMD" img -o "$monitor" --resize "$resize_mode" "$wallpaper_path" ||
+        { [ "$wallpaper_path" != "$original" ] && "$WWW_CMD" img -o "$monitor" --resize "$resize_mode" "$original"; }; } >/dev/null 2>&1 &
+    fi
+    # Remanso: si la pantalla se giró desde la última vez, su foto de bloqueo se rehace con la imagen que muestra ahora
+    local tema="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/wallpaper-theme.py"
+    local fuente="${XDG_CACHE_HOME:-$HOME/.cache}/alejodots/lock-$monitor.src" antes=""
+    if [ -r "$fuente" ] && [ -x "$tema" ]; then
+      antes="$(cat "$fuente")"
+      local a="${antes##*/}" b="${wallpaper_path##*/}"
+      if [ "${a%.*}" = "${b%.*}" ] && [ "$antes" != "$(readlink -f "$wallpaper_path")" ]; then
+        nice -n 19 "$tema" --lock-photo "$original" "$monitor" >/dev/null 2>&1 &
+      fi
     fi
   fi
 }

@@ -71,7 +71,7 @@ Si todo se ve bien, instala:
 ```
 
 - Respalda la configuración que reemplaza en `~/.config/_alejodots_backup_FECHA`. Para volver atrás: `./uninstall.sh`. No borra nada.
-- Se adapta a la gráfica, la batería, el brillo y el cargador. Las pantallas se acomodan con `nwg-displays`.
+- Se adapta a la gráfica, la batería, el brillo y el cargador. Las pantallas se acomodan con `nwg-displays`; una pantalla girada usa la versión vertical del fondo si está en `verticales/`.
 - Idioma: `./install.sh --lang es` o `--lang en`.
 - Se puede repetir. Respeta las pantallas y los colores que ya tengas.
 - El clima es opcional: escribe tu ciudad en `~/.config/alejodots/weather.json`.

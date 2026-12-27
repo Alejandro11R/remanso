@@ -103,10 +103,13 @@ otra() {
 
 # nombre<TAB>frase del fondo de una pantalla, en el idioma de Remanso; nada si el fondo es propio
 mundo() {
-  local f="$CACHE/lock-$1.src" src l=en
+  local f="$CACHE/lock-$1.src" src n l=en
   [[ -r "$f" ]] || return 0
   src="$(<"$f")"; [[ "$ALEJO_LANG" == es* ]] && l=es
-  jq -r --arg f "${src##*/}" --arg l "$l" '.[$f][$l] // empty | select(.nombre and .frase) | "\(.nombre)\t\(.frase)"' \
+  n="${src##*/}"
+  # la versión vertical de un fondo puede tener otra extensión: su mundo es el del fondo
+  if [[ "$src" == */verticales/* ]]; then n="$(jq -r --arg n "${n%.*}" 'first(keys[] | select(sub("\\.[^.]*$"; "") == $n)) // empty' "$CFG/alejodots/mundos.json" 2>/dev/null)"; fi
+  jq -r --arg f "$n" --arg l "$l" '.[$f][$l] // empty | select(.nombre and .frase) | "\(.nombre)\t\(.frase)"' \
     "$CFG/alejodots/mundos.json" 2>/dev/null
 }
 
