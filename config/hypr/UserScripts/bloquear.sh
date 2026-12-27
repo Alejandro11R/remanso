@@ -101,16 +101,17 @@ otra() {
   [[ -z "$nom" ]] || mundo_y_frase "$mon" "$nom" "$fra"
 }
 
-# nombre<TAB>frase del fondo de una pantalla, en el idioma de Remanso; nada si el fondo es propio
+# nombre<TAB>frase del fondo de una pantalla, en el idioma de Remanso; nada si el fondo es propio y no le pusiste nombre
 mundo() {
-  local f="$CACHE/lock-$1.src" src n l=en
+  local f="$CACHE/lock-$1.src" src tabla m n l=en
   [[ -r "$f" ]] || return 0
   src="$(<"$f")"; [[ "$ALEJO_LANG" == es* ]] && l=es
+  # los mundos de Remanso y, encima, los tuyos (mundos.custom.json); un archivo roto no tapa al otro
+  tabla="$(for m in mundos.json mundos.custom.json; do jq -c 'select(type == "object")' "$CFG/alejodots/$m" 2>/dev/null; done | jq -cs 'add // {}')"
   n="${src##*/}"
   # la versión vertical de un fondo puede tener otra extensión: su mundo es el del fondo
-  if [[ "$src" == */verticales/* ]]; then n="$(jq -r --arg n "${n%.*}" 'first(keys[] | select(sub("\\.[^.]*$"; "") == $n)) // empty' "$CFG/alejodots/mundos.json" 2>/dev/null)"; fi
-  jq -r --arg f "$n" --arg l "$l" '.[$f][$l] // empty | select(.nombre and .frase) | "\(.nombre)\t\(.frase)"' \
-    "$CFG/alejodots/mundos.json" 2>/dev/null
+  if [[ "$src" == */verticales/* ]]; then n="$(jq -r --arg n "${n%.*}" 'first(keys[] | select(sub("\\.[^.]*$"; "") == $n)) // empty' <<<"$tabla" 2>/dev/null)"; fi
+  jq -r --arg f "$n" --arg l "$l" '.[$f][$l] // empty | select(.nombre and .frase) | "\(.nombre)\t\(.frase)"' <<<"$tabla" 2>/dev/null
 }
 
 # Pantallas encendidas: nombre, ancho y alto lógicos (ya girados), si tiene el foco y la escala
