@@ -17,7 +17,7 @@ bind("SUPER", "V", dispatch("layoutmsg", "togglesplit"), { description = "Toggle
 -- Zen Coding Mode (SUPER + Z)
 bind("SUPER", "Z", exec_cmd("$HOME/.config/hypr/scripts/ZenMode.sh"), { description = "Toggle Zen Focus Mode" })
 
-bind("SUPER SHIFT", "Z", exec_cmd("$HOME/.local/bin/alejo ambiente estudio"), { description = "Study: workspace 3, Zen mode and Pomodoro" })
+bind("SUPER SHIFT", "Z", exec_cmd("$HOME/.local/bin/remanso ambiente estudio"), { description = "Study: workspace 3, Zen mode and Pomodoro" })
 
 -- Screen Text Grabber (OCR) (SUPER + ALT + T)
 bind("SUPER ALT", "T", exec_cmd("$HOME/.config/hypr/scripts/ScreenOCR.sh"), { description = "Screen Text Grabber (OCR)" })
@@ -102,7 +102,7 @@ bind("SUPER", "F3", exec_cmd("$HOME/.config/hypr/UserScripts/heavy-work-mode.sh"
 
 -- Personalizar Remanso (SUPER + ,)
 unbind("SUPER", "comma")
-bind("SUPER", "comma", exec_cmd("$HOME/.local/bin/alejo personalizar"), { description = "Customize Remanso" })
+bind("SUPER", "comma", exec_cmd("$HOME/.local/bin/remanso personalizar"), { description = "Customize Remanso" })
 
 -- Abrir la Isla Dinámica (SUPER + I) y su Estante (SUPER + SHIFT + I)
 unbind("SUPER", "I")

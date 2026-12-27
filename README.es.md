@@ -24,10 +24,10 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 
 - **Colores según el fondo:** barra, bordes, menús, terminal, carpetas, ventanas, notificaciones, panel, menú de apagado y bloqueo.
 - **Selector de fondos** (`SUPER + W`): tus fondos en un arco, búsqueda por nombre, filtro por color con `Tab` y los colores que tomará el escritorio antes de aplicarlo. Se cierra del todo al elegir uno. La animación del cambio sigue el nivel de efectos.
-- **Panel** (SUPER + X o clic en el reloj) en vidrio: la fecha y el clima arriba, el calendario con notas, la música (o el mundo del fondo cuando no suena nada) y el ambiente; el estado del PC en una línea que solo se pinta si algo está alto; los efectos detrás de ⚙. Se cierra del todo al ocultarlo. Toca un día para escribirle una nota corta (`Enter` guarda, vacía la borra); los días con nota llevan un punto. También desde la terminal: `alejo nota 2026-12-24 Cena`.
+- **Panel** (SUPER + X o clic en el reloj) en vidrio: la fecha y el clima arriba, el calendario con notas, la música (o el mundo del fondo cuando no suena nada) y el ambiente; el estado del PC en una línea que solo se pinta si algo está alto; los efectos detrás de ⚙. Se cierra del todo al ocultarlo. Toca un día para escribirle una nota corta (`Enter` guarda, vacía la borra); los días con nota llevan un punto. También desde la terminal: `remanso nota 2026-12-24 Cena`.
 - **Ambientes** en el panel: Estudio, Noche (luz cálida y menos brillo) y Ligero (sin efectos, modo Eco). Normal lo devuelve todo.
 - **Aviso de calor:** registra la temperatura y avisa qué programa gasta más. Reporte: `heat-report`.
-- **Niveles de efectos:** Ahorro (sin desenfoque, sombras ni animaciones), Equilibrado (pensado para un Celeron) y Completo (desenfoque fuerte, sombras grandes y animaciones suaves y largas). El instalador elige uno para tu equipo; lo cambias en el panel o con `alejo efectos`. En el panel, cada nivel se elige con una miniatura que lo muestra.
+- **Niveles de efectos:** Ahorro (sin desenfoque, sombras ni animaciones), Equilibrado (pensado para un Celeron) y Completo (desenfoque fuerte, sombras grandes y animaciones suaves y largas). El instalador elige uno para tu equipo; lo cambias en el panel o con `remanso efectos`. En el panel, cada nivel se elige con una miniatura que lo muestra.
 - **Barra en dos islas de vidrio:** al centro los espacios, la hora en letra con serifa, la fecha corta y la canción; a la derecha el estado y el botón de apagar. El vidrio toma el color del fondo. La temperatura solo aparece cuando hace calor (ámbar o roja), junto a la batería.
 - **Letras de Remanso:** Instrument Serif para la hora y las frases, Inter para lo demás. Las dos son libres (OFL) y el instalador las copia a `~/.local/share/fonts/remanso`.
 - **Ventanas con aire:** también con una sola ventana hay espacio alrededor, esquinas suaves y un borde fino del color del fondo; solo la pantalla completa los quita. Las ventanas aparecen creciendo un poquito.
@@ -38,9 +38,9 @@ Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/Linu
 - **Efectos que siguen el calor:** con 88 °C durante 2 minutos se quitan el desenfoque y las sombras; con 92 °C, también las animaciones. Vuelven cuando el PC se enfría.
 - **Cuidado de la batería:** sin cargador usa el modo Eco; con 20 % pasa a Ligero. Al conectar el cargador vuelve todo.
 - **Modo de trabajo pesado:** quita los efectos. Si usas herdr, también limita sus agentes a un núcleo.
-- **Pantalla de bloqueo** en el mismo lugar tranquilo: tu fondo nítido, con una niebla de su color que sube desde abajo. En la laptop, la hora, la fecha, el nombre del mundo con su frase y la contraseña; en las otras pantallas, solo su mundo. La canción que suena y la batería baja aparecen arriba solo cuando hay algo. Las teclas de música funcionan sin desbloquear. Con `alejo profundidad encender`, en un fondo con personaje la hora grande va detrás de él.
-- **La Isla dinámica y barra unificada (Quickshell v2, estilo NotchNook):** tres estilos en vivo (**Notch OLED**, **Notch Vidrio** y **Píldora flotante**) desde `Personalizar`. Píldora central con hora en Instrument Serif, fecha corta, clima opcional, **Burbuja Dividida** (dos actividades vivas), gestos táctiles, OSD de teclado / salida de audio / `submap` y Hub horizontal de 4 pestañas (**Ahora** con calendario semanal, Pomodoro, **Espejo de cámara bajo demanda**, grabación, captura con anotación `swappy`, OCR, reproductor con letras sincronizadas vía `lrclib.net` y selector `#1/#2` · **Bandeja** con Estante visual de archivos, `Ctrl+V` `text/uri-list` y recientes de `cliphist` · **Control** con mezclador de audio por aplicación, selectores inline de Audio/Wi-Fi/Bluetooth, energía, toggles, ambientes y actualizaciones · **Calendario** con clima y notas). Waybar sigue intacto como respaldo en **Ahorro** o con `alejo barra waybar`.
-- **Suite nativa en Quickshell (0 MB en reposo):** lanzador unificado estilo Spotlight (`SUPER + Espacio` con Apps + ventanas abiertas + `Scratch`, Portapapeles con filtros e imagen previa, Calculadora `=` y Acciones `>`), menú de apagado nativo (`L/S/E/H/R/U`), cuentagotas con lupa 8× (`SUPER + ALT + K`), notas rápidas (`SUPER + ALT + N`), **6 paletas fijas** (Catppuccin, Nord, Tokyo Night, Gruvbox, Everforest, Rosé Pine) además de *Del fondo* (`alejo paleta`), micro-sonidos opcionales de interfaz, `fontconfig` unificado y tema **SDDM «Remanso»** en Qt6 (`sudo bash installer/sddm-remanso.sh`; con `--quitar` vuelve la pantalla de inicio que tenías, y lo mismo `installer/plymouth-remanso.sh` para la pantalla de arranque).
+- **Pantalla de bloqueo** en el mismo lugar tranquilo: tu fondo nítido, con una niebla de su color que sube desde abajo. En la laptop, la hora, la fecha, el nombre del mundo con su frase y la contraseña; en las otras pantallas, solo su mundo. La canción que suena y la batería baja aparecen arriba solo cuando hay algo. Las teclas de música funcionan sin desbloquear. Con `remanso profundidad encender`, en un fondo con personaje la hora grande va detrás de él.
+- **La Isla dinámica y barra unificada (Quickshell v2, estilo NotchNook):** tres estilos en vivo (**Notch OLED**, **Notch Vidrio** y **Píldora flotante**) desde `Personalizar`. Píldora central con hora en Instrument Serif, fecha corta, clima opcional, **Burbuja Dividida** (dos actividades vivas), gestos táctiles, OSD de teclado / salida de audio / `submap` y Hub horizontal de 4 pestañas (**Ahora** con calendario semanal, Pomodoro, **Espejo de cámara bajo demanda**, grabación, captura con anotación `swappy`, OCR, reproductor con letras sincronizadas vía `lrclib.net` y selector `#1/#2` · **Bandeja** con Estante visual de archivos, `Ctrl+V` `text/uri-list` y recientes de `cliphist` · **Control** con mezclador de audio por aplicación, selectores inline de Audio/Wi-Fi/Bluetooth, energía, toggles, ambientes y actualizaciones · **Calendario** con clima y notas). Waybar sigue intacto como respaldo en **Ahorro** o con `remanso barra waybar`.
+- **Suite nativa en Quickshell (0 MB en reposo):** lanzador unificado estilo Spotlight (`SUPER + Espacio` con Apps + ventanas abiertas + `Scratch`, Portapapeles con filtros e imagen previa, Calculadora `=` y Acciones `>`), menú de apagado nativo (`L/S/E/H/R/U`), cuentagotas con lupa 8× (`SUPER + ALT + K`), notas rápidas (`SUPER + ALT + N`), **6 paletas fijas** (Catppuccin, Nord, Tokyo Night, Gruvbox, Everforest, Rosé Pine) además de *Del fondo* (`remanso paleta`), micro-sonidos opcionales de interfaz, `fontconfig` unificado y tema **SDDM «Remanso»** en Qt6 (`sudo bash installer/sddm-remanso.sh`; con `--quitar` vuelve la pantalla de inicio que tenías, y lo mismo `installer/plymouth-remanso.sh` para la pantalla de arranque).
 - **Comportamiento refinado de ventanas:** imantado flotante (`snap`), seguimiento de workspace al abrir apps lentas, `PiP` anclado abajo a la derecha sin atenuar, diálogos localizados flotantes, pila ligera de minimizado (`SUPER + CTRL + M` / `SUPER + CTRL + SHIFT + M`), opacidad rápida (`SUPER + O`) y notificaciones de `swaync` arriba a la derecha sin tapar la Isla.
 - **Mundos:** con el escritorio vacío, abajo a la izquierda aparece el nombre del mundo (el fondo de Remanso que tienes puesto) y su frase, en tu idioma. Un fondo tuyo no muestra nada. Al abrir una ventana se va y no gasta memoria. Para quitarlo: `echo no > ~/.config/alejodots/widgets`.
 - **Pomodoro, temporizador y cronómetro** (`SUPER + SHIFT + P`) en una pestaña lateral, con pausa. El tiempo sigue corriendo al cerrarla. Mientras corre una cuenta atrás, una línea fina arriba de la pantalla se va llenando; con el nivel Ahorro el tiempo se ve en la barra.
@@ -111,24 +111,24 @@ Empieza con la simulación de [Actualizar](#actualizar). Si aparece un archivo `
 
 Incluye qué hiciste, qué esperabas y qué pasó. Añade tu distro, tu gráfica y la salida de `hyprctl version` y `hyprctl configerrors` si la sesión de Hyprland está abierta. Sigue la [guía para reportar problemas](CONTRIBUTING.es.md#avisar-de-un-problema).
 
-## El comando `alejo`
+## El comando `remanso`
 
 | Comando | Qué hace |
 | :--- | :--- |
-| `alejo revisar` | Dice si algo está mal y cómo arreglarlo |
-| `alejo atajos` | Muestra tus atajos reales |
-| `alejo fondo` | Abre el selector de fondos |
-| `alejo mundos [encender\|apagar]` | Un fondo para cada momento del día; `alejo mundos tarde 17:30 05-sand.jpg` cambia uno |
-| `alejo tema [claro\|oscuro\|alternar]` | Muestra o cambia entre modo claro y oscuro |
-| `alejo barra [isla|waybar]` | Cambia entre la barra con Isla Dinámica (Quickshell) y Waybar |
-| `alejo paleta [nombre]` | Del fondo o Catppuccin, Nord, Tokyo, Gruvbox, Everforest, Rosé Pine |
-| `alejo personalizar` | Abre la ventana visual para ajustar Remanso |
-| `alejo ambiente [nombre]` | Cambia el ambiente: normal, estudio, noche o ligero |
-| `alejo calor [apagar\|encender]` | Muestra la temperatura; apaga o enciende el cuidado del calor |
-| `alejo efectos [ahorro\|equilibrado\|completo]` | Muestra o cambia el nivel de efectos |
-| `alejo bateria [apagar\|encender]` | Muestra la batería; apaga o enciende el paso a Ligero con 20 % |
-| `alejo profundidad [encender\|apagar]` | La hora detrás del personaje en el bloqueo (descarga unos 640 MB; apagar lo borra) |
-| `alejo actualizar` | Busca una versión nueva y pregunta antes de instalarla |
+| `remanso revisar` | Dice si algo está mal y cómo arreglarlo |
+| `remanso atajos` | Muestra tus atajos reales |
+| `remanso fondo` | Abre el selector de fondos |
+| `remanso mundos [encender\|apagar]` | Un fondo para cada momento del día; `remanso mundos tarde 17:30 05-sand.jpg` cambia uno |
+| `remanso tema [claro\|oscuro\|alternar]` | Muestra o cambia entre modo claro y oscuro |
+| `remanso barra [isla|waybar]` | Cambia entre la barra con Isla Dinámica (Quickshell) y Waybar |
+| `remanso paleta [nombre]` | Del fondo o Catppuccin, Nord, Tokyo, Gruvbox, Everforest, Rosé Pine |
+| `remanso personalizar` | Abre la ventana visual para ajustar Remanso |
+| `remanso ambiente [nombre]` | Cambia el ambiente: normal, estudio, noche o ligero |
+| `remanso calor [apagar\|encender]` | Muestra la temperatura; apaga o enciende el cuidado del calor |
+| `remanso efectos [ahorro\|equilibrado\|completo]` | Muestra o cambia el nivel de efectos |
+| `remanso bateria [apagar\|encender]` | Muestra la batería; apaga o enciende el paso a Ligero con 20 % |
+| `remanso profundidad [encender\|apagar]` | La hora detrás del personaje en el bloqueo (descarga unos 640 MB; apagar lo borra) |
+| `remanso actualizar` | Busca una versión nueva y pregunta antes de instalarla |
 
 Tus cambios van en `~/.config/hypr/custom`. Actualizar no toca esa carpeta.
 

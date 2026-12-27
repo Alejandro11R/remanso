@@ -279,7 +279,7 @@ touch "$CFG/hypr/.initial_startup_done"
 [[ -e "$CFG/alejodots/weather.json" ]] || echo '{"city": ""}' > "$CFG/alejodots/weather.json"
 if [[ "$IDI" == es* ]]; then echo es; else echo en; fi > "$CFG/alejodots/language"
 # Nivel de efectos según el equipo (solo la primera vez: luego manda el que la persona elija)
-"$HOME/.local/bin/alejo" efectos auto || echo equilibrado > "$CFG/alejodots/effects"
+"$HOME/.local/bin/remanso" efectos auto || echo equilibrado > "$CFG/alejodots/effects"
 
 # ---------- 4. Fondo inicial ----------
 IMG="$(xdg-user-dir PICTURES 2>/dev/null || true)"; if [[ -z "$IMG" || "$IMG" == "$HOME" ]]; then IMG="$HOME/Pictures"; fi
@@ -379,7 +379,7 @@ for c in Hyprland waybar rofi swaync awww qs kitty jq playerctl wlogout hyprlock
 printf '\n'
 if (( ${#AVISOS[@]} )); then echo "$(t "Pendientes:" "To do:")"; printf '  - %s\n' "${AVISOS[@]}"; fi
 if (( mal )); then echo "$(t "Instalación incompleta. Respaldo: $R" "Installation incomplete. Backup: $R")"; exit 1; fi
-if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then echo "$(t "Para usar el comando alejo, agrega ~/.local/bin a tu PATH." "To use the alejo command, add ~/.local/bin to your PATH.")"; fi
+if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then echo "$(t "Para usar el comando remanso, agrega ~/.local/bin a tu PATH." "To use the remanso command, add ~/.local/bin to your PATH.")"; fi
 git -C "$AQUI" rev-parse HEAD > "$EST/commit" 2>/dev/null || rm -f "$EST/commit"
 if [[ "$IDI" == es* ]]; then cat <<FIN
 Listo. Cierra sesión y entra eligiendo Hyprland.

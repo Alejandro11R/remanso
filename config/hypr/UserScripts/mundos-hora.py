@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mundos según la hora: un fondo para la mañana, el día, la tarde y la noche (alejo mundos).
+"""Mundos según la hora: un fondo para la mañana, el día, la tarde y la noche (remanso mundos).
 
 mundos-hora.py                        dice qué hay en cada momento
 mundos-hora.py --json                 lo mismo, para la ventana Personalizar
@@ -196,8 +196,8 @@ def estado(c):
         x = c["momentos"][k]
         falta = "" if ruta(x["fondo"]).is_file() else t("  (no existe)", "  (missing)")
         print(f"  {'•' if k == m else ' '} {x['hora']}  {nombre(k):<8} {x['fondo']}{falta}")
-    print("  " + t("Uso: alejo mundos [encender|apagar]  ·  alejo mundos tarde [17:30] [fondo.jpg]",
-                   "Usage: alejo worlds [on|off]  ·  alejo worlds evening [17:30] [wallpaper.jpg]"))
+    print("  " + t("Uso: remanso mundos [encender|apagar]  ·  remanso mundos tarde [17:30] [fondo.jpg]",
+                   "Usage: remanso worlds [on|off]  ·  remanso worlds evening [17:30] [wallpaper.jpg]"))
     return 0
 
 
@@ -230,8 +230,8 @@ def main(args):
         return r or (0 if bien else 1)
     if o in PALABRAS and len(args) in (2, 3):
         return cambiar(PALABRAS[o], args[1:])
-    print(t("Uso: alejo mundos [encender|apagar]  ·  alejo mundos tarde [17:30] [fondo.jpg]",
-            "Usage: alejo worlds [on|off]  ·  alejo worlds evening [17:30] [wallpaper.jpg]"))
+    print(t("Uso: remanso mundos [encender|apagar]  ·  remanso mundos tarde [17:30] [fondo.jpg]",
+            "Usage: remanso worlds [on|off]  ·  remanso worlds evening [17:30] [wallpaper.jpg]"))
     return 2
 
 

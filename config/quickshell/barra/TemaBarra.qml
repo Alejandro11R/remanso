@@ -11,7 +11,7 @@ Singleton {
     readonly property string casa: Quickshell.env("HOME")
     readonly property string cfg: Quickshell.env("XDG_CONFIG_HOME") || (casa + "/.config")
     readonly property string runDir: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"
-    readonly property string alejo: casa + "/.local/bin/alejo"
+    readonly property string alejo: casa + "/.local/bin/remanso"
 
     property var c: ({
         fondo: "#110f17",

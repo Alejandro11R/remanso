@@ -64,7 +64,7 @@ def avisar(prom, quien):
 
 # ---------- Efectos según el calor ----------
 # (°C, lecturas seguidas de 30 s): 88 °C 2 minutos quita desenfoque y sombras; 92 °C 1 minuto, también las animaciones.
-# Vuelven con 80 °C o menos durante 3 minutos. «alejo calor apagar» lo desactiva.
+# Vuelven con 80 °C o menos durante 3 minutos. «remanso calor apagar» lo desactiva.
 SUBE1, SUBE2, BAJA = (88, 4), (92, 2), (80, 6)
 CFG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 RUN = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")

@@ -22,7 +22,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
     readonly property var c: Tema.c
-    readonly property string alejo: Tema.casa + "/.local/bin/alejo"
+    readonly property string alejo: Tema.casa + "/.local/bin/remanso"
     property string modo: "apps"          // apps | clip | calc | acciones
     property string query: ""
     property int sel: 0
@@ -52,10 +52,10 @@ PanelWindow {
         { id: "tema", icono: "\uf186", titulo: Tema.t("Modo claro / oscuro", "Light / dark mode"), sub: "SUPER + SHIFT + T", cmd: [Tema.cfg + "/hypr/UserScripts/wallpaper-theme.py", "--toggle"] },
         { id: "fondos", icono: "\uf03e", titulo: Tema.t("Elegir fondo / Mundo", "Choose wallpaper / World"), sub: "SUPER + W", cmd: [Tema.cfg + "/hypr/UserScripts/alejo-shell.sh", "fondos", "abrir"] },
         { id: "per", icono: "\uf013", titulo: Tema.t("Personalizar Remanso", "Customize Remanso"), sub: "SUPER + ,", cmd: [Tema.cfg + "/hypr/UserScripts/alejo-shell.sh", "personalizar", "abrir"] },
-        { id: "norm", icono: "\uf111", titulo: Tema.t("Ambiente: Normal", "Profile: Normal"), sub: "alejo ambiente normal", cmd: [lz.alejo, "ambiente", "normal"] },
-        { id: "est", icono: "\uf02d", titulo: Tema.t("Ambiente: Estudio", "Profile: Study"), sub: "alejo ambiente estudio", cmd: [lz.alejo, "ambiente", "estudio"] },
-        { id: "noc", icono: "\uf186", titulo: Tema.t("Ambiente: Noche", "Profile: Night"), sub: "alejo ambiente noche", cmd: [lz.alejo, "ambiente", "noche"] },
-        { id: "lig", icono: "\uf0e7", titulo: Tema.t("Ambiente: Ligero", "Profile: Light"), sub: "alejo ambiente ligero", cmd: [lz.alejo, "ambiente", "ligero"] },
+        { id: "norm", icono: "\uf111", titulo: Tema.t("Ambiente: Normal", "Profile: Normal"), sub: "remanso ambiente normal", cmd: [lz.alejo, "ambiente", "normal"] },
+        { id: "est", icono: "\uf02d", titulo: Tema.t("Ambiente: Estudio", "Profile: Study"), sub: "remanso ambiente estudio", cmd: [lz.alejo, "ambiente", "estudio"] },
+        { id: "noc", icono: "\uf186", titulo: Tema.t("Ambiente: Noche", "Profile: Night"), sub: "remanso ambiente noche", cmd: [lz.alejo, "ambiente", "noche"] },
+        { id: "lig", icono: "\uf0e7", titulo: Tema.t("Ambiente: Ligero", "Profile: Light"), sub: "remanso ambiente ligero", cmd: [lz.alejo, "ambiente", "ligero"] },
         { id: "s_notch", icono: "\uf2d0", titulo: Tema.t("Isla: Notch OLED", "Island: OLED Notch"), sub: "bar-style = notch", cmd: ["sh", "-c", "mkdir -p \"$1/alejodots\" && printf 'notch\\n' > \"$1/alejodots/bar-style\"", "_", Tema.cfg] },
         { id: "s_vid", icono: "\uf2d2", titulo: Tema.t("Isla: Notch Vidrio", "Island: Glass Notch"), sub: "bar-style = notch-vidrio", cmd: ["sh", "-c", "mkdir -p \"$1/alejodots\" && printf 'notch-vidrio\\n' > \"$1/alejodots/bar-style\"", "_", Tema.cfg] },
         { id: "s_pil", icono: "\uf205", titulo: Tema.t("Isla: Píldora flotante", "Island: Floating Pill"), sub: "bar-style = pildora", cmd: ["sh", "-c", "mkdir -p \"$1/alejodots\" && printf 'pildora\\n' > \"$1/alejodots/bar-style\"", "_", Tema.cfg] },

@@ -45,7 +45,7 @@ principal() {
   else echo "$(t "Remanso se instala solo en Arch, CachyOS y Fedora." "Remanso installs itself on Arch, CachyOS and Fedora only.")"; exit 1; fi
 
   if [[ -d "$CFG/alejodots" ]]; then
-    echo "$(t "Remanso ya está instalado aquí. Para traer la versión nueva usa: alejo actualizar" "Remanso is already installed here. To get the new version use: alejo update")"
+    echo "$(t "Remanso ya está instalado aquí. Para traer la versión nueva usa: remanso actualizar" "Remanso is already installed here. To get the new version use: remanso update")"
     exit 0
   fi
 

@@ -24,10 +24,10 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 
 - **Colors from your wallpaper:** bar, borders, menus, terminal, folders, windows, notifications, panel, power menu and lock screen.
 - **Wallpaper picker** (`SUPER + W`): your wallpapers in an arc, search by name, filter by color with `Tab`, and the colors your desktop will take before you apply it. It closes completely when you pick one. The change animation follows the effects level.
-- **Panel** (SUPER + X or a click on the clock) in glass: the date and weather on top, the calendar with notes, the music (or the wallpaper's world when nothing plays) and the mode; the PC status in one line that only lights up when something runs high; effects behind ⚙. It closes completely when hidden. Tap a day to write a short note for it (`Enter` saves, empty deletes); days with a note get a dot. Also from the terminal: `alejo note 2026-12-24 Dinner`.
+- **Panel** (SUPER + X or a click on the clock) in glass: the date and weather on top, the calendar with notes, the music (or the wallpaper's world when nothing plays) and the mode; the PC status in one line that only lights up when something runs high; effects behind ⚙. It closes completely when hidden. Tap a day to write a short note for it (`Enter` saves, empty deletes); days with a note get a dot. Also from the terminal: `remanso note 2026-12-24 Dinner`.
 - **Modes** in the panel: Study, Night (warm light, lower brightness) and Light (no effects, Eco). Normal brings everything back.
 - **Heat alert:** logs the temperature and tells you which program uses the most CPU. Report: `heat-report`.
-- **Effects levels:** Saver (no blur, shadows or animations), Balanced (made for a Celeron) and Full (strong blur, big shadows, long, soft animations). The installer picks one for your computer; change it in the panel or with `alejo effects`. In the panel, each level is picked from a small picture that shows it.
+- **Effects levels:** Saver (no blur, shadows or animations), Balanced (made for a Celeron) and Full (strong blur, big shadows, long, soft animations). The installer picks one for your computer; change it in the panel or with `remanso effects`. In the panel, each level is picked from a small picture that shows it.
 - **Two glass islands for a bar:** at the center the workspaces, the hour in a serif letter, the short date and the song; on the right the status and the power button. The glass takes the wallpaper's color. The temperature only shows when it is hot (amber or red), next to the battery.
 - **Remanso's letters:** Instrument Serif for the hour and the phrases, Inter for the rest. Both are free (OFL) and the installer copies them to `~/.local/share/fonts/remanso`.
 - **Windows with air:** even a single window has space around it, soft corners and a thin border in the wallpaper's color; only full screen removes them. Windows appear growing a little.
@@ -38,9 +38,9 @@ It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxB
 - **Effects that follow the heat:** at 88 °C for 2 minutes, blur and shadows turn off; at 92 °C, animations too. They come back when the PC cools down.
 - **Battery care:** unplugged, it uses Eco mode; at 20 % it switches to Light. Plugging in the charger brings everything back.
 - **Heavy work mode:** turns effects off. If you use herdr, it also limits its agents to one core.
-- **Lock screen** in the same calm place: your wallpaper sharp, with a fog of its colour rising from the bottom. On the laptop, the hour, the date, the world's name and phrase and the password; on the other screens, only their world. The song that plays and a low battery appear at the top only when there is something to show. The music keys work without unlocking. With `alejo depth on`, on a wallpaper with a character the big hour goes behind it.
-- **Unified bar & Dynamic Island v2 (Quickshell, NotchNook-style):** three live styles (**OLED Notch**, **Glass Notch**, and **Floating Pill**) selectable in `Customize`. Center pill with Instrument Serif clock, short date, optional weather, **Split Bubble** (two live activities at once), touchpad gestures, keyboard-layout / audio-output / `submap` OSDs, and a horizontal 4-tab Hub (**Now** with 5-day strip, Pomodoro, **on-demand camera Mirror**, recording, screenshot + `swappy` annotate, OCR, player with synced `lrclib.net` lyrics and `#1/#2` switcher · **Tray** with visual File Shelf, `Ctrl+V` `text/uri-list` copy and recent `cliphist` entries · **Control** with per-app audio mixer, inline Audio/Wi-Fi/Bluetooth pickers, energy profiles, toggles, modes and updates · **Calendar** with weather and notes). Waybar remains available as the **Saver** fallback or via `alejo bar waybar`.
-- **Native Quickshell suite (0 MB at idle):** unified Spotlight launcher (`SUPER + Space` with Apps + open windows + `Scratch`, Clipboard with filters & live image preview, Calculator `=`, and Actions `>`), native Power Menu (`L/S/E/H/R/U`), 8× loupe Color Picker (`SUPER + ALT + K`), Quick Notes (`SUPER + ALT + N`), **6 curated palettes** (Catppuccin, Nord, Tokyo Night, Gruvbox, Everforest, Rosé Pine) alongside *Wallpaper* (`alejo palette`), optional subtle UI micro-sounds, unified `fontconfig`, and the Qt6 **SDDM "Remanso"** login theme (`sudo bash installer/sddm-remanso.sh`; `--quitar` brings back the login screen you had, and the same goes for `installer/plymouth-remanso.sh` and the boot screen).
+- **Lock screen** in the same calm place: your wallpaper sharp, with a fog of its colour rising from the bottom. On the laptop, the hour, the date, the world's name and phrase and the password; on the other screens, only their world. The song that plays and a low battery appear at the top only when there is something to show. The music keys work without unlocking. With `remanso depth on`, on a wallpaper with a character the big hour goes behind it.
+- **Unified bar & Dynamic Island v2 (Quickshell, NotchNook-style):** three live styles (**OLED Notch**, **Glass Notch**, and **Floating Pill**) selectable in `Customize`. Center pill with Instrument Serif clock, short date, optional weather, **Split Bubble** (two live activities at once), touchpad gestures, keyboard-layout / audio-output / `submap` OSDs, and a horizontal 4-tab Hub (**Now** with 5-day strip, Pomodoro, **on-demand camera Mirror**, recording, screenshot + `swappy` annotate, OCR, player with synced `lrclib.net` lyrics and `#1/#2` switcher · **Tray** with visual File Shelf, `Ctrl+V` `text/uri-list` copy and recent `cliphist` entries · **Control** with per-app audio mixer, inline Audio/Wi-Fi/Bluetooth pickers, energy profiles, toggles, modes and updates · **Calendar** with weather and notes). Waybar remains available as the **Saver** fallback or via `remanso bar waybar`.
+- **Native Quickshell suite (0 MB at idle):** unified Spotlight launcher (`SUPER + Space` with Apps + open windows + `Scratch`, Clipboard with filters & live image preview, Calculator `=`, and Actions `>`), native Power Menu (`L/S/E/H/R/U`), 8× loupe Color Picker (`SUPER + ALT + K`), Quick Notes (`SUPER + ALT + N`), **6 curated palettes** (Catppuccin, Nord, Tokyo Night, Gruvbox, Everforest, Rosé Pine) alongside *Wallpaper* (`remanso palette`), optional subtle UI micro-sounds, unified `fontconfig`, and the Qt6 **SDDM "Remanso"** login theme (`sudo bash installer/sddm-remanso.sh`; `--quitar` brings back the login screen you had, and the same goes for `installer/plymouth-remanso.sh` and the boot screen).
 - **Refined window behavior:** floating snap, initial workspace tracking, bottom-right pinned `PiP` without dimming, floating localized dialogs, lightweight minimize/restore stack (`SUPER + CTRL + M` / `SUPER + CTRL + SHIFT + M`), quick opacity cycle (`SUPER + O`), and top-right `swaync` notifications clear of the Island.
 - **Worlds:** while the desktop is empty, the name of the world (the Remanso wallpaper you have on) and its phrase show at the bottom left, in your language. A wallpaper of your own shows nothing. When a window opens it goes away and uses no memory. To turn it off: `echo no > ~/.config/alejodots/widgets`.
 - **Pomodoro, timer and stopwatch** (`SUPER + SHIFT + P`) in a side tab, with pause. Time keeps running when you close it. While a countdown runs, a thin line at the top of the screen fills up; on the Saver level the time shows in the bar instead.
@@ -112,24 +112,24 @@ Start with the dry run in [Update](#update). If you see a `.new` file, compare i
 
 Explain what you did, what you expected, and what happened. Include your distribution and graphics card, plus the output of `hyprctl version` and `hyprctl configerrors` if Hyprland is running. See the [issue reporting guide](CONTRIBUTING.md#report-a-problem).
 
-## The `alejo` command
+## The `remanso` command
 
 | Command | What it does |
 | :--- | :--- |
-| `alejo check` | Says if something is wrong and how to fix it |
-| `alejo keys` | Shows your real shortcuts |
-| `alejo wallpaper` | Opens the wallpaper picker |
-| `alejo worlds [on\|off]` | A wallpaper for each moment of the day; `alejo worlds evening 17:30 05-sand.jpg` changes one |
-| `alejo theme [light\|dark\|toggle]` | Shows or switches between light and dark mode |
-| `alejo bar [island|waybar]` | Switches between the Dynamic Island bar (Quickshell) and Waybar |
-| `alejo palette [name]` | Wallpaper or Catppuccin, Nord, Tokyo, Gruvbox, Everforest, Rosé Pine |
-| `alejo customize` | Opens the visual window to customize Remanso |
-| `alejo mode [name]` | Changes the mode: normal, study, night or light |
-| `alejo heat [off\|on]` | Shows the temperature; turns heat care off or on |
-| `alejo effects [saver\|balanced\|full]` | Shows or changes the effects level |
-| `alejo battery [off\|on]` | Shows the battery; turns the switch to Light at 20 % off or on |
-| `alejo depth [on\|off]` | The hour behind the character on the lock screen (downloads about 640 MB; off deletes it) |
-| `alejo update` | Looks for a new version and asks before installing it |
+| `remanso check` | Says if something is wrong and how to fix it |
+| `remanso keys` | Shows your real shortcuts |
+| `remanso wallpaper` | Opens the wallpaper picker |
+| `remanso worlds [on\|off]` | A wallpaper for each moment of the day; `remanso worlds evening 17:30 05-sand.jpg` changes one |
+| `remanso theme [light\|dark\|toggle]` | Shows or switches between light and dark mode |
+| `remanso bar [island|waybar]` | Switches between the Dynamic Island bar (Quickshell) and Waybar |
+| `remanso palette [name]` | Wallpaper or Catppuccin, Nord, Tokyo, Gruvbox, Everforest, Rosé Pine |
+| `remanso customize` | Opens the visual window to customize Remanso |
+| `remanso mode [name]` | Changes the mode: normal, study, night or light |
+| `remanso heat [off\|on]` | Shows the temperature; turns heat care off or on |
+| `remanso effects [saver\|balanced\|full]` | Shows or changes the effects level |
+| `remanso battery [off\|on]` | Shows the battery; turns the switch to Light at 20 % off or on |
+| `remanso depth [on\|off]` | The hour behind the character on the lock screen (downloads about 640 MB; off deletes it) |
+| `remanso update` | Looks for a new version and asks before installing it |
 
 Your own changes go in `~/.config/hypr/custom`. Updating never touches that folder.
 

@@ -4,7 +4,7 @@
 #  Energía según el cargador y la batería
 #  - Al desconectar el cargador: modo Eco. Al conectarlo: equilibrado.
 #  - Sin cargador y con 20 % o menos: pasa al ambiente Ligero; vuelve todo al conectar el cargador.
-#  - Un ambiente elegido a mano manda: no se toca. «alejo bateria apagar» quita el paso a Ligero.
+#  - Un ambiente elegido a mano manda: no se toca. «remanso bateria apagar» quita el paso a Ligero.
 #  AutoPowerProfile.sh --daemon | --toggle | --check (una revisión) | (sin nada: aplica el perfil)
 # ==================================================
 
@@ -13,9 +13,9 @@ RUN="${XDG_RUNTIME_DIR:-/run/user/$UID}"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 ESTADO="$RUN/alejodots-battery"            # "<cargador> <auto>": lo último visto y si el Ligero lo puso la batería
 APAGADO="$CFG/alejodots/battery-care"      # "off": no pasa a Ligero con batería baja
-NIVEL="$CFG/alejodots/effects"             # ahorro, equilibrado o completo (alejo efectos)
+NIVEL="$CFG/alejodots/effects"             # ahorro, equilibrado o completo (remanso efectos)
 BAJA=20
-ALEJO="$HOME/.local/bin/alejo"
+ALEJO="$HOME/.local/bin/remanso"
 
 fuente() {   # la primera fuente de ese tipo (Mains o Battery); las baterías de ratón o teclado no cuentan
   local d

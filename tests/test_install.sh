@@ -240,11 +240,13 @@ fi
 nhome; mkdir -p "$C/hypr/UserConfigs"; echo '-- other dots' > "$C/hypr/UserConfigs/user_keybinds.lua"
 if setup; then check "folders of other dots are left alone" eval 'test -e "$C/hypr/UserConfigs/user_keybinds.lua" && ! test -e "$C/hypr/custom/replace"'; fi
 
-echo "The alejo command"
-A() { env -i HOME="$H" PROC="$W/proc" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" REMANSO_PYTHON="${RPY:-}" "$H/.local/bin/alejo" "$@" </dev/null >"$LOG" 2>&1; }
+echo "The remanso command"
+A() { env -i HOME="$H" PROC="$W/proc" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" REMANSO_PYTHON="${RPY:-}" "$H/.local/bin/remanso" "$@" </dev/null >"$LOG" 2>&1; }
 nhome; if setup; then
-  check "it is installed and shows its help" eval 'A && grep -q "alejo check" "$LOG"'
-  check "it speaks the chosen language" eval 'echo es > "$C/alejodots/language"; A && grep -q "alejo revisar" "$LOG"; echo en > "$C/alejodots/language"'
+  check "it is installed and shows its help" eval 'A && grep -q "remanso check" "$LOG"'
+  check "it speaks the chosen language" eval 'echo es > "$C/alejodots/language"; A && grep -q "remanso revisar" "$LOG"; echo en > "$C/alejodots/language"'
+  check "the old name still works, with its arguments and exit code" eval 'V="$H/.local/bin/alejo"; env -i HOME="$H" PATH="$PATH" LANG=C.UTF-8 "$V" help >"$LOG" 2>&1 && grep -q "remanso check" "$LOG" && { env -i HOME="$H" PATH="$PATH" LANG=C.UTF-8 "$V" effects ultra >"$LOG" 2>&1; [[ $? == 2 ]]; } && grep -q "remanso effects" "$LOG"'
+  check "nothing tells people to type the old name" eval '! grep -rnE "\balejo (revisar|check|atajos|keys|fondo|wallpaper|mundos|worlds|tema|theme|barra|bar|paleta|palette|personalizar|customize|ambiente|mode|efectos|effects|calor|heat|bateria|battery|profundidad|depth|nota|note|actualizar|update)\b|local/bin/alejo\b" "$W/repo/config" "$W/repo/bin" "$W/repo/README.md" "$W/repo/README.es.md" "$W/repo"/*.sh >"$LOG"'
   check "an unknown word is refused" eval '! A banana && grep -q "Unknown command" "$LOG"'
   check "without Hyprland, the shortcuts say so" eval '! A keys && grep -q "not running" "$LOG"'
   cat > "$H/.binds" <<'S'
@@ -262,7 +264,7 @@ S
   check "heat shows the temperature rules" eval 'A heat && grep -q "At 88 °C for 2 minutes" "$LOG"'
   check "heat off is saved and check warns about it" eval 'A heat off && grep -qx off "$C/alejodots/heat-effects" && A check; grep -q "Heat care is off" "$LOG"'
   check "battery off and on are saved" eval 'A battery off && grep -qx off "$C/alejodots/battery-care" && A battery on && grep -qx on "$C/alejodots/battery-care"'
-  check "battery with a wrong word shows how to use it" eval 'A battery nope; [[ $? == 2 ]] && grep -q "alejo battery \[off|on\]" "$LOG"'
+  check "battery with a wrong word shows how to use it" eval 'A battery nope; [[ $? == 2 ]] && grep -q "remanso battery \[off|on\]" "$LOG"'
   # The hour behind the character: its own environment, with a fake Python (no internet in the tests)
   mkdir -p "$W/prof"; RPY="$W/prof/python3"
   cat > "$W/prof/venvpy" <<'S'
@@ -280,15 +282,15 @@ S
   # shellcheck disable=SC2034  # se usa dentro de eval
   PM="$H/.cache/alejodots/profundidad"
   python3 -c 'import sys; from PIL import Image; Image.new("RGB", (64, 36), (9, 9, 9)).save(sys.argv[1])' "$H/fondo.png"; echo "$H/fondo.png" > "$H/.cache/alejodots/lock-eDP-1.src"
-  check "depth without a word says it is off and how to turn it on" eval 'A depth && grep -q "off" "$LOG" && grep -q "alejo depth on" "$LOG"'
+  check "depth without a word says it is off and how to turn it on" eval 'A depth && grep -q "off" "$LOG" && grep -q "remanso depth on" "$LOG"'
   check "depth on without internet says so and leaves nothing half done" eval 'touch "$H/sin-red"; ! A depth on; r=$?; rm -f "$H/sin-red"; grep -qi "internet" "$LOG" && ! test -e "$PE" && [[ "$(cat "$C/alejodots/profundidad" 2>/dev/null)" != on ]]'
   check "depth on says how much it downloads, installs its own environment and the model, and cuts the wallpaper on screen" eval 'rm -f "$H/venv.log"; A depth on && grep -q "MB" "$LOG" && grep -qx on "$C/alejodots/profundidad" && grep -q "^-m pip install .*rembg\[cpu\]==2.0.98" "$H/venv.log" && grep -q -- "--preparar$" "$H/venv.log" && grep -q -- "--recortar $H/fondo.png " "$H/venv.log" && compgen -G "$PM/*.png" >/dev/null'
   check "depth then lists the wallpaper and what happened with it" eval 'A depth && grep -q "on" "$LOG" && grep -q "fondo.png" "$LOG"'
   check "check is quiet about depth while it works" eval 'A check; ! grep -qi "depth" "$LOG"'
-  check "check warns when depth is on but its environment is broken" eval 'mv "$PE" "$PE.x"; A check; mv "$PE.x" "$PE"; grep -q "alejo depth on" "$LOG"'
+  check "check warns when depth is on but its environment is broken" eval 'mv "$PE" "$PE.x"; A check; mv "$PE.x" "$PE"; grep -q "remanso depth on" "$LOG"'
   check "depth off takes away the environment, the masks and the cutouts, and says how much it freed" eval 'echo x > "$H/.cache/alejodots/lock-eDP-1-recorte.png"; echo "{}" > "$H/.cache/alejodots/lock-eDP-1-hora.json"; A depth off && grep -qx off "$C/alejodots/profundidad" && ! test -e "$PE" && ! test -e "$PM" && ! test -e "$H/.cache/alejodots/lock-eDP-1-recorte.png" && ! test -e "$H/.cache/alejodots/lock-eDP-1-hora.json" && grep -q "MB" "$LOG"'
-  check "depth with a wrong word shows how to use it" eval 'A depth nope; [[ $? == 2 ]] && grep -q "alejo depth \[on|off\]" "$LOG"'
-  check "help lists depth" eval 'A help && grep -q "alejo depth" "$LOG"'
+  check "depth with a wrong word shows how to use it" eval 'A depth nope; [[ $? == 2 ]] && grep -q "remanso depth \[on|off\]" "$LOG"'
+  check "help lists depth" eval 'A help && grep -q "remanso depth" "$LOG"'
   unset RPY
   check "update without the downloaded folder says so" eval 'rm "$H/.local/state/alejodots/repo"; ! A update && grep -q "git clone" "$LOG"'
   if command -v lua >/dev/null; then
@@ -373,14 +375,14 @@ check "what you set by hand (SUPER+F3) is respected" eval 'HM manual && tail -1 
 rm -rf "$W/hm"; mkdir -p "$W/hm/run"
 check "in Light mode they wait until you leave it" eval 'HM light && [[ "$(grep -c "^light \[.animations" "$LOG")" == 2 && "$(tail -1 "$LOG")" == "light []" ]]'
 rm -rf "$W/hm"; mkdir -p "$W/hm/run"
-check "alejo heat off brings everything back" eval 'HM off && [[ "$(tail -1 "$LOG")" == "off []" ]]'
+check "remanso heat off brings everything back" eval 'HM off && [[ "$(tail -1 "$LOG")" == "off []" ]]'
 rm -rf "$W/hm"
 
 echo "Modes"
-AM() { env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/am" PATH="$PATH" XDG_CONFIG_HOME="$W/am/cfg" XDG_RUNTIME_DIR="$W/am/run" LANG=C.UTF-8 python3 - "$W/repo/bin/alejo" "$@" >"$LOG" 2>&1 <<'S'
+AM() { env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/am" PATH="$PATH" XDG_CONFIG_HOME="$W/am/cfg" XDG_RUNTIME_DIR="$W/am/run" LANG=C.UTF-8 python3 - "$W/repo/bin/remanso" "$@" >"$LOG" 2>&1 <<'S'
 import importlib.machinery, json, os, sys
 from pathlib import Path
-m = importlib.machinery.SourceFileLoader("alejo", sys.argv[1]).load_module()
+m = importlib.machinery.SourceFileLoader("remanso", sys.argv[1]).load_module()
 on = {o: True for o in m.EFECTOS.values()}; pc = {"perfil": "balanced", "brillo": 1000}
 def corre(*a, limite=8):
     if a[:2] == ("hyprctl", "getoption"): return json.dumps({"bool": on[a[2]]})
@@ -415,11 +417,11 @@ check "Normal brings everything back" eval '[[ "$(tail -1 "$LOG")" == "cycle eff
 mk; check "what you change by hand is left alone" eval 'AM manual && [[ "$(tail -1 "$LOG")" == "manual effects 3 performance 700 dark" ]]'
 mk; check "with SUPER+F3 on, effects stay off" eval 'AM heavy && [[ "$(tail -1 "$LOG")" == "heavy effects 0 balanced 1000 dark" ]]'
 mk; check "the panel reads the mode" eval 'AM json && tail -1 "$LOG" | python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(not (d[\"ambiente\"] == \"noche\" and d[\"luz\"] is True))"'
-mk; check "an unknown mode is refused" eval '! env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/am" PATH="$PATH" XDG_RUNTIME_DIR="$W/am/run" LANG=C.UTF-8 "$W/repo/bin/alejo" mode beach >"$LOG" 2>&1 && grep -q "Usage: alejo mode" "$LOG"'
+mk; check "an unknown mode is refused" eval '! env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/am" PATH="$PATH" XDG_RUNTIME_DIR="$W/am/run" LANG=C.UTF-8 "$W/repo/bin/remanso" mode beach >"$LOG" 2>&1 && grep -q "Usage: remanso mode" "$LOG"'
 rm -rf "$W/am"
 
 echo "Effect levels"
-EF() { env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/ef" PATH="$W/ef/bin:$PATH" XDG_CONFIG_HOME="$W/ef/cfg" XDG_RUNTIME_DIR="$W/ef/run" PROC="$W/ef/proc" LANG=C.UTF-8 HYPRLAND_INSTANCE_SIGNATURE=x "$W/repo/bin/alejo" "$@" </dev/null >"$LOG" 2>&1; }
+EF() { env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/ef" PATH="$W/ef/bin:$PATH" XDG_CONFIG_HOME="$W/ef/cfg" XDG_RUNTIME_DIR="$W/ef/run" PROC="$W/ef/proc" LANG=C.UTF-8 HYPRLAND_INSTANCE_SIGNATURE=x "$W/repo/bin/remanso" "$@" </dev/null >"$LOG" 2>&1; }
 equipo() { rm -rf "$W/ef"; mkdir -p "$W/ef/bin" "$W/ef/run" "$W/ef/cfg/alejodots" "$W/ef/proc"; : > "$W/ef/calls"
   for i in $(seq 1 "$1"); do echo "processor	: $((i - 1))"; done > "$W/ef/proc/cpuinfo"; echo "MemTotal:       $(( $2 * 1000 * 1024 )) kB" > "$W/ef/proc/meminfo"
   printf '#!/bin/bash\necho "$*" >> "$HOME/calls"; [[ $1 == getoption ]] && { echo "{\\"bool\\": true}"; exit; }; echo ok\n' > "$W/ef/bin/hyprctl"
@@ -436,7 +438,7 @@ check "what the heat turned off stays off after the change" eval ': > "$W/ef/cal
 rm "$W/ef/run/alejodots-heat.json"; echo '{"ambiente": "ligero", "cambios": {"efectos": ["animations"]}}' > "$W/ef/run/alejodots-ambiente.json"
 check "and so does what Light mode turned off" eval ': > "$W/ef/calls"; EF effects full && grep -q "animations = { enabled = false }" "$W/ef/calls"'
 check "the panel reads the level" eval 'EF mode --json && grep -q "\"efectos\": \"completo\"" "$LOG"'
-check "a wrong word shows how to use it" eval 'EF effects ultra; [[ $? == 2 ]] && grep -q "alejo effects \[saver|balanced|full\]" "$LOG"'
+check "a wrong word shows how to use it" eval 'EF effects ultra; [[ $? == 2 ]] && grep -q "remanso effects \[saver|balanced|full\]" "$LOG"'
 check "without a word it shows the level and the suggestion" eval 'EF effects && grep -q "Effects: Full" "$LOG" && grep -q "Suggested for this computer: Balanced" "$LOG"'
 rm -rf "$W/ef"
 
@@ -461,7 +463,7 @@ kitty_falsa() { rm -rf "${KT:?}/proc"/*; bash -c 'trap "echo releida >> \"$1\"" 
 recibio() { local i; for i in $(seq 1 30); do [[ -s "$KT/senal" ]] && return 0; sleep 0.1; done; return 1; }
 kitty_falsa
 check "the open terminals reload their colors" eval ': > "$KT/senal"; nivel equilibrado && recibio'
-check "changing the effects level changes the terminal too" eval ': > "$KT/senal"; KTE "$W/repo/bin/alejo" effects full && [[ "$(KV background_opacity)" == 0.8 ]] && recibio && KTE "$W/repo/bin/alejo" efectos ahorro && [[ "$(KV background_opacity)" == 1.0 ]]'
+check "changing the effects level changes the terminal too" eval ': > "$KT/senal"; KTE "$W/repo/bin/remanso" effects full && [[ "$(KV background_opacity)" == 0.8 ]] && recibio && KTE "$W/repo/bin/remanso" efectos ahorro && [[ "$(KV background_opacity)" == 1.0 ]]'
 kill "$KP" 2>/dev/null; wait "$KP" 2>/dev/null; rm -rf "${KT:?}/proc"/*
 pestanas() { local m; for m in oscuro claro; do
     echo "$m" > "$KT/cfg/alejodots/mode"; TEMA_KT "$KT/mar.jpg" --no-apply || return 1
@@ -474,8 +476,8 @@ check "Hyprland leaves kitty's transparency to kitty, so the text stays sharp" e
 opacas() { local f n m; for f in config/hypr/alejo/opencode.lua config/hypr/scripts/opencode-capture.sh config/hypr/UserScripts/opencode-capture.sh config/hypr/scripts/QuickLook.sh; do
     n=$(grep -c "kitty --" "$W/repo/$f"); m=$(grep "kitty --" "$W/repo/$f" | grep -c -- "-o background_opacity=1"); (( n > 0 && n == m )) || { echo "$f $m/$n" > "$LOG"; return 1; }; done; }
 check "previews and the opencode windows stay opaque" opacas
-avisa_nivel() { local r=0; KTE "$W/repo/bin/alejo" effects full && grep -q "terminals you open from now on" "$LOG" && grep -q "drop-down one at your next login" "$LOG" || r=1
-  echo es > "$KT/cfg/alejodots/language"; KTE "$W/repo/bin/alejo" efectos completo && grep -q "terminales que abras desde ahora" "$LOG" && grep -q "la desplegable al volver a entrar" "$LOG" || r=1
+avisa_nivel() { local r=0; KTE "$W/repo/bin/remanso" effects full && grep -q "terminals you open from now on" "$LOG" && grep -q "drop-down one at your next login" "$LOG" || r=1
+  echo es > "$KT/cfg/alejodots/language"; KTE "$W/repo/bin/remanso" efectos completo && grep -q "terminales que abras desde ahora" "$LOG" && grep -q "la desplegable al volver a entrar" "$LOG" || r=1
   rm -f "$KT/cfg/alejodots/language"; return $r; }
 check "changing the level says when the terminals change" avisa_nivel
 rm -rf "$KT"
@@ -805,7 +807,7 @@ check "a wallpaper that was deleted is skipped, and it says so" eval 'HNUEVO; HO
 check "if the wallpaper could not be set, it is tried again next time" eval 'HNUEVO; touch "$MH/falla"; HORA 2026-12-27T12:00 encender; rm -f "$MH/falla" "$MH/puestos"; HORA 2026-12-27T12:30 iniciar; PUESTO 07-sea'
 check "a damaged settings file falls back to the usual worlds, turned off" eval 'HNUEVO; echo "{rota" > "$MH/cfg/alejodots/mundos-hora.json"; HORA 2026-12-27T12:00 iniciar && test ! -e "$MH/puestos" && HORA 2026-12-27T12:00 --json && python3 -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(not (d[\"encendido\"] is False and [m[\"hora\"] for m in d[\"momentos\"]]==[\"06:00\",\"11:00\",\"17:00\",\"19:30\"] and d[\"ahora\"]==\"dia\"))" "$LOG"'
 check "Customize has its view: the switch, and each moment with its wallpaper and time" eval 'q="$W/repo/config/quickshell/alejo/personalizar/Personalizar.qml"; grep -q "per.mundosHora, \"--json\"" "$q" && grep -q "Según la hora" "$q" && grep -q "id: horasCol" "$q"'
-check "alejo worlds reaches it, and Hyprland starts it when you log in" eval 'grep -q "\"mundos\": c_mundos, \"worlds\": c_mundos" "$W/repo/bin/alejo" && grep -q "UserScripts/mundos-hora.py.* iniciar" "$W/repo/config/hypr/base/startup.lua" && test -x "$MS"'
+check "remanso worlds reaches it, and Hyprland starts it when you log in" eval 'grep -q "\"mundos\": c_mundos, \"worlds\": c_mundos" "$W/repo/bin/remanso" && grep -q "UserScripts/mundos-hora.py.* iniciar" "$W/repo/config/hypr/base/startup.lua" && test -x "$MS"'
 
 echo "Wallpaper colors"
 TH="$W/miniaturas"; mkdir -p "$TH/fondos/sub"; LOG="$TH/log"
@@ -864,7 +866,7 @@ check "a ~/remanso folder that is not Remanso is never touched" eval '! IN "$H/y
 nhome; mkdir -p "$H/remanso/.git"; printf '#!/bin/bash\necho "install${*:+ $*}" >> "$HOME/calls"\n' > "$H/remanso/install.sh"
 check "an earlier download is brought up to date instead of cloned again" eval 'IN "$H/yes" && grep -q "pull --ff-only" "$H/calls" && ! grep -q "^git clone" "$H/calls"'
 nhome; mkdir -p "$C/alejodots"
-check "if Remanso is already installed it points to alejo update" eval 'IN "$H/yes" && ! grep -q "^git clone" "$H/calls" 2>/dev/null && grep -q "alejo update" "$LOG"'
+check "if Remanso is already installed it points to remanso update" eval 'IN "$H/yes" && ! grep -q "^git clone" "$H/calls" 2>/dev/null && grep -q "remanso update" "$LOG"'
 check "a cut download runs nothing: the last line calls the main function" eval '[[ "$(grep -v "^\s*$" "$W/repo/instalar.sh" | tail -1)" == "principal \"\$@\"" ]]'
 
 echo "Lock screen music"
@@ -1239,27 +1241,27 @@ cat > "$BH/bin/hyprctl" <<'S'
 echo "hypr $*" >> "$HOME/calls"; echo ok
 S
 printf '#!/bin/bash\necho "notify $*" >> "$HOME/calls"\n' > "$BH/bin/notify-send"
-cat > "$BH/.local/bin/alejo" <<'S'
+cat > "$BH/.local/bin/remanso" <<'S'
 #!/bin/bash
-echo "alejo $*" >> "$HOME/calls"; printf '{"ambiente": "%s", "cambios": {}}' "$2" > "$XDG_RUNTIME_DIR/alejodots-ambiente.json"
+echo "remanso $*" >> "$HOME/calls"; printf '{"ambiente": "%s", "cambios": {}}' "$2" > "$XDG_RUNTIME_DIR/alejodots-ambiente.json"
 S
-chmod +x "$BH/bin"/* "$BH/.local/bin/alejo"
+chmod +x "$BH/bin"/* "$BH/.local/bin/remanso"
 BA() { echo "$1" > "$P/AC/online"; echo "$2" > "$P/BAT1/capacity"; : > "$BH/calls"
   env -i HOME="$BH" PATH="$BH/bin:$PATH" XDG_RUNTIME_DIR="$BH/run" XDG_CONFIG_HOME="$BH/cfg" SYSFS="$BH/sys" LANG=C.UTF-8 \
     bash "$W/repo/config/hypr/scripts/AutoPowerProfile.sh" --check </dev/null >"$LOG" 2>&1; }
 calls() { grep -c "$1" "$BH/calls"; }
 check "plugged in at login: balanced" eval 'BA 1 80 && grep -qx "profile balanced" "$BH/calls"'
 check "the battery percent changes: nothing is touched" eval 'BA 1 81 && test ! -s "$BH/calls"'
-check "unplugged: eco" eval 'BA 0 60 && grep -qx "profile power-saver" "$BH/calls" && test "$(calls alejo)" = 0'
+check "unplugged: eco" eval 'BA 0 60 && grep -qx "profile power-saver" "$BH/calls" && test "$(calls remanso)" = 0'
 check "the battery goes down but not low yet: nothing" eval 'BA 0 21 && test ! -s "$BH/calls"'
-check "low battery: light mode and a notice" eval 'BA 0 20 && grep -qx "alejo ambiente ligero" "$BH/calls" && grep -q "notify.*20 %" "$BH/calls"'
+check "low battery: light mode and a notice" eval 'BA 0 20 && grep -qx "remanso ambiente ligero" "$BH/calls" && grep -q "notify.*20 %" "$BH/calls"'
 check "lower still: only once" eval 'BA 0 19 && test ! -s "$BH/calls"'
-check "plugged in: light mode ends and balanced returns" eval 'BA 1 19 && grep -qx "alejo ambiente normal" "$BH/calls" && grep -qx "profile balanced" "$BH/calls"'
+check "plugged in: light mode ends and balanced returns" eval 'BA 1 19 && grep -qx "remanso ambiente normal" "$BH/calls" && grep -qx "profile balanced" "$BH/calls"'
 echo '{"ambiente": "ligero", "cambios": {}}' > "$BH/run/alejodots-ambiente.json"
 check "light chosen by hand: unplugging leaves it alone" eval 'BA 0 50 && test ! -s "$BH/calls"'
 check "light chosen by hand: plugging in leaves it alone" eval 'BA 1 50 && test ! -s "$BH/calls"'
 rm "$BH/run/alejodots-ambiente.json"; echo off > "$BH/cfg/alejodots/battery-care"
-check "battery care off: low battery only goes eco" eval 'BA 0 10 && test "$(calls alejo)" = 0 && grep -qx "profile power-saver" "$BH/calls"'
+check "battery care off: low battery only goes eco" eval 'BA 0 10 && test "$(calls remanso)" = 0 && grep -qx "profile power-saver" "$BH/calls"'
 rm "$BH/cfg/alejodots/battery-care"; echo '{"nivel": 1, "quitados": ["blur", "shadow"]}' > "$BH/run/alejodots-heat.json"
 check "blur turned off for heat stays off when plugging in" eval 'BA 1 10 && grep -q "blur = { enabled = false }" "$BH/calls"'
 rm "$BH/run/alejodots-heat.json"; echo ahorro > "$BH/cfg/alejodots/effects"
@@ -1358,7 +1360,7 @@ check "the do-not-disturb label takes the palette text color, not the window the
 
 echo "Calendar notes"
 NH="$W/notas"; mkdir -p "$NH/cfg/alejodots"; NF="$NH/cfg/alejodots/notes.json"; LOG="$NH/log"
-NOTA() { env -i HOME="$NH" XDG_CONFIG_HOME="$NH/cfg" PATH="$PATH" LANG=C.UTF-8 python3 "$W/repo/bin/alejo" nota "$@" 2>>"$LOG"; }
+NOTA() { env -i HOME="$NH" XDG_CONFIG_HOME="$NH/cfg" PATH="$PATH" LANG=C.UTF-8 python3 "$W/repo/bin/remanso" nota "$@" 2>>"$LOG"; }
 nota_es() { python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(d.get(sys.argv[2]) != (sys.argv[3] if len(sys.argv) > 3 else None))' "$NF" "$@"; }
 check "a note is saved for its day" eval 'NOTA 2026-12-24 Cumple de mamá && nota_es 2026-12-24 "Cumple de mamá"'
 check "a second day keeps the first" eval 'NOTA 2026-12-31 Fin de año && nota_es 2026-12-24 "Cumple de mamá" && nota_es 2026-12-31 "Fin de año"'
@@ -1370,7 +1372,7 @@ check "a broken notes file is kept aside, not lost" eval 'printf "{roto" > "$NF"
 
 PQ="$W/repo/config/quickshell/panel/shell.qml"
 check "the calendar reads the notes file and follows its changes" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'FileView \{[^}]*alejodots/notes\.json[^}]*watchChanges: true', q, re.S))" "$PQ"
-check "a note is saved through alejo nota" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'command: \[[^\]]*\.local/bin/alejo\"?, \"nota\"', q))" "$PQ"
+check "a note is saved through remanso nota" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'command: \[[^\]]*\.local/bin/remanso\"?, \"nota\"', q))" "$PQ"
 check "days with a note get a dot" python3 -c "import re,sys; q=open(sys.argv[1]).read(); c=q[q.index('component Calendario'):]; sys.exit(not re.search(r'visible: [^\n]*raiz\.notas\[', c))" "$PQ"
 check "the note line is a text field limited to 80 characters" python3 -c "import re,sys; q=open(sys.argv[1]).read(); c=q[q.index('component Calendario'):]; sys.exit(not re.search(r'(TextInput|TextField) \{[^}]*maximumLength: 80', c, re.S))" "$PQ"
 
@@ -1489,7 +1491,7 @@ check "menus and notifications fade in, the bar keeps its slide" python3 -c "imp
 VC() { VCH="$(mktemp -d "$W/vc.XXXXXX")"; mkdir -p "$VCH/home/.config/alejodots" "$VCH/run"; chmod 700 "$VCH/run"; cp -R "${1:-$W/repo/config/hypr}" "$VCH/home/.config/hypr"; }
 VOK() { local nv; for nv in completo equilibrado ahorro; do echo "$nv" > "$VCH/home/.config/alejodots/effects"; grep -q "config ok" < <(env -i HOME="$VCH/home" PATH="$PATH" XDG_RUNTIME_DIR="$VCH/run" Hyprland --verify-config --config "$VCH/home/.config/hypr/hyprland.lua" 2>&1) || return 1; done; }
 check "Hyprland accepts the fog on every effects level" eval 'VC && VOK'
-check "nobody promises bouncy animations anymore" eval '! grep -rqiE "con rebote|bouncy" "$W/repo/README.md" "$W/repo/README.es.md" "$W/repo/bin/alejo" && grep -qF "animaciones suaves y largas" "$W/repo/bin/alejo" && grep -qF "long, soft animations" "$W/repo/README.md"'
+check "nobody promises bouncy animations anymore" eval '! grep -rqiE "con rebote|bouncy" "$W/repo/README.md" "$W/repo/README.es.md" "$W/repo/bin/remanso" && grep -qF "animaciones suaves y largas" "$W/repo/bin/remanso" && grep -qF "long, soft animations" "$W/repo/README.md"'
 check "the full level preview in the panel does not bounce either" eval '! grep -q "Easing.OutBack" "$W/repo/config/quickshell/panel/shell.qml"'
 check "balanced: menus fade out with the leaving curve" eval 'AN equilibrado && ANI fadeLayersIn nil 3 niebla && ANI fadeLayersOut nil 2.5 nieblaSale'
 check "full: windows and menus also fade slower" eval 'AN completo && ANI fadeIn nil 6 niebla && ANI fadeOut nil 5.5 nieblaSale && ANI fadeLayersIn nil 4.5 niebla && ANI fadeLayersOut nil 4 nieblaSale'
@@ -1550,12 +1552,12 @@ printf '#!/bin/bash\necho "$*" >> "$HOME/magick"\nfor a in "$@"; do [[ -f $a ]] 
 chmod +x "$RM/bin"/*
 # Los menús de ajustes recargan la barra al terminar: en la copia, eso no hace nada
 for r in Refresh RefreshNoWaybar; do printf '#!/bin/bash\nexit 0\n' > "$RM/cfg/hypr/scripts/$r.sh"; done
-# MENU idioma ruta [args…] [-- elecciones…]: la ruta es relativa a $RM/cfg (o "alejo" para bin/alejo)
+# MENU idioma ruta [args…] [-- elecciones…]: la ruta es relativa a $RM/cfg (o "remanso" para bin/remanso)
 MENU() { local idioma="$1" ruta="$2"; shift 2; local args=() picks=()
   while (( $# )); do [[ $1 == -- ]] && { shift; picks=("$@"); break; }; args+=("$1"); shift; done
   if [[ -n "$idioma" ]]; then echo "$idioma" > "$RM/cfg/alejodots/language"; else rm -f "$RM/cfg/alejodots/language"; fi
   rm -f "$RM/home/rofi-args" "$RM/home/rofi-in" "$RM/home/avisos" "$RM/home/picks"; (( ${#picks[@]} )) && printf '%s\n' "${picks[@]}" > "$RM/home/picks"
-  local cmd=(bash "$RM/cfg/$ruta"); [[ $ruta == alejo ]] && cmd=(python3 "$W/repo/bin/alejo")
+  local cmd=(bash "$RM/cfg/$ruta"); [[ $ruta == remanso ]] && cmd=(python3 "$W/repo/bin/remanso")
   env -i HOME="$RM/home" PATH="$RM/bin:$PATH" XDG_CONFIG_HOME="$RM/cfg" XDG_RUNTIME_DIR="$RM/run" LANG="${MLANG:-C.UTF-8}" USER=tester timeout 10 "${cmd[@]}" "${args[@]}" </dev/null >"$RM/log" 2>&1; return 0; }
 # Cada menú dice su nombre arriba, en tu idioma
 TITULO() { grep -qxF "$1" <<<"$(grep -A1 -x -- "${2:--p}" "$RM/home/rofi-args")"; }
@@ -1577,7 +1579,7 @@ check "SUPER + Ctrl + S opens the window switcher in your language" grep -qF 'bi
 cat > "$RM/home/.binds" <<'S'
 [{"modmask":64,"key":"W","keycode":0,"description":"Wallpaper picker","submap":""}]
 S
-check "the shortcut finder searches in your language" eval 'MENU es alejo atajos --menu && PIDE "Buscar un atajo…" && MENU en alejo atajos --menu && PIDE "Search a shortcut…"'
+check "the shortcut finder searches in your language" eval 'MENU es remanso atajos --menu && PIDE "Buscar un atajo…" && MENU en remanso atajos --menu && PIDE "Search a shortcut…"'
 check "without a language file, the menus follow LANG" eval 'MLANG=es_CO.UTF-8 MENU "" hypr/scripts/RofiEmoji.sh && PIDE "Buscar emoji…"'
 # Los menús de ajustes
 mkdir -p "$RM/cfg/hypr/wallpaper_effects" "$RM/home/.oh-my-zsh/themes"
@@ -1607,7 +1609,7 @@ check "each music option still does its job, in both languages" eval 'printf "Ra
 check "with no stations yet, it says so in your language" eval ': > "$ML"; MENU es hypr/UserScripts/RofiBeats.sh -- "Emisoras en línea" && AVISA "Aún no hay emisoras" && SIN_INGLES && MENU en hypr/UserScripts/RofiBeats.sh -- "Online stations" && AVISA "No stations yet" && SIN_INGLES'
 check "adding a station tells you in your language" eval ': > "$ML"; MENU es hypr/UserScripts/RofiBeats.sh -- "Ordenar tu lista" "Agregar" "Radio calma" "http://ejemplo.test/calma" && AVISA "Agregada Radio calma" && grep -qx "Radio calma|http://ejemplo.test/calma" "$ML" && PIDE "Nombre de la canción o emisora…" && PIDE "Su dirección (URL)…" && SIN_INGLES'
 
-check "each menu shows its name in your language" eval 'MENU es hypr/scripts/RofiEmoji.sh && TITULO "emojis" && MENU es hypr/scripts/ClipManager.sh && TITULO "portapapeles" && MENU es hypr/UserScripts/RofiCalc.sh && TITULO "calculadora" && MENU es hypr/UserScripts/lanzador.sh ventanas && TITULO "ventanas" -display-window && MENU es alejo atajos --menu && TITULO "atajos" && MENU es hypr/UserScripts/RofiBeats.sh && TITULO "música" && MENU es hypr/scripts/WallpaperEffects.sh && TITULO "efectos" && MENU es hypr/scripts/WaybarStyles.sh && TITULO "estilos" && MENU es hypr/scripts/WaybarLayout.sh && TITULO "disposición" && MENU es hypr/scripts/Animations.sh && TITULO "animaciones" && MENU es hypr/scripts/ZshChangeTheme.sh && TITULO "zsh" && MENU es hypr/scripts/MonitorProfiles.sh && TITULO "monitores" && MENU en hypr/scripts/ClipManager.sh && TITULO "clipboard" && MENU en hypr/UserScripts/lanzador.sh ventanas && TITULO "windows" -display-window && MENU en hypr/scripts/WallpaperEffects.sh && TITULO "effects"'
+check "each menu shows its name in your language" eval 'MENU es hypr/scripts/RofiEmoji.sh && TITULO "emojis" && MENU es hypr/scripts/ClipManager.sh && TITULO "portapapeles" && MENU es hypr/UserScripts/RofiCalc.sh && TITULO "calculadora" && MENU es hypr/UserScripts/lanzador.sh ventanas && TITULO "ventanas" -display-window && MENU es remanso atajos --menu && TITULO "atajos" && MENU es hypr/UserScripts/RofiBeats.sh && TITULO "música" && MENU es hypr/scripts/WallpaperEffects.sh && TITULO "efectos" && MENU es hypr/scripts/WaybarStyles.sh && TITULO "estilos" && MENU es hypr/scripts/WaybarLayout.sh && TITULO "disposición" && MENU es hypr/scripts/Animations.sh && TITULO "animaciones" && MENU es hypr/scripts/ZshChangeTheme.sh && TITULO "zsh" && MENU es hypr/scripts/MonitorProfiles.sh && TITULO "monitores" && MENU en hypr/scripts/ClipManager.sh && TITULO "clipboard" && MENU en hypr/UserScripts/lanzador.sh ventanas && TITULO "windows" -display-window && MENU en hypr/scripts/WallpaperEffects.sh && TITULO "effects"'
 check "the wallpaper effects are named in your language" eval 'MENU es hypr/scripts/WallpaperEffects.sh && grep -qx "Blanco y negro" "$RM/home/rofi-in" && grep -qx "Desenfocado" "$RM/home/rofi-in" && ! grep -qx "Black & White" "$RM/home/rofi-in" && MENU es hypr/scripts/WallpaperEffects.sh -- "Desenfocado" && AVISA "Efecto aplicado Desenfocado" && MENU en hypr/scripts/WallpaperEffects.sh && grep -qx "Black & White" "$RM/home/rofi-in" && ! grep -qx "Blanco y negro" "$RM/home/rofi-in"'
 # Lo que el revisor final encontró
 check "a wallpaper effect runs its picture tool and leaves the real wallpapers alone" eval 'rm -f "$RM/home/magick" "$RM/home/killall"; MENU es hypr/scripts/WallpaperEffects.sh -- "Desenfocado" && grep -q -- "-blur 0x10" "$RM/home/magick" && grep -q -- "-SIGUSR1" "$RM/home/killall" && AVISA "Efecto aplicado Desenfocado"'
@@ -1774,7 +1776,7 @@ check "the rest of the panel stays as it is" eval 'NOTI es && python3 -c "import
 check "swaync gets the Remanso style" eval 'NOTI es && grep -qx -- "-s" "$NT/swaync-args" && grep -qx "$NT/cfg/swaync/style.css" "$NT/swaync-args"'
 check "a broken config still starts the notifications" eval 'cp "$NT/cfg/swaync/config.json" "$NT/bueno"; echo "{ roto" > "$NT/cfg/swaync/config.json"; NOTI es; r=$?; mv "$NT/bueno" "$NT/cfg/swaync/config.json"; (( r == 0 )) && grep -qx "$NT/cfg/swaync/config.json" "$NT/swaync-args"'
 check "Hyprland starts the notifications in the system language" eval 'grep -q "UserScripts/notificaciones.sh\"," "$W/repo/config/hypr/base/startup.lua" && ! grep -qE "^ *\"swaync\",$" "$W/repo/config/hypr/base/startup.lua"'
-check "the doctor says how to start them" grep -q '"~/.config/hypr/UserScripts/notificaciones.sh &"' "$W/repo/bin/alejo"
+check "the doctor says how to start them" grep -q '"~/.config/hypr/UserScripts/notificaciones.sh &"' "$W/repo/bin/remanso"
 check "refreshing the bar brings the notifications back in the system language" eval 'grep -q "UserScripts/notificaciones.sh" "$W/repo/config/hypr/scripts/Refresh.sh" && ! grep -qE "^ *swaync( |$)" "$W/repo/config/hypr/scripts/Refresh.sh"'
 # The bar's bell can wake swaync up through D-Bus (systemd starts swaync.service): that one speaks the language too
 # shellcheck disable=SC2034  # se usa dentro de eval
@@ -1857,16 +1859,16 @@ nhome; todos > "$H/.rpm"
 check "Fedora with power-profiles-daemon keeps turning it on" eval 'fed "$W/fsv:$FEDPATH" --lang en; grep -qx "systemctl enable --now power-profiles-daemon" "$H/sudo.log" && ! grep -q tuned-ppd "$H/sudo.log"'
 nhome
 check "Fedora gets mate-polkit, not the COPR password window that needs an old Qt" eval 'fedt s "$FEDPATH" --lang en; l="$(linea)"; [[ " $l " == *" mate-polkit "* && " $l " != *" hyprpolkitagent "* ]]'
-AGP() { env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/am" PATH="$PATH" LANG=C.UTF-8 python3 - "$W/repo/bin/alejo" "$1" >"$LOG" 2>&1 <<'S'
+AGP() { env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/am" PATH="$PATH" LANG=C.UTF-8 python3 - "$W/repo/bin/remanso" "$1" >"$LOG" 2>&1 <<'S'
 import importlib.machinery, sys
-m = importlib.machinery.SourceFileLoader("alejo", sys.argv[1]).load_module()
+m = importlib.machinery.SourceFileLoader("remanso", sys.argv[1]).load_module()
 m.corre = lambda *a, limite=8: "" if a[0] == "pgrep" and a[-1] == sys.argv[2][:15] else None
 sys.exit(0 if m.agente_polkit() else 1)
 S
 }
-check "alejo doctor sees Fedora's password window running" AGP polkit-mate-authentication-agent-1
-check "alejo doctor still sees hyprpolkitagent" AGP hyprpolkitagent
-check "alejo doctor says so when no password window runs" eval '! AGP nada'
+check "remanso doctor sees Fedora's password window running" AGP polkit-mate-authentication-agent-1
+check "remanso doctor still sees hyprpolkitagent" AGP hyprpolkitagent
+check "remanso doctor says so when no password window runs" eval '! AGP nada'
 nhome
 check "nothing installed asks for the first alternative" eval 'fedt s "$FEDPATH" --lang en; l="$(linea)"; [[ " $l " == *" ffmpeg-free "* && " $l " == *" power-profiles-daemon "* && $l != *"|"* ]]'
 nhome; todos > "$H/.rpm"
@@ -1938,19 +1940,19 @@ check "power profile: powerprofilesctl is used when there is one" eval 'rm -f "$
 check "power profile: without it, tuned-ppd is read and set over D-Bus" eval 'rm -f "$PE/h/"*.log; [[ "$(PERF sin get)" == power-saver ]] && PERF sin set balanced &&
   grep -qx "set-property org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles ActiveProfile s balanced" "$PE/h/busctl.log"'
 check "power profile: no service gives no answer and an error" eval 'touch "$PE/h/sin-dbus"; o="$(PERF sin get)"; r=$?; rm -f "$PE/h/sin-dbus"; [[ -z "$o" && $r != 0 ]]'
-check "the four that use the power profile go through perfil-energia.sh" eval 'c=1; for f in config/hypr/scripts/AutoPowerProfile.sh config/hypr/UserScripts/heavy-work-mode.sh config/hypr/UserScripts/heat-monitor.py bin/alejo; do grep -q "perfil-energia.sh" "$W/repo/$f" || c=0; done
+check "the four that use the power profile go through perfil-energia.sh" eval 'c=1; for f in config/hypr/scripts/AutoPowerProfile.sh config/hypr/UserScripts/heavy-work-mode.sh config/hypr/UserScripts/heat-monitor.py bin/remanso; do grep -q "perfil-energia.sh" "$W/repo/$f" || c=0; done
   (( ${c:-1} )) && ! grep -qE "^[^#]*powerprofilesctl (get|set)" "$W/repo/config/hypr/scripts/AutoPowerProfile.sh" "$W/repo/config/hypr/UserScripts/heavy-work-mode.sh"'
 nhome
 check "Arch asks the same as before" eval 'env -i HOME="$H" PROC="$W/proc" PATH="$W/fa:$W/fs:$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" VCONSOLE="$H/.vconsole" bash "$W/repo/install.sh" --lang en </dev/null >"$LOG" 2>&1
   [[ "$(grep pacman "$H/sudo.log" | tr "\n" "|")" == "pacman -Syu|pacman -S --needed swaync|" ]]'
 
-# Polish & personalization additions: alejo tema, mundos.custom.json, btop theme, wlogout glass, Pestana, Fondos, panel toggle
+# Polish & personalization additions: remanso tema, mundos.custom.json, btop theme, wlogout glass, Pestana, Fondos, panel toggle
 nhome; if setup; then
-  check "alejo theme shows current mode" eval 'A theme && grep -q "Theme: Dark" "$LOG" && grep -q "alejo theme \[light|dark|toggle\]" "$LOG"'
-  check "alejo theme rejects an invalid word" eval 'A theme sepia; [[ $? == 2 ]] && grep -q "Usage: alejo theme" "$LOG"'
-  check "alejo theme dark stays calm when already dark" eval 'echo oscuro > "$C/alejodots/mode"; A theme dark && grep -q "Already in dark mode." "$LOG"'
-  check "alejo theme light toggles mode via wallpaper-theme.py" eval 'echo oscuro > "$C/alejodots/mode"; echo "{\"image\": \"\"}" > "$C/alejodots/colors.json"; A theme light && grep -qx claro "$C/alejodots/mode" && grep -q "Theme: Light" "$LOG"'
-  check "alejo tema alternar toggles back to dark" eval 'echo claro > "$C/alejodots/mode"; echo es > "$C/alejodots/language"; A tema alternar && grep -qx oscuro "$C/alejodots/mode" && grep -q "Tema: Oscuro" "$LOG"; echo en > "$C/alejodots/language"'
+  check "remanso theme shows current mode" eval 'A theme && grep -q "Theme: Dark" "$LOG" && grep -q "remanso theme \[light|dark|toggle\]" "$LOG"'
+  check "remanso theme rejects an invalid word" eval 'A theme sepia; [[ $? == 2 ]] && grep -q "Usage: remanso theme" "$LOG"'
+  check "remanso theme dark stays calm when already dark" eval 'echo oscuro > "$C/alejodots/mode"; A theme dark && grep -q "Already in dark mode." "$LOG"'
+  check "remanso theme light toggles mode via wallpaper-theme.py" eval 'echo oscuro > "$C/alejodots/mode"; echo "{\"image\": \"\"}" > "$C/alejodots/colors.json"; A theme light && grep -qx claro "$C/alejodots/mode" && grep -q "Theme: Light" "$LOG"'
+  check "remanso tema alternar toggles back to dark" eval 'echo claro > "$C/alejodots/mode"; echo es > "$C/alejodots/language"; A tema alternar && grep -qx oscuro "$C/alejodots/mode" && grep -q "Tema: Oscuro" "$LOG"; echo en > "$C/alejodots/language"'
 fi
 MU2() { env -i HOME="$W/mu2" XDG_CONFIG_HOME="$W/mu2/cfg" XDG_CACHE_HOME="$W/mu2/cache" PYTHONDONTWRITEBYTECODE=1 python3 -I -c "
 import importlib.util as u, json, sys; from pathlib import Path
@@ -1989,23 +1991,23 @@ ISLA2() { env -i HOME="$IH2" PATH="$IH2/bin:$PATH" XDG_CONFIG_HOME="$IH2/cfg" LA
 check "isla estado sends valid JSON with title, text and icon" eval 'rm -f "$IH2/qs"; echo equilibrado > "$IH2/cfg/alejodots/effects"; touch "$IH2/corre"; ISLA2 estado "Ambiente: Noche" "Luz cálida" "X" && grep -q "\"tipo\":\"estado\"" "$IH2/qs" && grep -q "\"titulo\":\"Ambiente: Noche\"" "$IH2/qs" && grep -q "\"texto\":\"Luz cálida\"" "$IH2/qs" && grep -q "\"icono\":\"X\"" "$IH2/qs"'
 check "isla grabacion sends valid JSON and refuses Saver" eval 'rm -f "$IH2/qs"; echo equilibrado > "$IH2/cfg/alejodots/effects"; touch "$IH2/corre"; ISLA2 grabacion fin "rec.mp4" && grep -q "\"tipo\":\"grabacion\"" "$IH2/qs" && grep -q "\"estado\":\"fin\"" "$IH2/qs" && grep -q "\"archivo\":\"rec.mp4\"" "$IH2/qs" && rm -f "$IH2/qs" && echo ahorro > "$IH2/cfg/alejodots/effects" && not ISLA2 grabacion inicio && test ! -e "$IH2/qs"'
 check "Isla.qml is interactive, expandable, and keeps Remanso glass" eval 'q="$W/repo/config/quickshell/alejo/isla/Isla.qml"; grep -q "mask: Region { item: pildora }" "$q" && grep -q "expandida" "$q" && grep -q "grabacion" "$q" && grep -q "estado" "$q" && grep -q "Tema.vidrio" "$q" && grep -q "Tema.bordeVidrio" "$q"'
-check "Personalizar.qml exists, uses glass + serif, and alejo lists customize" eval 'q="$W/repo/config/quickshell/alejo/personalizar/Personalizar.qml"; test -s "$q" && grep -q "Tema.vidrioDenso" "$q" && grep -q "Tema.serif" "$q" && grep -q "\"personalizar\"" "$W/repo/config/quickshell/alejo/shell.qml" && A && grep -q "alejo customize" "$LOG"'
+check "Personalizar.qml exists, uses glass + serif, and alejo lists customize" eval 'q="$W/repo/config/quickshell/alejo/personalizar/Personalizar.qml"; test -s "$q" && grep -q "Tema.vidrioDenso" "$q" && grep -q "Tema.serif" "$q" && grep -q "\"personalizar\"" "$W/repo/config/quickshell/alejo/shell.qml" && A && grep -q "remanso customize" "$LOG"'
 # Fastfetch preset, SUPER + comma shortcut, and first-boot welcome
 check "Fastfetch Remanso preset is valid JSON and logo exists" eval 'python3 -m json.tool "$W/repo/config/fastfetch/config.jsonc" >/dev/null && test -s "$W/repo/config/fastfetch/remanso-logo.txt" && grep -q "remanso-logo.txt" "$W/repo/config/fastfetch/config.jsonc"'
 check "fastfetch-mundo.sh is executable and reports effects" eval 'test -x "$W/repo/config/hypr/UserScripts/fastfetch-mundo.sh" && [[ -n "$(env -i HOME="$W/ef" XDG_CONFIG_HOME="$W/ef/cfg" bash "$W/repo/config/hypr/UserScripts/fastfetch-mundo.sh" efectos)" ]]'
-check "SUPER + comma opens alejo personalizar and is translated" eval 'grep -q "bind(\"SUPER\", \"comma\", exec_cmd(\"\$HOME/.local/bin/alejo personalizar\")" "$W/repo/config/hypr/alejo/keybinds.lua" && grep -q "\"Customize Remanso\": \"Personalizar Remanso\"" "$W/repo/config/hypr/UserScripts/shortcuts.es.json"'
+check "SUPER + comma opens remanso personalizar and is translated" eval 'grep -q "bind(\"SUPER\", \"comma\", exec_cmd(\"\$HOME/.local/bin/remanso personalizar\")" "$W/repo/config/hypr/alejo/keybinds.lua" && grep -q "\"Customize Remanso\": \"Personalizar Remanso\"" "$W/repo/config/hypr/UserScripts/shortcuts.es.json"'
 check "bienvenida.sh creates its marker once and stays quiet on second run" eval 'BV="$W/bv"; mkdir -p "$BV/state"; env -i HOME="$BV" XDG_CONFIG_HOME="$BV/cfg" XDG_STATE_HOME="$BV/state" PATH="$W/bin:$PATH" bash "$W/repo/config/hypr/UserScripts/bienvenida.sh" && test -e "$BV/state/alejodots/bienvenida" && env -i HOME="$BV" XDG_CONFIG_HOME="$BV/cfg" XDG_STATE_HOME="$BV/state" PATH="$W/bin:$PATH" bash "$W/repo/config/hypr/UserScripts/bienvenida.sh"'
 # Unified Quickshell bar + Dynamic Island
 check "quickshell/barra files exist without blur, infinite animations, or OutBack" eval 'BD="$W/repo/config/quickshell/barra"; for f in qmldir TemaBarra.qml EstadoSistema.qml EspejoCam.qml shell.qml; do test -s "$BD/$f" || exit 1; done; ! grep -rqE "backdrop|FastBlur|MultiEffect|Animation\.Infinite|Easing\.OutBack" "$BD"'
 check "barra.sh picks waybar on Saver and isla on Balanced when qs exists" eval 'BR="$W/barra"; mkdir -p "$BR/bin" "$BR/cfg/alejodots" "$BR/cfg/hypr/UserScripts" "$BR/cfg/quickshell/barra"; cp "$W/repo/config/hypr/UserScripts/barra.sh" "$BR/cfg/hypr/UserScripts/"; cp "$W/repo/config/hypr/UserScripts/lang.sh" "$BR/cfg/hypr/UserScripts/"; : > "$BR/cfg/quickshell/barra/shell.qml"; printf "#!/bin/bash\nexit 0\n" > "$BR/bin/qs"; chmod +x "$BR/bin/qs" "$BR/cfg/hypr/UserScripts/barra.sh"; BSH() { env -i HOME="$BR" XDG_CONFIG_HOME="$BR/cfg" PATH="$BR/bin:$PATH" LANG=C.UTF-8 bash "$BR/cfg/hypr/UserScripts/barra.sh" "$@"; }; echo ahorro > "$BR/cfg/alejodots/effects"; [[ "$(BSH modo)" == waybar ]] && echo equilibrado > "$BR/cfg/alejodots/effects"; [[ "$(BSH modo)" == isla ]] && echo waybar > "$BR/cfg/alejodots/bar"; [[ "$(BSH modo)" == waybar ]]'
-check "alejo barra/bar reports status, writes preference, and rejects unknown args" eval 'BH="$W/barcli"; mkdir -p "$BH/cfg/alejodots" "$BH/bin"; env -i HOME="$BH" XDG_CONFIG_HOME="$BH/cfg" PATH="$BH/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/alejo" bar waybar >/dev/null && [[ "$(cat "$BH/cfg/alejodots/bar")" == waybar ]] && env -i HOME="$BH" XDG_CONFIG_HOME="$BH/cfg" PATH="$BH/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/alejo" bar island >/dev/null && [[ "$(cat "$BH/cfg/alejodots/bar")" == isla ]] && env -i HOME="$BH" XDG_CONFIG_HOME="$BH/cfg" PATH="$BH/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/alejo" bar >/dev/null && ! env -i HOME="$BH" XDG_CONFIG_HOME="$BH/cfg" PATH="$BH/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/alejo" bar invalid >/dev/null 2>&1'
+check "remanso barra/bar reports status, writes preference, and rejects unknown args" eval 'BH="$W/barcli"; mkdir -p "$BH/cfg/alejodots" "$BH/bin"; env -i HOME="$BH" XDG_CONFIG_HOME="$BH/cfg" PATH="$BH/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/remanso" bar waybar >/dev/null && [[ "$(cat "$BH/cfg/alejodots/bar")" == waybar ]] && env -i HOME="$BH" XDG_CONFIG_HOME="$BH/cfg" PATH="$BH/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/remanso" bar island >/dev/null && [[ "$(cat "$BH/cfg/alejodots/bar")" == isla ]] && env -i HOME="$BH" XDG_CONFIG_HOME="$BH/cfg" PATH="$BH/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/remanso" bar >/dev/null && ! env -i HOME="$BH" XDG_CONFIG_HOME="$BH/cfg" PATH="$BH/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/remanso" bar invalid >/dev/null 2>&1'
 check "quickshell/barra has all 4 Hub tabs, DropArea, keyboard OSD, and panel.sh/keybinds integration" eval 'q="$W/repo/config/quickshell/barra/shell.qml"; grep -q "\"ahora\"" "$q" && grep -q "\"bandeja\"" "$q" && grep -q "\"control\"" "$q" && grep -q "\"calendario\"" "$q" && grep -q "DropArea" "$q" && grep -q "activelayout" "$q" && grep -q "quickshell/barra" "$W/repo/config/hypr/UserScripts/panel.sh" && grep -q "bind(\"SUPER SHIFT\", \"I\", exec_cmd(\"\$HOME/.config/hypr/UserScripts/isla.sh abrir bandeja\")" "$W/repo/config/hypr/alejo/keybinds.lua" && grep -q "\"Open Dynamic Island shelf\"" "$W/repo/config/hypr/UserScripts/shortcuts.es.json"'
 check "quickshell/barra v2 supports Notch styles, on-demand mirror, and URI-list copy" eval 'BD="$W/repo/config/quickshell/barra"; grep -q "QtMultimedia" "$BD/EspejoCam.qml" && grep -q "bar-style" "$BD/TemaBarra.qml" && grep -q "notch-vidrio" "$BD/TemaBarra.qml" && grep -q "bar-weather" "$BD/TemaBarra.qml" && grep -q "bar-hover" "$BD/TemaBarra.qml" && grep -q "text/uri-list" "$BD/EstadoSistema.qml" && grep -q "bar-style" "$W/repo/config/quickshell/alejo/personalizar/Personalizar.qml"'
 # Desktop cohesion: fontconfig, unified launcher, native power menu, color picker, synced lyrics, palettes, opacity, SDDM
 check "fontconfig/conf.d/50-remanso.conf is valid XML and maps Remanso fonts" eval 'f="$W/repo/config/fontconfig/conf.d/50-remanso.conf"; python3 -c "import xml.etree.ElementTree as ET, sys; ET.parse(sys.argv[1])" "$f" && grep -q "Inter" "$f" && grep -q "JetBrainsMono Nerd Font" "$f" && ! test -e "$W/repo/config/fontconfig/fonts.conf"'
 check "Lanzador, Sesion, and Cuentagotas exist, are wired in alejo/shell.qml, and use no forbidden effects" eval 'AD="$W/repo/config/quickshell/alejo"; for f in lanzador/Lanzador.qml sesion/Sesion.qml cuentagotas/Cuentagotas.qml; do test -s "$AD/$f" || exit 1; done; grep -q "\"lanzador\"" "$AD/shell.qml" && grep -q "\"sesion\"" "$AD/shell.qml" && grep -q "\"cuentagotas\"" "$AD/shell.qml" && ! grep -rqE "backdrop|FastBlur|MultiEffect|QtQuick\.Effects|Animation\.Infinite|Easing\.OutBack" "$AD"'
 check "opacidad-ventana.sh is executable and SUPER+O / SUPER ALT+K are bound and translated" eval 'test -x "$W/repo/config/hypr/UserScripts/opacidad-ventana.sh" && grep -q "hl\.dsp\.exec_raw" "$W/repo/config/hypr/UserScripts/opacidad-ventana.sh" && grep -q "bind(\"SUPER\", \"O\"" "$W/repo/config/hypr/alejo/keybinds.lua" && grep -q "bind(\"SUPER ALT\", \"K\"" "$W/repo/config/hypr/alejo/keybinds.lua" && grep -q "\"Toggle active window opacity step\"" "$W/repo/config/hypr/UserScripts/shortcuts.es.json" && grep -q "\"Color picker with loupe\"" "$W/repo/config/hypr/UserScripts/shortcuts.es.json"'
-check "alejo paleta/palette reports status, sets palette, and rejects invalid args" eval 'PL="$W/palcli"; mkdir -p "$PL/cfg/alejodots" "$PL/bin"; env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/alejo" palette nord >/dev/null && [[ "$(tr -d "[:space:]" < "$PL/cfg/alejodots/palette")" == nord ]] && [[ "$(env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/alejo" palette)" == nord ]] && ! env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/alejo" palette invalid >/dev/null 2>&1'
+check "remanso paleta/palette reports status, sets palette, and rejects invalid args" eval 'PL="$W/palcli"; mkdir -p "$PL/cfg/alejodots" "$PL/bin"; env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/remanso" palette nord >/dev/null && [[ "$(tr -d "[:space:]" < "$PL/cfg/alejodots/palette")" == nord ]] && [[ "$(env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/remanso" palette)" == nord ]] && ! env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/remanso" palette invalid >/dev/null 2>&1'
 check "wallpaper-theme.py applies curated palette and restores wallpaper mode" eval 'PT="$W/pal"; mkdir -p "$PT/cfg/alejodots" "$PT/cfg/hypr/UserScripts" "$PT/cfg/waybar/wallust" "$PT/cfg/rofi/wallust" "$PT/cfg/swaync" "$PT/cfg/kitty" "$PT/cfg/btop/themes"; env -i HOME="$PT" XDG_CONFIG_HOME="$PT/cfg" PATH="$W/bin:$PATH" python3 "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" --palette catppuccin && [[ "$(tr -d "[:space:]" < "$PT/cfg/alejodots/palette")" == catppuccin ]] && grep -q "#1e1e2e" "$PT/cfg/alejodots/colors.json" && env -i HOME="$PT" XDG_CONFIG_HOME="$PT/cfg" PATH="$W/bin:$PATH" python3 "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" --palette fondo && [[ "$(tr -d "[:space:]" < "$PT/cfg/alejodots/palette")" == fondo ]]'
 check "quickshell/barra supports on-demand synced lyrics via lrclib.net" eval 'grep -q "lrclib.net" "$W/repo/config/quickshell/barra/EstadoSistema.qml" && grep -q "toggleLetras" "$W/repo/config/quickshell/barra/shell.qml"'
 check "SDDM Remanso theme and installer exist without blur or personal leaks" eval 'SD="$W/repo/sddm/remanso"; for f in Main.qml metadata.desktop theme.conf background.png; do test -s "$SD/$f" || exit 1; done; test -x "$W/repo/installer/sddm-remanso.sh" && bash -n "$W/repo/installer/sddm-remanso.sh" && ! grep -rqE "backdrop|FastBlur|MultiEffect|QtQuick\.Effects|Animation\.Infinite|Easing\.OutBack" "$SD"'

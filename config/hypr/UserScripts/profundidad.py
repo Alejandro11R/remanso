@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Remanso: la hora detrás del personaje, en la pantalla de bloqueo (se enciende con `alejo profundidad`).
+"""Remanso: la hora detrás del personaje, en la pantalla de bloqueo (se enciende con `remanso profundidad`).
 
 Lo caro (recortar al personaje con rembg) se hace una vez por fondo, en segundo plano, con el Python de su
 propio entorno. Lo barato (dónde va la hora y el recorte del tamaño de cada pantalla) lo hace wallpaper-theme.py
@@ -26,7 +26,7 @@ TEMA = CFG / "alejodots"                             # TEMA/profundidad: "on" si
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "alejodots"
 MASCARAS = CACHE / "profundidad"                     # el personaje de cada fondo: <sha1 del archivo>.png
 DATOS = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
-ENTORNO = DATOS / "alejodots/profundidad"            # lo que instala `alejo profundidad encender`
+ENTORNO = DATOS / "alejodots/profundidad"            # lo que instala `remanso profundidad encender`
 PYTHON = ENTORNO / "venv/bin/python"
 MODELOS = ENTORNO / "modelos"
 MODELO = "isnet-anime"
@@ -307,7 +307,7 @@ def trabajar():
             if _recortar_aparte(imagen, m):
                 rehacer(imagen)
             else:
-                _falla(m).write_text("")      # no se vuelve a intentar en cada cambio de fondo (sí con `alejo profundidad`)
+                _falla(m).write_text("")      # no se vuelve a intentar en cada cambio de fondo (sí con `remanso profundidad`)
         # Un fondo que sigue en una pantalla y perdió su lugar en la fila (llegó otro más nuevo mientras se recortaba)
         while encendido() and not ahorro():
             falta = [i for i in _fuentes() if not (mascara(i).exists() or _falla(mascara(i)).exists())]
@@ -358,7 +358,7 @@ def estado(src):
 
 
 def todos():
-    """Recorta ya (y espera) los fondos que están puestos, de nuevo los que fallaron. Para `alejo profundidad`."""
+    """Recorta ya (y espera) los fondos que están puestos, de nuevo los que fallaron. Para `remanso profundidad`."""
     MASCARAS.mkdir(parents=True, exist_ok=True)
     fuentes = _fuentes()
     with open(MASCARAS / ".trabajando", "w") as turno:

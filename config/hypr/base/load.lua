@@ -16,7 +16,7 @@ local function exists(path)
 end
 
 -- Un archivo con un error se salta, para que el resto del escritorio cargue igual.
--- Los errores quedan anotados para "alejo revisar".
+-- Los errores quedan anotados para "remanso revisar".
 local errors = {}
 local function load(dir, name)
   local path = hypr .. "/" .. dir .. "/" .. name .. ".lua"

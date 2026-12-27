@@ -35,9 +35,9 @@ ShellRoot {
     property var clima: null
     property bool es: true
     property bool verEfectos: false   // la fila de efectos (⚙) empieza cerrada cada vez
-    // Ambiente y ajustes rápidos: los lee y cambia el comando alejo
+    // Ambiente y ajustes rápidos: los lee y cambia el comando remanso
     property var estado: ({ ambiente: "normal", luz: false, dnd: false, calor: true, efectos: "equilibrado" })
-    readonly property string alejo: casa + "/.local/bin/alejo"
+    readonly property string alejo: casa + "/.local/bin/remanso"
     Process {
         id: leerEstado
         running: !raiz.soloMusica
@@ -50,7 +50,7 @@ ShellRoot {
     // Segundos → "m:ss" (los tiempos de la canción en solo música)
     function mmss(seg) { const s = Math.max(0, Math.floor(seg)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
 
-    // Notas del calendario: las guarda `alejo nota` (pruebas y escritura segura); aquí solo se leen
+    // Notas del calendario: las guarda `remanso nota` (pruebas y escritura segura); aquí solo se leen
     property var notas: ({})
     function leerNotas(txt) {
         try { const d = JSON.parse(txt); raiz.notas = (d && typeof d === "object" && !Array.isArray(d)) ? d : {}; }
@@ -66,7 +66,7 @@ ShellRoot {
         id: guardaNota
         property string dia
         property string texto
-        command: [raiz.casa + "/.local/bin/alejo", "nota", dia, texto]
+        command: [raiz.casa + "/.local/bin/remanso", "nota", dia, texto]
     }
     function guardarNota(dia, texto) {
         const n = Object.assign({}, raiz.notas);          // se ve al instante; el archivo llega enseguida

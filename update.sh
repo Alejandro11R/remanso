@@ -51,7 +51,7 @@ main() {      # everything in a function: git replaces this file while it runs
   local rc=0
   REMANSO_VOLVER_SI_FALLA=1 bash "$AQUI/install.sh" "${pasa[@]}" || rc=$?
   if (( rc == 3 )); then
-    git reset -q --keep "$aqui" && echo "$(t "  Esta carpeta también volvió a tu versión. Cuando se arregle, alejo actualizar lo intenta otra vez." "  This folder went back to your version too. Once it is fixed, alejo update tries again.")"
+    git reset -q --keep "$aqui" && echo "$(t "  Esta carpeta también volvió a tu versión. Cuando se arregle, remanso actualizar lo intenta otra vez." "  This folder went back to your version too. Once it is fixed, remanso update tries again.")"
   fi
   return "$rc"
 }

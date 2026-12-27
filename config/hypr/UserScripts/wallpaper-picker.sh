@@ -49,7 +49,7 @@ mon="$(hyprctl monitors -j | jq -r '.[]|select(.focused).name')"
 otras=(); if [[ "${1:-}" == pon && "${3:-}" == --todas ]]; then mapfile -t otras < <(hyprctl monitors -j | jq -r '.[]|select(.focused|not).name'); fi
 
 awww query >/dev/null 2>&1 || { setsid -f awww-daemon >/dev/null 2>&1; sleep 1; }
-# La transición sigue el nivel de efectos (alejo efectos): en Niebla, el fondo viejo se disuelve
+# La transición sigue el nivel de efectos (remanso efectos): en Niebla, el fondo viejo se disuelve
 # despacio en el nuevo. Si el PC está caliente o en modo de trabajo pesado, siempre es el
 # fundido corto, que casi no usa la gráfica.
 nivel="$(cat "$CFG/alejodots/effects" 2>/dev/null)"

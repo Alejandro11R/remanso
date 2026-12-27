@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bienvenida de Remanso: abre `alejo personalizar` una sola vez en el primer arranque.
+# Bienvenida de Remanso: abre `remanso personalizar` una sola vez en el primer arranque.
 set -uo pipefail
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 EST="${XDG_STATE_HOME:-$HOME/.local/state}/alejodots"

@@ -1,4 +1,4 @@
-// Asistente visual de personalización de Remanso (`alejo personalizar`).
+// Asistente visual de personalización de Remanso (`remanso personalizar`).
 // Vive bajo demanda en quickshell/alejo: al cerrarse con Esc o clic afuera termina (0 MB en reposo).
 // Sin desenfoques de GPU ni timers corriendo en segundo plano.
 import QtQuick
@@ -22,7 +22,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
     readonly property var c: Tema.c
-    readonly property string alejo: Tema.casa + "/.local/bin/alejo"
+    readonly property string alejo: Tema.casa + "/.local/bin/remanso"
     readonly property var mundoActual: Tema.c.mundo && Tema.c.mundo[Tema.es ? "es" : "en"] ? Tema.c.mundo[Tema.es ? "es" : "en"] : null
     property var estado: ({ ambiente: "normal", luz: false, dnd: false, calor: true, efectos: Tema.efectos })
     property bool widgetsOn: true
