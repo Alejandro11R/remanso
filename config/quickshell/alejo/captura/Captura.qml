@@ -1,8 +1,10 @@
-// Miniatura de la captura, abajo a la derecha: se arrastra a otra ventana, se edita, se borra o se abre con un clic.
+// Miniatura de la captura, abajo a la derecha: se arrastra a otra ventana, se edita, se manda al celular (con
+// LocalSend, si está), se borra o se abre con un clic.
 // La abre UserScripts/captura.sh después de cada captura. Se va sola a los 6 segundos (con el mouse encima espera)
 // y al irse se destruye: en reposo no queda nada.
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import "../comunes"
 
@@ -41,6 +43,10 @@ PanelWindow {
         Quickshell.execDetached(["sh", "-c", "command -v swappy >/dev/null 2>&1 && exec swappy -f \"$1\"; exec xdg-open \"$1\"", "_", ruta]);
         cerrar();
     }
+    readonly property string alCelular: Tema.cfg + "/hypr/UserScripts/al-celular.sh"
+    property bool hayCelular: false
+    Process { running: true; command: [cap.alCelular, "--hay"]; onExited: codigo => cap.hayCelular = codigo === 0 }
+    function enviar() { Quickshell.execDetached([alCelular, ruta]); cerrar(); }
     // A la papelera; si ahí no hay papelera (una captura temporal), se borra
     function borrar() {
         Quickshell.execDetached(["sh", "-c", "gio trash -- \"$1\" 2>/dev/null || rm -f -- \"$1\"", "_", ruta]);
@@ -68,7 +74,7 @@ PanelWindow {
         anchors { right: parent.right; bottom: parent.bottom; margins: 20 }
         // Toma la forma de la foto, dentro de 240x150; nunca tan chica que no quepan los botones
         readonly property real escala: Math.min(1, 240 / Math.max(1, foto.implicitWidth), 150 / Math.max(1, foto.implicitHeight))
-        width: Math.max(128, foto.implicitWidth * escala) + 12
+        width: Math.max(cap.hayCelular ? 160 : 128, foto.implicitWidth * escala) + 12
         height: Math.max(56, foto.implicitHeight * escala) + 12
         radius: 16
         color: Tema.vidrioDenso
@@ -114,6 +120,7 @@ PanelWindow {
             spacing: 6
             visible: encima.hovered && !arrastre.drag.active
             Boton { icono: "\uf040"; onPulsado: cap.editar() }
+            Boton { visible: cap.hayCelular; icono: "\uf10b"; onPulsado: cap.enviar() }
             Boton { icono: "\uf1f8"; tinta: cap.c.alerta; onPulsado: cap.borrar() }
             Boton { icono: "\uf00d"; onPulsado: cap.cerrar() }
         }

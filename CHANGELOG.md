@@ -6,6 +6,7 @@
 
 ### Added
 
+- Send a screenshot to your phone from its thumbnail, iPhone or Android. With LocalSend installed (it is optional) there is one more button: it opens LocalSend with the screenshot ready, and you pick the phone there.
 - The Island uses about ten times less while something plays. The rhythm bars next to the song now change in steps, about four times a second; before, they slid and made the bar redraw on every frame.
 - Screenshots leave a thumbnail in the corner. Drag it to a chat, the browser or a folder; hover to edit it, send it to the trash or dismiss it, and a click opens it. It leaves on its own after 6 seconds (it waits while the mouse is over it), it does not show up in the next screenshot, and it uses nothing at idle. It replaces the "Screenshot saved" notice, which stays if Quickshell is missing.
 - The Island moves with more life and gets out of the way. Opening, it stretches, lands softly, and its content appears once the shape is on its way. A paused song leaves the pill after 8 seconds (it stays in the open Island). You can drag the song's progress bar, and a click on the cover takes you to the window that is playing. The volume gives one beat at 0 or 100, and the charger notice is instant; before, it could take 6 seconds, or show up for no reason at startup. On Saver there are no animations, as always.
