@@ -2024,6 +2024,12 @@ check "to the phone: the thumbnail offers it only with LocalSend, which opens wi
   CEL() { env -i HOME="$AC" PATH="$1" "$BASH" "$SC" "${@:2}" >/dev/null 2>&1; }
   ! CEL "$AC/no" --hay && CEL "$AC/bin" --hay && ! CEL "$AC/bin" "$AC/no-existe.png" && [[ ! -e "$AC/ls.log" ]] && CEL "$AC/bin" "$AC/una foto.png" || exit 1
   for _ in 1 2 3 4 5 6 7 8 9 10; do [[ -s "$AC/ls.log" ]] && break; sleep 0.2; done; grep -qx "1:$AC/una foto.png" "$AC/ls.log" && grep -q "visible: cap.hayCelular" "$W/repo/config/quickshell/alejo/captura/Captura.qml"'
+check "to the phone: if LocalSend was open on another workspace, it takes you to its window" eval 'AC="$W/celular2"; mkdir -p "$AC/bin"; echo foto > "$AC/f.png"
+  for c in bash setsid jq sleep; do ln -sf "$(command -v $c)" "$AC/bin/$c"; done; printf "#!/bin/bash\nexit 0\n" > "$AC/bin/localsend"
+  echo "[{\"address\":\"0xaaa\",\"class\":\"kitty\"},{\"address\":\"0xbbb\",\"class\":\"org.localsend.localsend_app\"}]" > "$AC/ventanas.json"
+  printf "%s\n" "#!/bin/bash" "if [[ \$1 == clients ]]; then echo \"\$(<\"\$HOME/ventanas.json\")\"; else echo \"\$*\" >> \"\$HOME/foco.log\"; fi" > "$AC/bin/hyprctl"; chmod +x "$AC/bin/localsend" "$AC/bin/hyprctl"
+  env -i HOME="$AC" PATH="$AC/bin" "$BASH" "$W/repo/config/hypr/UserScripts/al-celular.sh" "$AC/f.png" >/dev/null 2>&1
+  [[ "$(cat "$AC/foco.log")" == "dispatch hl.dsp.focus({ window = \"address:0xbbb\" })" ]]'
 check "the rhythm bars next to the song move in steps, so a song does not redraw the bar on every frame" eval 'b="$(sed -n "/id: eqBars/,/^            }/p" "$W/repo/config/quickshell/barra/shell.qml")"; grep -q "interval: 260" <<<"$b" && ! grep -qE "Behavior|Animation" <<<"$b"'
 check "the charger notice waits for every charger to be read, and UPower only nudges it" eval 'q="$W/repo/config/quickshell/barra"; grep -q "acs.every(a => a in sys._acs)" "$q/EstadoSistema.qml" && grep -q "on_EnBateriaChanged: refrescar()" "$q/EstadoSistema.qml" && grep -q "UPower.onBattery" "$q/PiezaCargador.qml"'
 check "minimize stack and Dynamic Island submap OSD are wired and translated" eval 'test -x "$W/repo/config/hypr/UserScripts/minimizar-ventana.sh" && grep -q "bind(\"SUPER CTRL\", \"M\"" "$W/repo/config/hypr/alejo/keybinds.lua" && grep -q "bind(\"SUPER CTRL SHIFT\", \"M\"" "$W/repo/config/hypr/alejo/keybinds.lua" && grep -q "\"Minimize window to stack\"" "$W/repo/config/hypr/UserScripts/shortcuts.es.json" && grep -q "ev.name === \"submap\"" "$W/repo/config/quickshell/barra/shell.qml"'
