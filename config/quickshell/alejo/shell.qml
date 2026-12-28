@@ -16,6 +16,7 @@ import "lanzador"
 import "sesion"
 import "cuentagotas"
 import "notas"
+import "captura"
 
 ShellRoot {
     id: raiz
@@ -39,16 +40,31 @@ ShellRoot {
         abrir("isla", mon);
     }
 
+    // La miniatura de la última captura (UserScripts/captura.sh); otra captura la reemplaza
+    property string capturaRuta: ""
+    property int capturaVez: 0
+    property bool capturaOculta: false
+    function captura(ruta, mon) {
+        if (!ruta) { if (Object.keys(abiertas).length === 0) Qt.quit(); return; }
+        capturaRuta = ruta;
+        capturaOculta = false;
+        capturaVez++;
+        abrir("captura", mon);
+    }
+
     IpcHandler {
         target: "alejo"
         function alternar(pieza: string, mon: string): void { raiz.alternar(pieza, mon); }
         function abrir(pieza: string, mon: string): void { raiz.abrir(pieza, mon); }
         function cerrar(pieza: string, mon: string): void { raiz.poner(pieza, false); }
         function isla(datos: string, mon: string): void { raiz.isla(datos, mon); }
+        function captura(ruta: string, mon: string): void { raiz.captura(ruta, mon); }
+        function ocultarCaptura(): void { raiz.capturaOculta = true; }
     }
     Component.onCompleted: {
         const p = Quickshell.env("ALEJO_ABRIR") || "fondos";
         if (p === "isla") isla(Quickshell.env("ALEJO_ISLA") || "", "");
+        else if (p === "captura") captura(Quickshell.env("ALEJO_CAPTURA") || "", "");
         else alternar(p, "");
     }
 
@@ -91,5 +107,9 @@ ShellRoot {
     LazyLoader {
         active: raiz.abierta("notas")
         Notas { monitor: raiz.monitor; onCerrar: raiz.poner("notas", false) }
+    }
+    LazyLoader {
+        active: raiz.abierta("captura")
+        Captura { monitor: raiz.monitor; ruta: raiz.capturaRuta; vez: raiz.capturaVez; oculta: raiz.capturaOculta; onCerrar: raiz.poner("captura", false) }
     }
 }

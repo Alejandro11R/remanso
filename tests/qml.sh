@@ -91,6 +91,7 @@ revisa() {
   cp "$REPO/assets/isla_preview.png" "$RUN/remanso-cuentagotas.png"   # la captura que alejo-shell.sh le toma con grim
   arranca alejo ALEJO_ABRIR=fondos ALEJO_MON=HEADLESS-1 ALEJO_FONDOS="$h/fondos"
   for p in pestana progreso escritorio personalizar lanzador sesion cuentagotas notas; do ipc abrir "$p" HEADLESS-1; done
+  ipc captura "$REPO/assets/isla_preview.png" HEADLESS-1; ipc ocultarCaptura; ipc captura "$REPO/assets/isla_preview.png" HEADLESS-1
   ipc isla '{"tipo":"volumen","valor":"40"}' HEADLESS-1
   ipc isla '{"tipo":"musica","estado":"Playing","titulo":"Canción","artista":"Alguien","imagen":""}' HEADLESS-1
   ipc isla '{"tipo":"estado","titulo":"Prueba","texto":"hola","icono":""}' HEADLESS-1

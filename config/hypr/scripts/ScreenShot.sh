@@ -16,6 +16,7 @@ file="Screenshot_${time}_${RANDOM}.png"
 iDIR="${XDG_CONFIG_HOME:-$HOME/.config}/swaync/icons"
 iDoR="${XDG_CONFIG_HOME:-$HOME/.config}/swaync/images"
 sDIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts"
+miniatura="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/captura.sh"   # sin ella, el aviso de siempre
 
 active_window_class=$(hyprctl -j activewindow | jq -r '(.class)')
 active_window_file="Screenshot_${time}_${active_window_class}.png"
@@ -30,7 +31,8 @@ notify_cmd_NOT="notify-send -u low -i ${iDoR}/note.png "
 notify_view() {
     if [[ "$1" == "active" ]]; then
         if [[ -e "${active_window_path}" ]]; then
-			"${sDIR}/Sounds.sh" --screenshot >/dev/null 2>&1 &       
+			"${sDIR}/Sounds.sh" --screenshot >/dev/null 2>&1 &
+            "$miniatura" "${active_window_path}" 2>/dev/null && return
             resp=$(timeout 5 ${notify_cmd_shot_win} " Screenshot of:" " ${active_window_class} Saved.")
             case "$resp" in
 				action1)
@@ -47,6 +49,7 @@ notify_view() {
 
     elif [[ "$1" == "swappy" ]]; then
 		"${sDIR}/Sounds.sh" --screenshot >/dev/null 2>&1 &
+		"$miniatura" "$tmpfile" 2>/dev/null && return
 		resp=$(${notify_cmd_shot} " Screenshot:" " Captured by Swappy")
 		case "$resp" in
 			action1)
@@ -61,6 +64,7 @@ notify_view() {
         local check_file="${dir}/${file}"
         if [[ -e "$check_file" ]]; then
             "${sDIR}/Sounds.sh" --screenshot >/dev/null 2>&1 &
+            "$miniatura" "${check_file}" 2>/dev/null && return
             resp=$(timeout 5 ${notify_cmd_shot} " Screenshot" " Saved")
 			case "$resp" in
 				action1)
@@ -132,7 +136,7 @@ shotactive() {
 }
 
 shotswappy() {
-	tmpfile=$(mktemp)
+	tmpfile=$(mktemp --suffix=.png)
 	grim -g "$(slurp)" - >"$tmpfile" 
 
   # Copy without saving
@@ -145,6 +149,7 @@ shotswappy() {
 if [[ ! -d "$dir" ]]; then
 	mkdir -p "$dir"
 fi
+"$miniatura" --quitar 2>/dev/null   # que la miniatura anterior no salga en esta captura
 
 if [[ "$1" == "--now" ]]; then
 	shotnow
