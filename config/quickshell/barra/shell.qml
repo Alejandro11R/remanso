@@ -556,7 +556,8 @@ ShellRoot {
                 color: EstadoSistema.player && EstadoSistema.player.isPlaying ? TemaBarra.textoIsla : TemaBarra.textoIsla2
             }
 
-            // Mini visualizador de 4 barritas de ritmo (cero CPU en pausa o Ahorro)
+            // Mini visualizador de 4 barritas de ritmo (cero CPU en pausa o Ahorro). Cambian a pasos: deslizarlas
+            // redibujaba la barra en cada cuadro mientras sonara algo, diez veces más gasto
             Row {
                 id: eqBars
                 property int tick: 0
@@ -586,7 +587,6 @@ ShellRoot {
                         width: 2; radius: 1
                         color: TemaBarra.c.acento
                         height: eqBars.visible ? eqBars.alturas[eqBars.tick][index] : 4
-                        Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
                     }
                 }
             }
