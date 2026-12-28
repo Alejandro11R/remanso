@@ -173,13 +173,13 @@
       es: { w: ['Fondos abiertos', 'Fondos cerrados'], x: ['Panel abierto', 'Panel cerrado'], l: ['Bloqueado', 'Desbloqueado'],
         t: n => `Terminal ${n} de 3`, t0: 'Terminales cerradas', esc: 'Todo cerrado', modo: ['Modo claro', 'Modo oscuro'], musica: 'Marea lenta · Remanso',
         isla: ['Isla abierta', 'Isla cerrada'], tabs: ['Ahora', 'Bandeja', 'Control', 'Calendario'],
-        shelf: ['https://github.com/Alejandro11R/remanso', 'alejo revisar', 'paleta.json'], cal: 'Hoy',
+        shelf: ['https://github.com/Alejandro11R/remanso', 'remanso revisar', 'paleta.json'], cal: 'Hoy',
         estilos: [['notch', 'Notch'], ['vidrio', 'Vidrio'], ['pildora', 'Píldora']],
         lyric: '«Quietud en la marea, luz sobre el cristal…»', copiado: '✓ Copiado' },
       en: { w: ['Wallpapers open', 'Wallpapers closed'], x: ['Panel open', 'Panel closed'], l: ['Locked', 'Unlocked'],
         t: n => `Terminal ${n} of 3`, t0: 'Terminals closed', esc: 'Everything closed', modo: ['Light mode', 'Dark mode'], musica: 'Slow tide · Remanso',
         isla: ['Island open', 'Island closed'], tabs: ['Now', 'Shelf', 'Control', 'Calendar'],
-        shelf: ['https://github.com/Alejandro11R/remanso', 'alejo check', 'palette.json'], cal: 'Today',
+        shelf: ['https://github.com/Alejandro11R/remanso', 'remanso check', 'palette.json'], cal: 'Today',
         estilos: [['notch', 'Notch'], ['vidrio', 'Glass'], ['pildora', 'Pill']],
         lyric: '“Stillness on the tide, light across the glass…”', copiado: '✓ Copied' }
     }[lang];
