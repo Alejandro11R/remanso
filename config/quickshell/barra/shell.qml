@@ -31,6 +31,10 @@ ShellRoot {
     property bool avisoVisible: false
     property int avisoVez: 0
     property bool avisoHover: false
+    // Cómo se mueve la píldora: "abrir" y "aviso" salen rápido y aterrizan suave (sin rebote); "calma" (recogerse, cambiar de
+    // pestaña o de texto) va parejo. Se pone antes del cambio, para que la animación arranque ya con su curva
+    property string movimiento: "calma"
+    signal volumenAlTope()
     property int volLocal: -1
     property int briLocal: -1
     property string calElegido: ""
@@ -74,7 +78,9 @@ ShellRoot {
         raiz.briLocal = -1;
         raiz.avisoDatos = d;
         raiz.avisoVez += 1;
+        raiz.movimiento = "aviso";
         raiz.avisoVisible = true;
+        if (tipo === "volumen" && (Number(d.valor) >= 100 || Number(d.valor) === 0)) raiz.volumenAlTope();
         programarAvisoTimer();
     }
     function abrirHub(mon, tab, forzarAbrir) {
@@ -89,11 +95,13 @@ ShellRoot {
         raiz.monitorActivo = targetMon;
         raiz.tabActiva = targetTab;
         if (targetTab !== "ahora") raiz.espejoActivo = false;
+        raiz.movimiento = "abrir";
         raiz.expandida = true;
         cargarDatosTab(targetTab);
         Quickshell.execDetached([TemaBarra.cfg + "/hypr/UserScripts/sonido-ui.sh", "abrir"]);
     }
     function cambiarTab(tab) {
+        raiz.movimiento = "calma";
         raiz.tabActiva = tab;
         raiz.subPanel = "";
         if (tab !== "ahora") raiz.espejoActivo = false;
@@ -114,6 +122,7 @@ ShellRoot {
         }
     }
     function cerrarTodo() {
+        raiz.movimiento = "calma";
         raiz.expandida = false;
         raiz.subPanel = "";
         raiz.espejoActivo = false;
@@ -121,6 +130,7 @@ ShellRoot {
         avisoTimer.stop();
     }
     function quitarAviso() {
+        raiz.movimiento = "calma";
         raiz.avisoVisible = false;
         avisoTimer.stop();
     }
@@ -129,7 +139,7 @@ ShellRoot {
 
     Timer {
         id: avisoTimer
-        onTriggered: raiz.avisoVisible = false
+        onTriggered: raiz.quitarAviso()
     }
     Timer {
         id: swipeCooldown
@@ -181,7 +191,7 @@ ShellRoot {
     IpcHandler {
         target: "barra"
         // Solo para las pruebas (tests/qml.sh): lo que la barra cree del sistema
-        function estado(): string { return JSON.stringify(Object.assign(EstadoSistema.estadoPrueba(), { actividades: raiz.actividadesVivas })); }
+        function estado(): string { return JSON.stringify(Object.assign(EstadoSistema.estadoPrueba(), { actividades: raiz.actividadesVivas, movimiento: raiz.movimiento })); }
         function aviso(datos: string, mon: string): void {
             try {
                 const obj = JSON.parse(datos);
@@ -203,7 +213,7 @@ ShellRoot {
         if (EstadoSistema.grabando) lista.push("grabacion");
         if (EstadoSistema.micActivo || EstadoSistema.camActivo || EstadoSistema.pantallaCompartida) lista.push("privacidad");
         if (TemaBarra.relojHay) lista.push("reloj");
-        if (EstadoSistema.player && (EstadoSistema.player.isPlaying || EstadoSistema.player.trackTitle)) lista.push("musica");
+        if (EstadoSistema.player && EstadoSistema.musicaViva) lista.push("musica");
         return lista;
     }
     readonly property string actPrincipal: actividadesVivas.length > 0 ? actividadesVivas[0] : ""
@@ -1226,8 +1236,32 @@ ShellRoot {
                         border.color: dropArea.containsDrag ? TemaBarra.c.acento : TemaBarra.bordeIsla
                         clip: true
 
-                        Behavior on width { enabled: !TemaBarra.ahorro; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                        Behavior on height { enabled: !TemaBarra.ahorro; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                        // El ancho llega un poco antes que el alto: se estira y luego cae
+                        readonly property bool viva: raiz.movimiento !== "calma"
+                        Behavior on width {
+                            enabled: !TemaBarra.ahorro
+                            NumberAnimation {
+                                duration: raiz.movimiento === "abrir" ? 340 : pildora.viva ? 300 : 220
+                                easing.type: pildora.viva ? Easing.OutQuint : Easing.OutCubic
+                            }
+                        }
+                        Behavior on height {
+                            enabled: !TemaBarra.ahorro
+                            NumberAnimation {
+                                duration: raiz.movimiento === "abrir" ? 430 : pildora.viva ? 340 : 240
+                                easing.type: pildora.viva ? Easing.OutQuint : Easing.OutCubic
+                            }
+                        }
+                        // Lo de adentro aparece cuando la forma ya va en camino
+                        property real entrada: 1
+                        SequentialAnimation {
+                            id: entraContenido
+                            PropertyAction { target: pildora; property: "entrada"; value: 0 }
+                            PauseAnimation { duration: 70 }
+                            NumberAnimation { target: pildora; property: "entrada"; to: 1; duration: 210; easing.type: Easing.OutCubic }
+                        }
+                        readonly property string vista: porPantalla.esExpandidaAqui ? "hub" : porPantalla.esAvisoAqui ? "aviso" : "reposo"
+                        onVistaChanged: if (!TemaBarra.ahorro) entraContenido.restart()
                         Behavior on color { enabled: !TemaBarra.ahorro; ColorAnimation { duration: 150 } }
 
                         // Brillo fino inferior con acento en reposo (visible sobre ventanas negras)
@@ -1315,6 +1349,7 @@ ShellRoot {
                         Item {
                             id: compactWrap
                             anchors.fill: parent
+                            opacity: pildora.entrada
                             visible: !porPantalla.esExpandidaAqui && !porPantalla.esAvisoAqui
 
                             Timer {
@@ -1411,6 +1446,7 @@ ShellRoot {
                         Item {
                             id: avisoContent
                             anchors.fill: parent
+                            opacity: pildora.entrada
                             visible: porPantalla.esAvisoAqui
                             implicitWidth: pildora.aTipo === "musica" ? avMus.implicitWidth
                                 : pildora.aTipo === "reloj" ? avRel.implicitWidth
@@ -1423,6 +1459,16 @@ ShellRoot {
                                 visible: pildora.aTipo === "volumen" || pildora.aTipo === "brillo"
                                 anchors.centerIn: parent
                                 spacing: 12
+                                // Un latido al llegar a 0 o a 100: ya no hay más
+                                Connections {
+                                    target: raiz
+                                    function onVolumenAlTope() { if (porPantalla.esAvisoAqui && !TemaBarra.ahorro) latido.restart(); }
+                                }
+                                SequentialAnimation {
+                                    id: latido
+                                    NumberAnimation { target: avBar; property: "scale"; to: 1.05; duration: 90; easing.type: Easing.OutCubic }
+                                    NumberAnimation { target: avBar; property: "scale"; to: 1; duration: 240; easing.type: Easing.OutCubic }
+                                }
                                 Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: 22; height: 22
@@ -1613,10 +1659,20 @@ ShellRoot {
                         }
 
                         // ── C) Hub horizontal estilo NotchNook (4 pestañas) ──
+                        // Un recorte más adentro que las esquinas: mientras la píldora crece, nada asoma por fuera de su curva
+                        Item {
+                            id: hubRecorte
+                            anchors { fill: parent; leftMargin: 10; rightMargin: 10; bottomMargin: 10 }
+                            clip: true
+                        }
                         ColumnLayout {
                             id: hubCol
+                            parent: hubRecorte
                             visible: porPantalla.esExpandidaAqui
-                            anchors { top: parent.top; left: parent.left; right: parent.right; margins: 12; topMargin: TemaBarra.esNotch ? 10 : 12 }
+                            // Con su ancho final desde el principio: la píldora lo va descubriendo sin reacomodarlo en cada cuadro
+                            anchors { top: parent.top; topMargin: TemaBarra.esNotch ? 10 : 12; horizontalCenter: parent.horizontalCenter }
+                            width: Math.min(670, islaWin.width - 28) - 24
+                            opacity: pildora.entrada
                             spacing: 10
 
                             // Encabezado compacto (scroll arriba cierra)
@@ -1954,6 +2010,12 @@ ShellRoot {
                                                     sourceSize.width: 124; sourceSize.height: 124
                                                     source: EstadoSistema.player && EstadoSistema.player.trackArtUrl ? String(EstadoSistema.player.trackArtUrl) : ""
                                                 }
+                                                // La portada lleva a la ventana donde suena
+                                                MouseArea {
+                                                    anchors.fill: parent
+                                                    cursorShape: Qt.PointingHandCursor
+                                                    onClicked: if (EstadoSistema.irAlReproductor()) raiz.cerrarTodo()
+                                                }
                                             }
                                             ColumnLayout {
                                                 Layout.fillWidth: true; spacing: 2
@@ -2021,30 +2083,40 @@ ShellRoot {
                                             Item {
                                                 id: seekBar
                                                 Layout.fillWidth: true; implicitHeight: 12
+                                                property real arrastre: -1   // de 0 a 1 mientras se arrastra; -1 si no
+                                                readonly property real avance: arrastre >= 0 ? arrastre
+                                                    : (EstadoSistema.player && EstadoSistema.player.length > 0)
+                                                        ? Math.max(0, Math.min(1, EstadoSistema.player.position / EstadoSistema.player.length)) : 0
                                                 Rectangle {
                                                     anchors.verticalCenter: parent.verticalCenter
-                                                    width: parent.width; height: 4; radius: 2
+                                                    width: parent.width; height: seekMa.containsMouse || seekMa.pressed ? 6 : 4; radius: height / 2
                                                     color: Qt.alpha(TemaBarra.textoIsla, 0.16)
                                                     Rectangle {
-                                                        height: 4; radius: 2; color: TemaBarra.c.acento
-                                                        width: (EstadoSistema.player && EstadoSistema.player.length > 0)
-                                                            ? parent.width * Math.max(0, Math.min(1, EstadoSistema.player.position / EstadoSistema.player.length)) : 0
+                                                        height: parent.height; radius: height / 2; color: TemaBarra.c.acento
+                                                        width: parent.width * seekBar.avance
                                                     }
                                                 }
                                                 MouseArea {
+                                                    id: seekMa
                                                     anchors.fill: parent
+                                                    hoverEnabled: true
+                                                    preventStealing: true
                                                     enabled: Boolean(EstadoSistema.player && EstadoSistema.player.canSeek && EstadoSistema.player.length > 0)
                                                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                                    onClicked: e => {
+                                                    function lugar(x) { return Math.max(0, Math.min(1, x / Math.max(1, seekBar.width))); }
+                                                    onPressed: e => seekBar.arrastre = lugar(e.x)
+                                                    onPositionChanged: e => { if (pressed) seekBar.arrastre = lugar(e.x); }
+                                                    onCanceled: seekBar.arrastre = -1
+                                                    onReleased: e => {
                                                         const p = EstadoSistema.player;
-                                                        if (!p || !p.canSeek || p.length <= 0) return;
-                                                        p.seek(Math.max(0, Math.min(p.length, (e.x / Math.max(1, seekBar.width)) * p.length)) - p.position);
+                                                        if (p && p.canSeek && p.length > 0) p.seek(lugar(e.x) * p.length - p.position);
+                                                        seekBar.arrastre = -1;
                                                     }
                                                 }
                                             }
                                             RowLayout {
                                                 Layout.fillWidth: true
-                                                ITxt { font.pixelSize: 10; color: TemaBarra.tenueIsla; text: EstadoSistema.player ? TemaBarra.mmss(EstadoSistema.player.position) : "0:00" }
+                                                ITxt { font.pixelSize: 10; color: TemaBarra.tenueIsla; text: EstadoSistema.player ? TemaBarra.mmss(seekBar.arrastre >= 0 ? seekBar.arrastre * EstadoSistema.player.length : EstadoSistema.player.position) : "0:00" }
                                                 Item { Layout.fillWidth: true }
                                                 ITxt { font.pixelSize: 10; color: TemaBarra.tenueIsla; text: EstadoSistema.player ? TemaBarra.mmss(EstadoSistema.player.length) : "0:00" }
                                             }

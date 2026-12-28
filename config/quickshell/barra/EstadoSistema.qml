@@ -6,6 +6,7 @@ import QtQml
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import Quickshell.Services.Mpris
 import "SondaPartes.js" as SondaPartes
 
@@ -51,6 +52,32 @@ Singleton {
     }
     function elegirReproductor(i) {
         if (i >= 0 && i < players.length) playerIdx = i;
+    }
+    // La música ocupa la píldora mientras suena y unos segundos más tras la pausa; en el Hub sigue siempre
+    readonly property bool sonando: player !== null && player.isPlaying
+    property bool musicaViva: false
+    onSonandoChanged: {
+        if (sonando) { pausaLarga.stop(); musicaViva = true; }
+        else pausaLarga.restart();
+    }
+    Timer { id: pausaLarga; interval: 8000; onTriggered: sys.musicaViva = false }
+
+    // Lleva a la ventana del reproductor. Con varias del mismo programa (un navegador), la que nombra la canción
+    readonly property var ventanas: ToplevelManager.toplevels   // desde el arranque: si se pide al hacer clic, llega vacía
+    function irAlReproductor() {
+        const p = player;
+        if (!p) return false;
+        const limpio = t => String(t || "").toLowerCase().replace(/\.desktop$/, "");
+        const nombres = [limpio(p.desktopEntry), limpio(p.identity)].filter(x => x);
+        const suyas = ventanas.values.filter(v => {
+            const id = limpio(v.appId);
+            return id !== "" && nombres.some(n => id === n || id.split(".").pop() === n);
+        });
+        const cancion = limpio(p.trackTitle);
+        const v = (cancion && suyas.find(x => limpio(x.title).indexOf(cancion) >= 0)) || suyas[0];
+        if (v) { v.activate(); return true; }
+        if (p.canRaise) { p.raise(); return true; }
+        return false;
     }
 
     // Métricas de la sonda (cada 6 s)
@@ -155,6 +182,7 @@ Singleton {
     property var pRed: null
     property var pBt: null
     property var pPantalla: null
+    property var pCargador: null
     function cargaPieza(archivo, que) {
         const c = Qt.createComponent(archivo);
         if (c.status === Component.Ready) return c.createObject(sys);
@@ -166,6 +194,7 @@ Singleton {
         pRed = cargaPieza("PiezaRed.qml", "la red");
         pBt = cargaPieza("PiezaBluetooth.qml", "el Bluetooth");
         pPantalla = cargaPieza("PiezaPantalla.qml", "la pantalla compartida");
+        pCargador = cargaPieza("PiezaCargador.qml", "el cargador");
     }
     readonly property bool sonidoEscucha: pSonido !== null && pSonido.listo
     readonly property bool redEscucha: pRed !== null && pRed.listo
@@ -303,6 +332,8 @@ Singleton {
     // Temperatura (coretemp o k10temp)
     FileView { id: fTemp; path: sys.rutas.temp; printErrors: false; onLoaded: sys.temp = Math.round((Number(text().trim()) || 0) / 1000) }
     // Batería y cargador (avisa solo en cambios reales tras el arranque)
+    readonly property bool _enBateria: pCargador !== null && pCargador.enBateria
+    on_EnBateriaChanged: refrescar()
     FileView { id: fBat; path: sys.rutas.bat; printErrors: false; onLoaded: { const b = Number(text().trim()); sys.bateria = isNaN(b) ? -1 : b; sys.aplicaCargador(); } }
     property var _acs: ({})
     Instantiator {
@@ -317,7 +348,7 @@ Singleton {
     }
     function aplicaCargador() {
         const nuevoAc = sys.rutas.acs.some(a => sys._acs[a] === true);
-        if (sys.bateria < 0) return;
+        if (sys.bateria < 0 || !sys.rutas.acs.every(a => a in sys._acs)) return;   // aún falta leer algún cargador
         if (sys.acInicializado && nuevoAc !== sys.acOnline) {
             sys.evento({
                 tipo: "estado",
