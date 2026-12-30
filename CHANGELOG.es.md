@@ -6,6 +6,7 @@
 
 ### Nuevo
 
+- Gelatina: las ventanas se curvan un poco al moverlas y vuelven a su forma al soltarlas. Viene en Equilibrado y Completo; en Ahorro no. Se apaga sola con mucho calor, en el ambiente Ligero, en el modo de trabajo pesado y en el de juego. Para quitarla, pon `hl.config({ decoration = { wobble = { enabled = false } } })` en `custom/decorations.lua`.
 - Manda una captura al celular desde su miniatura, sea iPhone o Android. Con LocalSend instalado (es opcional) aparece un botón más: te lleva a LocalSend con la captura lista, aunque ya estuviera abierto en otro escritorio, y ahí eliges el celular.
 - La Isla gasta unas diez veces menos mientras suena algo. Las barritas de ritmo junto a la canción ahora cambian a pasos, unas cuatro veces por segundo; antes se deslizaban y obligaban a redibujar la barra en cada cuadro.
 - Las capturas dejan una miniatura en la esquina. Arrástrala a un chat, al navegador o a una carpeta; pasa el mouse para editarla, mandarla a la papelera o quitarla, y con un clic se abre. Se va sola a los 6 segundos (con el mouse encima espera), no sale en la captura siguiente y en reposo no gasta nada. Reemplaza al aviso de "Captura guardada", que sigue si no hay Quickshell.

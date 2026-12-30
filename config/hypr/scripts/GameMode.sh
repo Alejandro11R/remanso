@@ -35,7 +35,7 @@ if [ "$HYPRGAMEMODE" = "true" ] || [ "$HYPRGAMEMODE" = "1" ] ; then
     if [[ "$hypr_config_mode" == "lua" ]]; then
         hyprctl eval "hl.config({ 
             animations = { enabled = false },
-            decoration = { shadow = { enabled = false }, blur = { enabled = false }, rounding = 0 },
+            decoration = { shadow = { enabled = false }, blur = { enabled = false }, wobble = { enabled = false }, rounding = 0 },
             general = { gaps_in = 0, gaps_out = 0, border_size = 1 }
         })"
         hyprctl eval "hl.window_rule({ name = 'gamemode-opacity', match = { class = '.*' }, opacity = 1.0 })"

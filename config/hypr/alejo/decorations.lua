@@ -44,6 +44,9 @@ hl.config({
       ignore_opacity = true,
       popups = true,              -- Efecto cristal en menús y tooltips
     },
+    -- Gelatina: las ventanas se curvan al moverlas. Más o menos fuerte con intensity (0.2 suave, 0.7 fuerte).
+    -- Para quitarla, en custom/decorations.lua: hl.config({ decoration = { wobble = { enabled = false } } })
+    wobble = { enabled = true, intensity = 0.4, damping = 9, stiffness = 170 },
   },
 })
 

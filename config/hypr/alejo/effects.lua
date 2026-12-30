@@ -13,7 +13,7 @@ if f then f:close() end
 if nivel == "ahorro" then
   -- Para equipos muy justos: nada que dibujar de más
   hl.config({
-    decoration = { blur = { enabled = false }, shadow = { enabled = false }, dim_inactive = false },
+    decoration = { blur = { enabled = false }, shadow = { enabled = false }, wobble = { enabled = false }, dim_inactive = false },
     animations = { enabled = false },
     misc = { render_unfocused_fps = 10 },
   })

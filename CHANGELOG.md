@@ -6,6 +6,7 @@
 
 ### Added
 
+- Wobbly windows: they bend a little as you move them and settle back when you let go. On in Balanced and Full; off in Saver. It turns itself off when the PC is very hot, in Light mode, in heavy work mode and in game mode. To remove it, put `hl.config({ decoration = { wobble = { enabled = false } } })` in `custom/decorations.lua`.
 - Send a screenshot to your phone from its thumbnail, iPhone or Android. With LocalSend installed (it is optional) there is one more button: it takes you to LocalSend with the screenshot ready, even if it was already open on another workspace, and you pick the phone there.
 - The Island uses about ten times less while something plays. The rhythm bars next to the song now change in steps, about four times a second; before, they slid and made the bar redraw on every frame.
 - Screenshots leave a thumbnail in the corner. Drag it to a chat, the browser or a folder; hover to edit it, send it to the trash or dismiss it, and a click opens it. It leaves on its own after 6 seconds (it waits while the mouse is over it), it does not show up in the next screenshot, and it uses nothing at idle. It replaces the "Screenshot saved" notice, which stays if Quickshell is missing.

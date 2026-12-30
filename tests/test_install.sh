@@ -348,7 +348,7 @@ HM() { env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/hm" PATH="$W/hmbin:$PATH" XDG_C
 import importlib.machinery, os, sys
 from pathlib import Path
 m = importlib.machinery.SourceFileLoader("hm", sys.argv[1]).load_module()
-on = {"blur": True, "shadow": True, "animations": True}; rounding = [12]
+on = {"blur": True, "shadow": True, "animations": True, "wobble": True}; rounding = [12]
 m.opcion = lambda o, k="bool": rounding[0] if k == "int" else on[next(e for e, x in m.OPCION.items() if x == o)]
 def poner(e, si): on[e] = si; return True
 m.poner, m.avisa = poner, lambda *a: print("notice:", *a)
@@ -367,11 +367,11 @@ S
 }
 mkdir -p "$W/hm/run"
 check "effects stay while the PC is only warm" eval 'HM steps && grep -qx "steps \[\]" <(head -1 "$LOG")'
-check "hot: blur and shadows go, then animations" eval 'grep -qx "steps \[.blur., .shadow.\]" "$LOG" && grep -qx "steps \[.animations., .blur., .shadow.\]" "$LOG"'
+check "hot: blur and shadows go, then animations and the wobble" eval 'grep -qx "steps \[.blur., .shadow.\]" "$LOG" && grep -qx "steps \[.animations., .blur., .shadow., .wobble.\]" "$LOG"'
 check "they come back only when it cools down" eval '[[ "$(tail -1 "$LOG")" == "steps []" ]] && [[ "$(grep -c "^steps \[.animations" "$LOG")" == 3 ]]'
 check "it tells you once each way" eval '[[ "$(grep -c "^notice:" "$LOG")" == 3 ]]'
 rm -rf "$W/hm"; mkdir -p "$W/hm/run"
-check "what you set by hand (SUPER+F3) is respected" eval 'HM manual && tail -1 "$LOG" | grep -qx "manual \[.animations., .blur., .shadow.\]"'
+check "what you set by hand (SUPER+F3) is respected" eval 'HM manual && tail -1 "$LOG" | grep -qx "manual \[.animations., .blur., .shadow., .wobble.\]"'
 rm -rf "$W/hm"; mkdir -p "$W/hm/run"
 check "in Light mode they wait until you leave it" eval 'HM light && [[ "$(grep -c "^light \[.animations" "$LOG")" == 2 && "$(tail -1 "$LOG")" == "light []" ]]'
 rm -rf "$W/hm"; mkdir -p "$W/hm/run"
@@ -387,7 +387,7 @@ on = {o: True for o in m.EFECTOS.values()}; pc = {"perfil": "balanced", "brillo"
 def corre(*a, limite=8):
     if a[:2] == ("hyprctl", "getoption"): return json.dumps({"bool": on[a[2]]})
     if a[:2] == ("hyprctl", "eval"):
-        e = next(e for e in m.LUA if m.LUA[e].split(" = {")[0] in a[2] and (e != "blur" or "blur" in a[2]) and (e != "shadow" or "shadow" in a[2]))
+        e = next(e for e in m.LUA if m.LUA[e].split(" = {")[0] in a[2] and (e != "blur" or "blur" in a[2]) and (e != "shadow" or "shadow" in a[2]) and (e != "wobble" or "wobble" in a[2]))
         on[m.EFECTOS[e]] = "true" in a[2]; return "ok"
     if a[0] == "powerprofilesctl":
         if a[1] == "set": pc["perfil"] = a[2]
@@ -412,9 +412,9 @@ elif sys.argv[2] == "json":
 S
 }
 mk() { rm -rf "$W/am"; mkdir -p "$W/am/run" "$W/am/cfg"; }
-mk; check "Light turns effects off and Eco on; Night dims and warms" eval 'AM cycle && grep -qx "cycle effects 0 power-saver 1000 dark" "$LOG" && grep -qx "cycle effects 3 balanced 400 light" "$LOG"'
-check "Normal brings everything back" eval '[[ "$(tail -1 "$LOG")" == "cycle effects 3 balanced 1000 dark" ]]'
-mk; check "what you change by hand is left alone" eval 'AM manual && [[ "$(tail -1 "$LOG")" == "manual effects 3 performance 700 dark" ]]'
+mk; check "Light turns effects off and Eco on; Night dims and warms" eval 'AM cycle && grep -qx "cycle effects 0 power-saver 1000 dark" "$LOG" && grep -qx "cycle effects 4 balanced 400 light" "$LOG"'
+check "Normal brings everything back" eval '[[ "$(tail -1 "$LOG")" == "cycle effects 4 balanced 1000 dark" ]]'
+mk; check "what you change by hand is left alone" eval 'AM manual && [[ "$(tail -1 "$LOG")" == "manual effects 4 performance 700 dark" ]]'
 mk; check "with SUPER+F3 on, effects stay off" eval 'AM heavy && [[ "$(tail -1 "$LOG")" == "heavy effects 0 balanced 1000 dark" ]]'
 mk; check "the panel reads the mode" eval 'AM json && tail -1 "$LOG" | python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(not (d[\"ambiente\"] == \"noche\" and d[\"luz\"] is True))"'
 mk; check "an unknown mode is refused" eval '! env -i PYTHONDONTWRITEBYTECODE=1 HOME="$W/am" PATH="$PATH" XDG_RUNTIME_DIR="$W/am/run" LANG=C.UTF-8 "$W/repo/bin/remanso" mode beach >"$LOG" 2>&1 && grep -q "Usage: remanso mode" "$LOG"'
@@ -1274,6 +1274,11 @@ echo ahorro > "$BH/cfg/alejodots/effects"
 check "saver level: leaving heavy work mode keeps effects off" eval 'HW; HW && grep -q "animations = { enabled = false }.*blur = { enabled = false }" "$BH/calls"'
 echo equilibrado > "$BH/cfg/alejodots/effects"
 check "balanced level: leaving heavy work mode brings them back" eval 'HW; HW && grep -q "animations = { enabled = true }.*blur = { enabled = true }" "$BH/calls"'
+cp "$BH/bin/hyprctl" "$BH/hyprctl.antes"
+printf '#!/bin/bash\n[[ $1 == getoption ]] && { echo "{\\"bool\\": $(cat "$HOME/gelatina")}"; exit; }\necho "$*" >> "$HOME/calls"; echo ok\n' > "$BH/bin/hyprctl"
+check "heavy work mode takes the wobble away and gives it back" eval 'echo true > "$BH/gelatina"; HW && grep -q "wobble = { enabled = false }" "$BH/calls" && HW && grep -q "wobble = { enabled = true }" "$BH/calls"'
+check "if you had no wobble, heavy work mode does not turn it on" eval 'echo false > "$BH/gelatina"; HW; HW && ! grep -q "wobble" "$BH/calls"'
+mv "$BH/hyprctl.antes" "$BH/bin/hyprctl"
 
 echo "Light mode"
 LM="$W/lm"; mkdir -p "$LM/alejodots"
@@ -1485,6 +1490,14 @@ check "the fog curves stay inside 0 and 1" eval 'AN equilibrado && grep -qP "^cu
 check "full: the same fog, slower, with no bounce" eval 'AN completo && ANI windowsIn "popin 98%" 6 niebla && ANI workspacesIn fade 6 niebla && ANI layersIn fade 4.5 niebla && ! grep -qP "^curve\trebote" "$W/an.out" && ! awk -F"\t" "\$1==\"curve\" && (\$4>1 || \$6>1)" "$W/an.out" | grep -q .'
 nivel_sucio() { local v; for v in "completo " $'completo\r' "  completo"; do AN "$v" && ANI windowsIn "popin 98%" 6 niebla || return 1; done; }
 check "a level written with stray spaces or a Windows line end still counts" nivel_sucio
+cat > "$W/gel.lua" <<'S'
+local e; local any; any = setmetatable({}, { __index = function() return any end, __call = function() return any end })
+hl = setmetatable({ config = function(t) local w = t.decoration and t.decoration.wobble; if w then e = w.enabled end end }, { __index = function() return any end })
+dofile(arg[1]); dofile(arg[2]); print(e)
+S
+GEL() { env -i HOME="$W/an" XDG_CONFIG_HOME="$W/an" PATH="$PATH" lua "$W/gel.lua" "$HA/decorations.lua" "$HA/effects.lua" 2>&1; }
+check "windows wobble in balanced and full, never in saver" eval 'AN equilibrado && [[ "$(GEL)" == true ]] && AN completo && [[ "$(GEL)" == true ]] && AN ahorro && [[ "$(GEL)" == false ]]'
+check "game mode turns the wobble off too" grep -qF "wobble = { enabled = false }" "$W/repo/config/hypr/scripts/GameMode.sh"
 check "nothing slides sideways or pops anymore" eval 'AN completo && ! grep -qE "slidefade|popin (8|9[0-7])" "$W/an.out"'
 check "menus and notifications fade in, the bar keeps its slide" python3 -c "import re,sys; t=open(sys.argv[1]).read()+open(sys.argv[2]).read(); r=re.findall(r'namespace = \"([^\"]+)\"[^}]*\}[^)]*?animation = \"([^\"]+)\"', t, re.S); sys.exit(not (r and all(a == ('slide' if n == 'waybar' else 'fade') for n, a in r)))" "$W/repo/config/hypr/base/layer_rules.lua" "$HA/layer_rules.lua"
 # Cada corrida copia la config a una carpeta nueva y le pregunta a Hyprland si la acepta con cada nivel

@@ -63,16 +63,16 @@ def avisar(prom, quien):
 
 
 # ---------- Efectos según el calor ----------
-# (°C, lecturas seguidas de 30 s): 88 °C 2 minutos quita desenfoque y sombras; 92 °C 1 minuto, también las animaciones.
+# (°C, lecturas seguidas de 30 s): 88 °C 2 minutos quita desenfoque y sombras; 92 °C 1 minuto, también las animaciones y la gelatina.
 # Vuelven con 80 °C o menos durante 3 minutos. «remanso calor apagar» lo desactiva.
 SUBE1, SUBE2, BAJA = (88, 4), (92, 2), (80, 6)
 CFG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 RUN = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
 APAGADO, ESTADO = CFG / "alejodots/heat-effects", RUN / "alejodots-heat.json"
-QUITA = {1: ("blur", "shadow"), 2: ("blur", "shadow", "animations")}
-OPCION = {"blur": "decoration:blur:enabled", "shadow": "decoration:shadow:enabled", "animations": "animations:enabled"}
-LUA = {"blur": "decoration = { blur = { enabled = %s } }", "shadow": "decoration = { shadow = { enabled = %s } }", "animations": "animations = { enabled = %s }"}
-NOMBRE = {"blur": tr("el desenfoque", "blur"), "shadow": tr("las sombras", "shadows"), "animations": tr("las animaciones", "animations")}
+QUITA = {1: ("blur", "shadow"), 2: ("blur", "shadow", "animations", "wobble")}
+OPCION = {"blur": "decoration:blur:enabled", "shadow": "decoration:shadow:enabled", "animations": "animations:enabled", "wobble": "decoration:wobble:enabled"}
+LUA = {"blur": "decoration = { blur = { enabled = %s } }", "shadow": "decoration = { shadow = { enabled = %s } }", "animations": "animations = { enabled = %s }", "wobble": "decoration = { wobble = { enabled = %s } }"}
+NOMBRE = {"blur": tr("el desenfoque", "blur"), "shadow": tr("las sombras", "shadows"), "animations": tr("las animaciones", "animations"), "wobble": tr("la gelatina", "the wobble")}
 
 
 def nivel(temps, antes):

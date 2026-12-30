@@ -431,7 +431,7 @@ def c_profundidad(args):
 
 # ---------- calor ----------
 CALOR = CFG / "alejodots/heat-effects"
-NOMBRES = {"blur": t("desenfoque", "blur"), "shadow": t("sombras", "shadows"), "animations": t("animaciones", "animations")}
+NOMBRES = {"blur": t("desenfoque", "blur"), "shadow": t("sombras", "shadows"), "animations": t("animaciones", "animations"), "wobble": t("gelatina", "wobble")}
 
 
 def estado_calor():
@@ -468,7 +468,7 @@ def c_calor(args):
     else:
         print(t("Cuidar el calor: encendido", "Heat care: on"))
         print("  " + t("Con 88 °C durante 2 minutos quita el desenfoque y las sombras.", "At 88 °C for 2 minutes it turns off blur and shadows."))
-        print("  " + t("Con 92 °C durante 1 minuto quita también las animaciones.", "At 92 °C for 1 minute it also turns off animations."))
+        print("  " + t("Con 92 °C durante 1 minuto quita también las animaciones y la gelatina.", "At 92 °C for 1 minute it also turns off animations and the wobble."))
         print("  " + t("Con 80 °C o menos durante 3 minutos los devuelve.", "At 80 °C or less for 3 minutes it brings them back."))
     print((t("Ahora quitado: ", "Off right now: ") + ", ".join(quitados)) if quitados else t("Ahora: todos los efectos están como siempre.", "Right now: all effects are as usual."))
     if (corre("systemctl", "--user", "is-active", "heat-monitor") or "").strip() != "active":
@@ -529,8 +529,8 @@ RUN = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
 AMB = RUN / "alejodots-ambiente.json"
 AMBIENTES = {"normal": ("Normal", "Normal"), "estudio": ("Estudio", "Study"), "noche": ("Noche", "Night"), "ligero": ("Ligero", "Light")}
 EN = {"study": "estudio", "night": "noche", "light": "ligero"}
-EFECTOS = {"blur": "decoration:blur:enabled", "shadow": "decoration:shadow:enabled", "animations": "animations:enabled"}
-LUA = {"blur": "decoration = { blur = { enabled = %s } }", "shadow": "decoration = { shadow = { enabled = %s } }", "animations": "animations = { enabled = %s }"}
+EFECTOS = {"blur": "decoration:blur:enabled", "shadow": "decoration:shadow:enabled", "animations": "animations:enabled", "wobble": "decoration:wobble:enabled"}
+LUA = {"blur": "decoration = { blur = { enabled = %s } }", "shadow": "decoration = { shadow = { enabled = %s } }", "animations": "animations = { enabled = %s }", "wobble": "decoration = { wobble = { enabled = %s } }"}
 SUNSET = HOME / ".cache/.hyprsunset_state"
 BRILLO_NOCHE = 0.4
 
