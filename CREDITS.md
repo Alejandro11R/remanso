@@ -1,13 +1,23 @@
 # Credits
 
-Remanso is a modified version of **[Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots)**
-by LinuxBeginnings and contributors, released under GPL v3. Most scripts and the base configuration come from that
-project, and those files keep their credits.
+## Made for Remanso
 
-Modified by Alejandro11R since October 2026. Main changes: wallpaper colors, bar, panel, lock screen, heat alert,
-heavy work mode, shortcuts, icons and installer. `KeyHints.sh` and `RofiSearch.sh` started from the original ones.
+By Alejandro11R, since October 2026:
 
-It also includes or adapts work from:
+- The Dynamic Island and the bar, the panel, the wallpaper picker, the launcher, the Customize window, the screenshot thumbnail and the desktop widgets (`config/quickshell`, except `overview`).
+- The colors from the wallpaper, the worlds by the hour, the hour behind the character and the lock screen.
+- The effects levels, the heat and battery care, the modes and heavy work mode.
+- The `remanso` command, the installer, the tests, and the login and boot screens.
+- The wallpapers in `assets/wallpapers`.
+
+## From other projects
+
+The base configuration and many of the scripts in `config/hypr` come from
+**[Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots)** by LinuxBeginnings and contributors, released under
+GPL v3 and modified here since October 2026. Those files keep their credits. `KeyHints.sh` and `RofiSearch.sh`
+started from the original ones.
+
+Remanso also includes or adapts files from:
 
 | Project | Used for | License |
 | :--- | :--- | :--- |
@@ -20,6 +30,8 @@ It also includes or adapts work from:
 | [Catppuccin](https://github.com/catppuccin/catppuccin) | Color palettes | [MIT](LICENSES/MIT-catppuccin.txt) |
 | [GNOME Adwaita icons](https://gitlab.gnome.org/GNOME/adwaita-icon-theme) | Icons in `config/swaync` and `config/wlogout` (recolored) | CC BY-SA 3.0 or LGPL v3 |
 
-Other authors are named at the top of their files. The wallpapers in `assets/wallpapers` were made for this project.
+Other authors are named at the top of their files.
 
-The project is GPL v3 (see [LICENSE](LICENSE)), except for files under other licenses.
+## License
+
+Remanso is GPL v3 (see [LICENSE](LICENSE)), except for files under other licenses.

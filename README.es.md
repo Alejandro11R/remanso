@@ -4,7 +4,7 @@
 
 Escritorio para **Hyprland 0.57+ (configuración en Lua)** que toma los colores de tu fondo y se adapta a tu equipo: elige un nivel de efectos para él, baja los efectos si el PC se calienta y ahorra batería cuando hace falta. Se usa a diario en una laptop con Intel Celeron N4020.
 
-Es una versión modificada de [Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots). Ver [CREDITS.md](CREDITS.md).
+Hecho para Remanso: la Isla Dinámica y la barra, el panel, el selector de fondos, la ventana Personalizar, los mundos según la hora, el bloqueo, los niveles de efectos con cuidado del calor y la batería, el comando `remanso`, el instalador y los fondos.
 
 ## Capturas
 
@@ -181,4 +181,4 @@ Mira [CONTRIBUTING.es.md](CONTRIBUTING.es.md).
 
 ## Licencia
 
-[GPL v3](LICENSE). Algunos archivos tienen otra licencia: ver [CREDITS.md](CREDITS.md).
+[GPL v3](LICENSE). La configuración base y buena parte de los scripts vienen de [Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots), modificados. Algunos archivos tienen otra licencia: ver [CREDITS.md](CREDITS.md).

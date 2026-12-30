@@ -4,7 +4,7 @@
 
 A **Hyprland 0.57+ desktop (Lua configuration)** that takes its colors from your wallpaper and adapts to your computer: it picks an effects level for it, turns effects down when the PC gets hot and saves battery when needed. Used every day on a laptop with an Intel Celeron N4020.
 
-It is a modified version of [Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots). See [CREDITS.md](CREDITS.md).
+Made for Remanso: the Dynamic Island and the bar, the panel, the wallpaper picker, the Customize window, the worlds by the hour, the lock screen, the effects levels with heat and battery care, the `remanso` command, the installer and the wallpapers.
 
 ## Screenshots
 
@@ -182,4 +182,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[GPL v3](LICENSE). Some included files have other licenses: see [CREDITS.md](CREDITS.md).
+[GPL v3](LICENSE). The base configuration and many of the scripts come from [Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots), modified. Some included files have other licenses: see [CREDITS.md](CREDITS.md).
