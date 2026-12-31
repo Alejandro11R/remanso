@@ -780,7 +780,7 @@ check "Hyprland tells the wallpaper when the screens change" eval 'grep "monitor
 check "a screen without a wallpaper of its own gets everyone's when logging in" eval 'mv "$FH/cfg/rofi/.current_wallpaper_HDMI-A-1" "$FH/enlace"; rm -f "$FH/cfg/hypr/wallpaper_effects/.wallpaper_current_HDMI-A-1"; ln -sfn "$A" "$FH/cfg/rofi/.current_wallpaper"; ENTRA "$ANCHA" ""; mv "$FH/enlace" "$FH/cfg/rofi/.current_wallpaper_HDMI-A-1"; grep -q -- "-o HDMI-A-1 --resize crop $A$" "$FH/awww"'
 
 echo "Refresh and game mode"
-GM="$W/juego"; LOG="$GM/log"; mkdir -p "$GM/bin" "$GM/run" "$GM/.local/bin" "$GM/.config/hypr"; cp -r "$W/repo/config/hypr/"{scripts,UserScripts} "$GM/.config/hypr/"
+GM="$W/juego"; LOG="$GM/log"; mkdir -p "$GM/bin" "$GM/run" "$GM/.local/bin" "$GM/.config/hypr"; cp -R "$W/repo/config/hypr/"{scripts,UserScripts} "$GM/.config/hypr/"
 for c in pkill setsid notify-send awww systemctl dbus-update-activation-environment; do printf '#!/bin/bash\necho "%s $*" >> "$HOME/hace"\n' "$c" > "$GM/bin/$c"; done
 printf '#!/bin/bash\nexit 1\n' > "$GM/bin/pgrep"; printf '#!/bin/bash\necho "remanso $*" >> "$HOME/hace"\n' > "$GM/.local/bin/remanso"
 printf '#!/bin/bash\ncase "$1" in getoption) cat "$HOME/redondo" ;; monitors) echo "[]" ;; eval) echo "$2" >> "$HOME/lua" ;; esac\n' > "$GM/bin/hyprctl"
