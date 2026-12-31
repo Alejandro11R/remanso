@@ -1,125 +1,38 @@
 #!/usr/bin/env bash
-. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
-# ==================================================
-#  KoolDots (2026)
-#  Project URL: https://github.com/LinuxBeginnings
-#  License: GNU GPLv3
-#  SPDX-License-Identifier: GPL-3.0-or-later
-# ==================================================
-# Playerctl Media HUD with real album artwork & zero lag
-
-music_icon="${XDG_CONFIG_HOME:-$HOME/.config}/swaync/icons/music.png"
-[[ -f "$music_icon" ]] || music_icon="audio-x-generic"
-
-# Play next track
-play_next() {
-  playerctl next 2>/dev/null || true
-  sleep 0.15
-  show_music_notification
-}
-
-# Play previous track
-play_previous() {
-  playerctl previous 2>/dev/null || true
-  sleep 0.15
-  show_music_notification
-}
-
-# Toggle play/pause
-toggle_play_pause() {
-  playerctl play-pause 2>/dev/null || true
-  sleep 0.1
-  show_music_notification
-}
-
-# Stop playback
-stop_playback() {
-  playerctl stop 2>/dev/null || true
-  notify-send -e -u low -a "Media Player" \
-    -i "$music_icon" \
-    -h string:x-canonical-private-synchronous:media_hud \
-    "$(t "⏹  Reproducción detenida" "⏹  Playback stopped")" "$(t "Sin audio activo" "No active audio")"
-}
-
-# Display notification with song information and album artwork
-show_music_notification() {
-  local status
-  status=$(playerctl status 2>/dev/null || echo "NoPlayer")
-  if [[ "$status" == "NoPlayer" || -z "$status" ]]; then
-    notify-send -e -u low -a "Media Player" \
-      -i "$music_icon" \
-      -h string:x-canonical-private-synchronous:media_hud \
-      "🎵 Media Player" "$(t "No hay reproductor activo" "No active player")"
-    return
-  fi
-
-  local title artist album art_url cover_img
-  title=$(playerctl metadata title 2>/dev/null || echo "$(t "Desconocido" "Unknown")")
-  artist=$(playerctl metadata artist 2>/dev/null || echo "$(t "Desconocido" "Unknown")")
-  album=$(playerctl metadata album 2>/dev/null || echo "")
-  art_url=$(playerctl metadata mpris:artUrl 2>/dev/null || true)
-
-  cover_img="$music_icon"
-  if [[ -n "$art_url" ]]; then
-    local cache_dir="/tmp/alejo_media"
-    mkdir -p "$cache_dir"
-    local local_art="$cache_dir/cover.png"
-
-    if [[ "$art_url" =~ ^file:// ]]; then
-      local raw_path="${art_url#file://}"
-      if [[ -f "$raw_path" ]]; then
-        cover_img="$raw_path"
-      fi
-    elif [[ "$art_url" =~ ^https?:// ]]; then
-      if curl -s --max-time 1.2 "$art_url" -o "$cache_dir/raw_cover" 2>/dev/null; then
-        if magick "$cache_dir/raw_cover" -resize 96x96^ -gravity center -extent 96x96 "$local_art" 2>/dev/null; then
-          cover_img="$local_art"
-        fi
-      fi
-    fi
-  fi
-
-  local body_text="$artist"
-  [[ -n "$album" ]] && body_text="$artist — <i>$album</i>"
-
-  # Remanso: en la Isla; sin ella (nivel Ahorro), la notificación de siempre
-  local isla_img=""; [[ "$cover_img" == "$music_icon" ]] || isla_img="$cover_img"
-  "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/isla.sh" musica "$status" "$title" "$artist" "$isla_img" </dev/null >/dev/null 2>&1 && return
-
-  if [[ "$status" == "Playing" ]]; then
-    notify-send -e -u low -a "Media Player" \
-      -i "$cover_img" \
-      -h string:x-canonical-private-synchronous:media_hud \
-      "▶  $title" \
-      "$body_text"
-  elif [[ "$status" == "Paused" ]]; then
-    notify-send -e -u low -a "Media Player" \
-      -i "$cover_img" \
-      -h string:x-canonical-private-synchronous:media_hud \
-      "$(t "⏸  Pausado: $title" "⏸  Paused: $title")" \
-      "$body_text"
-  fi
-}
-
-# Handle arguments
-case "$1" in
-"--nxt")
-  play_next
-  ;;
-"--prv")
-  play_previous
-  ;;
-"--pause")
-  toggle_play_pause
-  ;;
-"--stop")
-  stop_playback
-  ;;
-"--info")
-  show_music_notification
-  ;;
-*)
-  echo "Usage: $0 [--nxt|--prv|--pause|--stop|--info]"
-  exit 1
-  ;;
+# Música: maneja el reproductor y muestra la canción en la Isla o, sin ella, en una notificación.
+#   MediaCtrl.sh --pause | --nxt | --prv | --stop | --info
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/avisos.sh"
+case "${1:-}" in
+  --pause) orden=play-pause ;;
+  --nxt) orden=next ;;
+  --prv) orden=previous ;;
+  --stop) orden=stop ;;
+  --info) orden="" ;;
+  *) echo "MediaCtrl.sh --pause | --nxt | --prv | --stop | --info" >&2; exit 2 ;;
 esac
+if [[ -n "$orden" ]]; then playerctl "$orden" 2>/dev/null; sleep 0.15; fi   # el reproductor tarda un poco en decir qué suena
+dato() { playerctl metadata "$1" 2>/dev/null; }
+nota() { avisa musica "${3:-audio-x-generic}" "$1" "$2"; }
+
+estado="$(playerctl status 2>/dev/null)"
+[[ "$orden" != stop ]] || { nota "$(t "Música detenida" "Music stopped")" ""; exit 0; }
+[[ "$estado" == Playing || "$estado" == Paused ]] || { nota "$(t "No suena nada" "Nothing is playing")" ""; exit 0; }
+titulo="$(dato title)"; artista="$(dato artist)"; foto="$(dato mpris:artUrl)"
+titulo="${titulo:-$(t "Sin título" Untitled)}"
+
+# La carátula: un archivo de este equipo, o se baja una sola vez por canción
+case "$foto" in
+  file://*) foto="${foto#file://}"; printf -v foto '%b' "${foto//%/\\x}"; [[ -f "$foto" ]] || foto="" ;;
+  http://*|https://*)
+    d="${XDG_CACHE_HOME:-$HOME/.cache}/alejodots/caratulas"; mkdir -p "$d"
+    f="$d/$(printf %s "$foto" | md5sum | cut -c1-32)"
+    if [[ ! -s "$f" ]]; then
+      find "$d" -type f -mtime +7 -delete
+      if curl -sfL --max-time 1.5 "$foto" -o "$f.$$" 2>/dev/null; then mv "$f.$$" "$f"; else rm -f "$f.$$"; fi
+    fi
+    foto="$f"; [[ -s "$f" ]] || foto="" ;;
+  *) foto="" ;;
+esac
+isla musica "$estado" "$titulo" "$artista" "$foto" && exit 0
+[[ "$estado" == Playing ]] || titulo="$(t "En pausa" Paused): $titulo"
+nota "$titulo" "$artista" "$foto"

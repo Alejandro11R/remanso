@@ -1,205 +1,46 @@
 #!/usr/bin/env bash
-# ==================================================
-#  KoolDots (2026)
-#  Project URL: https://github.com/LinuxBeginnings
-#  License: GNU GPLv3
-#  SPDX-License-Identifier: GPL-3.0-or-later
-# ==================================================
-# Scripts for volume controls for audio and mic 
+# Volumen y micrófono: cambia uno y lo muestra en la Isla o, sin ella, en una notificación.
+#   Volume.sh --inc | --dec                    5 puntos (hasta 150)
+#   Volume.sh --inc-precise | --dec-precise    1 punto
+#   Volume.sh --toggle                         silencia o devuelve el sonido
+#   Volume.sh --mic-inc | --mic-dec | --toggle-mic
+#   Volume.sh [--get]                          dice el nivel
+# Con el sonido en silencio, subir o bajar solo lo devuelve.
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/avisos.sh"
+cual=(); [[ "${1:-}" != *mic* ]] || cual=(--default-source)
+pa() { pamixer "${cual[@]}" "$@"; }
+mudo() { [[ "$(pa --get-mute)" == true ]]; }
 
-iDIR="${XDG_CONFIG_HOME:-$HOME/.config}/swaync/icons"
-sDIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts"
-# Remanso: el volumen se muestra en la Isla; sin ella (nivel Ahorro), con la notificación de siempre
-isla() { "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/isla.sh" "$@" </dev/null >/dev/null 2>&1; }
-
-# Get Volume
-get_volume() {
-    if [[ "$(pamixer --get-mute)" == "true" ]]; then
-        echo "Muted"
-        return
-    fi
-
-    local volume
-    volume=$(pamixer --get-volume)
-    if [[ "$volume" -eq 0 ]]; then
-        echo "Muted"
-    else
-        echo "$volume %"
-    fi
+muestra() {
+  local n; n="$(pa --get-volume)"
+  if mudo || (( n == 0 )); then n=0; fi
+  if (( ${#cual[@]} )); then
+    if (( n )); then avisa volumen audio-input-microphone "$(t Micrófono Microphone)" "$n%" "$n"
+    else avisa volumen microphone-sensitivity-muted "$(t Micrófono Microphone)" "$(t "En silencio" Muted)"; fi
+    return
+  fi
+  if (( n == 0 )); then
+    isla volumen mudo || avisa volumen audio-volume-muted "$(t Volumen Volume)" "$(t "En silencio" Muted)"
+    return
+  fi
+  local icono=audio-volume-high
+  if (( n <= 30 )); then icono=audio-volume-low; elif (( n <= 60 )); then icono=audio-volume-medium; fi
+  isla volumen "$n" || avisa volumen "$icono" "$(t Volumen Volume)" "$n%" "$n"
+  [[ "$1" != suena ]] || "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/Sounds.sh" --volume
+}
+mueve() {   # mueve -i|-d PUNTOS
+  if mudo; then pa -u; muestra callado; return; fi
+  local tope=(); if [[ "$1" == -i ]] && (( ! ${#cual[@]} )); then tope=(--allow-boost --set-limit 150); fi
+  if [[ "$1" == -d ]] && (( ! ${#cual[@]} )); then tope=(--allow-boost); fi   # si no, desde 150 bajaría de golpe a 100
+  pa "$1" "$2" "${tope[@]}" && muestra suena
 }
 
-# Get icons
-get_icon() {
-    if [[ "$(pamixer --get-mute)" == "true" ]]; then
-        echo "$iDIR/volume-mute.png"
-        return
-    fi
-
-    current=$(pamixer --get-volume)
-    if [[ "$current" -le 30 ]]; then
-        echo "$iDIR/volume-low.png"
-    elif [[ "$current" -le 60 ]]; then
-        echo "$iDIR/volume-mid.png"
-    else
-        echo "$iDIR/volume-high.png"
-    fi
-}
-
-# Notify
-notify_user() {
-    local muted="$(pamixer --get-mute)"
-    local level="$(pamixer --get-volume)"
-
-    if [[ "$muted" == "true" || "$level" -eq 0 ]]; then
-        isla volumen mudo ||
-        notify-send -e -h string:x-canonical-private-synchronous:volume_notif \
-            -h boolean:SWAYNC_BYPASS_DND:true -u low -i "$(get_icon)" \
-            " Volume:" " Muted"
-    elif isla volumen "$level"; then
-        "$sDIR/Sounds.sh" --volume
-    else
-        notify-send -e -h int:value:"$level" -h string:x-canonical-private-synchronous:volume_notif \
-            -h boolean:SWAYNC_BYPASS_DND:true -u low -i "$(get_icon)" \
-            " Volume Level:" " ${level}%" &&
-            "$sDIR/Sounds.sh" --volume
-    fi
-}
-
-# Increase Volume
-inc_volume() {
-    if [ "$(pamixer --get-mute)" == "true" ]; then
-        toggle_mute
-    else
-        pamixer -i "$1" --allow-boost --set-limit 150 && notify_user
-    fi
-}
-
-# Decrease Volume
-dec_volume() {
-    if [ "$(pamixer --get-mute)" == "true" ]; then
-        toggle_mute
-    else
-        pamixer -d "$1" && notify_user
-    fi
-}
-
-# Toggle Mute
-toggle_mute() {
-	if [ "$(pamixer --get-mute)" == "false" ]; then
-		pamixer -m && { isla volumen mudo || notify-send -e -u low -h boolean:SWAYNC_BYPASS_DND:true -i "$iDIR/volume-mute.png" " Mute"; }
-	elif [ "$(pamixer --get-mute)" == "true" ]; then
-		pamixer -u && { isla volumen "$(pamixer --get-volume)" || notify-send -e -u low -h boolean:SWAYNC_BYPASS_DND:true -i "$(get_icon)" " Volume:" " Switched ON"; }
-	fi
-}
-
-# Toggle Mic
-toggle_mic() {
-	if [ "$(pamixer --default-source --get-mute)" == "false" ]; then
-		pamixer --default-source -m && notify-send -e -u low -h boolean:SWAYNC_BYPASS_DND:true -i "$iDIR/microphone-mute.png" " Microphone:" " Switched OFF"
-	elif [ "$(pamixer --default-source --get-mute)" == "true" ]; then
-		pamixer --default-source -u && notify-send -e -u low -h boolean:SWAYNC_BYPASS_DND:true -i "$iDIR/microphone.png" " Microphone:" " Switched ON"
-	fi
-}
-# Get Mic Icon
-get_mic_icon() {
-    local muted="$(pamixer --default-source --get-mute)"
-    local current="$(pamixer --default-source --get-volume)"
-    if [[ "$muted" == "true" || "$current" -eq "0" ]]; then
-        echo "$iDIR/microphone-mute.png"
-    else
-        echo "$iDIR/microphone.png"
-    fi
-}
-
-# Get Microphone Volume
-get_mic_volume() {
-    if [[ "$(pamixer --default-source --get-mute)" == "true" ]]; then
-        echo "Muted"
-        return
-    fi
-
-    local volume
-    volume=$(pamixer --default-source --get-volume)
-    if [[ "$volume" -eq 0 ]]; then
-        echo "Muted"
-    else
-        echo "$volume %"
-    fi
-}
-
-# Notify for Microphone
-notify_mic_user() {
-    local muted="$(pamixer --default-source --get-mute)"
-    local level="$(pamixer --default-source --get-volume)"
-    local icon message
-
-    if [[ "$muted" == "true" || "$level" -eq 0 ]]; then
-        icon="$iDIR/microphone-mute.png"
-        notify-send -e -h "string:x-canonical-private-synchronous:volume_notif" \
-            -h boolean:SWAYNC_BYPASS_DND:true -u low -i "$icon" \
-            " Mic Level:" " Muted"
-    else
-        icon="$iDIR/microphone.png"
-        notify-send -e -h int:value:"$level" -h "string:x-canonical-private-synchronous:volume_notif" \
-            -h boolean:SWAYNC_BYPASS_DND:true -u low -i "$icon" \
-            " Mic Level:" " ${level}%"
-    fi
-}
-
-# Increase MIC Volume
-inc_mic_volume() {
-    if [ "$(pamixer --default-source --get-mute)" == "true" ]; then
-        toggle_mic
-    else
-        pamixer --default-source -i 5 && notify_mic_user
-    fi
-}
-
-# Decrease MIC Volume
-dec_mic_volume() {
-    if [ "$(pamixer --default-source --get-mute)" == "true" ]; then
-        toggle_mic
-    else
-        pamixer --default-source -d 5 && notify_mic_user
-    fi
-}
-
-# Execute accordingly
-case "$1" in
-"--get")
-  get_volume
-  ;;
-"--inc")
-  inc_volume 5
-  ;;
-"--inc-precise")
-  inc_volume 1
-  ;;
-"--dec")
-  dec_volume 5
-  ;;
-"--dec-precise")
-  dec_volume 1
-  ;;
-"--toggle")
-  toggle_mute
-  ;;
-"--toggle-mic")
-  toggle_mic
-  ;;
-"--get-icon")
-  get_icon
-  ;;
-"--get-mic-icon")
-  get_mic_icon
-  ;;
-"--mic-inc")
-  inc_mic_volume
-  ;;
-"--mic-dec")
-  dec_mic_volume
-  ;;
-*)
-  get_volume
-  ;;
+case "${1:-}" in
+  --inc|--mic-inc) mueve -i 5 ;;
+  --dec|--mic-dec) mueve -d 5 ;;
+  --inc-precise) mueve -i 1 ;;
+  --dec-precise) mueve -d 1 ;;
+  --toggle|--toggle-mic) if mudo; then pa -u; else pa -m; fi; muestra callado ;;
+  ""|--get) if mudo; then t "En silencio" Muted; echo; else echo "$(pa --get-volume) %"; fi ;;
+  *) sed -n '3,7s/^# *//p' "$0" >&2; exit 2 ;;
 esac

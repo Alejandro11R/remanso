@@ -652,7 +652,7 @@ check "an unknown kind is refused" eval 'ILIMPIO; ISLA volar; [[ $? == 2 ]] && t
 # The keys: volume, brightness and music go to the island; without it, the notification as before
 HH="$W/islah"; HS="$HH/cfg/hypr/scripts"; HU="$HH/cfg/hypr/UserScripts"
 mkdir -p "$HH/bin" "$HS" "$HU"
-cp "$W/repo/config/hypr/UserScripts/lang.sh" "$HU/"; printf '#!/bin/bash\necho "$*" >> "$HOME/avisos"\n' > "$HH/bin/notify-send"
+cp "$W/repo/config/hypr/UserScripts/"{lang,avisos}.sh "$HU/"; printf '#!/bin/bash\necho "$*" >> "$HOME/avisos"\n' > "$HH/bin/notify-send"
 printf '#!/bin/bash\n[[ -e "$HOME/sin-isla" ]] && exit 1\n(IFS="|"; echo "$*") >> "$HOME/isla"\n' > "$HU/isla.sh"
 printf '#!/bin/bash\nexit 0\n' > "$HS/Sounds.sh"
 cat > "$HH/bin/pamixer" <<'S'
@@ -683,6 +683,14 @@ check "volume keys show the island" eval 'HLIMPIO; TECLA scripts/Volume.sh --inc
 check "muting shows it too" eval 'HLIMPIO; TECLA scripts/Volume.sh --toggle && grep -qx "volumen|mudo" "$HH/isla"'
 check "without the island: the volume notification as before" eval 'HLIMPIO; touch "$HH/sin-isla"; TECLA scripts/Volume.sh --inc && grep -q "62%" "$HH/avisos"'
 check "brightness keys show the island" eval 'HLIMPIO; TECLA scripts/Brightness.sh --inc && grep -qx "brillo|50" "$HH/isla" && test ! -e "$HH/avisos"'
+check "brightness keeps between 5 and 100, and the keys of a laptop reach it" eval 'HLIMPIO; printf "#!/bin/bash\n[[ \$1 == -m ]] && echo a,backlight,1,96%%,1000 || echo \"\$*\" >> \"\$HOME/luz\"\n" > "$HH/bin/brightnessctl"; TECLA scripts/Brightness.sh --inc; sed -i "s/96%/8%/" "$HH/bin/brightnessctl"; TECLA scripts/Brightness.sh --dec
+  [[ "$(paste -sd" " "$HH/luz")" == *"set 100%"*"set 5%" ]] && [[ "$(paste -sd" " "$HH/isla")" == "brillo|100 brillo|5" ]] && grep -q XF86MonBrightnessUp "$W/repo/config/hypr/alejo/keybinds.lua"'
+check "a screen without brightness says so and shows nothing" eval 'HLIMPIO; printf "#!/bin/bash\nexit 1\n" > "$HH/bin/brightnessctl"; not TECLA scripts/Brightness.sh --inc && test ! -e "$HH/isla" && test ! -e "$HH/avisos" && grep -q "cannot be changed" "$HH/log"'
+check "with the sound muted, a volume key only brings it back" eval 'HLIMPIO; touch "$HH/mudo"; TECLA scripts/Volume.sh --inc && test ! -e "$HH/mudo" && [[ "$(cat "$HH/isla")" == "volumen|62" ]]'
+check "the microphone has its own notice" eval 'HLIMPIO; TECLA scripts/Volume.sh --mic-inc && grep -q "Microphone 62%" "$HH/avisos" && test ! -e "$HH/isla"'
+check "airplane mode turns the Wi-Fi off, and back on" eval 'HLIMPIO; printf "#!/bin/bash\ncase \"\$*\" in *list*) cat \"\$HOME/wifi\" ;; *) echo \"\$1\" >> \"\$HOME/rf\" ;; esac\n" > "$HH/bin/rfkill"; chmod +x "$HH/bin/rfkill"; echo unblocked > "$HH/wifi"; TECLA scripts/AirplaneMode.sh; echo blocked > "$HH/wifi"; TECLA scripts/AirplaneMode.sh; [[ "$(paste -sd" " "$HH/rf")" == "block unblock" ]] && [[ "$(wc -l < "$HH/avisos")" == 2 ]]'
+check "music without the island: the song in a notification, and stopping says so" eval 'HLIMPIO; touch "$HH/sin-isla"; TECLA scripts/MediaCtrl.sh --info && grep -q "Canción Artista" "$HH/avisos" && TECLA scripts/MediaCtrl.sh --stop && grep -q "Music stopped" "$HH/avisos"'
+check "an unknown option is refused by every key script" eval '(for s in Volume Brightness BrightnessKbd Sounds MediaCtrl ScreenShot; do printf "#!/bin/bash\necho a,backlight,1,40%%,1000\n" > "$HH/bin/brightnessctl"; TECLA scripts/$s.sh --volar; [[ $? == 2 ]] || exit 1; done)'
 check "next track shows the song in the island" eval 'HLIMPIO; TECLA scripts/MediaCtrl.sh --nxt && grep -qx "musica|Playing|Canción|Artista|" "$HH/isla" && test ! -e "$HH/avisos"'
 printf '%s\n' 'Playing|A|X|' 'Playing|A|X|' 'Paused|A|X|' 'Playing|B|Y|file:///b.png' > "$HH/lineas"
 check "a new song shows by itself; the first one and repeats do not" eval 'HLIMPIO; TECLA UserScripts/isla-musica.sh && [[ $(cat "$HH/isla") == "musica|Playing|B|Y|file:///b.png" ]]'
@@ -2032,6 +2040,11 @@ check "a screenshot shows its thumbnail and skips the old notice; without the th
   CAP() { env -i HOME="$CT" XDG_CONFIG_HOME="$CT/cfg" XDG_RUNTIME_DIR="$W/run" PATH="$CT/bin:/usr/bin:/bin" bash "$CT/cfg/hypr/scripts/ScreenShot.sh" --now >/dev/null 2>&1; }
   CAP; for _ in 1 2 3 4 5 6 7 8 9 10; do [[ -s "$CT/qs.log" ]] && break; sleep 0.2; done
   grep -q "^captura $CT/.*\.png$" "$CT/qs.log" && [[ ! -e "$CT/aviso.log" ]] && rm -r "$CT/cfg/quickshell/alejo/captura" && CAP && grep -q aviso "$CT/aviso.log"'
+check "screenshots: Esc leaves nothing, the active window keeps its name, and the quick one is not saved" eval '(cp -r "$W/repo/config/quickshell/alejo/captura" "$CT/cfg/quickshell/alejo/"; SH() { env -i HOME="$CT" XDG_CONFIG_HOME="$CT/cfg" XDG_RUNTIME_DIR="$W/run" PATH="$CT/bin:/usr/bin:/bin" TMPDIR="$CT/tmp" bash "$CT/cfg/hypr/scripts/ScreenShot.sh" "$@" >/dev/null 2>&1; }; SS="$CT/Pictures/Screenshots"; mkdir -p "$CT/tmp"; ANTES="$(ls "$SS" | wc -l)"
+  SH --area && [[ "$(ls "$SS" | wc -l)" == "$ANTES" ]] || exit 1
+  printf "#!/bin/sh\necho \"1,2 3x4\"\n" > "$CT/bin/slurp"; SH --swappy; [[ "$(ls "$SS" | wc -l)" == "$ANTES" && "$(ls "$CT/tmp" | wc -l)" == 1 ]] || exit 1
+  SH --active; [[ $? == 1 && "$(ls "$SS" | wc -l)" == "$ANTES" ]] || exit 1
+  jq -nc "{at: [5, 6], size: [70, 80], class: \"org.kde/x y\"}" > "$CT/ventana"; printf "#!/bin/sh\ncat \"\$HOME/ventana\"\n" > "$CT/bin/hyprctl"; SH --active; ls "$SS" | grep -q "_org.kdexy.png$")'
 check "to the phone: the thumbnail offers it only with LocalSend, which opens with the file" eval 'AC="$W/celular"; mkdir -p "$AC/bin" "$AC/no"; SC="$W/repo/config/hypr/UserScripts/al-celular.sh"; echo foto > "$AC/una foto.png"
   for c in bash setsid; do ln -sf "$(command -v $c)" "$AC/no/$c"; ln -sf "$(command -v $c)" "$AC/bin/$c"; done; printf "#!/bin/bash\necho \"\$#:\$1\" >> \"\$HOME/ls.log\"\n" > "$AC/bin/localsend"; chmod +x "$AC/bin/localsend"
   CEL() { env -i HOME="$AC" PATH="$1" "$BASH" "$SC" "${@:2}" >/dev/null 2>&1; }

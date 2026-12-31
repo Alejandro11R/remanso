@@ -73,6 +73,17 @@ bind("SUPER CTRL", "K", dispatch("moveintogroup", "l"), { description = "Move le
 unbind("", "XF86AudioPlay")
 bind("", "XF86AudioPlay", exec_cmd("$HOME/.config/hypr/scripts/MediaCtrl.sh --pause"), { description = "Play/pause", locked = true })
 
+-- Brillo de la pantalla y luz del teclado: las teclas de las laptops
+for key, d in pairs({
+  XF86MonBrightnessUp = { "Brightness.sh --inc", "Brightness up" },
+  XF86MonBrightnessDown = { "Brightness.sh --dec", "Brightness down" },
+  XF86KbdBrightnessUp = { "BrightnessKbd.sh --inc", "Keyboard light up" },
+  XF86KbdBrightnessDown = { "BrightnessKbd.sh --dec", "Keyboard light down" },
+}) do
+  unbind("", key)
+  bind("", key, exec_cmd("$HOME/.config/hypr/scripts/" .. d[1]), { description = d[2], locked = true, ["repeat"] = true })
+end
+
 -- --------------------------------------------------
 --  Fondos y panel (colores automáticos según el fondo)
 -- --------------------------------------------------

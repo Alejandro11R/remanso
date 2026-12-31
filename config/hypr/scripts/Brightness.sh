@@ -1,76 +1,14 @@
 #!/usr/bin/env bash
-# ==================================================
-#  KoolDots (2026)
-#  Project URL: https://github.com/LinuxBeginnings
-#  License: GNU GPLv3
-#  SPDX-License-Identifier: GPL-3.0-or-later
-# ==================================================
-# Script for Monitor backlights (if supported) using brightnessctl
-
-iDIR="${XDG_CONFIG_HOME:-$HOME/.config}/swaync/icons"
-notification_timeout=1000
-step=10  # INCREASE/DECREASE BY THIS VALUE
-
-# Get current brightness as an integer (without %)
-get_brightness() {
-    brightnessctl -m | cut -d, -f4 | tr -d '%'
-}
-
-# Determine the icon based on brightness level
-get_icon_path() {
-    local brightness=$1
-    local level=$(( (brightness + 19) / 20 * 20 ))  # Round up to next 20
-    if (( level > 100 )); then
-        level=100
-    fi
-    echo "$iDIR/brightness-${level}.png"
-}
-
-# Send notification
-send_notification() {
-    local brightness=$1
-    local icon_path=$2
-
-    # Remanso: en la Isla; sin ella (nivel Ahorro), la notificación de siempre
-    "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/isla.sh" brillo "$brightness" </dev/null >/dev/null 2>&1 && return
-    notify-send -e \
-        -h string:x-canonical-private-synchronous:brightness_notif \
-        -h int:value:"$brightness" \
-        -u low \
-        -i "$icon_path" \
-        "Screen" "Brightness: ${brightness}%"
-}
-
-# Change brightness and notify
-change_brightness() {
-    local delta=$1
-    local current new icon
-
-    current=$(get_brightness)
-    new=$((current + delta))
-
-    # Clamp between 5 and 100
-    (( new < 5 )) && new=5
-    (( new > 100 )) && new=100
-
-    brightnessctl set "${new}%"
-
-    icon=$(get_icon_path "$new")
-    send_notification "$new" "$icon"
-}
-
-# Main
-case "$1" in
-    "--get")
-        get_brightness
-        ;;
-    "--inc")
-        change_brightness "$step"
-        ;;
-    "--dec")
-        change_brightness "-$step"
-        ;;
-    *)
-        get_brightness
-        ;;
+# Brillo de la pantalla, de 10 en 10 y nunca menos de 5 %:  Brightness.sh --inc | --dec | [--get]
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/avisos.sh"
+hay="$(brightnessctl -m -c backlight 2>/dev/null | awk -F, '{ print int($4); exit }')"
+[[ -n "$hay" ]] || { t "Esta pantalla no deja cambiar el brillo desde aquí." "This screen's brightness cannot be changed from here." >&2; echo >&2; exit 1; }
+case "${1:-}" in
+  --inc) n=$((hay + 10)) ;;
+  --dec) n=$((hay - 10)) ;;
+  ""|--get) echo "$hay"; exit 0 ;;
+  *) echo "Brightness.sh --inc | --dec | --get" >&2; exit 2 ;;
 esac
+n=$(( n > 100 ? 100 : n < 5 ? 5 : n ))
+brightnessctl -q -c backlight set "$n%" || exit 1
+isla brillo "$n" || avisa brillo display-brightness "$(t Brillo Brightness)" "$n%" "$n"

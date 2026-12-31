@@ -6,6 +6,8 @@
 
 ### Cambios
 
+- Las teclas de brillo de las laptops ya funcionan: Remanso no las tenía asignadas. También las de la luz del teclado, donde la haya.
+- Volumen, brillo, música, sonidos, modo avión y capturas, escritos de nuevo por Remanso y cuatro veces más cortos. Las teclas son las mismas y los avisos salen en tu idioma. Las capturas se llaman ahora por fecha y hora (`2026-12-31_18-30-00.png`).
 - Se quitaron 12 scripts que nada usaba (unas 1.000 líneas). Al actualizar no se borran de tu equipo.
 
 ## 0.9 beta (2026-12-31)

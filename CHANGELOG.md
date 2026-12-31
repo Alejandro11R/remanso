@@ -6,6 +6,8 @@
 
 ### Changed
 
+- The brightness keys on laptops now work: Remanso did not have them assigned. The keyboard light keys too, where there is one.
+- Volume, brightness, music, sounds, airplane mode and screenshots, written again by Remanso and four times shorter. The keys are the same and the notices are in your language. Screenshots are now named by date and time (`2026-12-31_18-30-00.png`).
 - Removed 12 scripts nothing used (about 1,000 lines). Updating does not delete them from your computer.
 
 ## 0.9 beta (2026-12-31)
