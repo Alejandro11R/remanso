@@ -456,6 +456,7 @@ check "balanced: a little of the wallpaper shows through" eval 'nivel equilibrad
 check "full: more see-through, and the cursor leaves a trail" eval 'nivel completo && [[ "$(KV background_opacity)" == 0.8 && "$(KV cursor_trail)" == 3 ]]'
 check "an unknown level, or none, counts as balanced" eval 'nivel banana && [[ "$(KV background_opacity)" == 0.86 ]] && nivel ninguno && [[ "$(KV background_opacity)" == 0.86 ]]'
 check "a new wallpaper keeps the level's transparency" eval 'echo completo > "$KT/cfg/alejodots/effects"; TEMA_KT "$KT/mar.jpg" --no-apply && [[ "$(KV background_opacity)" == 0.8 ]]'
+check "a new terminal does not open maximized because the last one was" grep -qx "remember_window_size no" "$W/repo/config/kitty/alejo.conf"
 check "without generated colors the terminal stays opaque" eval 'grep -qx "background_opacity 1.0" "$W/repo/config/kitty/kitty.conf" && grep -qx "cursor_trail 0" "$W/repo/config/kitty/kitty.conf" && ! grep -Eq "^(background_opacity|cursor_trail) " "$W/repo/config/kitty/alejo.conf"'
 # A pretend kitty: a real process that notes the signal, listed in a pretend /proc as kitty listening to SIGUSR1
 kitty_falsa() { rm -rf "${KT:?}/proc"/*; bash -c 'trap "echo releida >> \"$1\"" USR1; while :; do sleep 0.1; done' _ "$KT/senal" & KP=$!; sleep 0.3
@@ -793,6 +794,38 @@ check "game mode turns effects and the wallpaper off" eval 'echo "{\"int\": 12}"
 check "and brings them back with your effects level" eval 'echo "{\"int\": 0}" > "$GM/redondo"; HACE GameMode.sh && grep -qx "remanso efectos reaplicar" "$GM/hace" && [[ ! -e "$GM/lua" ]] && grep -q "awww-daemon" "$GM/hace" && grep "^notify-send" "$GM/hace" | grep -q "Modo juego Apagado"'
 printf '#!/bin/bash\nexit 1\n' > "$GM/.local/bin/remanso"
 check "every program the lua files call exists" eval 'faltan=$(grep -rhoE "hypr/(scripts|UserScripts)/[A-Za-z0-9_-]+\.(sh|py)" "$W/repo/config/hypr" "$W/repo/config/quickshell" "$W/repo/config/waybar" "$W/repo/config/swaync" "$W/repo/config/wlogout" --include="*.lua" --include="*.qml" --include="*.json*" --include="layout*" | sort -u | while read -r p; do [[ -e "$W/repo/config/$p" ]] || echo "$p"; done); [[ -z "$faltan" ]] || { echo "$faltan" > "$LOG"; false; }'
+
+echo "Windows"
+VT() { LOG="$W/vt.log"; env -i PATH="$PATH" XDG_RUNTIME_DIR="$W/run" HYPRLAND_INSTANCE_SIGNATURE=prueba lua "$W/repo/tests/ventanas.lua" "$W/repo/config/hypr" "$1" > "$LOG" 2>&1; }
+check "the arrows move to the window on that side, and in one-at-a-time they go through them" VT foco
+check "the way windows are arranged changes, and a reload does not forget it" VT forma
+check "every Hyprland order the shortcuts use does its job" VT ordenes
+check "an unknown order does nothing and is reported" VT desconocida
+check "number, media and own-program keys" VT teclas
+check "float all: with one tiled they all float, then they all go back" VT flotar
+check "the dropdown terminal waits hidden, opens at its size also on a rotated screen, and fades away without sliding" VT desplegable
+check "keyboard language: everywhere, or remembered by each window" VT teclado
+check "blur, zoom, column width and ending a program" VT pantalla
+# Hyprland 0.57 responde "ok" a exec_raw y "unknown request" a keyword, y no hace nada
+check "nothing asks Hyprland in ways it no longer understands" eval '! grep -rnE "exec_raw|hyprctl keyword|hyprctl dispatch [a-z]+( |$)" "$W/repo/config/hypr" "$W/repo/config/quickshell" "$W/repo/config/waybar" "$W/repo/bin" --include="*.lua" --include="*.sh" --include="*.py" --include="*.qml" --include="*.json*" --include=remanso --exclude=hl.meta.lua --exclude=Logout.sh --exclude-dir=LegacyConfigs > "$W/vt.log"'
+check "every order in the shortcuts is known" eval 'faltan=$(grep -rhoE "dispatch\(\"[a-z]+\"" "$W/repo/config/hypr/base" "$W/repo/config/hypr/alejo" | sort -u | sed "s/.*(\"//; s/\"//" | while read -r o; do grep -qE "^  $o = function" "$W/repo/config/hypr/base/helpers/keybinds.lua" || echo "$o"; done); [[ -z "$faltan" ]] || { echo "$faltan" > "$LOG"; false; }'
+# El sonido de una ventana: pactl, ps y hyprctl falsos. 10 es la ventana y 12, un proceso nieto
+AV="$W/audio"; LOG="$AV/log"; mkdir -p "$AV/bin"
+printf '#!/bin/bash\necho "{\\"pid\\": 10, \\"class\\": \\"Navegador\\"}"\n' > "$AV/bin/hyprctl"; printf '#!/bin/bash\nprintf "10 1\\n11 10\\n12 11\\n20 1\\n"\n' > "$AV/bin/ps"
+printf '#!/bin/bash\n[[ $1 == -f ]] && cat "$HOME/suena" || echo "$*" >> "$HOME/hace"\n' > "$AV/bin/pactl"; printf '#!/bin/bash\necho "$*" >> "$HOME/avisos"\n' > "$AV/bin/notify-send"; chmod +x "$AV/bin"/*
+CALLA() { rm -f "$AV/hace" "$AV/avisos"; echo "$1" > "$AV/suena"; env -i HOME="$AV" XDG_CONFIG_HOME="$W/repo/config" PATH="$AV/bin:$PATH" LANG=es_CO.UTF-8 bash "$W/repo/config/hypr/scripts/Toggle-Active-Window-Audio.sh" > "$LOG" 2>&1; }
+check "muting a window finds the process that plays, and leaves the others" eval 'CALLA "[{\"index\":7,\"mute\":false,\"properties\":{\"application.process.id\":\"12\"}},{\"index\":8,\"mute\":false,\"properties\":{\"application.process.id\":\"20\"}}]" && [[ "$(cat "$AV/hace")" == "set-sink-input-mute 7 1" ]] && grep -q Silenciada "$AV/avisos"'
+check "again gives the sound back, and by name when the process is hidden" eval 'CALLA "[{\"index\":9,\"mute\":true,\"properties\":{\"application.name\":\"navegador\"}}]" && [[ "$(cat "$AV/hace")" == "set-sink-input-mute 9 0" ]]'
+check "a silent window only says so" eval 'CALLA "[]" && [[ ! -e "$AV/hace" ]] && grep -q "no está sonando" "$AV/avisos"'
+# La recarga automática, con un Hyprland falso: un enchufe que escucha y un hyprctl que anota
+RC="$W/recarga"; LOG="$RC/log"; mkdir -p "$RC/bin" "$RC/cfg/hypr/custom" "$RC/run/hypr/x"; printf '#!/bin/bash\necho "$*" >> "$HOME/hace"\n' > "$RC/bin/hyprctl"; chmod +x "$RC/bin/hyprctl"
+RECARGA() { python3 - "$RC/run/hypr/x/.socket2.sock" <<'P' & local S=$!
+import socket, sys, time
+s = socket.socket(socket.AF_UNIX); s.bind(sys.argv[1]); s.listen(); s.settimeout(5); c = s.accept()[0]; time.sleep(3)
+P
+  sleep 0.5; env -i HOME="$RC" XDG_CONFIG_HOME="$RC/cfg" XDG_RUNTIME_DIR="$RC/run" HYPRLAND_INSTANCE_SIGNATURE=x PATH="$RC/bin:$PATH" bash "$W/repo/config/hypr/scripts/LuaAutoReload.sh" > "$LOG" 2>&1 & local P=$!
+  sleep 1; echo a > "$RC/cfg/hypr/nota.txt"; echo a > "$RC/cfg/hypr/custom/a.lua"; echo b > "$RC/cfg/hypr/custom/b.lua"; wait "$S"; wait "$P"; }
+check "saving Lua files reloads once, and the watcher ends with Hyprland" eval 'RECARGA && [[ "$(cat "$RC/hace")" == reload ]]'
 
 echo "Worlds by the hour"
 MH="$W/horas"; MS="$W/repo/config/hypr/UserScripts/mundos-hora.py"
@@ -1465,11 +1498,11 @@ OB="$W/ovbin"; mkdir -p "$OB"; OL="$W/ov.log"
 printf '#!/bin/sh\necho "[{\\"name\\":\\"HDMI-A-1\\",\\"focused\\":true}]"\n' > "$OB/hyprctl"
 printf '#!/bin/sh\necho "qs $* MON=$OVERVIEW_MON" >> "%s"\n' "$OL" > "$OB/qs"
 printf '#!/bin/sh\n[ "$1" = -f ] && shift; exec "$@"\n' > "$OB/setsid"
-printf '#!/bin/sh\n[ -n "$OVPID" ] && echo "$OVPID"\n' > "$OB/pgrep"
+printf '#!/bin/sh\n[ -n "$OVPID" ] && echo "$OVCMD" | grep -qE "$2" && kill "$OVPID"\n' > "$OB/pkill"   # cierra OVPID si OVCMD, su orden, es la que se busca
 chmod +x "$OB"/*
-OVT() { env -i HOME="$W" PATH="$OB:/usr/bin:/bin" OVPID="${1:-}" bash "$OT" >/dev/null 2>&1; }
+OVT() { env -i HOME="$W" PATH="$OB:/usr/bin:/bin" OVPID="${1:-}" OVCMD="${2:-}" bash "$OT" >/dev/null 2>&1; }
 check "SUPER+A opens the overview already visible on the focused screen" eval ': > "$OL"; OVT && grep -q "^qs -p .*/quickshell/overview MON=HDMI-A-1$" "$OL"'
-check "SUPER+A again closes it, and does not open a second one" eval ': > "$OL"; sleep 30 & sp=$!; OVT "$sp"; sleep 0.3; ! kill -0 $sp 2>/dev/null && [[ ! -s "$OL" ]]'
+check "SUPER+A again closes it, and does not open a second one" eval ': > "$OL"; sleep 30 & sp=$!; OVT "$sp" "qs -p $W/.config/quickshell/overview"; sleep 0.3; ! kill -0 $sp 2>/dev/null && [[ ! -s "$OL" ]]'
 check "the overview opens open and quits when it closes" python3 -c "import re,sys; g=open(sys.argv[1]).read(); o=open(sys.argv[2]).read(); sys.exit(not ('property bool overviewOpen: true' in g and re.search(r'onOverviewOpenChanged[^}]*Qt\.quit\(\)', o, re.S)))" "$OQ/services/GlobalStates.qml" "$OQ/modules/overview/Overview.qml"
 check "the overview shows only on the screen where it was opened" python3 -c "import re,sys; o=open(sys.argv[1]).read(); sys.exit(not re.search(r'Quickshell\.env\(\"OVERVIEW_MON\"\)\)? \?\? Quickshell\.screens\[0\]', o))" "$OQ/modules/overview/Overview.qml"
 check "every folder the overview imports has QML in it" python3 -c "import re,sys,pathlib; r=pathlib.Path(sys.argv[1]); d=re.findall(r'^import \"\./([^\"]+)\"', (r/'shell.qml').read_text(), re.M); sys.exit(not d or any(not list((r/x).glob('*.qml')) for x in d))" "$OQ"
@@ -1489,7 +1522,8 @@ check "arrows choose a desktop and Enter goes there" python3 -c "import re,sys; 
 check "in Saver the windows are a still picture" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'live: !\w+\.ahorro|live: !ahorro', q))" "$OQ/modules/overview/OverviewWindow.qml"
 check "a vertical screen keeps the overview letters at a sane size" python3 -c "import re,sys; ok=all(re.search(r'property real k: Math\.min\([^)]*width[^)]*height[^)]*\) / 768', open(f).read()) for f in sys.argv[1:]); sys.exit(not ok)" "$OQ/modules/overview/Overview.qml" "$OW"
 check "the overview keeps its desktops and windows while Hyprland changes" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not (re.search(r'model: root\.medidas\.filas\.length', q) and re.search(r'model: fila\.lista\.length', q) and re.search(r'ScriptModel \{[^}]*ToplevelManager\.toplevels\.values', q, re.S) and 'model: HyprlandData.windowList' not in q and 'model: cuadro.datos.nuevo ? []' not in q))" "$OW"
-check "SUPER+A also closes the overview an older Remanso left running" grep -qF 'pgrep -f "^qs (-p $P|-c overview)$"' "$OT"
+check "SUPER+A also closes the overview an older Remanso left running" eval ': > "$OL"; sleep 30 & sp=$!; OVT "$sp" "qs -c overview"; sleep 0.3; ! kill -0 $sp 2>/dev/null && [[ ! -s "$OL" ]]'
+check "SUPER+A leaves other Quickshell windows alone" eval ': > "$OL"; sleep 30 & sp=$!; OVT "$sp" "qs -c panel"; kill $sp && [[ -s "$OL" ]]'
 check "installing closes the overview an older Remanso left running" grep -qE "pkill -u \"\\\$\(id -u\)\" -f '\^qs -c overview\\\$'" "$W/repo/install.sh"
 check "clicking a window focuses it once the overview is gone" python3 -c "import re,sys; q=open(sys.argv[1]).read(); f=re.search(r'function enfocar\(direccion\) \{(.*?)\n    \}', q, re.S); sys.exit(not (f and 'sleep' in f.group(1) and 'hl.dsp.focus({ window' in f.group(1)))" "$OW"
 
@@ -1535,25 +1569,6 @@ check "the full level preview in the panel does not bounce either" eval '! grep 
 check "balanced: menus fade out with the leaving curve" eval 'AN equilibrado && ANI fadeLayersIn nil 3 niebla && ANI fadeLayersOut nil 2.5 nieblaSale'
 check "full: windows and menus also fade slower" eval 'AN completo && ANI fadeIn nil 6 niebla && ANI fadeOut nil 5.5 nieblaSale && ANI fadeLayersIn nil 4.5 niebla && ANI fadeLayersOut nil 4 nieblaSale'
 check "full still loads when you replaced the alejo animations file with your own" eval 'VC && mkdir -p "$VCH/home/.config/hypr/custom/replace/alejo" && echo "hl.config({ animations = { enabled = true } })" > "$VCH/home/.config/hypr/custom/replace/alejo/animations.lua" && VOK'
-# La desplegable con un hyprctl falso: una sola ventana que vive en el escritorio 1 o en el especial
-DT="$W/dt"; mkdir -p "$DT/bin"
-sed "s#/tmp/#$DT/#g" "$W/repo/config/hypr/scripts/Dropterminal.sh" > "$DT/drop.sh"
-cat > "$DT/bin/hyprctl" <<'S'
-#!/bin/bash
-echo "$*" >> "$DT/log"
-ws=$(cat "$DT/ws")
-case "$1" in
-  clients) printf '[{"address":"0xd1","class":"kitty-dropterm","initialClass":"kitty-dropterm","at":[243,77],"size":[880,500],"monitor":0,"floating":true,"workspace":{"id":%s,"name":"%s"}}]\n' "$([[ $ws == 1 ]] && echo 1 || echo -98)" "$ws" ;;
-  monitors) echo '[{"id":0,"name":"eDP-1","x":0,"y":0,"width":1366,"height":768,"scale":1,"transform":0,"focused":true}]' ;;
-  activeworkspace) echo '{"id":1,"name":"1"}' ;;
-  dispatch) case "$2" in *'workspace = "special:scratchpad"'*) echo special:scratchpad > "$DT/ws" ;; *'workspace = 1,'*) echo 1 > "$DT/ws" ;; esac; echo ok ;;
-esac
-S
-chmod +x "$DT/bin/hyprctl"
-DROP() { echo "$1" > "$DT/ws"; echo "0xd1 eDP-1" > "$DT/dropdown_terminal_addr"; echo "$2" > "$DT/dropdown_terminal_state"; rm -f "$DT/dropdown_terminal_last_toggle" "$DT/log"
-  env -i HOME="$DT" PATH="$DT/bin:$PATH" DT="$DT" XDG_CONFIG_HOME="$W/repo/config" bash "$DT/drop.sh" kitty >/dev/null 2>&1; }
-check "the dropdown terminal hides by fading into its special desktop, not sliding up" eval 'DROP 1 shown && grep -qx special:scratchpad "$DT/ws" && ! grep -q "y = -" "$DT/log"'
-check "the dropdown terminal comes back by fading in, not sliding down" eval 'DROP special:scratchpad hidden && grep -qx 1 "$DT/ws" && ! grep -q "y = -" "$DT/log"'
 check "your own custom animations still win" python3 -c "import re,sys; t=open(sys.argv[1]).read(); a=re.search(r'ipairs\(\{[^}]*\"effects\"[^}]*\}\) do\s*load\(\"alejo\"', t); c=re.search(r'ipairs\(\{[^}]*\"animations\"[^}]*\}\) do\s*load\(\"custom\"', t); sys.exit(not (a and c and c.start() > a.start()))" "$W/repo/config/hypr/base/load.lua"
 
 echo "Rofi speaks Remanso"
@@ -2077,7 +2092,7 @@ check "quickshell/barra v2 supports Notch styles, on-demand mirror, and URI-list
 # Desktop cohesion: fontconfig, unified launcher, native power menu, color picker, synced lyrics, palettes, opacity, SDDM
 check "fontconfig/conf.d/50-remanso.conf is valid XML and maps Remanso fonts" eval 'f="$W/repo/config/fontconfig/conf.d/50-remanso.conf"; python3 -c "import xml.etree.ElementTree as ET, sys; ET.parse(sys.argv[1])" "$f" && grep -q "Inter" "$f" && grep -q "JetBrainsMono Nerd Font" "$f" && ! test -e "$W/repo/config/fontconfig/fonts.conf"'
 check "Lanzador, Sesion, and Cuentagotas exist, are wired in alejo/shell.qml, and use no forbidden effects" eval 'AD="$W/repo/config/quickshell/alejo"; for f in lanzador/Lanzador.qml sesion/Sesion.qml cuentagotas/Cuentagotas.qml; do test -s "$AD/$f" || exit 1; done; grep -q "\"lanzador\"" "$AD/shell.qml" && grep -q "\"sesion\"" "$AD/shell.qml" && grep -q "\"cuentagotas\"" "$AD/shell.qml" && ! grep -rqE "backdrop|FastBlur|MultiEffect|QtQuick\.Effects|Animation\.Infinite|Easing\.OutBack" "$AD"'
-check "opacidad-ventana.sh is executable and SUPER+O / SUPER ALT+K are bound and translated" eval 'test -x "$W/repo/config/hypr/UserScripts/opacidad-ventana.sh" && grep -q "hl\.dsp\.exec_raw" "$W/repo/config/hypr/UserScripts/opacidad-ventana.sh" && grep -q "bind(\"SUPER\", \"O\"" "$W/repo/config/hypr/alejo/keybinds.lua" && grep -q "bind(\"SUPER ALT\", \"K\"" "$W/repo/config/hypr/alejo/keybinds.lua" && grep -q "\"Toggle active window opacity step\"" "$W/repo/config/hypr/UserScripts/shortcuts.es.json" && grep -q "\"Color picker with loupe\"" "$W/repo/config/hypr/UserScripts/shortcuts.es.json"'
+check "opacidad-ventana.sh is executable and SUPER+O / SUPER ALT+K are bound and translated" eval 'test -x "$W/repo/config/hypr/UserScripts/opacidad-ventana.sh" && grep -q "window.set_prop" "$W/repo/config/hypr/UserScripts/opacidad-ventana.sh" && grep -q "bind(\"SUPER\", \"O\"" "$W/repo/config/hypr/alejo/keybinds.lua" && grep -q "bind(\"SUPER ALT\", \"K\"" "$W/repo/config/hypr/alejo/keybinds.lua" && grep -q "\"Toggle active window opacity step\"" "$W/repo/config/hypr/UserScripts/shortcuts.es.json" && grep -q "\"Color picker with loupe\"" "$W/repo/config/hypr/UserScripts/shortcuts.es.json"'
 check "remanso paleta/palette reports status, sets palette, and rejects invalid args" eval 'PL="$W/palcli"; mkdir -p "$PL/cfg/alejodots" "$PL/bin"; env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/remanso" palette nord >/dev/null && [[ "$(tr -d "[:space:]" < "$PL/cfg/alejodots/palette")" == nord ]] && [[ "$(env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/remanso" palette)" == nord ]] && ! env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/remanso" palette invalid >/dev/null 2>&1'
 check "wallpaper-theme.py applies curated palette and restores wallpaper mode" eval 'PT="$W/pal"; mkdir -p "$PT/cfg/alejodots" "$PT/cfg/hypr/UserScripts" "$PT/cfg/waybar/wallust" "$PT/cfg/rofi/wallust" "$PT/cfg/swaync" "$PT/cfg/kitty" "$PT/cfg/btop/themes"; env -i HOME="$PT" XDG_CONFIG_HOME="$PT/cfg" PATH="$W/bin:$PATH" python3 "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" --palette catppuccin && [[ "$(tr -d "[:space:]" < "$PT/cfg/alejodots/palette")" == catppuccin ]] && grep -q "#1e1e2e" "$PT/cfg/alejodots/colors.json" && env -i HOME="$PT" XDG_CONFIG_HOME="$PT/cfg" PATH="$W/bin:$PATH" python3 "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" --palette fondo && [[ "$(tr -d "[:space:]" < "$PT/cfg/alejodots/palette")" == fondo ]]'
 check "quickshell/barra supports on-demand synced lyrics via lrclib.net" eval 'grep -q "lrclib.net" "$W/repo/config/quickshell/barra/EstadoSistema.qml" && grep -q "toggleLetras" "$W/repo/config/quickshell/barra/shell.qml"'

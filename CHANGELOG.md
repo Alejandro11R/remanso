@@ -6,6 +6,14 @@
 
 ### Changed
 
+- Window shortcuts written again by Remanso and handled inside Hyprland, without opening programs: moving between windows is instant.
+- `SUPER` + arrows go to the window on that side. When windows are shown one at a time, they go through them.
+- Fixed: with Hyprland 0.57, 26 shortcuts did nothing: move, swap and group windows, split, columns, send a workspace to another screen and others. Changing the window layout, blur, zoom, minimizing (`SUPER + CTRL + M`) and window opacity (`SUPER + O`) did not work either.
+- The layout you choose for a workspace is kept for the whole session, also when the configuration reloads.
+- The dropdown terminal always opens at its size: it no longer comes out maximized, and it fits on rotated screens.
+- New terminals open next to the other windows: if the last one was closed maximized, they all opened covering the rest.
+- Saving a `.lua` file reloads the configuration without checking the folder every second.
+- Removed the rainbow border (`SUPER + SHIFT + B`), which no longer worked: borders use the colors of your wallpaper.
 - Each screen's wallpaper, refreshing the bar (`SUPER + ALT + R`), starting the bar and game mode, written again by Remanso.
 - Game mode finishes sooner: it no longer restarts the bar and the notifications when it ends, and it tells you in your language.
 - The launcher opens with less work: every time, it prepared a link to the wallpaper that nothing used.

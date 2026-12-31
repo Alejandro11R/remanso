@@ -15,7 +15,7 @@ case "$accion" in
     addr="$(jq -r '.address // empty' <<<"$info")"
     tit="$(jq -r '.title // empty' <<<"$info" | cut -c1-40)"
     [[ -n "$addr" && "$addr" != "0x0" ]] || exit 0
-    hyprctl dispatch "hl.dsp.exec_raw(\"movetoworkspacesilent special:minimized,address:$addr\")" >/dev/null 2>&1 || exit 1
+    hyprctl dispatch "hl.dsp.window.move({ window = \"address:$addr\", workspace = \"special:minimized\", follow = false })" >/dev/null 2>&1 || exit 1
     "$CFG/hypr/UserScripts/isla.sh" estado "$(t "Ventana minimizada" "Window minimized")" "$tit" $'\uf2d1' </dev/null >/dev/null 2>&1 || true
     ;;
   restaurar)
@@ -28,7 +28,7 @@ case "$accion" in
     tit="$(jq -r '.title // empty' <<<"$ultimo" | cut -c1-40)"
     ws="$(hyprctl activeworkspace -j 2>/dev/null | jq -r '.id // 1')"
     [[ -n "$addr" ]] || exit 0
-    hyprctl dispatch "hl.dsp.exec_raw(\"movetoworkspacesilent $ws,address:$addr\")" >/dev/null 2>&1 || exit 1
+    hyprctl dispatch "hl.dsp.window.move({ window = \"address:$addr\", workspace = $ws, follow = false })" >/dev/null 2>&1 || exit 1
     hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })" >/dev/null 2>&1 || true
     "$CFG/hypr/UserScripts/isla.sh" estado "$(t "Ventana restaurada" "Window restored")" "$tit" $'\uf2d0' </dev/null >/dev/null 2>&1 || true
     ;;

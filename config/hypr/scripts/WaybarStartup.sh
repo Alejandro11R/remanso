@@ -6,6 +6,7 @@ if command -v systemctl >/dev/null; then
   sleep 1
   systemctl --user import-environment "${vars[@]}" 2>/dev/null
   dbus-update-activation-environment --systemd "${vars[@]}" 2>/dev/null
-  timeout 5 systemctl --user start xdg-desktop-portal-hyprland.service xdg-desktop-portal.service 2>/dev/null
+  systemctl --user stop xdg-desktop-portal-gtk.service 2>/dev/null   # vuelve solo cuando alguien lo pide
+  timeout 5 systemctl --user restart xdg-desktop-portal-hyprland.service xdg-desktop-portal.service 2>/dev/null
 fi
 exec "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/barra.sh" iniciar

@@ -6,6 +6,14 @@
 
 ### Cambios
 
+- Los atajos de ventanas, escritos de nuevo por Remanso y resueltos dentro de Hyprland, sin abrir programas: pasar de una ventana a otra es inmediato.
+- `SUPER` + flechas va a la ventana de ese lado. Cuando se ve una ventana a la vez, pasa de una a otra.
+- Arreglado: con Hyprland 0.57 había 26 atajos que no hacían nada: mover, intercambiar y agrupar ventanas, dividir, columnas, llevar un escritorio a otra pantalla y otros. Tampoco servían cambiar el orden de las ventanas, el desenfoque, el zoom, minimizar (`SUPER + CTRL + M`) ni la opacidad (`SUPER + O`).
+- El orden de ventanas que eliges para un escritorio se conserva toda la sesión, también al recargar la configuración.
+- La terminal desplegable abre siempre a su tamaño: ya no sale maximizada, y cabe en pantallas giradas.
+- Las terminales nuevas se acomodan junto a las otras ventanas: si la última se cerraba maximizada, todas abrían tapando las demás.
+- Al guardar un archivo `.lua` la configuración se recarga sin revisar la carpeta cada segundo.
+- Se quitó el borde arcoíris (`SUPER + SHIFT + B`), que ya no funcionaba: los bordes usan los colores de tu fondo.
 - El fondo de cada pantalla, la recarga de la barra (`SUPER + ALT + R`), el arranque de la barra y el modo juego, escritos de nuevo por Remanso.
 - El modo juego termina antes: ya no reinicia la barra y las notificaciones al salir, y avisa en tu idioma.
 - El lanzador abre con menos trabajo: cada vez preparaba un enlace al fondo que nada usaba.

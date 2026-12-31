@@ -19,11 +19,9 @@ case "$cur" in
   *)    next="0.88"; pct="88%" ;;
 esac
 
-if [[ "$next" == "1.0" ]]; then
-  hyprctl dispatch "hl.dsp.exec_raw(\"setprop address:$addr alpha 1.0\")" >/dev/null 2>&1 || true
-else
-  hyprctl dispatch "hl.dsp.exec_raw(\"setprop address:$addr alpha $next lock\")" >/dev/null 2>&1 || true
-fi
+for prop in opacity opacity_inactive; do   # igual con el foco en otra ventana
+  hyprctl dispatch "hl.dsp.window.set_prop({ window = \"address:$addr\", prop = \"$prop\", value = \"$next\" })" >/dev/null 2>&1 || true
+done
 
 tmp="$(mktemp "$RUN/alejodots-opacidad.XXXXXX")" && \
   jq --arg a "$addr" --arg v "$next" 'if $v == "1.0" then del(.[$a]) else .[$a] = $v end' "$STATE" > "$tmp" && \

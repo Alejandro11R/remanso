@@ -31,9 +31,11 @@ local function load(dir, name)
 end
 
 -- Lo que pueden usar los archivos de alejo y custom
-local function helper(name) return dofile(hypr .. "/base/helpers/" .. name .. ".lua") end
-local keys = helper("keybinds")
+local function helper(name, ...) return assert(loadfile(hypr .. "/base/helpers/" .. name .. ".lua"))(...) end
+local ventanas = helper("ventanas")
+local keys = helper("keybinds", ventanas, function(text) table.insert(errors, text) end)
 alejo = {
+  ventanas = ventanas,
   bind = keys.bind,
   unbind = keys.unbind,
   exec_cmd = keys.exec_cmd,
@@ -56,6 +58,7 @@ for _, name in ipairs({ "env", "startup", "window_rules", "layer_rules", "keybin
 end
 load("base", "monitors")        -- lee también monitors.lua (nwg-displays) y custom/monitors.lua
 load("custom", "workspaces")
+pcall(ventanas.recuerda)        -- el orden de ventanas que elegiste en esta sesión
 
 local note = io.open((os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/alejodots-errors", "w")
 if note then

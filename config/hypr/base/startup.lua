@@ -33,18 +33,15 @@ local startup_commands = {
   "@HOME@/.config/hypr/scripts/Polkit.sh",
   "sh -c '[ \"$(\"$HOME/.config/hypr/UserScripts/barra.sh\" modo 2>/dev/null)\" = waybar ] && exec nm-applet'",
   "@HOME@/.config/hypr/UserScripts/notificaciones.sh",
-  "@HOME@/.config/hypr/scripts/PortalHyprland.sh",
   "sh @HOME@/.config/hypr/scripts/WaybarStartup.sh",
   "sh -c 'sleep 0.3; \"$HOME/.config/hypr/UserScripts/cursor.sh\" aplicar'",   -- el cursor que elegiste (oscuro o claro) vuelve al entrar
   -- "qs -c overview", -- Desactivado para liberar CPU y RAM
   "hypridle",
   "@HOME@/.config/hypr/scripts/LuaAutoReload.sh",
   "@HOME@/.config/hypr/scripts/Hyprsunset.sh init",
-  "@HOME@/.config/hypr/scripts/Dropterminal.sh --startup kitty",
   "wl-paste --type text --watch cliphist store",
   "wl-paste --type image --watch cliphist store",
   "sh -c '[ \"$(\"$HOME/.config/hypr/UserScripts/barra.sh\" modo 2>/dev/null)\" = waybar ] && exec blueman-applet'",
-  "@HOME@/.config/hypr/scripts/KeybindsLayoutInit.sh",
   "@HOME@/.config/hypr/UserScripts/isla-musica.sh", -- Remanso: la canción nueva aparece en la Isla
   "@HOME@/.config/hypr/UserScripts/escritorio-vigia.sh", -- Remanso: widgets solo con el escritorio vacío
   "sh -c 'sleep 8; \"$HOME/.config/hypr/UserScripts/mundos-hora.py\" iniciar'", -- Remanso: mundos según la hora, si está encendido
@@ -55,6 +52,7 @@ local function run_startup_commands()
   for _, cmd in ipairs(startup_commands) do
     exec_once(cmd)
   end
+  alejo.ventanas.desplegable("kitty", true)   -- la terminal desplegable, lista y escondida
 end
 
 if hl and hl.on then
