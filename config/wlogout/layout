@@ -1,36 +1,6 @@
-{
-    "label" : "lock",
-    "action" : "$HOME/.config/hypr/scripts/LockScreen.sh",
-    "text" : "Lock",
-    "keybind" : "l"
-}
-{
-    "label" : "reboot",
-    "action" : "systemctl reboot",
-    "text" : "Reboot",
-    "keybind" : "r"
-}
-{
-    "label" : "shutdown",
-    "action" : "systemctl poweroff",
-    "text" : "Shutdown",
-    "keybind" : "s"
-}
-{
-    "label" : "logout",
-    "action" : "$HOME/.config/hypr/scripts/Logout.sh",
-    "text" : "Logout",
-    "keybind" : "e"
-}
-{
-    "label" : "suspend",
-    "action" : "systemctl suspend",
-    "text" : "Suspend",
-    "keybind" : "u"
-}
-{
-    "label" : "hibernate",
-    "action" : "systemctl hibernate",
-    "text" : "Hibernate",
-    "keybind" : "h"
-}
+{ "label": "lock", "text": "Lock", "keybind": "l", "action": "$HOME/.config/hypr/scripts/LockScreen.sh" }
+{ "label": "reboot", "text": "Restart", "keybind": "r", "action": "systemctl reboot" }
+{ "label": "shutdown", "text": "Shut down", "keybind": "s", "action": "systemctl poweroff" }
+{ "label": "logout", "text": "Log out", "keybind": "e", "action": "$HOME/.config/hypr/scripts/Logout.sh" }
+{ "label": "suspend", "text": "Sleep", "keybind": "u", "action": "systemctl suspend" }
+{ "label": "hibernate", "text": "Hibernate", "keybind": "h", "action": "systemctl hibernate" }

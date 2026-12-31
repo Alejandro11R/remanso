@@ -1,4 +1,4 @@
 /* Remanso: lo que abren todos los menús de rofi. El estilo está en themes/Remanso.rasi. */
 @import "~/.config/rofi/0-shared-fonts.rasi"
-@import "~/.config/rofi/00-terminal.rasi"
+configuration { terminal: "kitty"; }   /* para los programas de consola */
 @theme "~/.config/rofi/themes/Remanso.rasi"

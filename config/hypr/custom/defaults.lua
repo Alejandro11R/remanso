@@ -3,3 +3,4 @@
 -- ALEJODOTS_DEFAULTS.files = "nautilus"
 -- ALEJODOTS_DEFAULTS.edit = "nano"          -- editor de la terminal
 -- ALEJODOTS_DEFAULTS.visual = "code"        -- editor con ventana
+-- ALEJODOTS_DEFAULTS.search_engine = "https://duckduckgo.com/?q={}"   -- dónde busca SUPER + S

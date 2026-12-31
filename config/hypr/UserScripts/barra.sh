@@ -34,9 +34,8 @@ isla_activa() {
   pgrep -f "^qs -p $BARRA\$" >/dev/null 2>&1
 }
 
-waybar_activa() {
-  pgrep -x waybar >/dev/null 2>&1 || pgrep -x '\.waybar-wrapped' >/dev/null 2>&1
-}
+WB='waybar|\.waybar-wrapped'   # el segundo nombre es el de NixOS
+waybar_activa() { pgrep -x "$WB" >/dev/null; }
 
 parar_isla() {
   pkill -f "^qs -p $BARRA\$" >/dev/null 2>&1 || true
@@ -46,19 +45,12 @@ parar_isla() {
   fi
 }
 
+# Primero el servicio: si solo se cierra el programa, systemd lo vuelve a abrir
 parar_waybar() {
-  if command -v systemctl >/dev/null 2>&1; then
-    if systemctl --user --quiet is-active waybar.service 2>/dev/null || systemctl --user --quiet is-enabled waybar.service 2>/dev/null; then
-      systemctl --user stop waybar.service >/dev/null 2>&1 || true
-    fi
-  fi
-  pkill -x waybar >/dev/null 2>&1 || true
-  pkill -x '.waybar-wrapped' >/dev/null 2>&1 || true
-  sleep 0.15
-  if waybar_activa; then
-    pkill -9 -x waybar >/dev/null 2>&1 || true
-    pkill -9 -x '.waybar-wrapped' >/dev/null 2>&1 || true
-  fi
+  systemctl --user stop waybar.service 2>/dev/null
+  waybar_activa || return 0
+  pkill -x "$WB"; sleep 0.15
+  ! waybar_activa || pkill -9 -x "$WB"
 }
 
 lanzar_isla() {
@@ -67,27 +59,12 @@ lanzar_isla() {
   setsid -f qs -p "$BARRA" >/dev/null 2>&1
 }
 
+# Con su servicio si lo hay; si no arranca, directo
 lanzar_waybar() {
   parar_isla
-  local manage_with_systemd=0
-  if command -v systemctl >/dev/null 2>&1; then
-    local load_state
-    load_state="$(systemctl --user show waybar.service --property=LoadState --value 2>/dev/null || true)"
-    [[ -n "$load_state" && "$load_state" != not-found ]] && manage_with_systemd=1
-  fi
-  if [[ "$manage_with_systemd" -eq 1 ]]; then
-    if systemctl --user start waybar.service >/dev/null 2>&1; then
-      sleep 0.3
-      waybar_activa && return 0
-    fi
-  fi
-  if command -v waybar >/dev/null 2>&1; then
-    setsid -f waybar >/dev/null 2>&1
-  elif command -v .waybar-wrapped >/dev/null 2>&1; then
-    setsid -f .waybar-wrapped >/dev/null 2>&1
-  else
-    return 1
-  fi
+  if systemctl --user start waybar.service 2>/dev/null; then sleep 0.3; waybar_activa && return 0; fi
+  local w; w="$(command -v waybar || command -v .waybar-wrapped)" || return 1
+  setsid -f "$w" >/dev/null 2>&1
 }
 
 cmd="${1:-iniciar}"

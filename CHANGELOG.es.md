@@ -6,6 +6,9 @@
 
 ### Cambios
 
+- Cinco animaciones propias en el menú (`SUPER + SHIFT + A`): Brisa, Marea, Chispa, Gota y Quieta. Reemplazan a las 19 de otros proyectos; si usabas una, la tuya sigue puesta.
+- Escritos de nuevo: las piezas de la barra del nivel Ahorro, los menús, las notificaciones, el menú de apagado sencillo, la ayuda de atajos y la búsqueda en la web, que ahora usa el buscador que pongas en `custom/defaults.lua`.
+- Fuera los archivos que ya nada usaba (temas de color de Waybar, iconos y otros).
 - La configuración base de Hyprland (ajustes, arranque, variables, atajos y reglas de ventanas), escrita de nuevo por Remanso: de 136 reglas quedan 42, y solo se tocan los ajustes que cambian algo.
 - Los programas del arranque se abren directamente, sin un guion de espera para cada uno, y no se repiten al recargar.
 - `SUPER + Enter` y `SUPER + E` abren la terminal y el explorador que pongas en `custom/defaults.lua`.

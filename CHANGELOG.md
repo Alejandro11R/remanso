@@ -6,6 +6,9 @@
 
 ### Changed
 
+- Five animations of our own in the menu (`SUPER + SHIFT + A`): Brisa, Marea, Chispa, Gota and Quieta. They replace the 19 from other projects; if you used one, yours stays on.
+- Written again: the pieces of the bar on the Saver level, the menus, the notifications, the simple power menu, the shortcut help and the web search, which now uses the engine you set in `custom/defaults.lua`.
+- Files nothing used any more are gone (Waybar color themes, icons and others).
 - The base Hyprland configuration (settings, startup, variables, shortcuts and window rules), written again by Remanso: 136 rules are now 42, and only settings that change something are there.
 - Startup programs open directly, without a waiting script for each one, and reloading does not repeat them.
 - `SUPER + Enter` and `SUPER + E` open the terminal and file manager you set in `custom/defaults.lua`.

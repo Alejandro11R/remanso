@@ -181,4 +181,4 @@ Mira [CONTRIBUTING.es.md](CONTRIBUTING.es.md).
 
 ## Licencia
 
-[GPL v3](LICENSE). Remanso nació de [Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots); la configuración de Hyprland y los programas ya están escritos de nuevo, y quedan algunos archivos suyos. Algunos archivos tienen otra licencia: ver [CREDITS.md](CREDITS.md).
+[GPL v3](LICENSE). Algunos archivos tienen otra licencia: ver [CREDITS.md](CREDITS.md).

@@ -92,8 +92,7 @@ guardar(q, [barra])
 if not ES:
     for q in (copia/"waybar/configs/Catppuccin-Pills.modules.jsonc", copia/"waybar/configs/Catppuccin-Pills.jsonc"):
         x = q.read_text()
-        for a, b in (("Clic Izquierdo: Lanzador Rofi", "Left click: launcher"), ("Clic Derecho: Overview Quickshell", "Right click: overview"), ("Clic Izq: Play/Pausa", "Left: play/pause"),
-                     ("Clic Der: Siguiente", "Right: next"), ("Clic Central: Anterior", "Middle: previous"), ("Scroll: Volumen", "Scroll: volume"), ("Batería llena", "Battery full"),
+        for a, b in (("Clic Izquierdo: Lanzador Rofi", "Left click: launcher"), ("Clic Derecho: Overview Quickshell", "Right click: overview"), ("Batería llena", "Battery full"),
                      ("Desconectado", "Disconnected"), ("Conectado", "Connected"), ("Menú de Apagado / Salida", "Power menu")):
             x = x.replace(a, b)
         q.write_text(x)

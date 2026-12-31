@@ -1,9 +1,4 @@
 {
-  "diagnostics.globals": [
-    "hl"
-  ],
-  "workspace.checkThirdParty": false,
-  "workspace.library": [
-    "${HOME}/.config/hypr"
-  ]
+  "workspace.library": ["/usr/share/hypr/stubs"],
+  "diagnostics.globals": ["hl", "alejo", "ALEJODOTS_DEFAULTS"]
 }

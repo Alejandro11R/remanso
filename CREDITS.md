@@ -13,27 +13,17 @@ By Alejandro11R, since October 2026:
 ## From other projects
 
 Remanso started in October 2026 from **[Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots)** by
-LinuxBeginnings and contributors, released under GPL v3. The Hyprland configuration, the shortcuts and the scripts have been
-written again since then. These files still come from there, some of them modified:
+LinuxBeginnings and contributors, released under GPL v3. Its configuration and scripts have since been written again or
+removed. Thank you for the starting point.
 
-- The optional animation presets in `config/hypr/animations`.
-- Parts of the Waybar modules (`config/waybar/configs`), of `config/swaync/config.json` and of `config/rofi`.
-- `config/fastfetch/config-compact.jsonc`, `config/fastfetch/config-pokemon.jsonc` and the wlogout `layout`.
-
-`KeyHints.sh` and `RofiSearch.sh` started from the original ones.
-
-Remanso also includes or adapts files from:
+Remanso includes or adapts files from:
 
 | Project | Used for | License |
 | :--- | :--- | :--- |
 | [quickshell-overview](https://github.com/Shanu-Kumawat/quickshell-overview) | Workspace overview | [MIT](LICENSES/MIT-quickshell-overview.txt) |
-| [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland) | Base of the overview, animations | GPL v3 |
-| [ML4W dotfiles](https://github.com/mylinuxforwork/dotfiles) | Animations | GPL v3 |
-| [HyDE / hyprdots](https://github.com/prasanthrangan/hyprdots) | Animations | GPL v3 |
-| [kitty-themes](https://github.com/dexpota/kitty-themes) | Terminal themes | [MIT](LICENSES/MIT-kitty-themes.txt) |
+| [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland) | Base of the overview | GPL v3 |
 | [Catppuccin](https://github.com/catppuccin/catppuccin) | Color palettes | [MIT](LICENSES/MIT-catppuccin.txt) |
 | [Unicode CLDR](https://github.com/unicode-org/cldr-json) | Emoji names (`config/rofi/emojis-*.txt`) | [Unicode 3.0](LICENSES/Unicode-3.0.txt) |
-| [GNOME Adwaita icons](https://gitlab.gnome.org/GNOME/adwaita-icon-theme) | Icons in `config/swaync` and `config/wlogout` (recolored) | CC BY-SA 3.0 or LGPL v3 |
 
 Other authors are named at the top of their files.
 
