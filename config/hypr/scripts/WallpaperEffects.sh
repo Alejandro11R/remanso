@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Efectos sobre el fondo de la pantalla donde estás (con ImageMagick). Siempre parten del fondo original.
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/menu.sh"
-. "$CFG/hypr/scripts/WallpaperCmd.sh"   # WWW_CMD y wallpaper_resize_mode
+. "$CFG/hypr/scripts/WallpaperCmd.sh"   # WWW_CMD y WWW_RESIZE
 
 # español|inglés|lo que recibe ImageMagick (nada: el fondo como es)
 efectos=(
@@ -41,7 +41,7 @@ if [[ -n "$args" ]]; then
 fi
 
 killall -SIGUSR1 swaybg mpvpaper 2>/dev/null   # los que pintan el fondo por encima
-"$WWW_CMD" img -o "$pantalla" --resize "$(wallpaper_resize_mode "$imagen" "$pantalla")" \
+"$WWW_CMD" img -o "$pantalla" --resize "$WWW_RESIZE" \
   --transition-type fade --transition-duration 1.5 --transition-fps 60 "$imagen" || falla
 
 # El fondo de ahora, para el bloqueo y los menús

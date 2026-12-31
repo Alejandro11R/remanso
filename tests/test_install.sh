@@ -777,6 +777,23 @@ check "a wallpaper can go to every screen at once, each with its own version, an
 check "without --todas only the screen in use changes" eval 'echo "$DOS" > "$FH/monitores"; PICKER pon "$A"; rm -f "$FH/monitores"; ! grep -q HDMI-A-1 "$FH/awww"'
 check "Hyprland tells the wallpaper when the screens change" eval 'grep "monitor.layout_changed" "$W/repo/config/hypr/base/startup.lua" | grep -q "scripts/WallpaperDaemon.sh giro"'
 
+check "a screen without a wallpaper of its own gets everyone's when logging in" eval 'mv "$FH/cfg/rofi/.current_wallpaper_HDMI-A-1" "$FH/enlace"; rm -f "$FH/cfg/hypr/wallpaper_effects/.wallpaper_current_HDMI-A-1"; ln -sfn "$A" "$FH/cfg/rofi/.current_wallpaper"; ENTRA "$ANCHA" ""; mv "$FH/enlace" "$FH/cfg/rofi/.current_wallpaper_HDMI-A-1"; grep -q -- "-o HDMI-A-1 --resize crop $A$" "$FH/awww"'
+
+echo "Refresh and game mode"
+GM="$W/juego"; LOG="$GM/log"; mkdir -p "$GM/bin" "$GM/run" "$GM/.local/bin" "$GM/.config/hypr"; cp -r "$W/repo/config/hypr/"{scripts,UserScripts} "$GM/.config/hypr/"
+for c in pkill setsid notify-send awww systemctl dbus-update-activation-environment; do printf '#!/bin/bash\necho "%s $*" >> "$HOME/hace"\n' "$c" > "$GM/bin/$c"; done
+printf '#!/bin/bash\nexit 1\n' > "$GM/bin/pgrep"; printf '#!/bin/bash\necho "remanso $*" >> "$HOME/hace"\n' > "$GM/.local/bin/remanso"
+printf '#!/bin/bash\ncase "$1" in getoption) cat "$HOME/redondo" ;; monitors) echo "[]" ;; eval) echo "$2" >> "$HOME/lua" ;; esac\n' > "$GM/bin/hyprctl"
+for s in barra isla; do printf '#!/bin/bash\necho "%s $*" >> "$HOME/hace"\n' "$s" > "$GM/.config/hypr/UserScripts/$s.sh"; done
+chmod +x "$GM/bin"/* "$GM/.local/bin/remanso"
+HACE() { rm -f "$GM/hace" "$GM/lua"; env -i HOME="$GM" PATH="$GM/bin:$PATH" XDG_RUNTIME_DIR="$GM/run" LANG=es_CO.UTF-8 bash "$GM/.config/hypr/scripts/$1" </dev/null >"$LOG" 2>&1; }
+check "refreshing restarts the bar you use, and closes no other Quickshell window" eval 'HACE Refresh.sh && grep -qx "barra reiniciar" "$GM/hace" && grep -q "setsid .*notificaciones.sh" "$GM/hace" && ! grep "^pkill" "$GM/hace" | grep -q qs'
+check "logging in starts the bar after the portals" eval 'HACE WaybarStartup.sh && [[ "$(tail -n 1 "$GM/hace")" == "barra iniciar" ]] && grep -q "start xdg-desktop-portal" "$GM/hace"'
+check "game mode turns effects and the wallpaper off" eval 'echo "{\"int\": 12}" > "$GM/redondo"; HACE GameMode.sh && grep -qx "awww kill" "$GM/hace" && grep -q "rounding = 0" "$GM/lua" && grep "^notify-send" "$GM/hace" | grep -q "Modo juego Encendido"'
+check "and brings them back with your effects level" eval 'echo "{\"int\": 0}" > "$GM/redondo"; HACE GameMode.sh && grep -qx "remanso efectos reaplicar" "$GM/hace" && [[ ! -e "$GM/lua" ]] && grep -q "awww-daemon" "$GM/hace" && grep "^notify-send" "$GM/hace" | grep -q "Modo juego Apagado"'
+printf '#!/bin/bash\nexit 1\n' > "$GM/.local/bin/remanso"
+check "every program the lua files call exists" eval 'faltan=$(grep -rhoE "hypr/(scripts|UserScripts)/[A-Za-z0-9_-]+\.(sh|py)" "$W/repo/config/hypr" "$W/repo/config/quickshell" "$W/repo/config/waybar" "$W/repo/config/swaync" "$W/repo/config/wlogout" --include="*.lua" --include="*.qml" --include="*.json*" --include="layout*" | sort -u | while read -r p; do [[ -e "$W/repo/config/$p" ]] || echo "$p"; done); [[ -z "$faltan" ]] || { echo "$faltan" > "$LOG"; false; }'
+
 echo "Worlds by the hour"
 MH="$W/horas"; MS="$W/repo/config/hypr/UserScripts/mundos-hora.py"
 mkdir -p "$MH/bin" "$MH/run" "$MH/cfg/alejodots" "$MH/cfg/hypr/UserScripts" "$MH/Pictures/wallpapers"
@@ -1225,7 +1242,7 @@ check "the islands use only palette colors" python3 -c "import re,sys; q=open(sy
 check "workspaces are dots, the active one longer and without number" eval 'grep -q "#workspaces button label { font-size: 1px; color: transparent;" "$WS" && grep -q "#workspaces button.active { background: @acento; min-width: 2" "$WS" && ! grep -q "#workspaces button.active label" "$WS"'
 check "heat and battery share their own capsule" eval 'grep -q "\"group/vitales\"" "$W/repo/config/waybar/configs/Catppuccin-Pills.modules.jsonc" && grep -q "#vitales #temperature.warning" "$WS"'
 check "the bar answers the pointer, with nothing running on its own" eval 'grep -q "transition: background-color 180ms" "$WS" && grep -q "#custom-power:hover" "$WS" && ! grep -q "animation:" "$WS"'
-check "the logo opens one launcher: a second click closes it" grep -q '"on-click": "pkill -x rofi || {' "$W/repo/config/waybar/configs/Catppuccin-Pills.modules.jsonc"
+check "the logo opens one launcher: a second click closes it" eval 'grep -qF "\"on-click\": \"pkill -x rofi || \$HOME/.config/hypr/UserScripts/lanzador.sh\"" "$W/repo/config/waybar/configs/Catppuccin-Pills.modules.jsonc" && grep -qF "pkill -x rofi || exec" "$W/repo/config/quickshell/barra/shell.qml" && test -x "$W/repo/config/hypr/UserScripts/lanzador.sh"'
 
 echo "Name"
 check "the old name is gone from what people see (only the changelog tells the story)" eval '! grep -rIil "alejo dots" --exclude-dir=LegacyConfigs --exclude="CHANGELOG*.md" --exclude="test_install.sh" "$W/repo"'
@@ -1511,6 +1528,7 @@ check "menus and notifications fade in, the bar keeps its slide" python3 -c "imp
 # Cada corrida copia la config a una carpeta nueva y le pregunta a Hyprland si la acepta con cada nivel
 VC() { VCH="$(mktemp -d "$W/vc.XXXXXX")"; mkdir -p "$VCH/home/.config/alejodots" "$VCH/run"; chmod 700 "$VCH/run"; cp -R "${1:-$W/repo/config/hypr}" "$VCH/home/.config/hypr"; }
 VOK() { local nv; for nv in completo equilibrado ahorro; do echo "$nv" > "$VCH/home/.config/alejodots/effects"; grep -q "config ok" < <(env -i HOME="$VCH/home" PATH="$PATH" XDG_RUNTIME_DIR="$VCH/run" Hyprland --verify-config --config "$VCH/home/.config/hypr/hyprland.lua" 2>&1) || return 1; done; }
+check "Hyprland accepts what game mode asks for" eval 'VC && { sed -n "/eval \"hl/,/>\/dev\/null/p" "$W/repo/config/hypr/scripts/GameMode.sh" | sed "s/^ *hyprctl eval \"//; s/\" >\/dev\/null//" > "$VCH/home/.config/hypr/custom/settings.lua"; } && grep -q modo-juego "$VCH/home/.config/hypr/custom/settings.lua" && VOK'
 check "Hyprland accepts the fog on every effects level" eval 'VC && VOK'
 check "nobody promises bouncy animations anymore" eval '! grep -rqiE "con rebote|bouncy" "$W/repo/README.md" "$W/repo/README.es.md" "$W/repo/bin/remanso" && grep -qF "animaciones suaves y largas" "$W/repo/bin/remanso" && grep -qF "long, soft animations" "$W/repo/README.md"'
 check "the full level preview in the panel does not bounce either" eval '! grep -q "Easing.OutBack" "$W/repo/config/quickshell/panel/shell.qml"'
@@ -1830,7 +1848,7 @@ check "swaync gets the Remanso style" eval 'NOTI es && grep -qx -- "-s" "$NT/swa
 check "a broken config still starts the notifications" eval 'cp "$NT/cfg/swaync/config.json" "$NT/bueno"; echo "{ roto" > "$NT/cfg/swaync/config.json"; NOTI es; r=$?; mv "$NT/bueno" "$NT/cfg/swaync/config.json"; (( r == 0 )) && grep -qx "$NT/cfg/swaync/config.json" "$NT/swaync-args"'
 check "Hyprland starts the notifications in the system language" eval 'grep -q "UserScripts/notificaciones.sh\"," "$W/repo/config/hypr/base/startup.lua" && ! grep -qE "^ *\"swaync\",$" "$W/repo/config/hypr/base/startup.lua"'
 check "the doctor says how to start them" grep -q '"~/.config/hypr/UserScripts/notificaciones.sh &"' "$W/repo/bin/remanso"
-check "refreshing the bar brings the notifications back in the system language" eval 'grep -q "UserScripts/notificaciones.sh" "$W/repo/config/hypr/scripts/Refresh.sh" && ! grep -qE "^ *swaync( |$)" "$W/repo/config/hypr/scripts/Refresh.sh"'
+check "refreshing the bar brings the notifications back in the system language" eval 'grep -q "/notificaciones.sh" "$W/repo/config/hypr/scripts/Refresh.sh" && ! grep -qE "^ *swaync( |$)" "$W/repo/config/hypr/scripts/Refresh.sh"'
 # The bar's bell can wake swaync up through D-Bus (systemd starts swaync.service): that one speaks the language too
 # shellcheck disable=SC2034  # se usa dentro de eval
 NU="$W/repo/config/systemd/user/swaync.service"

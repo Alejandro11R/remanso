@@ -89,7 +89,6 @@ end
 -- --------------------------------------------------
 unbind("SUPER", "W")
 bind("SUPER", "W", exec_cmd("$HOME/.config/hypr/UserScripts/wallpaper-picker.sh"), { description = "Wallpaper picker" })
-unbind("CTRL ALT", "W")
 bind("CTRL ALT", "W", exec_cmd("$HOME/.config/hypr/UserScripts/wallpaper-picker.sh random"), { description = "Random wallpaper" })
 bind("SUPER", "X", exec_cmd("$HOME/.config/hypr/UserScripts/panel.sh todo"), { description = "Panel: clock, calendar, music and system" })
 bind("SUPER SHIFT", "T", exec_cmd("$HOME/.config/hypr/UserScripts/wallpaper-theme.py --toggle"), { description = "Light or dark mode" })

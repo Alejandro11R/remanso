@@ -758,8 +758,7 @@ ShellRoot {
                                         Quickshell.execDetached([TemaBarra.cfg + "/hypr/scripts/OverviewToggle.sh"]);
                                     } else {
                                         Quickshell.execDetached(["sh", "-c",
-                                            "pkill -x rofi || { \"$1/hypr/scripts/RofiFocusedWallpaperLink.sh\" >/dev/null 2>&1; rofi -show drun -modi drun,filebrowser,run,window || wofi --show drun; }",
-                                            "_", TemaBarra.cfg]);
+                                            "pkill -x rofi || exec \"$1/hypr/UserScripts/lanzador.sh\"", "_", TemaBarra.cfg]);
                                     }
                                 }
                             }

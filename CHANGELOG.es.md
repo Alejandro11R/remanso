@@ -6,6 +6,12 @@
 
 ### Cambios
 
+- El fondo de cada pantalla, la recarga de la barra (`SUPER + ALT + R`), el arranque de la barra y el modo juego, escritos de nuevo por Remanso.
+- El modo juego termina antes: ya no reinicia la barra y las notificaciones al salir, y avisa en tu idioma.
+- El lanzador abre con menos trabajo: cada vez preparaba un enlace al fondo que nada usaba.
+- Arreglado: con el nivel Ahorro, el modo juego se confundía y al primer toque hacía lo contrario.
+- Arreglado: con Waybar, recargar la barra cerraba también las otras ventanas de Quickshell.
+- Se quitaron los scripts de wallust, que Remanso no usa, y otros dos que sobraban.
 - Los programas de los menús (emojis, portapapeles, calculadora, música, SSH, temas de zsh, animaciones, monitores, efectos del fondo y Waybar), escritos de nuevo por Remanso. Las teclas son las mismas.
 - Los emojis se buscan en español y en inglés, con o sin tildes. Son 2.282, con los nombres oficiales de Unicode, y ahora también hay flechas, monedas y signos matemáticos.
 - Un perfil de monitor pregunta si se ve bien; sin respuesta en 15 segundos vuelve a lo de antes, y lo que tenías en `custom/monitors.lua` queda guardado. Los perfiles que vienen ahora son tres: `Auto`, `Hz-max` y `Solo-HDMI`.

@@ -275,7 +275,6 @@ for b in "$T"/bin/*; do n="$(basename "$b")"
 ln -sfn "$CFG/waybar/configs/Catppuccin-Pills.jsonc" "$CFG/waybar/config"
 ln -sfn "$CFG/waybar/style/Catppuccin-Pills.css" "$CFG/waybar/style.css"
 find "$CFG/hypr/scripts" "$CFG/hypr/UserScripts" -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +
-touch "$CFG/hypr/.initial_startup_done"
 [[ -e "$CFG/alejodots/weather.json" ]] || echo '{"city": ""}' > "$CFG/alejodots/weather.json"
 if [[ "$IDI" == es* ]]; then echo es; else echo en; fi > "$CFG/alejodots/language"
 # Nivel de efectos según el equipo (solo la primera vez: luego manda el que la persona elija)

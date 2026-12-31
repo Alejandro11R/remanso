@@ -5,7 +5,6 @@
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 
 pkill rofi || true
-"$HOME/.config/hypr/scripts/RofiFocusedWallpaperLink.sh" >/dev/null 2>&1 || true
 
 if [[ "${1:-}" == ventanas ]]; then
   exec rofi -show window -modi window -display-window "$(t ventanas windows)" -theme-str "entry { placeholder: \"$(t 'Buscar una ventana…' 'Search a window…')\"; }"

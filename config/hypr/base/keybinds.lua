@@ -252,7 +252,6 @@ bind("SUPER ALT", "B", exec_cmd("$HOME/.config/hypr/scripts/WaybarLayout.sh"), {
 bind("SUPER", "N", exec_cmd("$HOME/.config/hypr/scripts/Hyprsunset.sh toggle"), { description = "Toggle Hyprsunset - night light" })
 bind("SUPER SHIFT", "M", exec_cmd("$HOME/.config/hypr/UserScripts/RofiBeats.sh"), { description = "Online music" })
 bind("SUPER SHIFT", "W", exec_cmd("$HOME/.config/hypr/scripts/WallpaperEffects.sh"), { description = "Wallpaper effects" })
-bind("CTRL ALT", "W", exec_cmd("$HOME/.config/hypr/scripts/WallpaperRandom.sh"), { description = "Random wallpaper" })
 bind("SUPER CTRL", "O", dispatch("setprop", "active opaque toggle"), { description = "Toggle active window opacity" })
 bind("SUPER SHIFT", "K", exec_cmd("$HOME/.config/hypr/scripts/KeyBinds.sh"), { description = "Search keybinds" })
 bind("SUPER SHIFT", "A", exec_cmd("$HOME/.config/hypr/scripts/Animations.sh"), { description = "Animations menu" })

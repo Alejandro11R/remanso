@@ -6,6 +6,12 @@
 
 ### Changed
 
+- Each screen's wallpaper, refreshing the bar (`SUPER + ALT + R`), starting the bar and game mode, written again by Remanso.
+- Game mode finishes sooner: it no longer restarts the bar and the notifications when it ends, and it tells you in your language.
+- The launcher opens with less work: every time, it prepared a link to the wallpaper that nothing used.
+- Fixed: on the Saver level, game mode got confused and did the opposite on the first press.
+- Fixed: with Waybar, refreshing the bar also closed the other Quickshell windows.
+- Removed the wallust scripts, which Remanso does not use, and two others that were not needed.
 - The programs behind the menus (emojis, clipboard, calculator, music, SSH, zsh themes, animations, monitors, wallpaper effects and Waybar), written again by Remanso. The keys are the same.
 - Emojis can be searched in Spanish and English, with or without accents. There are 2,282, with the official Unicode names, and arrows, currencies and math signs are now there too.
 - A monitor profile asks if it looks right; without an answer in 15 seconds it goes back, and what you had in `custom/monitors.lua` is saved. There are now three profiles: `Auto`, `Hz-max` and `Solo-HDMI`.

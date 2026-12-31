@@ -1,103 +1,22 @@
 #!/usr/bin/env bash
-# ==================================================
-#  KoolDots (2026)
-#  Project URL: https://github.com/LinuxBeginnings
-#  License: GNU GPLv3
-#  SPDX-License-Identifier: GPL-3.0-or-later
-# ==================================================
-# Game Mode. Turning off all animations
+# Modo juego: sin efectos, sin espacios entre ventanas y sin el programa del fondo. Otra vez, y todo vuelve.
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/avisos.sh"
+. "$(dirname "${BASH_SOURCE[0]}")/WallpaperCmd.sh"
+titulo="$(t "Modo juego" "Game mode")"
 
-notif="${XDG_CONFIG_HOME:-$HOME/.config}/swaync/images/ja.png"
-SCRIPTSDIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts"
-# shellcheck source=/dev/null
-. "$SCRIPTSDIR/WallpaperCmd.sh"
-
-# Detect active Hyprland config mode (Lua entrypoint vs legacy .conf includes)
-config_home="${XDG_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}}"
-hypr_dir="$config_home/hypr"
-lua_entry="$hypr_dir/hyprland.lua"
-legacy_lua_entry="$config_home/hyprland.lua"
-
-if [[ -f "$lua_entry" || -f "$legacy_lua_entry" ]]; then
-    hypr_config_mode="lua"
+# Está puesto si las ventanas no tienen esquinas redondas (heat-monitor.py lo reconoce igual)
+if [[ "$(hyprctl getoption decoration:rounding -j | jq -r .int)" != 0 ]]; then
+  hyprctl eval "hl.config({
+    animations = { enabled = false },
+    decoration = { rounding = 0, blur = { enabled = false }, shadow = { enabled = false }, wobble = { enabled = false } },
+    general = { gaps_in = 0, gaps_out = 0, border_size = 1 },
+  })" >/dev/null
+  hyprctl eval "hl.window_rule({ name = 'modo-juego', match = { class = '.*' }, opacity = 1.0 })" >/dev/null
+  "$WWW_CMD" kill >/dev/null 2>&1
+  avisa juego input-gaming "$titulo" "$(t "Encendido" "On")"
 else
-    hypr_config_mode="conf"
-fi
-
-# Check if animations are currently enabled
-HYPRGAMEMODE=$(hyprctl getoption animations:enabled -j | jq -r '.bool' 2>/dev/null)
-if [[ "$HYPRGAMEMODE" == "null" || -z "$HYPRGAMEMODE" ]]; then
-    HYPRGAMEMODE=$(hyprctl getoption animations:enabled | awk 'NR==1{print $2}')
-fi
-
-if [ "$HYPRGAMEMODE" = "true" ] || [ "$HYPRGAMEMODE" = "1" ] ; then
-    # ENABLE Game Mode (Disable animations/decorations)
-    if [[ "$hypr_config_mode" == "lua" ]]; then
-        hyprctl eval "hl.config({ 
-            animations = { enabled = false },
-            decoration = { shadow = { enabled = false }, blur = { enabled = false }, wobble = { enabled = false }, rounding = 0 },
-            general = { gaps_in = 0, gaps_out = 0, border_size = 1 }
-        })"
-        hyprctl eval "hl.window_rule({ name = 'gamemode-opacity', match = { class = '.*' }, opacity = 1.0 })"
-    else
-        hyprctl --batch "\
-            keyword animations:enabled 0;\
-            keyword decoration:shadow:enabled 0;\
-            keyword decoration:blur:enabled 0;\
-            keyword general:gaps_in 0;\
-            keyword general:gaps_out 0;\
-            keyword general:border_size 1;\
-            keyword decoration:rounding 0"
-        hyprctl keyword "windowrule opacity 1 override 1 override 1 override, ^(.*)$"
-    fi
-    
-    "$WWW_CMD" kill 
-    notify-send -e -u low -i "$notif" " Gamemode:" " enabled"
-    sleep 0.1
-    exit
-else
-    # DISABLE Game Mode (Restore animations/decorations)
-    if [[ "$hypr_config_mode" == "lua" && -x "$HOME/.local/bin/remanso" ]]; then
-        # Vuelve todo como lo deja el nivel de efectos (y lo que el calor o la batería tengan apagado sigue apagado)
-        "$HOME/.local/bin/remanso" efectos reaplicar >/dev/null 2>&1
-    elif [[ "$hypr_config_mode" == "lua" ]]; then
-        # Explicitly restore to defaults (matching settings.lua where possible)
-        hyprctl eval "hl.config({ 
-            animations = { enabled = true },
-            decoration = { shadow = { enabled = true }, blur = { enabled = true }, rounding = 10 },
-            general = { gaps_in = 2, gaps_out = 4, border_size = 2 }
-        })"
-        # Removing rule in Lua mode might require a different approach if no 'remove' exists
-        # We'll reload the config as a fallback or try to nullify it
-        hyprctl eval "hl.window_rule({ name = 'gamemode-opacity', match = { class = 'NONE' }, opacity = 1.0 })"
-    else
-        hyprctl --batch "\
-            keyword animations:enabled 1;\
-            keyword decoration:shadow:enabled 1;\
-            keyword decoration:blur:enabled 1;\
-            keyword general:gaps_in 2;\
-            keyword general:gaps_out 4;\
-            keyword general:border_size 2;\
-            keyword decoration:rounding 10"
-        hyprctl keyword "windowrule opacity 1 override 1 override 1 override, ^(NONE)$"
-    fi
-
-    # Restore wallpaper using the official daemon script
-    if [[ -x "${SCRIPTSDIR}/WallpaperDaemon.sh" ]]; then
-        "${SCRIPTSDIR}/WallpaperDaemon.sh" &
-    fi
-    
-    sleep 0.1
-    ${SCRIPTSDIR}/WallustSwww.sh
-    sleep 0.5
-    
-    # Refresh UI components
-    if [[ -x "${SCRIPTSDIR}/Refresh.sh" ]]; then
-        "${SCRIPTSDIR}/Refresh.sh"
-    else
-        hyprctl reload
-    fi
-
-    notify-send -e -u normal -i "$notif" " Gamemode:" " disabled"
-    exit
+  # Recarga la configuración con tu nivel de efectos; lo que el calor o la batería tengan apagado sigue apagado
+  "$HOME/.local/bin/remanso" efectos reaplicar >/dev/null 2>&1 || hyprctl reload >/dev/null
+  "$(dirname "${BASH_SOURCE[0]}")/WallpaperDaemon.sh"
+  avisa juego input-gaming "$titulo" "$(t "Apagado" "Off")"
 fi

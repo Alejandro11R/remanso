@@ -8,7 +8,7 @@
     "tooltip": true,
     "tooltip-format": "Clic Izquierdo: Lanzador Rofi\nClic Derecho: Overview Quickshell",
     // Un clic abre el lanzador y otro lo cierra: nunca dos a la vez
-    "on-click": "pkill -x rofi || { $HOME/.config/hypr/scripts/RofiFocusedWallpaperLink.sh >/dev/null 2>&1; rofi -show drun -modi drun,filebrowser,run,window || wofi --show drun; }",
+    "on-click": "pkill -x rofi || $HOME/.config/hypr/UserScripts/lanzador.sh",
     "on-click-right": "$HOME/.config/hypr/scripts/OverviewToggle.sh"
   },
 
