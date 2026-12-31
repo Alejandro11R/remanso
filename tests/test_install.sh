@@ -1674,8 +1674,9 @@ check "a zsh theme changes only its line" eval 'MENU es hypr/scripts/ZshChangeTh
 rm -f "$RM/home/.zshrc"
 check "choosing animations never closes the bar" eval 'rm -f "$RM/home/pkill"; MENU es hypr/scripts/Animations.sh -- "END-4" && ! grep -q qs "$RM/home/pkill" 2>/dev/null && ! git -C "$REPO" grep -q RefreshNoWaybar -- config bin'
 APLANTILLA
-# shellcheck disable=SC2034  # MP se usa dentro de eval
-MC="$RM/cfg/hypr/custom/monitors.lua"; MP="$RM/cfg/hypr/Monitor_Profiles"
+MC="$RM/cfg/hypr/custom/monitors.lua"
+# shellcheck disable=SC2034  # se usa dentro de eval
+MP="$RM/cfg/hypr/Monitor_Profiles"
 check "a monitor profile stays if you say it looks right" eval 'rm -f "$MC"; MENU es hypr/scripts/MonitorProfiles.sh -- Hz-max "Sí, dejarlo así" && IGUAL "$MC" "$MP/Hz-max.lua" && MENU es hypr/scripts/MonitorProfiles.sh && grep -qx "• Hz-max" "$RM/home/rofi-in"'
 check "without an answer, your monitors come back" eval 'echo "hl.monitor({ output = \"mio\" })" > "$MC"; MENU es hypr/scripts/MonitorProfiles.sh -- Solo-HDMI && grep -q mio "$MC" && AVISA "Volví a los monitores de antes" && rm -f "$MC" && MENU en hypr/scripts/MonitorProfiles.sh -- Auto && [[ ! -e "$MC" ]]'
 check "your own monitors are saved before a profile replaces them" eval 'echo "hl.monitor({ output = \"mio\" })" > "$MC"; MENU es hypr/scripts/MonitorProfiles.sh -- Auto "Sí, dejarlo así" && grep -q mio "$MC.antes" && IGUAL "$MC" "$MP/Auto.lua" && AVISA "custom/monitors.lua.antes"'
