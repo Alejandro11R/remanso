@@ -2,7 +2,7 @@
 
 [Español](CHANGELOG.es.md)
 
-## Unreleased
+## 0.9 beta (2026-12-31)
 
 ### Added
 

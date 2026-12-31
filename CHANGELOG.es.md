@@ -2,7 +2,7 @@
 
 [English](CHANGELOG.md)
 
-## Sin versión todavía
+## 0.9 beta (2026-12-31)
 
 ### Nuevo
 
