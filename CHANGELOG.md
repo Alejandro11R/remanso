@@ -2,6 +2,12 @@
 
 [Español](CHANGELOG.es.md)
 
+## Unreleased
+
+### Changed
+
+- Removed 12 scripts nothing used (about 1,000 lines). Updating does not delete them from your computer.
+
 ## 0.9 beta (2026-12-31)
 
 ### Added

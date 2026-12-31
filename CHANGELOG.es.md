@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md)
 
+## Sin versión todavía
+
+### Cambios
+
+- Se quitaron 12 scripts que nada usaba (unas 1.000 líneas). Al actualizar no se borran de tu equipo.
+
 ## 0.9 beta (2026-12-31)
 
 ### Nuevo
