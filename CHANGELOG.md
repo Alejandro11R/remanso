@@ -6,6 +6,14 @@
 
 ### Changed
 
+- The base Hyprland configuration (settings, startup, variables, shortcuts and window rules), written again by Remanso: 136 rules are now 42, and only settings that change something are there.
+- Startup programs open directly, without a waiting script for each one, and reloading does not repeat them.
+- `SUPER + Enter` and `SUPER + E` open the terminal and file manager you set in `custom/defaults.lua`.
+- Fixed: Steam games were not recognized, the shortcut help (`SUPER + H`) came out shrunk, and JetBrains editors opened without the keyboard.
+- Photos and documents show without transparency.
+- OBS opens where you are; it used to go silently to workspace 10.
+- A `monitors.lua` with errors no longer goes unnoticed: `remanso check` tells you.
+- The terminal no longer accepts orders from other programs (`allow_remote_control`), which nothing used.
 - Logging out, the power menu, the password window, night light and what opens the terminal and the files, written again by Remanso.
 - Fixed: with Hyprland 0.57, logging out waited several seconds and ended up killing Hyprland. Now it exits right away and properly.
 - Fixed: after suspending, the order that turns the screen back on did nothing.

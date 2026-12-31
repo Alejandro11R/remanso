@@ -1,7 +1,7 @@
 -- ==================================================
 --  Remanso: carga la configuración en este orden
---    1. base    lo que viene del proyecto original
---    2. alejo   lo propio de Remanso
+--    1. base    lo que necesita cualquier escritorio
+--    2. alejo   la manera de Remanso
 --    3. custom  lo de cada persona (actualizar no lo toca)
 --  Si algo se repite, gana lo último. Para cambiar un archivo entero de
 --  base o alejo, pon tu versión en custom/replace/base o custom/replace/alejo.
@@ -41,8 +41,8 @@ alejo = {
   exec_cmd = keys.exec_cmd,
   dispatch = keys.dispatch,
   exec_once = helper("startup").exec_once,
-  window_rule = helper("window_rules").apply_window_rule,
-  layer_rule = helper("layer_rules").apply_layer_rule,
+  window_rule = function(regla) hl.window_rule(regla) end,
+  layer_rule = function(regla) hl.layer_rule(regla) end,
 }
 
 load("base", "defaults")
@@ -56,7 +56,9 @@ end
 for _, name in ipairs({ "env", "startup", "window_rules", "layer_rules", "keybinds", "settings", "keyboard", "decorations", "animations", "laptops" }) do
   load("custom", name)
 end
-load("base", "monitors")        -- lee también monitors.lua (nwg-displays) y custom/monitors.lua
+load("base", "monitors")
+load(".", "monitors")           -- lo que guarda nwg-displays
+load("custom", "monitors")
 load("custom", "workspaces")
 pcall(ventanas.recuerda)        -- el orden de ventanas que elegiste en esta sesión
 

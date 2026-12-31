@@ -12,10 +12,15 @@ By Alejandro11R, since October 2026:
 
 ## From other projects
 
-The base configuration and many of the scripts in `config/hypr` come from
-**[Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots)** by LinuxBeginnings and contributors, released under
-GPL v3 and modified here since October 2026. Those files keep their credits. `KeyHints.sh` and `RofiSearch.sh`
-started from the original ones.
+Remanso started in October 2026 from **[Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots)** by
+LinuxBeginnings and contributors, released under GPL v3. The Hyprland configuration, the shortcuts and the scripts have been
+written again since then. These files still come from there, some of them modified:
+
+- The optional animation presets in `config/hypr/animations`.
+- Parts of the Waybar modules (`config/waybar/configs`), of `config/swaync/config.json` and of `config/rofi`.
+- `config/fastfetch/config-compact.jsonc`, `config/fastfetch/config-pokemon.jsonc` and the wlogout `layout`.
+
+`KeyHints.sh` and `RofiSearch.sh` started from the original ones.
 
 Remanso also includes or adapts files from:
 

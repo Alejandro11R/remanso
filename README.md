@@ -182,4 +182,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[GPL v3](LICENSE). The base configuration and many of the scripts come from [Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots), modified. Some included files have other licenses: see [CREDITS.md](CREDITS.md).
+[GPL v3](LICENSE). Remanso started from [Hyprland-Dots (KoolDots)](https://github.com/LinuxBeginnings/Hyprland-Dots); the Hyprland configuration and the scripts have been written again, and a few of its files remain. Some included files have other licenses: see [CREDITS.md](CREDITS.md).

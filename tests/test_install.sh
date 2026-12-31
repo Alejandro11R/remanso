@@ -9,6 +9,8 @@ bad()  { BAD=$((BAD+1)); printf '  FAIL  %s\n' "$1"; [[ -z "${LOG:-}" || ! -f "$
 check() { local n="$1"; shift; if "$@"; then ok "$n"; else bad "$n"; fi; }
 IGUAL() { [[ -f "$1" && -f "$2" && "$(sha256sum < "$1")" == "$(sha256sum < "$2")" ]]; }   # el CI de Arch no trae cmp
 not()  { ! "$@"; }
+# ATAJO MODS TECLA FINAL: con toda la configuración cargada, ese atajo abre algo que termina en FINAL
+ATAJO() { grep -q -- "$3\$" <<<"$(env -i HOME="$W" PATH="$PATH" XDG_CONFIG_HOME="$W/repo/config" XDG_RUNTIME_DIR="$W" lua "$W/repo/tests/configuracion.lua" tecla "${1// / + } + $2")"; }
 refuses() { run "$@"; local r=$?; (( r == 1 || r == 2 )); }   # a missing script (127) is not a refusal
 
 # A copy without .git: the tests see uncommitted changes too
@@ -492,7 +494,7 @@ up() { env -i HOME="$H" PROC="$W/proc" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tes
 upno() { up "$@"; local r=$?; (( r == 1 || r == 2 )); }
 backups() { find "$C" -maxdepth 1 -name '_alejodots_backup_*' | wc -l; }
 if [[ ! -e "$W/origin" ]]; then cp -a "$W/repo" "$W/origin"; (cd "$W/origin" && G init && G add -A && G commit -m one); fi
-publish() { (cd "$W/origin" && printf '%s\n' "$2" >> "$1" && G add -A && G commit -m "change $1"); }
+publish() { (cd "$W/origin" && mkdir -p "$(dirname "$1")" && printf '%s\n' "$2" >> "$1" && G add -A && G commit -m "change $1"); }
 nhome; own; before="$(snap)"; G clone "$W/origin" "$H/clone"
 check "not installed: refuses" upno --yes
 env -i HOME="$H" PROC="$W/proc" PATH="$W/bin:$PATH" LANG=C.UTF-8 XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$H/clone/install.sh" --no-packages </dev/null >"$LOG" 2>&1 || bad "install from a clone"
@@ -582,7 +584,7 @@ check "on a rotated screen, two by three" eval 'SES Wlogout.sh && grep -q -- "-b
 check "the terminal opens with its options and what it has to run" eval 'SES LaunchTerminal.sh "kitty --title \"a b\"" yazi && [[ "$(cat "$SE/abierto")" == "kitty|--title|a b|-e|sh|-c|yazi|" && ! -e "$SE/avisos" ]]'
 check "a terminal that is missing or does not start gives way to the next, and says so" eval 'touch "$SE/sin-kitty"; SES LaunchTerminal.sh no-existe && [[ "$(cat "$SE/abierto")" == "ghostty|" ]] && grep -q "No se pudo abrir no-existe" "$SE/avisos"'
 check "the file manager too" eval 'SES LaunchFileManager.sh thunar kitty && grep -qx dolphin "$SE/abierto" && grep -q "Se abrió dolphin" "$SE/avisos"'
-check "CTRL and SUPER are neighbours: ALT + L locks with either" eval '[[ $(grep -cE "^bind\(\"(CTRL|SUPER) ALT\", \"L\", exec_cmd\(.*/LockScreen.sh" "$W/repo/config/hypr/base/keybinds.lua") == 2 ]]'
+check "CTRL and SUPER are neighbours: ALT + L locks with either" eval 'ATAJO "CTRL ALT" L "/LockScreen.sh" && ATAJO "SUPER ALT" L "/LockScreen.sh"'
 check "the screen comes back on after suspending" grep -qF "after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'" "$W/repo/config/hypr/hypridle.conf"
 
 echo "Settings menu"
@@ -855,6 +857,21 @@ P
   sleep 0.5; env -i HOME="$RC" XDG_CONFIG_HOME="$RC/cfg" XDG_RUNTIME_DIR="$RC/run" HYPRLAND_INSTANCE_SIGNATURE=x PATH="$RC/bin:$PATH" bash "$W/repo/config/hypr/scripts/LuaAutoReload.sh" > "$LOG" 2>&1 & local P=$!
   sleep 1; echo a > "$RC/cfg/hypr/nota.txt"; echo a > "$RC/cfg/hypr/custom/a.lua"; echo b > "$RC/cfg/hypr/custom/b.lua"; wait "$S"; wait "$P"; }
 check "saving Lua files reloads once, and the watcher ends with Hyprland" eval 'RECARGA && [[ "$(cat "$RC/hace")" == reload ]]'
+
+echo "Base configuration"
+# Carga la configuración entera con un hl falso y anota reglas, arranque y errores
+BC="$W/base"; LOG="$BC/log"; mkdir -p "$BC/cfg" "$BC/run"; cp -R "$W/repo/config/hypr" "$BC/cfg/hypr"
+CARGA() { env -i HOME="$BC" PATH="$PATH" XDG_CONFIG_HOME="$BC/cfg" XDG_RUNTIME_DIR="$BC/run" lua "$W/repo/tests/configuracion.lua" "$@" > "$LOG" 2>&1; }
+ABRE() { CARGA ventana "$1" "$2"; shift 2; local x; for x in "$@"; do grep -qxF -- "$x" "$LOG" || return 1; done; }   # clase, título y lo que debe cumplir
+check "the whole configuration loads without errors" eval 'CARGA carga && [[ ! -s "$BC/run/alejodots-errors" ]]'
+check "what opens at login opens once: loading again does not repeat it" CARGA arranque
+check "settings windows float in the middle; your work windows do not" eval 'ABRE pavucontrol x "float=true" "center=true" && ABRE firefox x "opacity=0.99 0.8" && ! grep -q float "$LOG"'
+check "Steam games are recognized, and video and photos keep their colors" eval 'ABRE steam_app_440 x "no_blur=true" && ABRE mpv x "opacity=1.0 1.0" && ABRE org.gnome.Loupe x "opacity=1.0 1.0"'
+check "the cheat sheet keeps its own size" eval 'ABRE yad "Remanso - Guía Rápida de Atajos" "float=true" && ! grep -q "^size=" "$LOG"'
+check "secondary windows float, the main one does not" eval 'ABRE thunar "Renombrar" "float=true" && ABRE thunar "Docs - Thunar" "opacity=0.9 0.8" && ! grep -q float "$LOG" && ABRE jetbrains-idea win12 "no_initial_focus=true" && ABRE jetbrains-idea proyecto "opacity=0.9 0.8" && ! grep -q no_initial "$LOG"'
+check "a broken screens file is reported, and the rest still loads" eval 'echo "esto no es lua (" > "$BC/cfg/hypr/monitors.lua"; CARGA carga && grep -q "monitors.lua" "$BC/run/alejodots-errors"; r=$?; cp "$W/repo/config/hypr/monitors.lua" "$BC/cfg/hypr/monitors.lua"; (( r == 0 ))'
+check "SUPER + Enter opens the terminal you chose" eval 'echo "ALEJODOTS_DEFAULTS.term = \"ghostty\"" > "$BC/cfg/hypr/custom/defaults.lua"; CARGA tecla "SUPER + Return" && grep -q "LaunchTerminal.sh \"ghostty\"" "$LOG"'
+check "every shortcut has its Spanish name" eval ': > "$BC/cfg/hypr/custom/keybinds.lua"; CARGA descripciones && python3 -c "import json,re,sys; t=json.load(open(sys.argv[1])); f=[l for l in open(sys.argv[2]).read().splitlines() if l and re.sub(r\"\d+$\", \"#\", l) not in t and l not in t]; print(f); sys.exit(bool(f))" "$W/repo/config/hypr/UserScripts/shortcuts.es.json" "$LOG"'
 
 echo "Worlds by the hour"
 MH="$W/horas"; MS="$W/repo/config/hypr/UserScripts/mundos-hora.py"
@@ -1536,7 +1553,7 @@ check "the overview opens open and quits when it closes" python3 -c "import re,s
 check "the overview shows only on the screen where it was opened" python3 -c "import re,sys; o=open(sys.argv[1]).read(); sys.exit(not re.search(r'Quickshell\.env\(\"OVERVIEW_MON\"\)\)? \?\? Quickshell\.screens\[0\]', o))" "$OQ/modules/overview/Overview.qml"
 check "every folder the overview imports has QML in it" python3 -c "import re,sys,pathlib; r=pathlib.Path(sys.argv[1]); d=re.findall(r'^import \"\./([^\"]+)\"', (r/'shell.qml').read_text(), re.M); sys.exit(not d or any(not list((r/x).glob('*.qml')) for x in d))" "$OQ"
 check "the hot corner is gone" eval '[[ ! -e "$OQ/modules/HotCorners.qml" ]] && ! grep -q HotCorners "$OQ/shell.qml"'
-check "no blur behind the overview" python3 -c "import re,sys; l=open(sys.argv[1]).read(); b=re.search(r'namespace = \"quickshell:overview\",[^}]*\},([^}]*)\}', l, re.S); sys.exit(not (b and 'blur' not in b.group(1)))" "$W/repo/config/hypr/base/layer_rules.lua"
+check "no blur behind the overview" eval '! grep -A6 "quickshell:overview" "$W/repo/config/hypr/base/layer_rules.lua" "$W/repo/config/hypr/alejo/layer_rules.lua" | grep -q "blur = true"'
 OW="$OQ/modules/overview/OverviewWidget.qml"
 check "the overview grid comes from the calm logic" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not (re.search(r'import \"calma\.js\" as Calma', q) and 'Calma.cuadros(' in q and 'Calma.medidas(' in q and 'Calma.etiqueta(' in q))" "$OW"
 check "the overview speaks to Hyprland in Lua, not the old way" eval 'r=1; grep -rqE "dispatch\(\`?\"?(workspace |movetoworkspace|focuswindow|closewindow)" "$OQ" && r=0; for f in "hl.dsp.focus({ workspace" "hl.dsp.window.move({ workspace" "hl.dsp.focus({ window" "hl.dsp.window.close({ window"; do grep -rqF "$f" "$OQ" || r=0; done; (( r ))'
@@ -1662,7 +1679,7 @@ rm -f "$RM/home/clips"
 check "the calculator asks for a sum" eval 'MENU es hypr/UserScripts/RofiCalc.sh && PIDE "Escribe una cuenta…" && SIN_INGLES && MENU en hypr/UserScripts/RofiCalc.sh && PIDE "Type a sum…" && SIN_INGLES'
 check "the web search asks in your language, without emojis" eval 'MENU es hypr/scripts/RofiSearch.sh && PIDE "Buscar en la web…" && grep -qx "Búsqueda web" "$RM/home/rofi-args" && SIN_INGLES && MENU en hypr/scripts/RofiSearch.sh && PIDE "Search the web…" && grep -qx "Web search" "$RM/home/rofi-args" && SIN_INGLES'
 check "the window switcher asks in your language" eval 'MENU es hypr/UserScripts/lanzador.sh ventanas && grep -qx -- "-show" "$RM/home/rofi-args" && grep -qx "window" "$RM/home/rofi-args" && PIDE "Buscar una ventana…" && MENU en hypr/UserScripts/lanzador.sh ventanas && PIDE "Search a window…"'
-check "SUPER + Ctrl + S opens the window switcher in your language" grep -qF 'bind("SUPER CTRL", "S", exec_cmd("$HOME/.config/hypr/UserScripts/lanzador.sh ventanas")' "$W/repo/config/hypr/base/keybinds.lua"
+check "SUPER + Ctrl + S opens the window switcher in your language" ATAJO "SUPER CTRL" S "/lanzador.sh ventanas"
 cat > "$RM/home/.binds" <<'S'
 [{"modmask":64,"key":"W","keycode":0,"description":"Wallpaper picker","submap":""}]
 S
@@ -1846,7 +1863,7 @@ LANZ() { echo "$1" > "$LZ/cfg/alejodots/language"; rm -f "$LZ/rofi-args" "$LZ/pk
 check "the launcher asks in Spanish" eval 'LANZ es && grep -q "placeholder: \"¿Qué abrimos?\"" "$LZ/rofi-args" && grep -qx "archivos" "$LZ/rofi-args" && grep -qx "ventanas" "$LZ/rofi-args" && grep -qx "drun" "$LZ/rofi-args"'
 check "and in English" eval 'LANZ en && grep -q "placeholder: \"What shall we open?\"" "$LZ/rofi-args" && grep -qx "files" "$LZ/rofi-args" && grep -qx "windows" "$LZ/rofi-args"'
 check "the shortcut closes any open menu and opens the launcher, as before" eval 'LANZ es && grep -qx "rofi" "$LZ/pkill" && test -s "$LZ/rofi-args"'
-check "SUPER + D opens the Remanso launcher" grep -q "bind(\"SUPER\", \"D\", exec_cmd(\"\$HOME/.config/hypr/UserScripts/lanzador.sh\")" "$W/repo/config/hypr/base/keybinds.lua"
+check "SUPER + D opens the Remanso launcher" ATAJO SUPER D "/UserScripts/lanzador.sh"
 check "the finder (SUPER + Space) wears the same glass" eval 'q="$W/repo/config/rofi/config-spotlight.rasi"; grep -q "@vidrio;" "$q" && grep -q "@vidrio-borde;" "$q" && grep -q "Instrument Serif Italic" "$q" && ! grep -qE "JetBrainsMono|rgba?\(" "$q"'
 # Notifications: the same glass, letters and language as the bar
 # shellcheck disable=SC2034  # se usa dentro de eval

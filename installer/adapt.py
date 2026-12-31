@@ -58,7 +58,7 @@ cambia(copia/"hypr/alejo/opencode.lua", r'size = "900 1200"', 'size = "900 600"'
 
 # Gráfica: los drivers de Intel y AMD se detectan solos
 p = copia/"hypr/custom/env.lua"
-cambia(p, r'\n-- -{20,}\n--  GPU Intel.*', '\n')
+cambia(p, r'\n-- Gráfica Intel:.*', '\n')
 if {leer(x) for x in glob.glob(SYS + "/class/drm/card*/device/vendor")} == {"0x10de"} and os.path.exists("/proc/driver/nvidia"):
     p.write_text(p.read_text() + 'hl.env("LIBVA_DRIVER_NAME", "nvidia")\nhl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")\nhl.env("NVD_BACKEND", "direct")\n')
 try: idiomas = subprocess.run(["locale", "-a"], capture_output=True, text=True).stdout.lower()

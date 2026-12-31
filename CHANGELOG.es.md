@@ -6,6 +6,14 @@
 
 ### Cambios
 
+- La configuración base de Hyprland (ajustes, arranque, variables, atajos y reglas de ventanas), escrita de nuevo por Remanso: de 136 reglas quedan 42, y solo se tocan los ajustes que cambian algo.
+- Los programas del arranque se abren directamente, sin un guion de espera para cada uno, y no se repiten al recargar.
+- `SUPER + Enter` y `SUPER + E` abren la terminal y el explorador que pongas en `custom/defaults.lua`.
+- Arreglado: los juegos de Steam no se reconocían, la ayuda de atajos (`SUPER + H`) salía encogida, y los editores de JetBrains abrían sin el teclado.
+- Las fotos y los documentos se ven sin transparencia.
+- OBS se abre donde estás; antes se iba en silencio al escritorio 10.
+- Un `monitors.lua` con errores ya no pasa desapercibido: lo cuenta `remanso revisar`.
+- La terminal ya no acepta órdenes de otros programas (`allow_remote_control`), que nada usaba.
 - Cerrar sesión, el menú de apagado, la ventana de contraseña, la luz nocturna y los que abren la terminal y los archivos, escritos de nuevo por Remanso.
 - Arreglado: con Hyprland 0.57, cerrar sesión esperaba varios segundos y acababa matando a Hyprland. Ahora sale enseguida y como debe.
 - Arreglado: al volver de suspender, la orden que enciende la pantalla no hacía nada.
