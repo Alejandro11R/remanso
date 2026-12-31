@@ -25,7 +25,6 @@ Remanso also includes or adapts files from:
 | [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland) | Base of the overview, animations | GPL v3 |
 | [ML4W dotfiles](https://github.com/mylinuxforwork/dotfiles) | Animations, bar styles | GPL v3 |
 | [HyDE / hyprdots](https://github.com/prasanthrangan/hyprdots) | Animations | GPL v3 |
-| [adi1090x/rofi](https://github.com/adi1090x/rofi) | Rofi themes | GPL v3 |
 | [kitty-themes](https://github.com/dexpota/kitty-themes) | Terminal themes | [MIT](LICENSES/MIT-kitty-themes.txt) |
 | [Catppuccin](https://github.com/catppuccin/catppuccin) | Color palettes | [MIT](LICENSES/MIT-catppuccin.txt) |
 | [GNOME Adwaita icons](https://gitlab.gnome.org/GNOME/adwaita-icon-theme) | Icons in `config/swaync` and `config/wlogout` (recolored) | CC BY-SA 3.0 or LGPL v3 |

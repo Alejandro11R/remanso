@@ -6,6 +6,8 @@
 
 ### Changed
 
+- Every rofi menu has a single style, made by Remanso. The clipboard is no longer cut off at the bottom of a 768 screen, zsh themes can be read in full, and the web search looks like the rest. The 24 styles from other projects and their picker (`SUPER + CTRL + R`) are gone; updating does not delete them from your computer.
+- The settings menu (`SUPER + SHIFT + E`) is now `UserScripts/ajustes.sh`.
 - The brightness keys on laptops now work: Remanso did not have them assigned. The keyboard light keys too, where there is one.
 - Volume, brightness, music, sounds, airplane mode and screenshots, written again by Remanso and four times shorter. The keys are the same and the notices are in your language. Screenshots are now named by date and time (`2026-12-31_18-30-00.png`).
 - Removed 12 scripts nothing used (about 1,000 lines). Updating does not delete them from your computer.

@@ -1,25 +1,5 @@
-/* ---- 💫 https://github.com/LinuxBeginnings 💫 ---- */
-/* Rofi Config for Google Search) */
+/* Búsqueda en la web: solo se escribe */
+@import "~/.config/rofi/config.rasi"
 
-@import "~/.config/rofi/config.rasi"  
-
-/* ---- Window ---- */
-window {
-	width: 40%;
-	//orientation: horizontal;
-	height: inherit;
-    y-offset: 10px;
-    location: north;
-    children: [ "entry", "message" ];
-    border: 2px;
-    border-color: white/25%;
-}
-
-/* ---- Entry ---- */ 
-entry {
-	expand: true;
-	placeholder: "Search the web…";
-	horizontal-align: 0.5;
-	padding: 15px;
-	border-radius: inherit;
-}
+entry { placeholder: "Search the web…"; }
+mainbox { children: [ "inputbar", "message" ]; }

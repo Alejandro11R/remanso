@@ -1,25 +1,6 @@
-/* ---- 💫 https://github.com/LinuxBeginnings 💫 ---- */
-/* Main Config Calculator */
-/* Submitted by: https://github.com/JosephArmas */
+/* Calculadora: la cuenta y su resultado */
+@import "~/.config/rofi/config.rasi"
 
-@import "~/.config/rofi/config.rasi" 
-
-/* ---- Mainbox ---- */
-mainbox {
-  children: [ "entry", "message" ];
-  height: inherit;
-}
-
-/* ---- Window ---- */
-window {
-  width: 30%;
-  height: inherit;
-}
-
-/* ---- Entry ---- */
-entry {
-  expand: true;
-  placeholder: "Type a sum…";
-}
-
-listview {enable: false;}
+entry { placeholder: "Type a sum…"; }
+window { width: 480px; }
+mainbox { children: [ "inputbar", "message" ]; }

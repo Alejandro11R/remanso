@@ -6,6 +6,8 @@
 
 ### Cambios
 
+- Todos los menús de rofi tienen un solo estilo, hecho por Remanso. El portapapeles ya no se corta abajo en una pantalla de 768, los temas de zsh se leen completos y la búsqueda web se ve como los demás. Se quitaron los 24 estilos de otros proyectos y su selector (`SUPER + CTRL + R`); al actualizar no se borran de tu equipo.
+- El menú de ajustes (`SUPER + SHIFT + E`) ahora es `UserScripts/ajustes.sh`.
 - Las teclas de brillo de las laptops ya funcionan: Remanso no las tenía asignadas. También las de la luz del teclado, donde la haya.
 - Volumen, brillo, música, sonidos, modo avión y capturas, escritos de nuevo por Remanso y cuatro veces más cortos. Las teclas son las mismas y los avisos salen en tu idioma. Las capturas se llaman ahora por fecha y hora (`2026-12-31_18-30-00.png`).
 - Se quitaron 12 scripts que nada usaba (unas 1.000 líneas). Al actualizar no se borran de tu equipo.

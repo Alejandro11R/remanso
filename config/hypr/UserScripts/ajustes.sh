@@ -1,11 +1,5 @@
 #!/usr/bin/env bash
-# ==================================================
-#  KoolDots (2026)
-#  Project URL: https://github.com/LinuxBeginnings
-#  License: GNU GPLv3
-#  SPDX-License-Identifier: GPL-3.0-or-later
-# ==================================================
-# Menú de ajustes (SUPER SHIFT E), adaptado para Remanso.
+# Menú de ajustes (SUPER SHIFT E).
 # Solo trae opciones que funcionan aquí. Tus cambios van en hypr/custom: actualizar no los toca.
 . "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -36,7 +30,6 @@ opciones=(
   "Monitores y espacios (nwg-displays)|Monitors and workspaces (nwg-displays)|programa nwg-displays"
   "Apariencia de ventanas GTK (nwg-look)|GTK window look (nwg-look)|programa nwg-look"
   "Apariencia de programas Qt (qt6ct)|Qt apps look (qt6ct)|programa qt6ct"
-  "Tema del menú de rofi|Rofi menu theme|script RofiThemeSelector.sh"
   "Buscar atajos|Search keybinds|script KeyBinds.sh"
   "Modo juego|Game mode|script GameMode.sh"
 )

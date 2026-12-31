@@ -1,43 +1,6 @@
-/* ---- 💫 https://github.com/LinuxBeginnings 💫 ---- */
-/* Monitor Profiles Menu */
+/* Perfiles de monitor */
+@import "~/.config/rofi/config-lista.rasi"
 
-@import "~/.config/rofi/config.rasi" 
-
-/* ---- Mainbox ---- */
-mainbox {
-  children:
-    [ "inputbar", "message", "listview"];
-}
-
-/* ---- Window ---- */
-window {
-  width: inherit;
-  height: inherit;
-}
-
-/* ---- Entry ---- */ 
-entry {
-  width: 43%;
-  placeholder: "Choose a monitor profile…";
-  horizontal-align: 0.5;
-}
-
-/* ---- Listview ---- */
-listview {
-  columns: 2;
-  lines: 3;
-  fixed-height: false;
-  margin: 10px;
-  scrollbar: true;
-  cycle: true;
-}
-
-/* ---- Elements ---- */
-element-icon {
-  size: 0%;
-}
-element-text {
-  horizontal-align: 0.5;
-  vertical-align: 0.0;
-  margin: 5px 30px 5px 30px;
-}
+entry { placeholder: "Choose a monitor profile…"; }
+window { width: 560px; }
+listview { columns: 1; lines: 5; }

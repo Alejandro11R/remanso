@@ -1,0 +1,7 @@
+/* Base de los menús de elegir: dos columnas, sin iconos. Cada config-*.rasi pone solo lo que lo hace distinto.
+ * La frase de búsqueda en tu idioma la pone quien abre el menú; la de aquí es por si se abre a mano. */
+@import "~/.config/rofi/config.rasi"
+
+window   { width: 720px; }
+listview { columns: 2; lines: 7; }
+element  { children: [ "element-text" ]; }
