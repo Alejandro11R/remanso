@@ -6,6 +6,14 @@
 
 ### Changed
 
+- The programs behind the menus (emojis, clipboard, calculator, music, SSH, zsh themes, animations, monitors, wallpaper effects and Waybar), written again by Remanso. The keys are the same.
+- Emojis can be searched in Spanish and English, with or without accents. There are 2,282, with the official Unicode names, and arrows, currencies and math signs are now there too.
+- A monitor profile asks if it looks right; without an answer in 15 seconds it goes back, and what you had in `custom/monitors.lua` is saved. There are now three profiles: `Auto`, `Hz-max` and `Solo-HDMI`.
+- Music looks for your songs in your music folder, whatever its name (before, only in `~/Music`). New installs start with a different list of stations; yours is left alone, also when you update.
+- The SSH menu also reads the files your configuration includes, and if the connection fails you can read why.
+- Fixed: the animations and monitors menus closed the bar, even if you left without choosing anything.
+- Fixed: "Stop the music" force-closed any video open in mpv. Now it only stops the music the menu started.
+- Removed the weather scripts and a Waybar style that came from other projects and nothing used.
 - Every rofi menu has a single style, made by Remanso. The clipboard is no longer cut off at the bottom of a 768 screen, zsh themes can be read in full, and the web search looks like the rest. The 24 styles from other projects and their picker (`SUPER + CTRL + R`) are gone; updating does not delete them from your computer.
 - The settings menu (`SUPER + SHIFT + E`) is now `UserScripts/ajustes.sh`.
 - The brightness keys on laptops now work: Remanso did not have them assigned. The keyboard light keys too, where there is one.

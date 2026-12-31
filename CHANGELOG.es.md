@@ -6,6 +6,14 @@
 
 ### Cambios
 
+- Los programas de los menús (emojis, portapapeles, calculadora, música, SSH, temas de zsh, animaciones, monitores, efectos del fondo y Waybar), escritos de nuevo por Remanso. Las teclas son las mismas.
+- Los emojis se buscan en español y en inglés, con o sin tildes. Son 2.282, con los nombres oficiales de Unicode, y ahora también hay flechas, monedas y signos matemáticos.
+- Un perfil de monitor pregunta si se ve bien; sin respuesta en 15 segundos vuelve a lo de antes, y lo que tenías en `custom/monitors.lua` queda guardado. Los perfiles que vienen ahora son tres: `Auto`, `Hz-max` y `Solo-HDMI`.
+- La música busca tus canciones en tu carpeta de música, se llame como se llame (antes solo en `~/Music`). La lista de emisoras de una instalación nueva es otra; la tuya no se toca, tampoco al actualizar.
+- El menú de SSH también lee los archivos que incluye tu configuración, y si la conexión falla puedes leer por qué.
+- Arreglado: el menú de animaciones y el de monitores cerraban la barra, aunque salieras sin elegir nada.
+- Arreglado: "Detener la música" cerraba a la fuerza cualquier video abierto en mpv. Ahora solo detiene la música que abrió el menú.
+- Se quitaron los scripts del clima y un estilo de Waybar que venían de otros proyectos y nada usaba.
 - Todos los menús de rofi tienen un solo estilo, hecho por Remanso. El portapapeles ya no se corta abajo en una pantalla de 768, los temas de zsh se leen completos y la búsqueda web se ve como los demás. Se quitaron los 24 estilos de otros proyectos y su selector (`SUPER + CTRL + R`); al actualizar no se borran de tu equipo.
 - El menú de ajustes (`SUPER + SHIFT + E`) ahora es `UserScripts/ajustes.sh`.
 - Las teclas de brillo de las laptops ya funcionan: Remanso no las tenía asignadas. También las de la luz del teclado, donde la haya.

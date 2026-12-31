@@ -7,7 +7,6 @@ files() { { git ls-files -z -co --exclude-standard 2>/dev/null || find . -type f
 while IFS= read -r -d '' f; do
   n="${f##*/}"; first="$(head -c 120 "$f" | tr -d '\0' | head -1)"
   case "$n" in
-    RofiEmoji.sh) continue ;;                       # has data after "exit": not all of it is a script
     *.lua) N=$((N+1)); luac -p "$f" >/dev/null || fail "$f" ;;
     *.json) N=$((N+1)); python3 -c 'import json,sys; json.load(open(sys.argv[1],encoding="utf8"))' "$f" 2>/dev/null || fail "$f" ;;
     *.py) N=$((N+1)); python3 -c 'import ast,sys; ast.parse(open(sys.argv[1],encoding="utf8").read())' "$f" || fail "$f" ;;

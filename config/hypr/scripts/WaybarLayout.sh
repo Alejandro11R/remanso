@@ -1,79 +1,25 @@
 #!/usr/bin/env bash
-# ==================================================
-#  KoolDots (2026)
-#  Project URL: https://github.com/LinuxBeginnings
-#  License: GNU GPLv3
-#  SPDX-License-Identifier: GPL-3.0-or-later
-# ==================================================
-# Script for waybar layout or configs
-
-IFS=$'\n\t'
-
-# Define directories
-waybar_layouts="${XDG_CONFIG_HOME:-$HOME/.config}/waybar/configs"
-waybar_config="${XDG_CONFIG_HOME:-$HOME/.config}/waybar/config"
-SCRIPTSDIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts"
-rofi_config="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-waybar-layout.rasi"
-. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
-msg="$(t "Algunas disposiciones no combinan con todos los estilos" "Some layouts don't suit every style")"
-busca="$(t "Elige una disposición…" "Choose a layout…")"
-
-# Apply selected configuration
-apply_config() {
-    ln -sf "$waybar_layouts/$1" "$waybar_config"
-    "${SCRIPTSDIR}/Refresh.sh" &
-}
-
-main() {
-    # Resolve current symlink target and basename
-    current_target=$(readlink -f "$waybar_config")
-    current_name=$(basename "$current_target")
-
-    # Build sorted list of available layouts
-    mapfile -t options < <(
-        find -L "$waybar_layouts" -maxdepth 1 -type f ! -name '*.modules.jsonc' -printf '%f\n' | sort   # el archivo de módulos no es una barra
-    )
-
-    # Mark and locate the active layout
-    default_row=0
-    MARKER="•"
-    for i in "${!options[@]}"; do
-        if [[ "${options[i]}" == "$current_name" ]]; then
-            options[i]="$MARKER ${options[i]}"
-            default_row=$i
-            break
-        fi
-    done
-
-    # Launch rofi with the annotated list, pre‑selecting the active row
-    choice=$(printf '%s\n' "${options[@]}" \
-        | rofi -i -dmenu -p "$(t "disposición" "layout")" \
-               -config "$rofi_config" \
-               -mesg "$msg" \
-               -theme-str "entry { placeholder: \"$busca\"; }" \
-               -selected-row "$default_row"
-    )
-
-    # Exit if nothing chosen
-    [[ -z "$choice" ]] && { echo "No option selected. Exiting."; exit 0; }
-
-    # Strip marker before applying
-    choice=${choice#"$MARKER "}
-
-    case "$choice" in
-        "no panel")
-            pgrep -x "waybar" && pkill waybar || true
-            ;;
-        *)
-            apply_config "$choice"
-            ;;
-    esac
-}
-
-# Kill Rofi if already running before execution
-if pgrep -x "rofi" >/dev/null; then
-    pkill rofi
-    #exit 0
+# Elige la disposición de Waybar (waybar/configs), o su estilo (waybar/style) con --estilos.
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/menu.sh"
+if [[ "${1:-}" == --estilos ]]; then
+  puesto="$CFG/waybar/style.css"; carpeta="$CFG/waybar/style"; ext=.css; tema=config-waybar-style
+  nombre="$(t estilos styles)"; pregunta="$(t "Elige un estilo…" "Choose a style…")"
+  nota="$(t "Algunos estilos no combinan con todas las disposiciones" "Some styles don't suit every layout")"
+else
+  puesto="$CFG/waybar/config"; carpeta="$CFG/waybar/configs"; ext=""; tema=config-waybar-layout
+  nombre="$(t disposición layout)"; pregunta="$(t "Elige una disposición…" "Choose a layout…")"
+  nota="$(t "Algunas disposiciones no combinan con todos los estilos" "Some layouts don't suit every style")"
 fi
 
-main
+actual="$(basename "$(readlink -f "$puesto")" "$ext")"; fila=0; filas=()
+while IFS= read -r f; do
+  f="${f%"$ext"}"
+  if [[ "$f" == "$actual" ]]; then fila=${#filas[@]}; f="$MARCA$f"; fi
+  filas+=("$f")
+done < <(find -L "$carpeta" -maxdepth 1 -type f -name "*$ext" ! -name '*.modules.jsonc' -printf '%f\n' | sort)   # los módulos no son una barra
+
+elegido="$(printf '%s\n' "${filas[@]}" | menu "$tema" "$nombre" "$pregunta" -no-custom -mesg "$nota" -selected-row "$fila")" || exit 0
+elegido="${elegido#"$MARCA"}"
+[[ -f "$carpeta/$elegido$ext" ]] || exit 0
+ln -sfn "$carpeta/$elegido$ext" "$puesto"
+exec "$CFG/hypr/scripts/Refresh.sh"

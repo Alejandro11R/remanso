@@ -1,156 +1,77 @@
 #!/usr/bin/env bash
-# ==================================================
-#  KoolDots (2026)
-#  Project URL: https://github.com/LinuxBeginnings
-#  License: GNU GPLv3
-#  SPDX-License-Identifier: GPL-3.0-or-later
-# ==================================================
-# RofiBeats - unified, dynamic UI (add, remove, manage, play)
+# Música sin abrir nada más: emisoras en línea o las canciones de tu carpeta, con mpv.
+# Tus emisoras están en rofi/online_music.list, una por línea: nombre|dirección. Al empezar trae las de emisoras.list.
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/menu.sh"
+lista="$CFG/rofi/online_music.list"
+[[ -e "$lista" ]] || cp "$CFG/rofi/emisoras.list" "$lista" 2>/dev/null || : > "$lista"
+musica="$(xdg-user-dir MUSIC 2>/dev/null)"
+[[ -d "$musica" && "$musica" != "$HOME" ]] || musica="$HOME/Music"
+corre="${XDG_RUNTIME_DIR:-/tmp}/remanso-musica.pid"
 
-. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
-mDIR="$HOME/Music/"
-iDIR="${XDG_CONFIG_HOME:-$HOME/.config}/swaync/icons"
-rofi_theme="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-rofi-Beats.rasi"
-rofi_theme_menu="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-rofi-Beats-menu.rasi"
-music_list="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/online_music.list"
+nombre="$(t música music)"
+en_linea="$(t "Emisoras en línea" "Online stations")"; canciones="$(t "Música de tu carpeta" "Music from your folder")"
+azar="$(t "Tu carpeta, al azar" "Your folder, shuffled")"; detener="$(t "Detener la música" "Stop the music")"
+ordenar="$(t "Ordenar tu lista" "Edit your list")"
+agregar="$(t Agregar Add)"; quitar="$(t Quitar Remove)"; ver="$(t "Ver la lista" "See the list")"
 
-mkdir -p "$(dirname "$music_list")"
-[[ -f "$music_list" ]] || touch "$music_list"
+dice() { avisa musica "${3:-audio-x-generic}" "$1" "$2"; }
+opciones() { local p="$1"; shift; printf '%s\n' "$@" | menu config-rofi-Beats-menu "$nombre" "$p" -no-custom; }
+escribe() { menu config-rofi-Beats-menu "$nombre" "$1" -lines 0 </dev/null; }
+nombres() { awk -F'|' 'NF > 1 { sub(/\|[^|]*$/, ""); print }' "$lista"; }
 
-# Las opciones en el idioma de Remanso: los case de abajo comparan contra estas variables
-OP_ONLINE="$(t "Emisoras en línea" "Online stations")"
-OP_LOCAL="$(t "Música de tu carpeta" "Music from your folder")"
-OP_SHUFFLE="$(t "Tu carpeta, al azar" "Your folder, shuffled")"
-OP_STOP="$(t "Detener la música" "Stop the music")"
-OP_MANAGE="$(t "Ordenar tu lista" "Edit your list")"
-OP_ADD="$(t "Agregar" "Add")"
-OP_REMOVE="$(t "Quitar" "Remove")"
-OP_VIEW="$(t "Ver la lista" "See the list")"
-# entry { placeholder: "…"; } para -theme-str
-TITULO="$(t "música" "music")"
-pide() { printf 'entry { placeholder: "%s"; }' "$1"; }
-
-# Send notification
-notification() {
-  notify-send -u normal -i "$iDIR/music.png" "$@"
+# Solo detiene la música que abrió este menú, nunca un video tuyo ni el fondo animado
+para() {
+  local pid; pid="$(cat "$corre" 2>/dev/null)"; rm -f "$corre"
+  [[ "$pid" =~ ^[0-9]+$ && "$(cat "/proc/$pid/comm" 2>/dev/null)" == mpv ]] && kill "$pid"
+}
+suena() {   # suena TÍTULO [opciones de mpv]
+  local titulo="$1"; shift
+  command -v mpv >/dev/null || { dice "$(t "Música" "Music")" "$(t "Primero instala mpv" "Install mpv first")" dialog-error; exit 1; }
+  para
+  dice "$(t Sonando "Now playing")" "$titulo"
+  echo $$ > "$corre"
+  exec mpv --no-video --really-quiet "$@"
+}
+busca_canciones() {
+  mapfile -t archivos < <(find -L "$musica" -type f -regextype posix-extended -iregex '.*\.(mp3|flac|wav|ogg|opus|m4a|aac|mp4|webm)' 2>/dev/null | sort)
+  (( ${#archivos[@]} )) || { dice "$(t "No hay canciones" "No songs")" "$(t "Las busqué en $musica" "I looked in $musica")"; exit 0; }
 }
 
-# Check if mpv is currently playing
-music_playing() { pgrep -x "mpv" >/dev/null; }
-
-# Stop all mpv processes except mpvpaper
-stop_music() {
-  mpv_pids=$(pgrep -x mpv)
-  if [ -n "$mpv_pids" ]; then
-    mpvpaper_pid=$(ps aux | grep -- 'unique-wallpaper-process' | grep -v 'grep' | awk '{print $2}')
-    for pid in $mpv_pids; do
-      if ! echo "$mpvpaper_pid" | grep -q "$pid"; then
-        kill -9 $pid || true
-      fi
-    done
-    notification "$(t "Música detenida" "Music stopped")"
-  fi
-}
-
-# Populate local music file list
-populate_local_music() {
-  local_music=()
-  filenames=()
-  while IFS= read -r file; do
-    local_music+=("$file")
-    filenames+=("$(basename "$file")")
-  done < <(find -L "$mDIR" -type f \( -iname "*.mp3" -o -iname "*.flac" -o -iname "*.wav" -o -iname "*.ogg" -o -iname "*.mp4" \))
-}
-
-# Play selected local music file
-play_local_music() {
-  populate_local_music
-  choice=$(printf "%s\n" "${filenames[@]}" | rofi -i -dmenu -p "$TITULO" -config "$rofi_theme" \
-    -theme-str "$(pide "$(t "Elige una canción…" "Choose a song…")")")
-  [[ -z "$choice" ]] && exit 1
-  for ((i = 0; i < "${#filenames[@]}"; ++i)); do
-    if [ "${filenames[$i]}" = "$choice" ]; then
-      music_playing && stop_music
-      notification "$(t "Sonando" "Now playing")" "$choice"
-      mpv --no-video --playlist-start="$i" --loop-playlist "${local_music[@]}"
-      break
-    fi
-  done
-}
-
-# Shuffle and play all local music
-shuffle_local_music() {
-  music_playing && stop_music
-  notification "$(t "Tu carpeta, al azar" "Your folder, shuffled")"
-  mpv --no-video --shuffle --loop-playlist "$mDIR"
-}
-
-# Play selected online music
-play_online_music() {
-  if [ ! -s "$music_list" ]; then
-    # shellcheck disable=SC1111  # las comillas “ ” del aviso en inglés son a propósito
-    notify-send -u low -i "$iDIR/music.png" "$(t "Aún no hay emisoras" "No stations yet")" "$(t "Agrégalas en «$OP_MANAGE»" "Add some in “$OP_MANAGE”")"
-    exit 0
-  fi
-  choice=$(awk -F'|' '{print $1}' "$music_list" | sort | rofi -i -dmenu -p "$TITULO" -config "$rofi_theme" \
-    -theme-str "$(pide "$(t "Elige una emisora…" "Choose a station…")")")
-  [[ -z "$choice" ]] && exit 1
-  link=$(awk -F'|' -v name="$choice" '$1 == name {print $2; exit}' "$music_list")
-  [[ -z "$link" ]] && {
-    notify-send -u low -i "$iDIR/music.png" "$(t "No encontré la dirección de" "Couldn't find the address for")" "$choice"
-    exit 1
-  }
-  music_playing && stop_music
-  notification "$(t "Sonando" "Now playing")" "$choice"
-  mpv --no-video --shuffle "$link"
-}
-
-# Manage online music list (add, remove, view)
-manage_music() {
-  sub_choice=$(printf "%s\n" "$OP_ADD" "$OP_REMOVE" "$OP_VIEW" | rofi -dmenu -p "$TITULO" \
-    -config "$rofi_theme_menu" \
-    -theme-str "$(pide "$(t "¿Qué hacemos con la lista?" "What shall we do with the list?")")")
-
-  case "$sub_choice" in
-  "$OP_ADD")
-    name=$(rofi -dmenu -p "$TITULO" -lines 0 -config "$rofi_theme_menu" \
-      -theme-str "$(pide "$(t "Nombre de la canción o emisora…" "Song or station name…")")")
-    [[ -z "$name" ]] && return
-    url=$(rofi -dmenu -p "$TITULO" -lines 0 -config "$rofi_theme_menu" \
-      -theme-str "$(pide "$(t "Su dirección (URL)…" "Its address (URL)…")")")
-    [[ -z "$url" ]] && return
-    echo "$name|$url" >>"$music_list"
-    notification "$(t "Agregada" "Added")" "$name"
-    ;;
-  "$OP_REMOVE")
-    entry=$(awk -F'|' '{print $1}' "$music_list" | rofi -dmenu -p "$TITULO" -config "$rofi_theme_menu" \
-      -theme-str "$(pide "$(t "¿Cuál quitamos?" "Which one goes?")")")
-    [[ -z "$entry" ]] && return
-    grep -vF "$entry" "$music_list" >"$music_list.tmp" && mv "$music_list.tmp" "$music_list"
-    notification "$(t "Quitada" "Removed")" "$entry"
-    ;;
-  "$OP_VIEW")
-    # Show only titles, not URLs
-    awk -F'|' '{print $1}' "$music_list" | rofi -dmenu -p "$TITULO" -config "$rofi_theme_menu" \
-      -theme-str "$(pide "$(t "Tu lista" "Your list")")" >/dev/null
-    ;;
-  esac
-}
-
-# Main menu
-user_choice=$(printf "%s\n" \
-  "$OP_ONLINE" \
-  "$OP_LOCAL" \
-  "$OP_SHUFFLE" \
-  "$OP_STOP" \
-  "$OP_MANAGE" |
-  rofi -dmenu -p "$TITULO" -config "$rofi_theme_menu" \
-    -theme-str "$(pide "$(t "¿Qué suena?" "What's playing?")")")
-
-case "$user_choice" in
-"$OP_ONLINE") play_online_music ;;
-"$OP_LOCAL") play_local_music ;;
-"$OP_SHUFFLE") shuffle_local_music ;;
-"$OP_STOP") music_playing && stop_music ;;
-"$OP_MANAGE") manage_music ;;
+case "$(opciones "$(t "¿Qué suena?" "What's playing?")" "$en_linea" "$canciones" "$azar" "$detener" "$ordenar")" in
+  "$en_linea")
+    # shellcheck disable=SC1111  # las comillas “ ” en inglés son a propósito
+    [[ -n "$(nombres)" ]] || { dice "$(t "Aún no hay emisoras" "No stations yet")" "$(t "Agrégalas en «$ordenar»" "Add some in “$ordenar”")"; exit 0; }
+    e="$(nombres | menu config-rofi-Beats "$nombre" "$(t "Elige una emisora…" "Choose a station…")" -no-custom)"
+    [[ -n "$e" ]] || exit 0
+    url="$(E="$e" awk 'index($0, ENVIRON["E"] "|") == 1 { print substr($0, length(ENVIRON["E"]) + 2); exit }' "$lista")"
+    [[ -n "$url" ]] || exit 1
+    suena "$e" --shuffle -- "$url" ;;
+  "$canciones")
+    busca_canciones
+    i="$(printf '%s\n' "${archivos[@]##*/}" | menu config-rofi-Beats "$nombre" "$(t "Elige una canción…" "Choose a song…")" -no-custom -format i)"
+    [[ "$i" =~ ^[0-9]+$ ]] || exit 0
+    printf '%s\n' "${archivos[@]}" > "$corre.m3u"
+    suena "${archivos[i]##*/}" --loop-playlist --playlist-start="$i" --playlist="$corre.m3u" ;;
+  "$azar")
+    busca_canciones
+    printf '%s\n' "${archivos[@]}" > "$corre.m3u"
+    suena "$azar" --loop-playlist --shuffle --playlist="$corre.m3u" ;;
+  "$detener")
+    if para; then dice "$(t "Música detenida" "Music stopped")" ""
+    else dice "$(t "No hay nada sonando" "Nothing is playing")" "$(t "Este menú solo detiene la música que abre" "This menu only stops the music it starts")"; fi ;;
+  "$ordenar")
+    case "$(opciones "$(t "¿Qué hacemos con la lista?" "What shall we do with the list?")" "$agregar" "$quitar" "$ver")" in
+      "$agregar")
+        n="$(escribe "$(t "Nombre de la canción o emisora…" "Song or station name…")")"; n="${n//|/-}"; [[ -n "$n" ]] || exit 0
+        url="$(escribe "$(t "Su dirección (URL)…" "Its address (URL)…")")"; [[ -n "$url" ]] || exit 0
+        printf '%s|%s\n' "$n" "$url" >> "$lista"
+        dice "$(t Agregada Added)" "$n" ;;
+      "$quitar")
+        e="$(nombres | menu config-rofi-Beats-menu "$nombre" "$(t "¿Cuál quitamos?" "Which one goes?")" -no-custom)"; [[ -n "$e" ]] || exit 0
+        nueva="$(E="$e" awk 'index($0, ENVIRON["E"] "|") != 1' "$lista")"
+        printf '%s' "${nueva:+$nueva$'\n'}" > "$lista"
+        dice "$(t Quitada Removed)" "$e" ;;
+      "$ver") nombres | menu config-rofi-Beats-menu "$nombre" "$(t "Tu lista" "Your list")" >/dev/null ;;
+    esac ;;
 esac
+exit 0

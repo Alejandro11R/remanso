@@ -557,7 +557,7 @@ check "with the system service, no second copy" not grep -q "Found:" "$LOG"
 
 echo "Settings menu"
 QH="$W/qs"; LOG="$QH/log"; mkdir -p "$QH/bin" "$QH/.config/hypr/UserScripts" "$QH/.config/hypr/custom" "$QH/.config/alejodots"
-cp "$W/repo/config/hypr/UserScripts/lang.sh" "$QH/.config/hypr/UserScripts/"
+cp "$W/repo/config/hypr/UserScripts/"{lang,avisos,menu}.sh "$QH/.config/hypr/UserScripts/"
 printf '#!/bin/bash\ncat > "$HOME/menu"; echo "$PICK"\n' > "$QH/bin/rofi"           # shows nothing: answers with option $PICK
 printf '#!/bin/bash\necho "$1" > "$HOME/opened"\n' > "$QH/bin/editor"
 printf '#!/bin/bash\nexit 1\n' > "$QH/bin/pidof"; chmod +x "$QH/bin"/*
@@ -1551,13 +1551,17 @@ prev=""; for a in "$@"; do [[ $prev == -theme-str ]] && printf '%s\n' "$a" >> "$
 [[ " $* " == *" -show window "* && " $* " != *" -display-window "* ]] && echo "SIN-TITULO window" >> "$HOME/rofi-args"
 cat > "$HOME/rofi-in"
 [[ -s "$HOME/picks" ]] || exit 1
-head -n 1 "$HOME/picks"; sed -i 1d "$HOME/picks"
+e="$(head -n 1 "$HOME/picks")"; sed -i 1d "$HOME/picks"
+if [[ "$e" == tecla:* ]]; then IFS=: read -r _ n e <<< "$e"; echo "$e"; exit "$n"; fi   # tecla:10:0 = la tecla propia 1 en la fila 0
+echo "$e"
 S
 printf '#!/bin/bash\necho "$*" >> "$HOME/avisos"\n' > "$RM/bin/notify-send"
-printf '#!/bin/bash\nexit 1\n' > "$RM/bin/pidof"; printf '#!/bin/bash\nexit 0\n' > "$RM/bin/pkill"
+printf '#!/bin/bash\nexit 1\n' > "$RM/bin/pidof"; printf '#!/bin/bash\necho "$*" >> "$HOME/pkill"\n' > "$RM/bin/pkill"
 printf '#!/bin/bash\nexit 1\n' > "$RM/bin/pgrep"; printf '#!/bin/bash\necho "$*" >> "$HOME/mpv"\n' > "$RM/bin/mpv"   # nunca la música de verdad
-printf '#!/bin/bash\ncat > /dev/null\n' > "$RM/bin/wl-copy"
-printf '#!/bin/bash\n[[ $1 == list ]] && cat "$HOME/clips" 2>/dev/null; exit 0\n' > "$RM/bin/cliphist"
+printf '#!/bin/bash\ncat > "$HOME/copiado"\n' > "$RM/bin/wl-copy"
+printf '#!/bin/bash\ncase $1 in list) cat "$HOME/clips" 2>/dev/null ;; decode) sed "s/^[0-9]*\\t/copia de /" ;; delete) cat >> "$HOME/borrados"; : > "$HOME/clips" ;; wipe) : > "$HOME/clips" ;; esac; exit 0\n' > "$RM/bin/cliphist"
+printf '#!/bin/bash\necho 4\n' > "$RM/bin/qalc"; printf '#!/bin/bash\necho "$HOME/Canciones"\n' > "$RM/bin/xdg-user-dir"
+printf '#!/bin/bash\nprintf "%%s\\n" "$@" > "$HOME/terminal"\n' > "$RM/bin/kitty"
 cat > "$RM/bin/hyprctl" <<'S'
 #!/bin/bash
 case "$1" in
@@ -1572,7 +1576,7 @@ printf '#!/bin/bash\nexit 127\n' > "$RM/bin/cmp"   # como un Arch sin diffutils:
 printf '#!/bin/bash\necho "$*" >> "$HOME/magick"\nfor a in "$@"; do [[ -f $a ]] && { cp "$a" "${@: -1}"; break; }; done\n' > "$RM/bin/magick"
 chmod +x "$RM/bin"/*
 # Los menús de ajustes recargan la barra al terminar: en la copia, eso no hace nada
-for r in Refresh RefreshNoWaybar; do printf '#!/bin/bash\nexit 0\n' > "$RM/cfg/hypr/scripts/$r.sh"; done
+printf '#!/bin/bash\nexit 0\n' > "$RM/cfg/hypr/scripts/Refresh.sh"
 # MENU idioma ruta [args…] [-- elecciones…]: la ruta es relativa a $RM/cfg (o "remanso" para bin/remanso)
 MENU() { local idioma="$1" ruta="$2"; shift 2; local args=() picks=()
   while (( $# )); do [[ $1 == -- ]] && { shift; picks=("$@"); break; }; args+=("$1"); shift; done
@@ -1655,6 +1659,33 @@ APLANTILLA
 check "no animation preset turns animations back on" python3 -c "import re,sys,glob; fs=glob.glob(sys.argv[1]+'/*.lua'); bad=[f for f in fs if re.search(r'hl\.config\(\{\s*animations\s*=\s*\{[^}]*enabled\s*=\s*true', open(f).read())]; off=re.search(r'animations\s*=\s*\{[^}]*enabled\s*=\s*false', open(sys.argv[1]+'/03- Disable Animation.lua').read()); sys.exit(len(fs) < 19 or bool(bad) or not off)" "$W/repo/config/hypr/animations"
 PRESETS_OK() { local pr; for pr in "$W/repo/config/hypr/animations/"*.lua; do VC; cp "$pr" "$VCH/home/.config/hypr/custom/animations.lua"; VOK || { echo "no carga: $pr" > "$W/preset-malo"; return 1; }; done; }
 check "every preset loads on every effects level" PRESETS_OK
+# Los programas de los menús hacen lo que dicen
+check "an emoji is copied alone, and is found by words you don't see" eval 'MENU es hypr/scripts/RofiEmoji.sh -- "😀  cara sonriendo" && [[ "$(cat "$RM/home/copiado")" == "😀" ]] && grep -qa "^😀  cara sonriendo.*meta.*feliz.*happy" "$RM/home/rofi-in"'
+check "both emoji lists have the same emojis, in the same order" eval '[[ "$(cut -d" " -f1 "$W/repo/config/rofi/emojis-es.txt")" == "$(cut -d" " -f1 "$W/repo/config/rofi/emojis-en.txt")" ]] && (( $(wc -l < "$W/repo/config/rofi/emojis-es.txt") > 1800 ))'
+check "the clipboard copies the entry you choose" eval 'printf "9\thola\n7\tadiós\n" > "$RM/home/clips"; MENU es hypr/scripts/ClipManager.sh -- 1 && [[ "$(cat "$RM/home/copiado")" == "copia de adiós" ]]'
+check "Ctrl+Del removes only that entry, and Alt+Del all of them" eval 'rm -f "$RM/home/borrados"; printf "9\thola\n7\tadiós\n" > "$RM/home/clips"; MENU es hypr/scripts/ClipManager.sh -- tecla:10:0 && [[ "$(cat "$RM/home/borrados")" == "9	hola" ]] && printf "9\thola\n" > "$RM/home/clips" && MENU es hypr/scripts/ClipManager.sh -- tecla:11:0 && [[ ! -s "$RM/home/clips" ]]'
+check "the calculator copies the result and shows it" eval 'MENU es hypr/UserScripts/RofiCalc.sh -- "2<3" && [[ "$(cat "$RM/home/copiado")" == 4 ]] && DICE "2&lt;3 = 4"'
+printf 'Include extra.d/*\nHost calma mar # nota\n  HostName 10.0.0.9\n  User ana\nHost *\n  User nadie\n' > "$RM/home/.ssh/config"
+mkdir -p "$RM/home/.ssh/extra.d"; printf 'host nube\n  hostname nube.test\n' > "$RM/home/.ssh/extra.d/a"
+check "SSH lists your hosts, also from included files, and never the rules" eval 'MENU es hypr/scripts/rofi-ssh-menu.sh && [[ "$(sort "$RM/home/rofi-in")" == "$(printf "%s\n" "calma   ana@10.0.0.9" "mar   ana@10.0.0.9" "nube   tester@nube.test")" ]]'
+check "SSH opens the chosen host in your terminal" eval 'MENU es hypr/scripts/rofi-ssh-menu.sh -- "nube   tester@nube.test" && grep -qx "SSH nube" "$RM/home/terminal" && grep -qx nube "$RM/home/terminal"'
+printf '# mio\nZSH_THEME="viejo"\nalias a=b\n' > "$RM/home/.zshrc"
+check "a zsh theme changes only its line" eval 'MENU es hypr/scripts/ZshChangeTheme.sh -- calma && [[ "$(cat "$RM/home/.zshrc")" == "$(printf "# mio\nZSH_THEME=\"calma\"\nalias a=b")" ]] && AVISA "Tema elegido calma"'
+rm -f "$RM/home/.zshrc"
+check "choosing animations never closes the bar" eval 'rm -f "$RM/home/pkill"; MENU es hypr/scripts/Animations.sh -- "END-4" && ! grep -q qs "$RM/home/pkill" 2>/dev/null && ! git -C "$REPO" grep -q RefreshNoWaybar -- config bin'
+APLANTILLA
+MC="$RM/cfg/hypr/custom/monitors.lua"; MP="$RM/cfg/hypr/Monitor_Profiles"
+check "a monitor profile stays if you say it looks right" eval 'rm -f "$MC"; MENU es hypr/scripts/MonitorProfiles.sh -- Hz-max "Sí, dejarlo así" && IGUAL "$MC" "$MP/Hz-max.lua" && MENU es hypr/scripts/MonitorProfiles.sh && grep -qx "• Hz-max" "$RM/home/rofi-in"'
+check "without an answer, your monitors come back" eval 'echo "hl.monitor({ output = \"mio\" })" > "$MC"; MENU es hypr/scripts/MonitorProfiles.sh -- Solo-HDMI && grep -q mio "$MC" && AVISA "Volví a los monitores de antes" && rm -f "$MC" && MENU en hypr/scripts/MonitorProfiles.sh -- Auto && [[ ! -e "$MC" ]]'
+check "your own monitors are saved before a profile replaces them" eval 'echo "hl.monitor({ output = \"mio\" })" > "$MC"; MENU es hypr/scripts/MonitorProfiles.sh -- Auto "Sí, dejarlo así" && grep -q mio "$MC.antes" && IGUAL "$MC" "$MP/Auto.lua" && AVISA "custom/monitors.lua.antes"'
+rm -f "$MC" "$MC.antes"
+check "a new install starts with stations, and your list is never replaced" eval 'rm -f "$ML"; MENU es hypr/UserScripts/RofiBeats.sh -- "Emisoras en línea" "Radio Paradise" && IGUAL "$ML" "$W/repo/config/rofi/emisoras.list" && tail -n 1 "$RM/home/mpv" | grep -qF "http://stream.radioparadise.com/aac-128" && [[ ! -e "$W/repo/config/rofi/online_music.list" ]]'
+check "removing a station leaves the ones with a similar name" eval 'printf "FIP|http://a\nFIP Jazz|http://b\n" > "$ML"; MENU es hypr/UserScripts/RofiBeats.sh -- "Ordenar tu lista" "Quitar" "FIP" && [[ "$(cat "$ML")" == "FIP Jazz|http://b" ]]'
+check "songs come from your music folder, whatever its name" eval 'mkdir -p "$RM/home/Canciones/x" && : > "$RM/home/Canciones/x/a.mp3" && : > "$RM/home/Canciones/b.txt"; MENU es hypr/UserScripts/RofiBeats.sh -- "Música de tu carpeta" 0 && [[ "$(cat "$RM/home/rofi-in")" == a.mp3 ]] && AVISA "Sonando a.mp3" && tail -n 1 "$RM/home/mpv" | grep -q -- "--playlist-start=0"'
+cp "$(command -v sleep)" "$RM/home/mpv-real" && mkdir -p "$RM/otro" && mv "$RM/home/mpv-real" "$RM/otro/mpv"
+"$RM/otro/mpv" 60 & video=$!; "$RM/otro/mpv" 60 & cancion=$!; echo "$cancion" > "$RM/run/remanso-musica.pid"
+check "stopping the music leaves your videos playing" eval 'MENU es hypr/UserScripts/RofiBeats.sh -- "Detener la música" && AVISA "Música detenida" && kill -0 "$video" && ! kill -0 "$cancion" 2>/dev/null && MENU es hypr/UserScripts/RofiBeats.sh -- "Detener la música" && AVISA "No hay nada sonando"'
+kill "$video" 2>/dev/null
 # Los respaldos de los temas: en inglés calmo y sin emoji, por si alguien abre el menú sin su script
 RESPALDO() { local f="$W/repo/config/rofi/config-$1.rasi" l; l="$(grep "placeholder:" "$f")"
   grep -qF "placeholder: \"$2\";" <<<"$l" && ! grep -qE "Search /|Choose which|Choose Music|Choose Media|Select Which|desired|Google" <<<"$l" && ! grep -qP "[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{FE0F}]" <<<"$l"; }

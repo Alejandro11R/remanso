@@ -1,17 +1,12 @@
 #!/usr/bin/env bash
 # Menú de ajustes (SUPER SHIFT E).
 # Solo trae opciones que funcionan aquí. Tus cambios van en hypr/custom: actualizar no los toca.
-. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
-CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
-hypr="$CFG/hypr"; custom="$hypr/custom"; scripts="$hypr/scripts"
-iDIR="$CFG/swaync/images"
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/menu.sh"
+custom="$CFG/hypr/custom"; scripts="$CFG/hypr/scripts"
 
-# Editor y terminal: los de custom/defaults.lua, si los cambiaste
-term="${TERMINAL:-kitty}"; edit="${EDITOR:-nano}"; visual="${VISUAL:-}"
-valor() { sed -n "s/^[[:space:]]*ALEJODOTS_DEFAULTS\.$1[[:space:]]*=[[:space:]]*\"\(.*\)\"[[:space:]]*$/\1/p" "$custom/defaults.lua" 2>/dev/null | tail -n1; }
-v="$(valor term)"; [[ -n "$v" ]] && term="$v"
-v="$(valor edit)"; [[ -n "$v" ]] && edit="$v"
-v="$(valor visual)"; [[ -n "$v" ]] && visual="$v"
+# Editor: el de custom/defaults.lua, si lo cambiaste
+edit="$(ajuste edit)"; edit="${edit:-${EDITOR:-nano}}"
+visual="$(ajuste visual)"; visual="${visual:-${VISUAL:-}}"
 
 # Opciones: texto en español | texto en inglés | qué hace
 opciones=(
@@ -39,7 +34,7 @@ abrir() {   # abre un archivo de custom con tu editor
   mkdir -p "$custom"
   read -r -a cmd <<< "${visual:-$edit}"
   case "$(basename "${cmd[0]}")" in
-    vi|vim|nvim|nano|hx|helix|kak|micro|emacs-nox) read -r -a t_cmd <<< "$term"; exec "${t_cmd[@]}" -e "${cmd[@]}" "$f" ;;
+    vi|vim|nvim|nano|hx|helix|kak|micro|emacs-nox) en_terminal "$1" "${cmd[@]}" "$f" ;;
     *) exec "${cmd[@]}" "$f" ;;
   esac
 }
@@ -52,8 +47,8 @@ fi
 if pidof rofi >/dev/null; then pkill rofi; exit 0; fi
 
 i=$(for o in "${opciones[@]}"; do IFS='|' read -r es en _ <<< "$o"; t "$es" "$en"; echo; done |
-    rofi -i -dmenu -format i -config "$CFG/rofi/config-edit.rasi" \
-      -theme-str "listview { columns: 2; lines: 9; } entry { placeholder: \"$(t "Buscar ajuste…" "Search settings…")\"; }" -mesg "$(t "¿Qué quieres ajustar?" "What do you want to adjust?")") || exit 0
+    menu config-edit "$(t ajustes settings)" "$(t "Buscar ajuste…" "Search settings…")" -format i \
+      -theme-str "listview { columns: 2; lines: 9; }" -mesg "$(t "¿Qué quieres ajustar?" "What do you want to adjust?")") || exit 0
 [[ "$i" =~ ^[0-9]+$ ]] && (( i < ${#opciones[@]} )) || exit 0
 
 IFS='|' read -r _ _ hace <<< "${opciones[$i]}"
@@ -62,6 +57,6 @@ case "$tipo" in
   edita) abrir "$cosa" ;;
   script) exec "$scripts/$cosa" ;;
   programa)
-    command -v "$cosa" >/dev/null || { notify-send -i "$iDIR/error.png" "$(t "Ajustes" "Settings")" "$(t "Primero instala $cosa" "Install $cosa first")"; exit 1; }
+    command -v "$cosa" >/dev/null || { avisa ajustes dialog-error "$(t "Ajustes" "Settings")" "$(t "Primero instala $cosa" "Install $cosa first")"; exit 1; }
     exec "$cosa" ;;
 esac

@@ -1,85 +1,42 @@
 #!/usr/bin/env bash
-# ==================================================
-#  KoolDots (2026)
-#  Project URL: https://github.com/LinuxBeginnings
-#  License: GNU GPLv3
-#  SPDX-License-Identifier: GPL-3.0-or-later
-# ==================================================
-# For applying Pre-configured Monitor Profiles
+# Perfiles de monitor: pone un archivo de hypr/Monitor_Profiles en custom/monitors.lua.
+# Después pregunta si se ve bien. Sin respuesta en 15 segundos vuelve a lo de antes, por si la pantalla quedó negra.
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/menu.sh"
+carpeta="$CFG/hypr/Monitor_Profiles"; destino="$CFG/hypr/custom/monitors.lua"
+nombre="$(t monitores monitors)"
 
-# Check if rofi is already running
-if pidof rofi > /dev/null; then
-  pkill rofi
-fi
-
-# Detect active Hyprland config mode (Lua entrypoint vs legacy .conf includes)
-config_home="${XDG_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}}"
-hypr_dir="$config_home/hypr"
-lua_entry="$hypr_dir/hyprland.lua"
-legacy_lua_entry="$config_home/hyprland.lua"
-if [[ -n "$HYPR_CONFIG_MODE" ]]; then
-    case "${HYPR_CONFIG_MODE,,}" in
-        lua) hypr_config_mode="lua" ;;
-        conf|hyprlang) hypr_config_mode="conf" ;;
-        auto) hypr_config_mode="" ;;
-        *) hypr_config_mode="" ;;
-    esac
-fi
-
-if [[ -z "$hypr_config_mode" ]]; then
-    if [[ -f "$lua_entry" || -f "$legacy_lua_entry" ]]; then
-        hypr_config_mode="lua"
-    else
-        hypr_config_mode="conf"
-    fi
-fi
-
-# Variables
-. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
-iDIR="${XDG_CONFIG_HOME:-$HOME/.config}/swaync/images"
-SCRIPTSDIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts"
-monitor_dir="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/Monitor_Profiles"
-target_conf="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/monitors.conf"
-target_lua_user="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/custom/monitors.lua"
-rofi_theme="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-Monitors.rasi"
-
-if [[ "$hypr_config_mode" == "lua" ]]; then
-    profile_ext="lua"
-    target="$target_lua_user"
-    msg="$(t "Reemplaza custom/monitors.lua" "It replaces custom/monitors.lua")"
-else
-    profile_ext="conf"
-    target="$target_conf"
-    msg="$(t "Reemplaza monitors.conf" "It replaces monitors.conf")"
-fi
-
-# Define the list of files to ignore
-ignore_files=(
-  "README"
-)
-
-# list of Monitor Profiles, sorted alphabetically with numbers first
-mon_profiles_list=$(find -L "$monitor_dir" -maxdepth 1 -type f -name "*.${profile_ext}" | sed 's/.*\///' | sed "s/\.${profile_ext}$//" | sort -V)
-
-# Remove ignored files from the list
-for ignored_file in "${ignore_files[@]}"; do
-    mon_profiles_list=$(echo "$mon_profiles_list" | grep -v -E "^$ignored_file$")
+mapfile -t perfiles < <(find -L "$carpeta" -maxdepth 1 -type f -name '*.lua' -printf '%f\n' 2>/dev/null | sed 's/\.lua$//' | sort -V)
+(( ${#perfiles[@]} )) || { avisa monitores dialog-information "$(t "Perfiles de monitor" "Monitor profiles")" "$(t "No hay perfiles .lua en $carpeta" "No .lua profiles in $carpeta")"; exit 1; }
+tuyo=1; sin_ajustes "$destino" && tuyo=0
+for i in "${!perfiles[@]}"; do
+  if iguales "$destino" "$carpeta/${perfiles[i]}.lua"; then perfiles[i]="$MARCA${perfiles[i]}"; tuyo=0; fi
 done
-if [[ -z "$mon_profiles_list" ]]; then
-    notify-send -u low -i "$iDIR/ja.png" "$(t "Perfiles de monitor" "Monitor profiles")" "$(t "No hay perfiles .${profile_ext} en $monitor_dir" "No .${profile_ext} profiles in $monitor_dir")"
-    exit 1
+
+perfil="$(printf '%s\n' "${perfiles[@]}" | menu config-Monitors "$nombre" "$(t "Elige un perfil de monitor…" "Choose a monitor profile…")" \
+  -no-custom -mesg "$(t "Reemplaza custom/monitors.lua" "It replaces custom/monitors.lua")")" || exit 0
+perfil="${perfil#"$MARCA"}"
+[[ -f "$carpeta/$perfil.lua" ]] || exit 0
+
+mkdir -p "${destino%/*}"
+antes="$(mktemp)"; trap 'rm -f "$antes"' EXIT
+habia=0; if [[ -e "$destino" ]]; then habia=1; cp "$destino" "$antes"; fi
+cp "$carpeta/$perfil.lua" "$destino"
+hyprctl reload >/dev/null; sleep 1
+
+si="$(t "Sí, dejarlo así" "Yes, keep it")"
+export -f menu; export CFG
+respuesta="$(printf '%s\n' "$si" "$(t "No, volver a lo de antes" "No, go back")" |
+  timeout 15 bash -c 'menu "$@"' _ config-Monitors "$nombre" "$(t "¿Se ve bien?" "Does it look right?")" -no-custom \
+    -mesg "$(t "Sin respuesta, vuelve solo en 15 segundos" "Without an answer, it goes back in 15 seconds")")"
+if [[ "$respuesta" == "$si" ]]; then
+  nota=""
+  if (( tuyo )); then
+    guarda_copia "$destino" "$antes"
+    nota=$'\n'"$(t "Lo tuyo quedó en custom/monitors.lua.antes" "Yours was saved as custom/monitors.lua.antes")"
+  fi
+  avisa monitores video-display "$perfil" "$(t "Perfil de monitor puesto" "Monitor profile set")$nota"
+else
+  if (( habia )); then cp "$antes" "$destino"; else rm -f "$destino"; fi
+  hyprctl reload >/dev/null
+  avisa monitores video-display "$perfil" "$(t "Volví a los monitores de antes" "Went back to your previous monitors")"
 fi
-
-# Rofi Menu
-chosen_file=$(echo "$mon_profiles_list" | rofi -i -dmenu -p "$(t "monitores" "monitors")" -config "$rofi_theme" -mesg "$msg" -theme-str "entry { placeholder: \"$(t "Elige un perfil de monitor…" "Choose a monitor profile…")\"; }")
-
-if [[ -n "$chosen_file" ]]; then
-    full_path="$monitor_dir/$chosen_file.$profile_ext"
-    mkdir -p "$(dirname "$target")"
-    cp "$full_path" "$target"
-    
-    notify-send -u low -i "$iDIR/ja.png" "$chosen_file" "$(t "Perfil de monitor cargado" "Monitor profile loaded")"
-fi
-
-sleep 1
-"${SCRIPTSDIR}/RefreshNoWaybar.sh" &
