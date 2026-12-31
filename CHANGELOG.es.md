@@ -6,6 +6,14 @@
 
 ### Cambios
 
+- Cerrar sesión, el menú de apagado, la ventana de contraseña, la luz nocturna y los que abren la terminal y los archivos, escritos de nuevo por Remanso.
+- Arreglado: con Hyprland 0.57, cerrar sesión esperaba varios segundos y acababa matando a Hyprland. Ahora sale enseguida y como debe.
+- Arreglado: al volver de suspender, la orden que enciende la pantalla no hacía nada.
+- El menú de apagado del nivel Ahorro sale en el centro, en dos filas, y cabe en pantallas giradas.
+- La luz nocturna se apaga aunque su programa se haya colgado, y avisa en tu idioma.
+- `SUPER + ALT + L` también bloquea: antes cambiaba el orden de las ventanas y era fácil pulsarla por error. El orden se elige con `SUPER + ALT + 1` a `4`.
+- `ALT + SHIFT + S` usa la captura de Remanso, con su miniatura. Se quitó hyprshot.
+- Si tu terminal o tu explorador de archivos no abre, se abre otro y te lo dice en tu idioma.
 - Los atajos de ventanas, escritos de nuevo por Remanso y resueltos dentro de Hyprland, sin abrir programas: pasar de una ventana a otra es inmediato.
 - `SUPER` + flechas va a la ventana de ese lado. Cuando se ve una ventana a la vez, pasa de una a otra.
 - Arreglado: con Hyprland 0.57 había 26 atajos que no hacían nada: mover, intercambiar y agrupar ventanas, dividir, columnas, llevar un escritorio a otra pantalla y otros. Tampoco servían cambiar el orden de las ventanas, el desenfoque, el zoom, minimizar (`SUPER + CTRL + M`) ni la opacidad (`SUPER + O`).

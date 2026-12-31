@@ -1,55 +1,34 @@
+/* Menú de apagado del nivel Ahorro. Los colores salen del fondo de pantalla. */
 @import '../alejodots/colors.css';
-/* ----------- 💫 https://github.com/LinuxBeginnings 💫 -------- */
-/* Remanso - Menú de apagado en vidrio */
 
-* {
-    font-family: "Inter", "JetBrainsMono Nerd Font", sans-serif;
-    background-image: none;
-    transition: all 0.2s ease-in-out;
-}
-
-window {
-    background-color: alpha(@fondo, 0.82);
-}
+window { background-color: alpha(@fondo, 0.82); }
 
 button {
-    color: @texto;
-    background-color: @vidrio;
+    margin: 10px;
     border: 1px solid alpha(@texto, 0.16);
     border-radius: 18px;
-    margin: 15px;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 28%;
+    color: @texto;
+    background: @vidrio no-repeat center 42% / 26%;
+    box-shadow: none;
     outline: none;
-    box-shadow: none;
-}
-
-button:focus, button:active {
-    background-color: alpha(@fondo2, 0.90);
-    border-color: alpha(@acento, 0.75);
-}
-
-button:hover {
-    background-color: alpha(@fondo2, 0.90);
-    border-color: alpha(@acento, 0.75);
-    box-shadow: none;
-    color: @acento;
-}
-
-button span {
+    font-family: "Inter", sans-serif;
     font-size: 1.05em;
     font-weight: 500;
 }
+button:hover, button:focus, button:active {
+    color: @acento;
+    background-color: alpha(@fondo2, 0.90);
+    border-color: alpha(@acento, 0.75);
+}
 
-/* Iconos de un solo color: toman el "color" de su botón */
+/* Los iconos toman el color de su botón */
 #lock { background-image: -gtk-recolor(url("./icons/lock-symbolic.svg")); }
 #logout { background-image: -gtk-recolor(url("./icons/logout-symbolic.svg")); }
 #suspend { background-image: -gtk-recolor(url("./icons/suspend-symbolic.svg")); }
-#shutdown { background-image: -gtk-recolor(url("./icons/shutdown-symbolic.svg")); }
-#reboot { background-image: -gtk-recolor(url("./icons/reboot-symbolic.svg")); }
 #hibernate { background-image: -gtk-recolor(url("./icons/hibernate-symbolic.svg")); }
+#reboot { background-image: -gtk-recolor(url("./icons/reboot-symbolic.svg")); }
+#shutdown { background-image: -gtk-recolor(url("./icons/shutdown-symbolic.svg")); }
 
-/* Apagar y reiniciar conservan su color de aviso */
-#shutdown:hover, #shutdown:focus { color: @alerta; border-color: @alerta; box-shadow: none; }
-#reboot:hover, #reboot:focus { color: @aviso; border-color: @aviso; box-shadow: none; }
+/* Reiniciar y apagar avisan con su color */
+#reboot:hover, #reboot:focus { color: @aviso; border-color: @aviso; }
+#shutdown:hover, #shutdown:focus { color: @alerta; border-color: @alerta; }

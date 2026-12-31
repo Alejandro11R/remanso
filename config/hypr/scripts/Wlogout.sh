@@ -1,77 +1,18 @@
 #!/usr/bin/env bash
-# ==================================================
-#  KoolDots (2026)
-#  Project URL: https://github.com/LinuxBeginnings
-#  License: GNU GPLv3
-#  SPDX-License-Identifier: GPL-3.0-or-later
-# ==================================================
-# wlogout (Power, Screen Lock, Suspend, etc)
-# shellcheck source=/dev/null
-. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
-
-# Fuera del nivel Ahorro, usa el menú de sesión nativo en Quickshell
+# El menú de apagado. Otra vez, y se cierra. En el nivel Ahorro usa wlogout, que no necesita Quickshell.
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
-nivel="$(cat "$CFG/alejodots/effects" 2>/dev/null || echo equilibrado)"
-if [[ "$nivel" != ahorro ]] && command -v qs >/dev/null 2>&1 && [[ -f "$CFG/quickshell/alejo/sesion/Sesion.qml" ]]; then
-    exec "$CFG/hypr/UserScripts/alejo-shell.sh" sesion alternar
+. "$CFG/hypr/UserScripts/lang.sh"
+if [[ "$(cat "$CFG/alejodots/effects" 2>/dev/null)" != ahorro && -f "$CFG/quickshell/alejo/sesion/Sesion.qml" ]] && command -v qs >/dev/null; then
+  exec "$CFG/hypr/UserScripts/alejo-shell.sh" sesion alternar
 fi
+pkill -u "$UID" -x wlogout && exit 0
 
-layout_args=()
-layout_es="${XDG_CONFIG_HOME:-$HOME/.config}/wlogout/layout.es"
-if [[ "$(t es en)" == es && -f "$layout_es" ]]; then
-    layout_args=(-l "$layout_es")
-fi
-
-# Set variables for parameters. First numbers corresponts to Monitor Resolution
-# i.e 2160 means 2160p
-A_2160=600
-B_2160=600
-A_1600=400
-B_1600=400
-A_1440=400
-B_1440=400
-A_1080=200
-B_1080=200
-A_720=50
-B_720=50
-
-# Check if wlogout is already running
-if pgrep -x "wlogout" > /dev/null; then
-    pkill -x "wlogout"
-    exit 0
-fi
-
-# Detect monitor resolution and scaling factor
-resolution=$(hyprctl -j monitors | jq -r '.[] | select(.focused==true) | .height / .scale' | awk -F'.' '{print $1}')
-hypr_scale=$(hyprctl -j monitors | jq -r '.[] | select(.focused==true) | .scale')
-
-# Set parameters based on screen resolution and scaling factor
-if ((resolution >= 2160)); then
-    T_val=$(awk "BEGIN {printf \"%.0f\", $A_2160 * 2160 * $hypr_scale / $resolution}")
-    B_val=$(awk "BEGIN {printf \"%.0f\", $B_2160 * 2160 * $hypr_scale / $resolution}")
-    echo "Setting parameters for resolution >= 4k"
-    wlogout "${layout_args[@]}" --protocol layer-shell -b 6 -T $T_val -B $B_val &
-elif ((resolution >= 1600 && resolution < 2160)); then
-    T_val=$(awk "BEGIN {printf \"%.0f\", $A_1600 * 1600 * $hypr_scale / $resolution}")
-    B_val=$(awk "BEGIN {printf \"%.0f\", $B_1600 * 1600 * $hypr_scale / $resolution}")
-    echo "Setting parameters for resolution >= 2.5k and < 4k"
-    wlogout "${layout_args[@]}" --protocol layer-shell -b 6 -T $T_val -B $B_val &
-elif ((resolution >= 1440 && resolution < 1600)); then
-    T_val=$(awk "BEGIN {printf \"%.0f\", $A_1440 * 1440 * $hypr_scale / $resolution}")
-    B_val=$(awk "BEGIN {printf \"%.0f\", $B_1440 * 1440 * $hypr_scale / $resolution}")
-    echo "Setting parameters for resolution >= 2k and < 2.5k"
-    wlogout "${layout_args[@]}" --protocol layer-shell -b 6 -T $T_val -B $B_val &
-elif ((resolution >= 1080 && resolution < 1440)); then
-    T_val=$(awk "BEGIN {printf \"%.0f\", $A_1080 * 1080 * $hypr_scale / $resolution}")
-    B_val=$(awk "BEGIN {printf \"%.0f\", $B_1080 * 1080 * $hypr_scale / $resolution}")
-    echo "Setting parameters for resolution >= 1080p and < 2k"
-    wlogout "${layout_args[@]}" --protocol layer-shell -b 6 -T $T_val -B $B_val &
-elif ((resolution >= 720 && resolution < 1080)); then
-    T_val=$(awk "BEGIN {printf \"%.0f\", $A_720 * 720 * $hypr_scale / $resolution}")
-    B_val=$(awk "BEGIN {printf \"%.0f\", $B_720 * 720 * $hypr_scale / $resolution}")
-    echo "Setting parameters for resolution >= 720p and < 1080p"
-    wlogout "${layout_args[@]}" --protocol layer-shell -b 3 -T $T_val -B $B_val &
-else
-    echo "Setting default parameters"
-    wlogout "${layout_args[@]}" &
-fi
+# Seis botones casi cuadrados en el centro: tres por fila, o dos si la pantalla está de pie
+read -r an al < <(hyprctl monitors -j | jq -r '.[] | select(.focused) | [.width, .height] as [$a, $b]
+  | (if .transform % 2 == 1 then [$b, $a] else [$a, $b] end) as $m | [$m[] / .scale | floor] | @tsv' 2>/dev/null)
+an="${an:-1366}" al="${al:-768}" col=3 fil=2
+(( an >= al )) || { col=2; fil=3; }
+lado=$(( an / (col + 1) < al / (fil + 1) ? an / (col + 1) : al / (fil + 1) ))
+h=$(( (an - lado * col) / 2 )) v=$(( (al - lado * fil) / 2 ))
+textos="$CFG/wlogout/layout"; [[ "$(t es en)" == es && -f "$textos.es" ]] && textos+=.es
+exec wlogout -l "$textos" -p layer-shell -b $col -L $h -R $h -T $v -B $v

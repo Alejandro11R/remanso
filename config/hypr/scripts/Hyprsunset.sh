@@ -1,117 +1,32 @@
 #!/usr/bin/env bash
-# ==================================================
-#  KoolDots (2026)
-#  Project URL: https://github.com/LinuxBeginnings
-#  License: GNU GPLv3
-#  SPDX-License-Identifier: GPL-3.0-or-later
-# ==================================================
-set -euo pipefail
-
-# Hyprsunset toggle + Waybar status helper
-# Phase 1: manual toggle only (no scheduling)
-# Icons:
-# - Off: bright sun
-# - On: sunset icon if available, otherwise a blue sun
-#
-# Customize via env vars:
-#   HYPRSUNSET_TEMP   default 4500 (K)
-#   HYPRSUNSET_ICON_MODE  sunset|blue  (default: sunset)
-
-STATE_FILE="$HOME/.cache/.hyprsunset_state"
-TARGET_TEMP="${HYPRSUNSET_TEMP:-4500}"
-ICON_MODE="${HYPRSUNSET_ICON_MODE:-sunset}"
-
-ensure_state() {
-  [[ -f "$STATE_FILE" ]] || echo "off" > "$STATE_FILE"
-}
-
-# Render icons using pango markup to allow colorization
-icon_off() {
-  # universally available sun symbol
-  printf "☀"
-}
-
-icon_on() {
-  case "$ICON_MODE" in
-    sunset)
-      # sunset emoji (falls back to tofu if no emoji font)
-      printf "🌇"
-      ;;
-    blue)
-      # no color in text; rely on CSS .on to style if desired
-      printf "☀"
-      ;;
-    *)
-      printf "☀"
-      ;;
-  esac
-}
-
-cmd_toggle() {
-  ensure_state
-  state="$(cat "$STATE_FILE" || echo off)"
-
-  # Always stop any running hyprsunset first to avoid CTM manager conflicts
-  if pgrep -x hyprsunset >/dev/null 2>&1; then
-    pkill -x hyprsunset || true
-    # give it a moment to release the CTM manager
-    sleep 0.2
-  fi
-
-if [[ "$state" == "on" ]]; then
-    # Turning OFF: set identity and exit
-    if command -v hyprsunset >/dev/null 2>&1; then
-      nohup hyprsunset -i >/dev/null 2>&1 &
-      # if hyprsunset persists, stop it shortly after applying identity
-      sleep 0.3 && pkill -x hyprsunset || true
-    fi
-    echo off > "$STATE_FILE"
-    notify-send -u low "Hyprsunset: Disabled" || true
-  else
-    # Turning ON: start hyprsunset at target temp in background
-    if command -v hyprsunset >/dev/null 2>&1; then
-      nohup hyprsunset -t "$TARGET_TEMP" >/dev/null 2>&1 &
-    fi
-    echo on > "$STATE_FILE"
-    notify-send -u low "Hyprsunset: Enabled" "${TARGET_TEMP}K" || true
-  fi
-}
-
-cmd_status() {
-  ensure_state
-  # Prefer live process detection; fall back to state file
-  if pgrep -x hyprsunset >/dev/null 2>&1; then
-    onoff="on"
-  else
-    onoff="$(cat "$STATE_FILE" || echo off)"
-  fi
-
-  if [[ "$onoff" == "on" ]]; then
-    txt="<span size='18pt'>$(icon_on)</span>"
-    cls="on"
-    tip="Night light on @ ${TARGET_TEMP}K"
-  else
-    txt="<span size='16pt'>$(icon_off)</span>"
-    cls="off"
-    tip="Night light off"
-  fi
-  printf '{"text":"%s","class":"%s","tooltip":"%s"}\n' "$txt" "$cls" "$tip"
-}
-
-cmd_init() {
-  ensure_state
-  state="$(cat "$STATE_FILE" || echo off)"
-
-  if [[ "$state" == "on" ]]; then
-    if command -v hyprsunset >/dev/null 2>&1; then
-      nohup hyprsunset -t "$TARGET_TEMP" >/dev/null 2>&1 &
-    fi
-  fi
-}
+# Luz nocturna: colores más cálidos para descansar la vista.
+#   Hyprsunset.sh toggle   la enciende o la apaga
+#   Hyprsunset.sh init     al entrar: la enciende si la dejaste encendida
+#   Hyprsunset.sh status   para una barra propia (JSON de Waybar)
+# HYPRSUNSET_TEMP cambia el tono: 4500 si no dices nada; más bajo es más cálido.
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/avisos.sh"
+F="$HOME/.cache/.hyprsunset_state"   # "on" u "off": lo leen también el panel y los modos
+K="${HYPRSUNSET_TEMP:-4500}"
+encendida() { [[ "$(cat "$F" 2>/dev/null)" == on ]]; }
+enciende() { pgrep -u "$UID" -x hyprsunset >/dev/null || setsid -f hyprsunset -t "$K" >/dev/null 2>&1; }
 
 case "${1:-}" in
-  toggle) cmd_toggle ;;
-  status) cmd_status ;;
-  init) cmd_init ;;
-  *) echo "usage: $0 [toggle|status|init]" >&2; exit 2 ;;
- esac
+  init) if encendida; then enciende; fi ;;
+  toggle)
+    mkdir -p "${F%/*}"
+    if encendida; then
+      echo off > "$F"; pkill -u "$UID" -x hyprsunset   # al cerrarse, los colores vuelven solos
+      for _ in {1..20}; do pgrep -u "$UID" -x hyprsunset >/dev/null || break; sleep 0.05; done
+      pkill -9 -u "$UID" -x hyprsunset       # a veces se cuelga y no se cierra por las buenas
+      avisa luz weather-clear-night "$(t "Luz nocturna apagada" "Night light off")" ""
+    elif ! command -v hyprsunset >/dev/null; then
+      avisa luz dialog-error "$(t "Falta hyprsunset" "hyprsunset is missing")" ""; exit 1
+    else
+      echo on > "$F"; enciende
+      avisa luz weather-clear-night "$(t "Luz nocturna encendida" "Night light on")" "$K K"
+    fi ;;
+  status)
+    if encendida; then printf '{"text":"☾","class":"on","tooltip":"%s"}\n' "$(t "Luz nocturna: $K K" "Night light: $K K")"
+    else printf '{"text":"☀","class":"off","tooltip":"%s"}\n' "$(t "Luz nocturna apagada" "Night light off")"; fi ;;
+  *) sed -n '3,6s/^# *//p' "$0" >&2; exit 2 ;;
+esac

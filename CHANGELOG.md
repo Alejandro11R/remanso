@@ -6,6 +6,14 @@
 
 ### Changed
 
+- Logging out, the power menu, the password window, night light and what opens the terminal and the files, written again by Remanso.
+- Fixed: with Hyprland 0.57, logging out waited several seconds and ended up killing Hyprland. Now it exits right away and properly.
+- Fixed: after suspending, the order that turns the screen back on did nothing.
+- The power menu of the Saver level sits in the middle, in two rows, and fits on rotated screens.
+- Night light goes off even when its program hangs, and it tells you in your language.
+- `SUPER + ALT + L` locks too: it used to change the window layout and was easy to press by mistake. Choose the layout with `SUPER + ALT + 1` to `4`.
+- `ALT + SHIFT + S` uses the Remanso screenshot, with its thumbnail. hyprshot is gone.
+- If your terminal or file manager does not open, another one does, and it tells you in your language.
 - Window shortcuts written again by Remanso and handled inside Hyprland, without opening programs: moving between windows is instant.
 - `SUPER` + arrows go to the window on that side. When windows are shown one at a time, they go through them.
 - Fixed: with Hyprland 0.57, 26 shortcuts did nothing: move, swap and group windows, split, columns, send a workspace to another screen and others. Changing the window layout, blur, zoom, minimizing (`SUPER + CTRL + M`) and window opacity (`SUPER + O`) did not work either.

@@ -556,6 +556,35 @@ touch "$W/pk/enabled"
 check "with the system service, the system starts it" eval 'PK && grep -qxF -- "--user start hyprpolkitagent.service" "$W/pk/systemctl.log"'
 check "with the system service, no second copy" not grep -q "Found:" "$LOG"
 
+echo "Session"
+# Todo falso: ni pkill ni hyprctl tocan el escritorio donde corren las pruebas
+SE="$W/sesion"; LOG="$SE/log"; mkdir -p "$SE/bin" "$SE/cfg/alejodots" "$SE/run/hypr/x"; ln -sfn "$W/repo/config/hypr" "$SE/cfg/hypr"; ln -sfn "$W/repo/config/wlogout" "$SE/cfg/wlogout"
+echo es > "$SE/cfg/alejodots/language"; echo ahorro > "$SE/cfg/alejodots/effects"
+falso() { printf '#!/bin/bash\n%s\n' "$2" > "$SE/bin/$1"; chmod +x "$SE/bin/$1"; }
+falso hyprctl 'echo "$*" >> "$HOME/hace"; case "$*" in "monitors -j") cat "$HOME/pantallas" ;; "dispatch hl.dsp.exit()") [[ -e "$HOME/sorda" ]] || kill "$(cat "$HOME/run/hypr/x/hyprland.lock")" ;; esac'
+falso pkill 'echo "pkill $*" >> "$HOME/hace"; [[ "$*" == *hyprsunset && ( "$1" == -9 || ! -e "$HOME/colgada" ) ]] && rm "$HOME/luz" 2>/dev/null'; falso pgrep '[[ "$*" == *hyprsunset && -e "$HOME/luz" ]]'
+falso uwsm 'exit 1'; falso hyprsunset 'echo "$*" > "$HOME/luz"'; falso wlogout 'echo "$*" > "$HOME/menu"'; falso notify-send 'printf "%s|" "$@" >> "$HOME/avisos"'
+falso kitty '[[ ! -e "$HOME/sin-kitty" ]] || exit 1; printf "%s|" kitty "$@" > "$HOME/abierto"'; falso ghostty 'printf "%s|" ghostty "$@" > "$HOME/abierto"'
+falso thunar 'exit 1'; falso dolphin 'echo dolphin > "$HOME/abierto"'
+SES() { local g="$1"; shift; rm -f "$SE/abierto" "$SE/avisos" "$SE/menu"; env -i HOME="$SE" XDG_CONFIG_HOME="$SE/cfg" XDG_RUNTIME_DIR="$SE/run" HYPRLAND_INSTANCE_SIGNATURE=x PATH="$SE/bin:$PATH" bash "$W/repo/config/hypr/scripts/$g" "$@" > "$LOG" 2>&1; }
+SALE() { rm -f "$SE/hace"; sleep 60 & local p=$!; echo "$p" > "$SE/run/hypr/x/hyprland.lock"; SES Logout.sh; ! kill -0 "$p" 2>/dev/null; }
+check "logging out asks Hyprland to exit, in its own language" eval 'SALE && grep -qxF "dispatch hl.dsp.exit()" "$SE/hace"'
+check "if Hyprland does not listen, it is closed anyway" eval 'touch "$SE/sorda"; SALE'
+mkdir -p "$SE/.cache"
+check "night light goes on with its tone, and stays noted" eval 'SES Hyprsunset.sh toggle; sleep 0.3; [[ "$(cat "$SE/luz")" == "-t 4500" && "$(cat "$SE/.cache/.hyprsunset_state")" == on ]] && grep -q "Luz nocturna encendida" "$SE/avisos"'
+check "again goes off, and logging in leaves it off" eval 'SES Hyprsunset.sh toggle; SES Hyprsunset.sh init; sleep 0.3; [[ ! -e "$SE/luz" && "$(cat "$SE/.cache/.hyprsunset_state")" == off ]]'
+check "a night light that hangs goes off too" eval 'touch "$SE/colgada"; SES Hyprsunset.sh toggle; sleep 0.3; [[ -e "$SE/luz" ]] && SES Hyprsunset.sh toggle && [[ ! -e "$SE/luz" ]]; r=$?; rm -f "$SE/colgada"; (( r == 0 ))'
+check "logging in turns it on if it was left on" eval 'echo on > "$SE/.cache/.hyprsunset_state"; SES Hyprsunset.sh init; sleep 0.3; [[ -e "$SE/luz" ]] && SES Hyprsunset.sh status && jq -e ".class == \"on\"" "$LOG" >/dev/null'
+echo '[{"focused":true,"width":1366,"height":768,"scale":1,"transform":0}]' > "$SE/pantallas"
+check "the simple power menu: three by two, in the middle, in your language" eval 'SES Wlogout.sh && [[ "$(cat "$SE/menu")" == "-l $SE/cfg/wlogout/layout.es -p layer-shell -b 3 -L 299 -R 299 -T 128 -B 128" ]]'
+echo '[{"focused":true,"width":1920,"height":1080,"scale":1.5,"transform":1}]' > "$SE/pantallas"
+check "on a rotated screen, two by three" eval 'SES Wlogout.sh && grep -q -- "-b 2 -L 120 -R 120 -T 280 -B 280" "$SE/menu"'
+check "the terminal opens with its options and what it has to run" eval 'SES LaunchTerminal.sh "kitty --title \"a b\"" yazi && [[ "$(cat "$SE/abierto")" == "kitty|--title|a b|-e|sh|-c|yazi|" && ! -e "$SE/avisos" ]]'
+check "a terminal that is missing or does not start gives way to the next, and says so" eval 'touch "$SE/sin-kitty"; SES LaunchTerminal.sh no-existe && [[ "$(cat "$SE/abierto")" == "ghostty|" ]] && grep -q "No se pudo abrir no-existe" "$SE/avisos"'
+check "the file manager too" eval 'SES LaunchFileManager.sh thunar kitty && grep -qx dolphin "$SE/abierto" && grep -q "Se abrió dolphin" "$SE/avisos"'
+check "CTRL and SUPER are neighbours: ALT + L locks with either" eval '[[ $(grep -cE "^bind\(\"(CTRL|SUPER) ALT\", \"L\", exec_cmd\(.*/LockScreen.sh" "$W/repo/config/hypr/base/keybinds.lua") == 2 ]]'
+check "the screen comes back on after suspending" grep -qF "after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'" "$W/repo/config/hypr/hypridle.conf"
+
 echo "Settings menu"
 QH="$W/qs"; LOG="$QH/log"; mkdir -p "$QH/bin" "$QH/.config/hypr/UserScripts" "$QH/.config/hypr/custom" "$QH/.config/alejodots"
 cp "$W/repo/config/hypr/UserScripts/"{lang,avisos,menu}.sh "$QH/.config/hypr/UserScripts/"
@@ -807,7 +836,7 @@ check "the dropdown terminal waits hidden, opens at its size also on a rotated s
 check "keyboard language: everywhere, or remembered by each window" VT teclado
 check "blur, zoom, column width and ending a program" VT pantalla
 # Hyprland 0.57 responde "ok" a exec_raw y "unknown request" a keyword, y no hace nada
-check "nothing asks Hyprland in ways it no longer understands" eval '! grep -rnE "exec_raw|hyprctl keyword|hyprctl dispatch [a-z]+( |$)" "$W/repo/config/hypr" "$W/repo/config/quickshell" "$W/repo/config/waybar" "$W/repo/bin" --include="*.lua" --include="*.sh" --include="*.py" --include="*.qml" --include="*.json*" --include=remanso --exclude=hl.meta.lua --exclude=Logout.sh --exclude-dir=LegacyConfigs > "$W/vt.log"'
+check "nothing asks Hyprland in ways it no longer understands" eval '! grep -rnE "exec_raw|hyprctl keyword|hyprctl dispatch [a-z]+( |$)" "$W/repo/config/hypr" "$W/repo/config/quickshell" "$W/repo/config/waybar" "$W/repo/bin" --include="*.lua" --include="*.conf" --include="*.sh" --include="*.py" --include="*.qml" --include="*.json*" --include=remanso --exclude=hl.meta.lua --exclude=Logout.sh --exclude-dir=LegacyConfigs > "$W/vt.log"'
 check "every order in the shortcuts is known" eval 'faltan=$(grep -rhoE "dispatch\(\"[a-z]+\"" "$W/repo/config/hypr/base" "$W/repo/config/hypr/alejo" | sort -u | sed "s/.*(\"//; s/\"//" | while read -r o; do grep -qE "^  $o = function" "$W/repo/config/hypr/base/helpers/keybinds.lua" || echo "$o"; done); [[ -z "$faltan" ]] || { echo "$faltan" > "$LOG"; false; }'
 # El sonido de una ventana: pactl, ps y hyprctl falsos. 10 es la ventana y 12, un proceso nieto
 AV="$W/audio"; LOG="$AV/log"; mkdir -p "$AV/bin"
