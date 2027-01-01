@@ -6,6 +6,8 @@
 
 ### Changed
 
+- The desktop overview (`SUPER + A`), made from scratch: each desktop is a pool, yours in the middle and the others around it. Choose with the four arrows, the wheel or its number, each window carries its program's icon, and drag a window to take it to another pool.
+- Six palettes of our own (Moss, Glacier, Ink, Plum, Sand and Coral) instead of the ones from other projects. If you used one, updating moves you to the closest.
 - Five animations of our own in the menu (`SUPER + SHIFT + A`): Brisa, Marea, Chispa, Gota and Quieta. They replace the 19 from other projects; if you used one, yours stays on.
 - Written again: the pieces of the bar on the Saver level, the menus, the notifications, the simple power menu, the shortcut help and the web search, which now uses the engine you set in `custom/defaults.lua`.
 - Files nothing used any more are gone (Waybar color themes, icons and others).

@@ -492,6 +492,10 @@ rm -rf "$KT"
 echo "Languages"
 nhome; if TL=es_CO.UTF-8 run install.sh --no-packages; then check "Spanish from the system" grep -qx es "$C/alejodots/language"; check "Spanish uninstall" eval 'run uninstall.sh --yes && grep -q Listo "$LOG"'; else bad "Spanish install"; fi
 
+echo "Palettes from other projects"
+nhome; mkdir -p "$C/alejodots"; echo nord > "$C/alejodots/palette"
+check "the palette you had becomes the closest one of ours" eval 'setup && [[ "$(cat "$C/alejodots/palette")" == glaciar ]] && [[ "$(readlink "$C/waybar/config")" == "$C/waybar/configs/Remanso.jsonc" && -s "$C/waybar/config" && -s "$C/waybar/style.css" ]]'
+
 echo "Update"
 G() { git -c user.name=t -c user.email=t@t -c init.defaultBranch=main -c commit.gpgsign=false "$@" >/dev/null 2>&1; }
 up() { env -i HOME="$H" PROC="$W/proc" PATH="$W/bin:$PATH" LANG=C.UTF-8 USER=tester XDG_RUNTIME_DIR="$W/run" PERFIL=generico SYSFS="$W/sys" bash "$H/clone/update.sh" "$@" </dev/null >"$LOG" 2>&1; }
@@ -614,9 +618,9 @@ check "closing the menu does nothing" eval 'rm -f "$QH/opened"; PICK= QS && test
 
 echo "Bar layouts"
 mkdir -p "$QH/.config/waybar/configs"; cp "$W/repo/config/waybar/configs/"*.jsonc "$QH/.config/waybar/configs/"
-ln -sfn "$QH/.config/waybar/configs/Catppuccin-Pills.jsonc" "$QH/.config/waybar/config"; LOG="$QH/log"
+ln -sfn "$QH/.config/waybar/configs/Remanso.jsonc" "$QH/.config/waybar/config"; LOG="$QH/log"
 printf '#!/bin/bash\nexit 1\n' > "$QH/bin/pgrep"; chmod +x "$QH/bin/pgrep"   # never touch a real rofi
-check "the layout menu only offers real bars" eval 'PICK= env -i HOME="$QH" PATH="$QH/bin:$W/bin:$PATH" bash "$W/repo/config/hypr/scripts/WaybarLayout.sh" </dev/null >"$LOG" 2>&1; grep -q "Catppuccin-Pills.jsonc" "$QH/menu" && ! grep -q "modules" "$QH/menu"'
+check "the layout menu only offers real bars" eval 'PICK= env -i HOME="$QH" PATH="$QH/bin:$W/bin:$PATH" bash "$W/repo/config/hypr/scripts/WaybarLayout.sh" </dev/null >"$LOG" 2>&1; grep -q "Remanso.jsonc" "$QH/menu" && ! grep -q "modules" "$QH/menu"'
 
 echo "Pomodoro"
 printf '#!/bin/bash\nprintf "%%s\\n" "$@" > "$HOME/rofi-args"; cat > /dev/null\n' > "$QH/bin/rofi"; chmod +x "$QH/bin/rofi"   # records what the menu shows, picks nothing
@@ -1296,16 +1300,16 @@ check "each effects level is drawn as what it changes" eval 'q="$W/repo/config/q
 echo "Bar"
 # The bar itself
 # shellcheck disable=SC2034  # se usan dentro de eval
-WC="$W/repo/config/waybar/configs/Catppuccin-Pills.jsonc"
+WC="$W/repo/config/waybar/configs/Remanso.jsonc"
 # shellcheck disable=SC2034
-WS="$W/repo/config/waybar/style/Catppuccin-Pills.css"
+WS="$W/repo/config/waybar/style/Remanso.css"
 check "two islands: the center and the right, nothing on the left" eval '[[ $(grep -c "\"modules-center\": \[\"group/isla-centro\"\]" "$WC") == 2 && $(grep -c "\"modules-right\": \[\"group/isla-der\"\]" "$WC") == 2 && $(grep -c "\"modules-left\": \[\]" "$WC") == 2 ]]'
 check "the center island: workspaces, hour, date, song and timer" eval '[[ $(grep -c "\"group/isla-centro\": { \"orientation\": \"horizontal\", \"modules\": \[\"hyprland/workspaces\", \"clock\", \"custom/fecha\", \"mpris\", \"custom/reloj\"\] }" "$WC") == 2 ]]'
 check "the right island ends with the power button" eval '[[ $(grep -cE "\"group/isla-der\": \{ \"orientation\": \"horizontal\", \"modules\": \[.*\"custom/notification\", \"custom/power\"\] \}" "$WC") == 2 ]]'
 check "no window title and no logo in the bar" eval '! grep -qE "\"(hyprland/window|custom/arch)\"" "$WC"'
 check "the islands float a little below the edge" eval '[[ $(grep -c "\"margin-top\": 6" "$WC") == 2 ]]'
 # shellcheck disable=SC2034  # se usa dentro de eval
-WM="$W/repo/config/waybar/configs/Catppuccin-Pills.modules.jsonc"
+WM="$W/repo/config/waybar/configs/Remanso.modules.jsonc"
 check "the hour in the serif, without AM/PM" eval 'grep -A3 "^  \"clock\": {" "$WM" | grep -q "font_family=.Instrument Serif" && ! grep -A3 "^  \"clock\": {" "$WM" | grep -qE "%p|%A"'
 check "the short date comes from Remanso, in its language" eval 'grep -A3 "^  \"custom/fecha\": {" "$WM" | grep -q "lockscreen-info.sh fecha-corta"'
 FC() { mkdir -p "$W/fc/hypr/UserScripts" "$W/fc/alejodots"; cp "$W/repo/config/hypr/UserScripts/lang.sh" "$W/fc/hypr/UserScripts/"; echo "$1" > "$W/fc/alejodots/language"
@@ -1323,9 +1327,9 @@ check "the numbers keep their width when they change" python3 -c "import re,sys;
 check "fake glass, no blur" python3 -c "import re,sys; q=open(sys.argv[1]).read(); b=re.search(r'#isla-centro,\s*#isla-der \{([^}]*)\}', q); sys.exit(not (b and 'background-color: @vidrio;' in b[1] and 'border: 1px solid alpha(@texto, 0.' in b[1] and 'box-shadow: inset 0 1px' in b[1] and 'border-radius' in b[1]) or 'blur' in q or 'backdrop' in q)" "$WS"
 check "the islands use only palette colors" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(bool(re.search(r'#[0-9a-fA-F]{6}\b|rgba?\(', q)))" "$WS"
 check "workspaces are dots, the active one longer and without number" eval 'grep -q "#workspaces button label { font-size: 1px; color: transparent;" "$WS" && grep -q "#workspaces button.active { background: @acento; min-width: 2" "$WS" && ! grep -q "#workspaces button.active label" "$WS"'
-check "heat and battery share their own capsule" eval 'grep -q "\"group/vitales\"" "$W/repo/config/waybar/configs/Catppuccin-Pills.modules.jsonc" && grep -q "#vitales #temperature.warning" "$WS"'
+check "heat and battery share their own capsule" eval 'grep -q "\"group/vitales\"" "$W/repo/config/waybar/configs/Remanso.modules.jsonc" && grep -q "#vitales #temperature.warning" "$WS"'
 check "the bar answers the pointer, with nothing running on its own" eval 'grep -q "transition: background-color 180ms" "$WS" && grep -q "#custom-power:hover" "$WS" && ! grep -q "animation:" "$WS"'
-check "the logo opens one launcher: a second click closes it" eval 'grep -qF "\"on-click\": \"pkill -x rofi || \$HOME/.config/hypr/UserScripts/lanzador.sh\"" "$W/repo/config/waybar/configs/Catppuccin-Pills.modules.jsonc" && grep -qF "pkill -x rofi || exec" "$W/repo/config/quickshell/barra/shell.qml" && test -x "$W/repo/config/hypr/UserScripts/lanzador.sh"'
+check "the logo opens one launcher: a second click closes it" eval 'grep -qF "\"on-click\": \"pkill -x rofi || \$HOME/.config/hypr/UserScripts/lanzador.sh\"" "$W/repo/config/waybar/configs/Remanso.modules.jsonc" && grep -qF "pkill -x rofi || exec" "$W/repo/config/quickshell/barra/shell.qml" && test -x "$W/repo/config/hypr/UserScripts/lanzador.sh"'
 
 echo "Name"
 check "the old name is gone from what people see (only the changelog tells the story)" eval '! grep -rIil "alejo dots" --exclude-dir=LegacyConfigs --exclude="CHANGELOG*.md" --exclude="test_install.sh" "$W/repo"'
@@ -1520,62 +1524,65 @@ check "the calendar weekday letters follow the language" PQY "c=q[q.index('compo
 check "the music-only title keeps to one line, so the controls stay inside the card" PQY "sys.exit(not re.search(r'maximumLineCount: raiz\.soloMusica \? 1 : 2', q))"
 check "a note saved with Enter survives closing the panel at once" PQY "sys.exit(not (re.search(r'guardaNota\.startDetached\(\)', q) and 'guardaNota.running = true' not in q))"
 
-echo "Overview colors"
-OA="$W/repo/config/quickshell/overview/common/Appearance.qml"
-check "the overview reads the wallpaper palette and follows its changes" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'FileView \{[^}]*alejodots/colors\.json[^}]*watchChanges: true', q, re.S))" "$OA"
-check "the overview accent and surfaces come from the palette" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not all(re.search(p, q) for p in (r'm3primary: [^\n]*acento', r'm3background: [^\n]*fondo', r'm3onSurface: [^\n]*texto')))" "$OA"
-check "the overview keeps working colors if the palette is missing" python3 -c "import sys; q=open(sys.argv[1]).read(); sys.exit('#E5B6F2' not in q or '#161217' not in q)" "$OA"
-
-
-echo "Calm overview"
-CJ="$W/repo/config/quickshell/overview/modules/overview/calma.js"
-# calma.js empieza con ".pragma library" (QML); para node se quita esa línea
-CALMA() { node -e "$(sed 1d "$CJ"); $1"; }
+echo "Pools overview"
+OQ="$W/repo/config/quickshell/pozas"; OT="$W/repo/config/hypr/scripts/OverviewToggle.sh"
+# pozas.js empieza con ".pragma library" (QML); para node se quita esa línea
+POZ() { node -e "$(sed 1d "$OQ/pozas.js"); const sale=x=>process.exit(x?0:1), ids=p=>JSON.stringify(p.map(x=>x.id)); $1"; }
+OQY() { python3 -c "import re,sys; q=open(sys.argv[1]).read(); $2" "$OQ/$1"; }
 M2='[{"name":"eDP-1","width":1366,"height":768,"scale":1,"transform":0,"focused":true,"activeWorkspace":{"id":1}},{"name":"HDMI-A-1","width":1920,"height":1080,"scale":1,"transform":1,"focused":false,"activeWorkspace":{"id":3}}]'
 E2='[{"id":1,"monitor":"eDP-1","windows":1},{"id":3,"monitor":"HDMI-A-1","windows":3},{"id":-98,"monitor":"eDP-1","windows":2}]'
-check "node can run the overview logic" eval 'command -v node >/dev/null'
-check "the overview shows the desktops in use and a new one" CALMA "const c=cuadros($E2,$M2); process.exit(JSON.stringify(c.map(x=>[x.id,x.nuevo]))==='[[1,false],[3,false],[2,true]]'?0:1)"
-check "the empty desktop shown on the other screen is not offered as new" CALMA "const m=$M2; m[1].activeWorkspace.id=2; const e=[{id:1,monitor:'eDP-1',windows:1},{id:2,monitor:'HDMI-A-1',windows:0}]; const c=cuadros(e,m); process.exit(JSON.stringify(c.map(x=>x.id))==='[1,2,3]' && libre(e,m)===3 ? 0 : 1)"
-check "special desktops (scratchpads) do not show" CALMA "process.exit(cuadros($E2,$M2).some(x=>x.id<0)?1:0)"
-check "a vertical screen has a tall shape" CALMA "const m=$M2; process.exit(Math.abs(aspecto(m[1])-1080/1920)<1e-6 && Math.abs(aspecto(m[0])-1366/768)<1e-6 ? 0 : 1)"
-check "a few desktops fit in one row at 30 % of the screen height" CALMA "const r=medidas([1366/768,1080/1920,0.5],1366,768); process.exit(r.alto===230 && r.filas.length===1 ? 0 : 1)"
-check "many desktops go to rows of three" CALMA "const a=Array(5).fill(1366/768).concat([0.5]); const r=medidas(a,1366,768); process.exit(r.alto===169 && JSON.stringify(r.filas)==='[[0,1,2],[3,4,5]]' ? 0 : 1)"
-check "labels say laptop or monitor, in both languages" CALMA "const ok=etiqueta('eDP-1',1,true,false)==='Laptop · 1 ventana' && etiqueta('HDMI-A-1',3,false,false)==='Monitor · 3 windows' && etiqueta('eDP-1',0,true,false)==='Laptop · sin ventanas' && etiqueta('eDP-1',0,false,true)==='New'; process.exit(ok?0:1)"
-check "a single screen still picks the first free desktop" CALMA "const m=[{name:'eDP-1',width:1366,height:768,scale:1,transform:0,focused:true,activeWorkspace:{id:2}}]; const e=[{id:1,monitor:'eDP-1',windows:2},{id:2,monitor:'eDP-1',windows:0}]; process.exit(libre(e,m)===3?0:1)"
+check "node can run the pools logic" eval 'command -v node >/dev/null'
+check "there is a pool for each desktop in use, and a new one" POZ "const p=pozas($E2,$M2); sale(ids(p)==='[1,3,2]' && p[2].nueva && !p[0].nueva)"
+check "the empty desktop shown on the other screen is not offered as new" POZ "const m=$M2; m[1].activeWorkspace.id=2; const e=[{id:1,monitor:'eDP-1',windows:1},{id:2,monitor:'HDMI-A-1',windows:0}]; sale(ids(pozas(e,m))==='[1,2,3]' && libre(e,m)===3)"
+check "special desktops (scratchpads) get no pool" POZ "sale(!pozas($E2,$M2).some(x=>x.id<0))"
+check "a pool that empties keeps its place while the view is open" POZ "const fijas=pozas($E2,$M2), e=$E2.filter(x=>x.id!==3), m=$M2; m[1].activeWorkspace.id=4; sale(ids(pozas(e,m,fijas))==='[1,3,4,2]')"
+check "a vertical screen has a tall shape" POZ "const m=$M2, l=lienzo(m[1]); sale(l.w===1080 && l.h===1920 && lienzo(m[0]).w===1366)"
+check "windows scrolled off the screen still fit in the pool" POZ "const c=encuadre([{at:[-500,0],size:[400,700]},{at:[1300,0],size:[800,768]}], {x:0,y:0,width:1366,height:768,scale:1,transform:0}); sale(c.x===-500 && c.w===2600 && c.h===768)"
+check "yours is the biggest, in the middle, and no pool overlaps another or leaves the screen" POZ "
+let bien=true;
+for (const [W,H,a] of [[1366,768,16/9],[1920,1080,16/9],[1080,1920,9/16],[3440,1440,21/9]])
+  for (let n=1;n<=10;n++) { const l=colocar(Array(n).fill(a), Math.min(1,n-1), W, H), c=l[Math.min(1,n-1)];
+    l.forEach((p,i)=>{ if (p.x-p.w/2<0||p.y-p.h/2<0||p.x+p.w/2>W||p.y+p.h/2>H||(p!==c&&p.w>=c.w)) bien=false;
+      l.forEach((q,j)=>{ if (j>i && Math.abs(p.x-q.x)<(p.w+q.w)/2 && Math.abs(p.y-q.y)<(p.h+q.h)/2) bien=false; }); }); }
+sale(bien)"
+check "the arrows reach every pool" POZ "
+let bien=true;
+for (const [W,H] of [[1366,768],[1080,1920]]) for (let n=2;n<=10;n++) { const l=colocar(Array(n).fill(W/H),0,W,H), v=new Set([0]), c=[0];
+  while (c.length) { const i=c.pop(); for (const [x,y] of [[1,0],[-1,0],[0,1],[0,-1]]) { const j=vecina(l,i,x,y); if (!v.has(j)) { v.add(j); c.push(j); } } }
+  if (v.size!==n) bien=false; }
+sale(bien)"
+check "labels speak both languages" POZ "sale(etiqueta({aqui:true,ventanas:3},true)==='aquí estás · 3 ventanas' && etiqueta({ventanas:1},false)==='1 window' && etiqueta({ventanas:1,programa:'Spotify'},true)==='Spotify' && etiqueta({ventanas:0,otraPantalla:true,monitor:'eDP-1'},true)==='en calma · laptop' && etiqueta({nueva:true},false)==='new pool' && etiqueta({nueva:true,cae:true},true)==='aquí cae')"
+check "a web app shows its title, not its internal name" POZ "const n='brave-127.0.0.1__-Default'; sale(nombre(n,'Nexo','')==='Nexo' && nombre(n,'','')==='127.0.0.1' && nombre('chrome-abc-Profile_1','Notas','Agenda')==='Agenda')"
+check "other programs keep their name" POZ "sale(nombre('brave-origin-nightly','YouTube','')==='brave-origin-nightly' && nombre('kitty','zsh','kitty')==='kitty' && nombre('','zsh','')==='' && nombre('org.gnome.Nautilus','x','')==='Nautilus')"
+check "your windows use most of your pool, and no corner touches the shore" POZ "
+const c=colocar([16/9,16/9,16/9],0,1366,768)[0]; let bien=c.w*DENTRO.w>=0.40*1366;
+for (const [w,h] of [[c.w,c.h],[280,172],[90,210]]) for (let s=1;s<=20;s++) {
+  const p=orilla(w,h,s,0).slice(1,-1).split('L').map(q=>q.split(' ').map(Number)), X=w*DENTRO.w/2, Y=h*DENTRO.h/2;
+  for (const [x,y] of p) if (Math.abs(x-w/2)<=X && Math.abs(y-h/2)<=Y) bien=false; }
+sale(bien)"
+check "the wheel goes through every pool and around" POZ "sale(rueda(0,3,-120)===1 && rueda(2,3,-120)===0 && rueda(0,3,120)===2 && rueda(1,3,0)===1 && rueda(0,0,120)===0)"
 check "the tests machine installs node" grep -q 'pacman -Syu --noconfirm --needed .*nodejs' "$W/repo/.github/workflows/tests.yml"
-OT="$W/repo/config/hypr/scripts/OverviewToggle.sh"; OQ="$W/repo/config/quickshell/overview"
 OB="$W/ovbin"; mkdir -p "$OB"; OL="$W/ov.log"
 printf '#!/bin/sh\necho "[{\\"name\\":\\"HDMI-A-1\\",\\"focused\\":true}]"\n' > "$OB/hyprctl"
-printf '#!/bin/sh\necho "qs $* MON=$OVERVIEW_MON" >> "%s"\n' "$OL" > "$OB/qs"
+printf '#!/bin/sh\necho "qs $* MON=$POZAS_MON" >> "%s"\n' "$OL" > "$OB/qs"
 printf '#!/bin/sh\n[ "$1" = -f ] && shift; exec "$@"\n' > "$OB/setsid"
 printf '#!/bin/sh\n[ -n "$OVPID" ] && echo "$OVCMD" | grep -qE "$2" && kill "$OVPID"\n' > "$OB/pkill"   # cierra OVPID si OVCMD, su orden, es la que se busca
 chmod +x "$OB"/*
 OVT() { env -i HOME="$W" PATH="$OB:/usr/bin:/bin" OVPID="${1:-}" OVCMD="${2:-}" bash "$OT" >/dev/null 2>&1; }
-check "SUPER+A opens the overview already visible on the focused screen" eval ': > "$OL"; OVT && grep -q "^qs -p .*/quickshell/overview MON=HDMI-A-1$" "$OL"'
-check "SUPER+A again closes it, and does not open a second one" eval ': > "$OL"; sleep 30 & sp=$!; OVT "$sp" "qs -p $W/.config/quickshell/overview"; sleep 0.3; ! kill -0 $sp 2>/dev/null && [[ ! -s "$OL" ]]'
-check "the overview opens open and quits when it closes" python3 -c "import re,sys; g=open(sys.argv[1]).read(); o=open(sys.argv[2]).read(); sys.exit(not ('property bool overviewOpen: true' in g and re.search(r'onOverviewOpenChanged[^}]*Qt\.quit\(\)', o, re.S)))" "$OQ/services/GlobalStates.qml" "$OQ/modules/overview/Overview.qml"
-check "the overview shows only on the screen where it was opened" python3 -c "import re,sys; o=open(sys.argv[1]).read(); sys.exit(not re.search(r'Quickshell\.env\(\"OVERVIEW_MON\"\)\)? \?\? Quickshell\.screens\[0\]', o))" "$OQ/modules/overview/Overview.qml"
-check "every folder the overview imports has QML in it" python3 -c "import re,sys,pathlib; r=pathlib.Path(sys.argv[1]); d=re.findall(r'^import \"\./([^\"]+)\"', (r/'shell.qml').read_text(), re.M); sys.exit(not d or any(not list((r/x).glob('*.qml')) for x in d))" "$OQ"
-check "the hot corner is gone" eval '[[ ! -e "$OQ/modules/HotCorners.qml" ]] && ! grep -q HotCorners "$OQ/shell.qml"'
-check "no blur behind the overview" eval '! grep -A6 "quickshell:overview" "$W/repo/config/hypr/base/layer_rules.lua" "$W/repo/config/hypr/alejo/layer_rules.lua" | grep -q "blur = true"'
-OW="$OQ/modules/overview/OverviewWidget.qml"
-check "the overview grid comes from the calm logic" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not (re.search(r'import \"calma\.js\" as Calma', q) and 'Calma.cuadros(' in q and 'Calma.medidas(' in q and 'Calma.etiqueta(' in q))" "$OW"
-check "the overview speaks to Hyprland in Lua, not the old way" eval 'r=1; grep -rqE "dispatch\(\`?\"?(workspace |movetoworkspace|focuswindow|closewindow)" "$OQ" && r=0; for f in "hl.dsp.focus({ workspace" "hl.dsp.window.move({ workspace" "hl.dsp.focus({ window" "hl.dsp.window.close({ window"; do grep -rqF "$f" "$OQ" || r=0; done; (( r ))'
-check "each desktop shows its own screen wallpaper, small and without blocking" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not (re.search(r'lock-\" \+ [^\n]*\+ \"\.src', q) and re.search(r'Image \{[^}]*asynchronous: true[^}]*sourceSize', q, re.S)))" "$OW"
-check "a missing wallpaper leaves the desktop plain" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'status === Image\.Error|status == Image\.Error|Image\.Ready', q))" "$OW"
-check "dropping a window outside a desktop moves nothing" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'destino !== -1 && destino !== ', q))" "$OW"
-check "the overview veil is the theme background, 55 % dark and 82 % light" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'\"claro\" \? \"#d1\" : \"#8c\"', q))" "$OQ/modules/overview/Overview.qml"
-check "the overview writes in Inter, numbers and the world in the serif" eval '! grep -rq "Appearance.font.family.expressive" "$OQ/modules" && grep -rq "Instrument Serif" "$OQ/modules" && grep -rq "\"Inter\"" "$OQ/modules"'
-check "the world and its phrase sit on top" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not (re.search(r'mundo\?\.nombre', q) and re.search(r'mundo\?\.frase', q)))" "$OQ/modules/overview/Overview.qml"
-check "the overview help speaks both languages" eval 'grep -rqF "← → elegir · Enter ir · Esc cerrar" "$OQ/modules" && grep -rqF "← → choose · Enter go · Esc close" "$OQ/modules" && ! grep -rqF "Mover a workspace" "$OQ/modules"'
-check "arrows choose a desktop and Enter goes there" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not (re.search(r'Key_Left[\s\S]{0,300}elegido', q) and re.search(r'Key_Return[\s\S]{0,200}ir\(', q)))" "$OQ/modules/overview/Overview.qml"
-check "in Saver the windows are a still picture" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'live: !\w+\.ahorro|live: !ahorro', q))" "$OQ/modules/overview/OverviewWindow.qml"
-check "a vertical screen keeps the overview letters at a sane size" python3 -c "import re,sys; ok=all(re.search(r'property real k: Math\.min\([^)]*width[^)]*height[^)]*\) / 768', open(f).read()) for f in sys.argv[1:]); sys.exit(not ok)" "$OQ/modules/overview/Overview.qml" "$OW"
-check "the overview keeps its desktops and windows while Hyprland changes" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not (re.search(r'model: root\.medidas\.filas\.length', q) and re.search(r'model: fila\.lista\.length', q) and re.search(r'ScriptModel \{[^}]*ToplevelManager\.toplevels\.values', q, re.S) and 'model: HyprlandData.windowList' not in q and 'model: cuadro.datos.nuevo ? []' not in q))" "$OW"
+check "SUPER+A opens the pools on the focused screen" eval ': > "$OL"; OVT && grep -q "^qs -p .*/quickshell/pozas MON=HDMI-A-1$" "$OL"'
+check "SUPER+A again closes it, and does not open a second one" eval ': > "$OL"; sleep 30 & sp=$!; OVT "$sp" "qs -p $W/.config/quickshell/pozas"; sleep 0.3; ! kill -0 $sp 2>/dev/null && [[ ! -s "$OL" ]]'
 check "SUPER+A also closes the overview an older Remanso left running" eval ': > "$OL"; sleep 30 & sp=$!; OVT "$sp" "qs -c overview"; sleep 0.3; ! kill -0 $sp 2>/dev/null && [[ ! -s "$OL" ]]'
 check "SUPER+A leaves other Quickshell windows alone" eval ': > "$OL"; sleep 30 & sp=$!; OVT "$sp" "qs -c panel"; kill $sp && [[ -s "$OL" ]]'
 check "installing closes the overview an older Remanso left running" grep -qE "pkill -u \"\\\$\(id -u\)\" -f '\^qs -c overview\\\$'" "$W/repo/install.sh"
-check "clicking a window focuses it once the overview is gone" python3 -c "import re,sys; q=open(sys.argv[1]).read(); f=re.search(r'function enfocar\(direccion\) \{(.*?)\n    \}', q, re.S); sys.exit(not (f and 'sleep' in f.group(1) and 'hl.dsp.focus({ window' in f.group(1)))" "$OW"
+check "closing the pools ends the process" OQY shell.qml "sys.exit(not (re.search(r'Key_Escape\) Qt\.quit\(\)', q) and re.search(r'onPressed: Qt\.quit\(\)', q)))"
+check "no blur behind the pools" eval '! grep -A6 "remanso-pozas" "$W/repo/config/hypr/base/layer_rules.lua" "$W/repo/config/hypr/alejo/layer_rules.lua" | grep -q "blur = true"'
+check "the pools speak to Hyprland in Lua, not the old way" eval 'r=1; grep -rqE "dispatch\(\`?\"?(workspace |movetoworkspace|focuswindow|closewindow)" "$OQ" && r=0; for f in "hl.dsp.focus({ workspace" "hl.dsp.window.move({ workspace" "hl.dsp.focus({ window" "hl.dsp.window.close({ window"; do grep -rqF "$f" "$OQ" || r=0; done; (( r ))'
+check "dropping a window outside a pool moves nothing" OQY shell.qml "sys.exit(not re.search(r'vista\.destino !== -1 && vista\.destino !== vista\.origen\) Hypr\.mover', q))"
+check "clicking a window focuses it once the pools are gone" OQY Hypr.qml "f=re.search(r'function enfocar\(dir\) \{(.*?)\n    \}', q, re.S); sys.exit(not (f and 'sleep' in f.group(1) and 'hl.dsp.focus({ window' in f.group(1)))"
+check "the pools take their colors from the wallpaper palette" eval '! grep -rhE "#[0-9a-fA-F]{6}" "$OQ" --include=*.qml | grep -v "property var c:" | grep -q . && grep -q "alejodots/colors.json" "$OQ/Tema.qml"'
+check "in Saver the windows are a still picture and nothing moves" eval 'grep -q "live: v.enVivo && !Tema.ahorro" "$OQ/Ventana.qml" && grep -q "running: !v.enVivo && !Tema.ahorro" "$OQ/Ventana.qml" && grep -q "nace: Tema.ahorro ? 1 : 0" "$OQ/shell.qml"'
+check "only the pools you look at are copied live" grep -q "enVivo: poza.aqui || poza.viva" "$OQ/Poza.qml"
+check "the overview from other projects is gone" eval '[[ ! -e "$W/repo/config/quickshell/overview" ]] && ! grep -qiE "end-4|Shanu" "$W/repo/CREDITS.md"'
 
 echo "Fog transitions"
 HA="$W/repo/config/hypr/alejo"
@@ -1790,7 +1797,7 @@ $1" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py"; }
 check "a grey wallpaper still gets a colored accent in light mode" LB "sys.exit(not (cr(t.paleta_hc(267, .02, 'claro')['acento']) >= .07 and cr(t.paleta_hc(267, .02, 'claro')['acento2']) >= .06))"
 check "a grey wallpaper keeps its grey accent in dark mode" LB "sys.exit(not cr(t.paleta_hc(267, .02)['acento']) < .03)"
 check "a colorful wallpaper keeps its own light accent" LB "sys.exit(t.paleta_hc(145, .11, 'claro')['acento'] != t.rgb(.50, .11, 145))"
-WB="$W/repo/config/waybar/style/Catppuccin-Pills.css"
+WB="$W/repo/config/waybar/style/Remanso.css"
 check "the heat and battery capsule is soft and its text dark" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not (re.search(r'#isla-der #vitales \{[^}]*background: alpha\(@acento, 0\.1\d\)', q) and re.search(r'#vitales #temperature, #vitales #battery \{ color: @texto; \}', q)))" "$WB"
 check "empty workspace dots can be seen" python3 -c "import re,sys; q=open(sys.argv[1]).read(); sys.exit(not re.search(r'#workspaces button\.empty \{ background: alpha\(@texto2, 0\.\d+\); \}', q))" "$WB"
 
@@ -2147,8 +2154,26 @@ check "quickshell/barra v2 supports Notch styles, on-demand mirror, and URI-list
 check "fontconfig/conf.d/50-remanso.conf is valid XML and maps Remanso fonts" eval 'f="$W/repo/config/fontconfig/conf.d/50-remanso.conf"; python3 -c "import xml.etree.ElementTree as ET, sys; ET.parse(sys.argv[1])" "$f" && grep -q "Inter" "$f" && grep -q "JetBrainsMono Nerd Font" "$f" && ! test -e "$W/repo/config/fontconfig/fonts.conf"'
 check "Lanzador, Sesion, and Cuentagotas exist, are wired in alejo/shell.qml, and use no forbidden effects" eval 'AD="$W/repo/config/quickshell/alejo"; for f in lanzador/Lanzador.qml sesion/Sesion.qml cuentagotas/Cuentagotas.qml; do test -s "$AD/$f" || exit 1; done; grep -q "\"lanzador\"" "$AD/shell.qml" && grep -q "\"sesion\"" "$AD/shell.qml" && grep -q "\"cuentagotas\"" "$AD/shell.qml" && ! grep -rqE "backdrop|FastBlur|MultiEffect|QtQuick\.Effects|Animation\.Infinite|Easing\.OutBack" "$AD"'
 check "opacidad-ventana.sh is executable and SUPER+O / SUPER ALT+K are bound and translated" eval 'test -x "$W/repo/config/hypr/UserScripts/opacidad-ventana.sh" && grep -q "window.set_prop" "$W/repo/config/hypr/UserScripts/opacidad-ventana.sh" && grep -q "bind(\"SUPER\", \"O\"" "$W/repo/config/hypr/alejo/keybinds.lua" && grep -q "bind(\"SUPER ALT\", \"K\"" "$W/repo/config/hypr/alejo/keybinds.lua" && grep -q "\"Toggle active window opacity step\"" "$W/repo/config/hypr/UserScripts/shortcuts.es.json" && grep -q "\"Color picker with loupe\"" "$W/repo/config/hypr/UserScripts/shortcuts.es.json"'
-check "remanso paleta/palette reports status, sets palette, and rejects invalid args" eval 'PL="$W/palcli"; mkdir -p "$PL/cfg/alejodots" "$PL/bin"; env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/remanso" palette nord >/dev/null && [[ "$(tr -d "[:space:]" < "$PL/cfg/alejodots/palette")" == nord ]] && [[ "$(env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/remanso" palette)" == nord ]] && ! env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/remanso" palette invalid >/dev/null 2>&1'
-check "wallpaper-theme.py applies curated palette and restores wallpaper mode" eval 'PT="$W/pal"; mkdir -p "$PT/cfg/alejodots" "$PT/cfg/hypr/UserScripts" "$PT/cfg/waybar/wallust" "$PT/cfg/rofi/wallust" "$PT/cfg/swaync" "$PT/cfg/kitty" "$PT/cfg/btop/themes"; env -i HOME="$PT" XDG_CONFIG_HOME="$PT/cfg" PATH="$W/bin:$PATH" python3 "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" --palette catppuccin && [[ "$(tr -d "[:space:]" < "$PT/cfg/alejodots/palette")" == catppuccin ]] && grep -q "#1e1e2e" "$PT/cfg/alejodots/colors.json" && env -i HOME="$PT" XDG_CONFIG_HOME="$PT/cfg" PATH="$W/bin:$PATH" python3 "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" --palette fondo && [[ "$(tr -d "[:space:]" < "$PT/cfg/alejodots/palette")" == fondo ]]'
+check "remanso paleta/palette reports status, sets palette, and rejects invalid args" eval 'PL="$W/palcli"; mkdir -p "$PL/cfg/alejodots" "$PL/bin"; env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/remanso" palette glacier >/dev/null && [[ "$(tr -d "[:space:]" < "$PL/cfg/alejodots/palette")" == glaciar ]] && [[ "$(env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/remanso" palette)" == glaciar ]] && ! env -i HOME="$PL" XDG_CONFIG_HOME="$PL/cfg" PATH="$PL/bin:$PATH" LANG=en_US.UTF-8 python3 "$W/repo/bin/remanso" palette invalid >/dev/null 2>&1'
+check "wallpaper-theme.py applies curated palette and restores wallpaper mode" eval 'PT="$W/pal"; mkdir -p "$PT/cfg/alejodots" "$PT/cfg/hypr/UserScripts" "$PT/cfg/waybar/wallust" "$PT/cfg/rofi/wallust" "$PT/cfg/swaync" "$PT/cfg/kitty" "$PT/cfg/btop/themes"; env -i HOME="$PT" XDG_CONFIG_HOME="$PT/cfg" PATH="$W/bin:$PATH" python3 "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" --palette ciruela && [[ "$(tr -d "[:space:]" < "$PT/cfg/alejodots/palette")" == ciruela ]] && grep -q "\"fondo\": \"$(grep -A3 "\"ciruela\": {" "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" | grep -om1 "#[0-9a-f]\{6\}")\"" "$PT/cfg/alejodots/colors.json" && env -i HOME="$PT" XDG_CONFIG_HOME="$PT/cfg" PATH="$W/bin:$PATH" python3 "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" --palette fondo && [[ "$(tr -d "[:space:]" < "$PT/cfg/alejodots/palette")" == fondo ]]'
+check "every palette reads well: contrast 4.5 or more, in dark and light" python3 - "$W/repo/config/hypr/UserScripts/wallpaper-theme.py" <<'S'
+import importlib.machinery, sys
+sys.dont_write_bytecode = True
+m = importlib.machinery.SourceFileLoader("wt", sys.argv[1]).load_module()
+def luz(x):
+    v = [int(x[i:i+2], 16) / 255 for i in (1, 3, 5)]
+    v = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in v]
+    return .2126*v[0] + .7152*v[1] + .0722*v[2]
+def contraste(a, b):
+    a, b = sorted((luz(a), luz(b)), reverse=True)
+    return (a + .05) / (b + .05)
+malas = [(n, modo, k) for n, q in m.PALETAS.items() for modo, p in q.items()
+         for k, f in [(k, "fondo") for k in ("texto", "texto2", "acento", "acento2", "alerta", "aviso", "bien")] + [("sobre_acento", "acento")]
+         if contraste(p[k], p[f]) < 4.5]
+print(malas)
+sys.exit(bool(malas) or set(m.PALETA_NOMBRES) != set(m.PALETAS) | {"fondo"})
+S
+check "no palette from other projects is left" eval '! grep -rqiE "catppuccin|gruvbox|everforest|rose-pine|tokyo" "$W/repo/config/hypr" "$W/repo/config/waybar" "$W/repo/config/quickshell" "$W/repo/bin" "$W/repo/CREDITS.md"'
 check "quickshell/barra supports on-demand synced lyrics via lrclib.net" eval 'grep -q "lrclib.net" "$W/repo/config/quickshell/barra/EstadoSistema.qml" && grep -q "toggleLetras" "$W/repo/config/quickshell/barra/shell.qml"'
 check "SDDM Remanso theme and installer exist without blur or personal leaks" eval 'SD="$W/repo/sddm/remanso"; for f in Main.qml metadata.desktop theme.conf background.png; do test -s "$SD/$f" || exit 1; done; test -x "$W/repo/installer/sddm-remanso.sh" && bash -n "$W/repo/installer/sddm-remanso.sh" && ! grep -rqE "backdrop|FastBlur|MultiEffect|QtQuick\.Effects|Animation\.Infinite|Easing\.OutBack" "$SD"'
 check "behavior polish: swaync right, layer rules, snap, workspace tracking, kitty sync" eval 'python3 -c "import json,sys; c=json.load(open(sys.argv[1])); sys.exit(c[\"positionX\"]!=\"right\" or c[\"control-center-height\"]>680)" "$W/repo/config/swaync/config.json" && grep -q "alejo-cuentagotas" "$W/repo/config/hypr/alejo/layer_rules.lua" && grep -q "initial_workspace_tracking = 2" "$W/repo/config/hypr/alejo/settings.lua" && grep -q "snap = {" "$W/repo/config/hypr/alejo/settings.lua" && grep -qx "sync_to_monitor yes" "$W/repo/config/kitty/alejo.conf" && ! grep -Eq "^(background_opacity|cursor_trail) " "$W/repo/config/kitty/alejo.conf"'

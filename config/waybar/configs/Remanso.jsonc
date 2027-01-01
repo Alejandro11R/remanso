@@ -1,12 +1,12 @@
 // ==================================================
-//  Catppuccin-Pills: dos barras, módulos compartidos en
-//  Catppuccin-Pills.modules.jsonc (editar ahí, no duplicar aquí)
+//  Remanso: dos barras, módulos compartidos en
+//  Remanso.modules.jsonc (editar ahí, no duplicar aquí)
 // ==================================================
 [
   {
     // ---------- Laptop (1366x768) ----------
     "output": "eDP-1",
-    "include": ["~/.config/waybar/configs/Catppuccin-Pills.modules.jsonc"],
+    "include": ["~/.config/waybar/configs/Remanso.modules.jsonc"],
     "layer": "top",
     "position": "top",
     "height": 30,
@@ -24,7 +24,7 @@
   {
     // ---------- monitor vertical (1080x1920) ----------
     "output": "HDMI-A-1",
-    "include": ["~/.config/waybar/configs/Catppuccin-Pills.modules.jsonc"],
+    "include": ["~/.config/waybar/configs/Remanso.modules.jsonc"],
     "layer": "top",
     "position": "top",
     "height": 30,

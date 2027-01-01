@@ -827,12 +827,12 @@ def c_barra(args):
 
 
 def c_paleta(args):
-    """Muestra o cambia la paleta de color (del fondo o 7 paletas curadas)."""
+    """Muestra o cambia la paleta de color (del fondo o 7 paletas propias)."""
     pref = CFG / "alejodots/palette"
     sh = HYPR / "UserScripts/wallpaper-theme.py"
     nombres = {"fondo": "fondo", "wallpaper": "fondo", "nocturno": "nocturno", "nocturne": "nocturno",
-               "catppuccin": "catppuccin", "nord": "nord",
-               "tokyo": "tokyo", "gruvbox": "gruvbox", "everforest": "everforest", "rose-pine": "rose-pine"}
+               "musgo": "musgo", "glaciar": "glaciar", "tinta": "tinta", "ciruela": "ciruela", "arena": "arena", "coral": "coral",
+               "moss": "musgo", "glacier": "glaciar", "ink": "tinta", "plum": "ciruela", "sand": "arena"}
     if not args:
         cur = (leer(pref) or "fondo").strip()
         if cur not in nombres.values():
@@ -841,8 +841,8 @@ def c_paleta(args):
         return 0
     nuevo = nombres.get(args[0].lower()) if len(args) == 1 else None
     if not nuevo:
-        print(t("Uso: remanso paleta [fondo|nocturno|catppuccin|nord|tokyo|gruvbox|everforest|rose-pine]",
-                "Usage: remanso palette [wallpaper|nocturne|catppuccin|nord|tokyo|gruvbox|everforest|rose-pine]"))
+        print(t("Uso: remanso paleta [fondo|nocturno|musgo|glaciar|tinta|ciruela|arena|coral]",
+                "Usage: remanso palette [wallpaper|nocturne|moss|glacier|ink|plum|sand|coral]"))
         return 2
     if sh.exists():
         r = subprocess.run([sys.executable, str(sh), "--palette", nuevo])
@@ -920,7 +920,7 @@ def c_ayuda(_=None):
                              ("remanso mundos [encender|apagar]", "remanso worlds [on|off]", "un fondo para la mañana, el día, la tarde y la noche", "a wallpaper for the morning, the day, the evening and the night"),
                              ("remanso tema [claro|oscuro|alternar]", "remanso theme [light|dark|toggle]", "cambia entre modo claro y oscuro", "switches between light and dark mode"),
                              ("remanso barra [isla|waybar]", "remanso bar [island|waybar]", "cambia entre la Isla Dinámica (Quickshell) y Waybar", "switches between the Dynamic Island (Quickshell) and Waybar"),
-                             ("remanso paleta [nombre]", "remanso palette [name]", "del fondo o nocturno, catppuccin, nord, tokyo, gruvbox, everforest, rose-pine", "wallpaper or nocturne, catppuccin, nord, tokyo, gruvbox, everforest, rose-pine"),
+                             ("remanso paleta [nombre]", "remanso palette [name]", "del fondo o nocturno, musgo, glaciar, tinta, ciruela, arena, coral", "wallpaper or nocturne, moss, glacier, ink, plum, sand, coral"),
                              ("remanso personalizar", "remanso customize", "abre la ventana visual para ajustar Remanso", "opens the visual window to customize Remanso"),
                              ("remanso ambiente [nombre]", "remanso mode [name]", "normal, estudio, noche o ligero", "normal, study, night or light"),
                              ("remanso efectos [nivel]", "remanso effects [level]", "ahorro, equilibrado o completo, según tu equipo", "saver, balanced or full, to suit your computer"),

@@ -6,6 +6,8 @@
 
 ### Cambios
 
+- La vista de escritorios (`SUPER + A`), hecha de cero: cada escritorio es una poza, la tuya al centro y las demás alrededor. Se elige con las cuatro flechas, la rueda o el número, cada ventana lleva el icono de su programa, y una ventana se lleva a otra poza arrastrándola.
+- Seis paletas propias (Musgo, Glaciar, Tinta, Ciruela, Arena y Coral) en vez de las de otros proyectos. Si usabas una, al actualizar pasa a la que más se le parece.
 - Cinco animaciones propias en el menú (`SUPER + SHIFT + A`): Brisa, Marea, Chispa, Gota y Quieta. Reemplazan a las 19 de otros proyectos; si usabas una, la tuya sigue puesta.
 - Escritos de nuevo: las piezas de la barra del nivel Ahorro, los menús, las notificaciones, el menú de apagado sencillo, la ayuda de atajos y la búsqueda en la web, que ahora usa el buscador que pongas en `custom/defaults.lua`.
 - Fuera los archivos que ya nada usaba (temas de color de Waybar, iconos y otros).

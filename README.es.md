@@ -40,11 +40,11 @@ Hecho para Remanso: la Isla Dinámica y la barra, el panel, el selector de fondo
 - **Modo de trabajo pesado:** quita los efectos. Si usas herdr, también limita sus agentes a un núcleo.
 - **Pantalla de bloqueo** en el mismo lugar tranquilo: tu fondo nítido, con una niebla de su color que sube desde abajo. En la laptop, la hora, la fecha, el nombre del mundo con su frase y la contraseña; en las otras pantallas, solo su mundo. La canción que suena y la batería baja aparecen arriba solo cuando hay algo. Las teclas de música funcionan sin desbloquear. Con `remanso profundidad encender`, en un fondo con personaje la hora grande va detrás de él.
 - **La Isla dinámica y barra unificada (Quickshell v2, estilo NotchNook):** tres estilos en vivo (**Notch OLED**, **Notch Vidrio** y **Píldora flotante**) desde `Personalizar`. Píldora central con hora en Instrument Serif, fecha corta, clima opcional, **Burbuja Dividida** (dos actividades vivas), gestos táctiles, OSD de teclado / salida de audio / `submap` y Hub horizontal de 4 pestañas (**Ahora** con calendario semanal, Pomodoro, **Espejo de cámara bajo demanda**, grabación, captura con anotación `swappy`, OCR, reproductor con letras sincronizadas vía `lrclib.net` y selector `#1/#2` · **Bandeja** con Estante visual de archivos, `Ctrl+V` `text/uri-list` y recientes de `cliphist` · **Control** con mezclador de audio por aplicación, selectores inline de Audio/Wi-Fi/Bluetooth, energía, toggles, ambientes y actualizaciones · **Calendario** con clima y notas). Waybar sigue intacto como respaldo en **Ahorro** o con `remanso barra waybar`.
-- **Suite nativa en Quickshell (0 MB en reposo):** lanzador unificado estilo Spotlight (`SUPER + Espacio` con Apps + ventanas abiertas + `Scratch`, Portapapeles con filtros e imagen previa, Calculadora `=` y Acciones `>`), menú de apagado nativo (`L/S/E/H/R/U`), cuentagotas con lupa 8× (`SUPER + ALT + K`), notas rápidas (`SUPER + ALT + N`), **6 paletas fijas** (Catppuccin, Nord, Tokyo Night, Gruvbox, Everforest, Rosé Pine) además de *Del fondo* (`remanso paleta`), micro-sonidos opcionales de interfaz, `fontconfig` unificado y tema **SDDM «Remanso»** en Qt6 (`sudo bash installer/sddm-remanso.sh`; con `--quitar` vuelve la pantalla de inicio que tenías, y lo mismo `installer/plymouth-remanso.sh` para la pantalla de arranque).
+- **Suite nativa en Quickshell (0 MB en reposo):** lanzador unificado estilo Spotlight (`SUPER + Espacio` con Apps + ventanas abiertas + `Scratch`, Portapapeles con filtros e imagen previa, Calculadora `=` y Acciones `>`), menú de apagado nativo (`L/S/E/H/R/U`), cuentagotas con lupa 8× (`SUPER + ALT + K`), notas rápidas (`SUPER + ALT + N`), **7 paletas propias** (Nocturno, Musgo, Glaciar, Tinta, Ciruela, Arena y Coral) además de *Del fondo* (`remanso paleta`), micro-sonidos opcionales de interfaz, `fontconfig` unificado y tema **SDDM «Remanso»** en Qt6 (`sudo bash installer/sddm-remanso.sh`; con `--quitar` vuelve la pantalla de inicio que tenías, y lo mismo `installer/plymouth-remanso.sh` para la pantalla de arranque).
 - **Comportamiento refinado de ventanas:** imantado flotante (`snap`), seguimiento de workspace al abrir apps lentas, `PiP` anclado abajo a la derecha sin atenuar, diálogos localizados flotantes, pila ligera de minimizado (`SUPER + CTRL + M` / `SUPER + CTRL + SHIFT + M`), opacidad rápida (`SUPER + O`) y notificaciones de `swaync` arriba a la derecha sin tapar la Isla.
 - **Mundos:** con el escritorio vacío, abajo a la izquierda aparece el nombre del mundo (el fondo de Remanso que tienes puesto) y su frase, en tu idioma. Un fondo tuyo no muestra nada. Al abrir una ventana se va y no gasta memoria. Para quitarlo: `echo no > ~/.config/alejodots/widgets`.
 - **Pomodoro, temporizador y cronómetro** (`SUPER + SHIFT + P`) en una pestaña lateral, con pausa. El tiempo sigue corriendo al cerrarla. Mientras corre una cuenta atrás, una línea fina arriba de la pantalla se va llenando; con el nivel Ahorro el tiempo se ve en la barra.
-- **Overview** (`SUPER + A`): solo los escritorios en uso, grandes, cada uno con la forma y el fondo de su pantalla, y "+" para uno nuevo, bajo el mundo del fondo. Abre en la pantalla donde estás y se cierra del todo. ← → y `Enter` para ir, `Esc` para cerrar; arrastra una ventana a otro escritorio o a "+", el botón central la cierra.
+- **Pozas** (`SUPER + A`): cada escritorio es una poza de agua con el fondo de su pantalla. La tuya va grande al centro y las demás alrededor, con sus ventanas en vivo y "+" para una nueva. Cada ventana lleva el icono de su programa, y su título sale al señalarla. Flechas o la rueda y `Enter` para ir, `1`-`9` para ir directo, `Esc` para volver, `?` para ver las teclas; arrastra una ventana a otra poza, y el botón central la cierra. Al cerrarse no gasta nada.
 - Portapapeles con miniaturas, terminal desplegable, notas y grabador.
 
 ## Instalar
@@ -121,7 +121,7 @@ Incluye qué hiciste, qué esperabas y qué pasó. Añade tu distro, tu gráfica
 | `remanso mundos [encender\|apagar]` | Un fondo para cada momento del día; `remanso mundos tarde 17:30 05-sand.jpg` cambia uno |
 | `remanso tema [claro\|oscuro\|alternar]` | Muestra o cambia entre modo claro y oscuro |
 | `remanso barra [isla|waybar]` | Cambia entre la barra con Isla Dinámica (Quickshell) y Waybar |
-| `remanso paleta [nombre]` | Del fondo o Catppuccin, Nord, Tokyo, Gruvbox, Everforest, Rosé Pine |
+| `remanso paleta [nombre]` | Del fondo o Nocturno, Musgo, Glaciar, Tinta, Ciruela, Arena, Coral |
 | `remanso personalizar` | Abre la ventana visual para ajustar Remanso |
 | `remanso ambiente [nombre]` | Cambia el ambiente: normal, estudio, noche o ligero |
 | `remanso calor [apagar\|encender]` | Muestra la temperatura; apaga o enciende el cuidado del calor |
@@ -142,7 +142,7 @@ Tus cambios van en `~/.config/hypr/custom`. Actualizar no toca esa carpeta.
 | `SUPER + X` | Panel |
 | `SUPER + ,` | Personalizar Remanso |
 | `SUPER + SHIFT + T` | Modo claro u oscuro |
-| `SUPER + A` | Vista de espacios |
+| `SUPER + A` | Pozas: la vista de escritorios |
 | `SUPER + Y` | Vista previa de archivos |
 | `SUPER + ALT + V` | Portapapeles |
 | `SUPER + SHIFT + Enter` | Terminal desplegable |

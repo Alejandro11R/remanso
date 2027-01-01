@@ -1,4 +1,4 @@
-// Las piezas de la barra. Dónde va cada una se decide en Catppuccin-Pills.jsonc.
+// Las piezas de la barra. Dónde va cada una se decide en Remanso.jsonc.
 // La barra de Waybar es la del nivel Ahorro; en los otros niveles la dibuja quickshell/barra.
 {
   // --- El centro: escritorios, hora y música ---

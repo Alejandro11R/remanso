@@ -272,8 +272,15 @@ for f in "$T"/systemd/user/*.service; do n="$(basename "$f")"
   install -m644 "$f" "$CFG/systemd/user/$n"; done
 for b in "$T"/bin/*; do n="$(basename "$b")"
   install -m755 "$b" "$HOME/.local/bin/$n"; done
-ln -sfn "$CFG/waybar/configs/Catppuccin-Pills.jsonc" "$CFG/waybar/config"
-ln -sfn "$CFG/waybar/style/Catppuccin-Pills.css" "$CFG/waybar/style.css"
+# Las paletas de otros proyectos pasan a la de Remanso que más se les parece
+if [[ -f "$CFG/alejodots/palette" ]]; then
+  case "$(tr -d '[:space:]' < "$CFG/alejodots/palette")" in
+    catppuccin) echo ciruela ;; nord) echo glaciar ;; tokyo) echo tinta ;; gruvbox) echo arena ;; everforest) echo musgo ;; rose-pine) echo coral ;;
+  esac > "$T/paleta"
+  if [[ -s "$T/paleta" ]]; then cp "$T/paleta" "$CFG/alejodots/palette"; fi
+fi
+ln -sfn "$CFG/waybar/configs/Remanso.jsonc" "$CFG/waybar/config"
+ln -sfn "$CFG/waybar/style/Remanso.css" "$CFG/waybar/style.css"
 find "$CFG/hypr/scripts" "$CFG/hypr/UserScripts" -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +
 [[ -e "$CFG/alejodots/weather.json" ]] || echo '{"city": ""}' > "$CFG/alejodots/weather.json"
 if [[ "$IDI" == es* ]]; then echo es; else echo en; fi > "$CFG/alejodots/language"

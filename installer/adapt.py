@@ -69,7 +69,7 @@ if "en_us.utf8" not in idiomas:                   # si no está ese idioma, se u
 # Barra: una sola en todas las pantallas, con lo que este PC tiene
 jl = lambda q: json.loads(re.sub(r'^\s*//.*$', '', q.read_text(), flags=re.M))
 def guardar(q, d): q.write_text("// Generado por el instalador para este PC\n" + json.dumps(d, indent=2, ensure_ascii=False) + "\n")
-q = copia/"waybar/configs/Catppuccin-Pills.modules.jsonc"
+q = copia/"waybar/configs/Remanso.modules.jsonc"
 m = jl(q)
 m["hyprland/workspaces"]["persistent-workspaces"] = {"*": 4}
 if "k10temp" in {leer(x) for x in glob.glob(SYS + "/class/hwmon/hwmon*/name")}:
@@ -77,7 +77,7 @@ if "k10temp" in {leer(x) for x in glob.glob(SYS + "/class/hwmon/hwmon*/name")}:
 if not glob.glob(SYS + "/class/backlight/*"):
     m["group/sensors"]["modules"].remove("backlight")
 guardar(q, m)
-q = copia/"waybar/configs/Catppuccin-Pills.jsonc"
+q = copia/"waybar/configs/Remanso.jsonc"
 barra = jl(q)[0]
 del barra["output"]
 def falta(mod):                                  # módulos que dependen de un programa propio que aquí no está
@@ -90,7 +90,7 @@ guardar(q, [barra])
 
 # Textos de la barra en inglés
 if not ES:
-    for q in (copia/"waybar/configs/Catppuccin-Pills.modules.jsonc", copia/"waybar/configs/Catppuccin-Pills.jsonc"):
+    for q in (copia/"waybar/configs/Remanso.modules.jsonc", copia/"waybar/configs/Remanso.jsonc"):
         x = q.read_text()
         for a, b in (("Clic Izquierdo: Lanzador Rofi", "Left click: launcher"), ("Clic Derecho: Overview Quickshell", "Right click: overview"), ("Batería llena", "Battery full"),
                      ("Desconectado", "Disconnected"), ("Conectado", "Connected"), ("Menú de Apagado / Salida", "Power menu")):

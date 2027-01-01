@@ -45,7 +45,7 @@ hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "n
 hl.animation({ leaf = "specialWorkspaceIn", enabled = true, speed = 4, bezier = "niebla", style = "fade" })
 hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 4, bezier = "nieblaSale", style = "fade" })
 
--- Capas (lanzador, notificaciones, paneles, overview, isla): se aclaran
+-- Capas (lanzador, notificaciones, paneles, pozas, isla): se aclaran
 hl.animation({ leaf = "layers", enabled = true, speed = 3, bezier = "niebla", style = "fade" })
 hl.animation({ leaf = "layersIn", enabled = true, speed = 3, bezier = "niebla", style = "fade" })
 hl.animation({ leaf = "layersOut", enabled = true, speed = 2.5, bezier = "nieblaSale", style = "fade" })

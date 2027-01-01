@@ -40,11 +40,11 @@ Made for Remanso: the Dynamic Island and the bar, the panel, the wallpaper picke
 - **Heavy work mode:** turns effects off. If you use herdr, it also limits its agents to one core.
 - **Lock screen** in the same calm place: your wallpaper sharp, with a fog of its colour rising from the bottom. On the laptop, the hour, the date, the world's name and phrase and the password; on the other screens, only their world. The song that plays and a low battery appear at the top only when there is something to show. The music keys work without unlocking. With `remanso depth on`, on a wallpaper with a character the big hour goes behind it.
 - **Unified bar & Dynamic Island v2 (Quickshell, NotchNook-style):** three live styles (**OLED Notch**, **Glass Notch**, and **Floating Pill**) selectable in `Customize`. Center pill with Instrument Serif clock, short date, optional weather, **Split Bubble** (two live activities at once), touchpad gestures, keyboard-layout / audio-output / `submap` OSDs, and a horizontal 4-tab Hub (**Now** with 5-day strip, Pomodoro, **on-demand camera Mirror**, recording, screenshot + `swappy` annotate, OCR, player with synced `lrclib.net` lyrics and `#1/#2` switcher · **Tray** with visual File Shelf, `Ctrl+V` `text/uri-list` copy and recent `cliphist` entries · **Control** with per-app audio mixer, inline Audio/Wi-Fi/Bluetooth pickers, energy profiles, toggles, modes and updates · **Calendar** with weather and notes). Waybar remains available as the **Saver** fallback or via `remanso bar waybar`.
-- **Native Quickshell suite (0 MB at idle):** unified Spotlight launcher (`SUPER + Space` with Apps + open windows + `Scratch`, Clipboard with filters & live image preview, Calculator `=`, and Actions `>`), native Power Menu (`L/S/E/H/R/U`), 8× loupe Color Picker (`SUPER + ALT + K`), Quick Notes (`SUPER + ALT + N`), **6 curated palettes** (Catppuccin, Nord, Tokyo Night, Gruvbox, Everforest, Rosé Pine) alongside *Wallpaper* (`remanso palette`), optional subtle UI micro-sounds, unified `fontconfig`, and the Qt6 **SDDM "Remanso"** login theme (`sudo bash installer/sddm-remanso.sh`; `--quitar` brings back the login screen you had, and the same goes for `installer/plymouth-remanso.sh` and the boot screen).
+- **Native Quickshell suite (0 MB at idle):** unified Spotlight launcher (`SUPER + Space` with Apps + open windows + `Scratch`, Clipboard with filters & live image preview, Calculator `=`, and Actions `>`), native Power Menu (`L/S/E/H/R/U`), 8× loupe Color Picker (`SUPER + ALT + K`), Quick Notes (`SUPER + ALT + N`), **7 palettes of our own** (Nocturne, Moss, Glacier, Ink, Plum, Sand and Coral) alongside *Wallpaper* (`remanso palette`), optional subtle UI micro-sounds, unified `fontconfig`, and the Qt6 **SDDM "Remanso"** login theme (`sudo bash installer/sddm-remanso.sh`; `--quitar` brings back the login screen you had, and the same goes for `installer/plymouth-remanso.sh` and the boot screen).
 - **Refined window behavior:** floating snap, initial workspace tracking, bottom-right pinned `PiP` without dimming, floating localized dialogs, lightweight minimize/restore stack (`SUPER + CTRL + M` / `SUPER + CTRL + SHIFT + M`), quick opacity cycle (`SUPER + O`), and top-right `swaync` notifications clear of the Island.
 - **Worlds:** while the desktop is empty, the name of the world (the Remanso wallpaper you have on) and its phrase show at the bottom left, in your language. A wallpaper of your own shows nothing. When a window opens it goes away and uses no memory. To turn it off: `echo no > ~/.config/alejodots/widgets`.
 - **Pomodoro, timer and stopwatch** (`SUPER + SHIFT + P`) in a side tab, with pause. Time keeps running when you close it. While a countdown runs, a thin line at the top of the screen fills up; on the Saver level the time shows in the bar instead.
-- **Overview** (`SUPER + A`): only the desktops in use, big, each with its screen's shape and wallpaper, plus "+" for a new one, under the wallpaper's world. It opens on the screen you are on and closes completely. ← → and `Enter` to go, `Esc` to close; drag a window to another desktop or to "+", middle click closes it.
+- **Pools** (`SUPER + A`): each desktop is a pool of water with its screen's wallpaper. Yours sits big in the middle and the others around it, with their windows live and "+" for a new one. Each window carries its program's icon, and its title shows when you point at it. Arrows or the wheel and `Enter` to go, `1`-`9` to jump, `Esc` to go back, `?` for the keys; drag a window to another pool, and middle click closes it. Closed, it uses nothing.
 - Clipboard with images, dropdown terminal, notes and screen recorder.
 - Main messages in English and Spanish.
 
@@ -122,7 +122,7 @@ Explain what you did, what you expected, and what happened. Include your distrib
 | `remanso worlds [on\|off]` | A wallpaper for each moment of the day; `remanso worlds evening 17:30 05-sand.jpg` changes one |
 | `remanso theme [light\|dark\|toggle]` | Shows or switches between light and dark mode |
 | `remanso bar [island|waybar]` | Switches between the Dynamic Island bar (Quickshell) and Waybar |
-| `remanso palette [name]` | Wallpaper or Catppuccin, Nord, Tokyo, Gruvbox, Everforest, Rosé Pine |
+| `remanso palette [name]` | Wallpaper or Nocturne, Moss, Glacier, Ink, Plum, Sand, Coral |
 | `remanso customize` | Opens the visual window to customize Remanso |
 | `remanso mode [name]` | Changes the mode: normal, study, night or light |
 | `remanso heat [off\|on]` | Shows the temperature; turns heat care off or on |
@@ -143,7 +143,7 @@ Your own changes go in `~/.config/hypr/custom`. Updating never touches that fold
 | `SUPER + X` | Panel |
 | `SUPER + ,` | Customize Remanso |
 | `SUPER + SHIFT + T` | Light or dark mode |
-| `SUPER + A` | Workspace overview |
+| `SUPER + A` | Pools: the desktop overview |
 | `SUPER + Y` | File preview |
 | `SUPER + ALT + V` | Clipboard |
 | `SUPER + SHIFT + Enter` | Dropdown terminal |

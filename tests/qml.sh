@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Carga de verdad cada ventana de Quickshell (barra, isla, panel, overview y las piezas a pedido)
+# Carga de verdad cada ventana de Quickshell (barra, isla, panel, pozas y las piezas a pedido)
 # en un sway sin pantalla, aparte de tu sesión, y falla si sale cualquier error de QML.
 # También carga la pantalla de inicio de sesión (sddm/remanso) tal como la deja installer/sddm-remanso.sh.
 # Uso: bash tests/qml.sh [--todo]   Necesita sway, quickshell y jq; sin ellos avisa y no prueba nada.
@@ -98,9 +98,9 @@ revisa() {
   ipc isla '{"tipo":"grabacion","estado":"inicio","archivo":""}' HEADLESS-1
   termina
 
-  # El panel y el overview se cierran solos al perder el foco: pueden irse antes
+  # El panel y las pozas se cierran solos al perder el foco: pueden irse antes
   arranca panel PANEL_MODO=todo PANEL_MON=HEADLESS-1; sleep 1.5; termina puede-irse
-  arranca overview OVERVIEW_MON=HEADLESS-1; sleep 1.5; termina puede-irse
+  arranca pozas POZAS_MON=HEADLESS-1; sleep 1.5; termina puede-irse
   printf '%s\n' "${MALAS[@]}" > "$salida"
 }
 arranca() {   # arranca <config> [VAR=valor...]: lo lanza en su propio grupo y espera a que cargue (o falle)
@@ -136,7 +136,7 @@ fi
 
 echo "Quickshell windows"
 revisa "$REPO/config/quickshell" "$W/h" "$W/malas"
-for parte in barra alejo panel overview; do
+for parte in barra alejo panel pozas; do
   if grep -qx "$parte" "$W/malas"; then bad "$parte loads and opens every window without QML errors" "$W/h/$parte.log"
   else ok "$parte loads and opens every window without QML errors"; fi
 done

@@ -435,7 +435,7 @@ PanelWindow {
                     }
                 }
 
-                // 2b) Paleta de color: extraída del fondo o 7 paletas curadas (incluye Nocturno)
+                // 2b) Paleta de color: extraída del fondo o 7 paletas propias (incluye Nocturno)
                 Flow {
                     visible: !per.verHoras
                     Layout.fillWidth: true
@@ -445,12 +445,12 @@ PanelWindow {
                         model: [
                             ["fondo", Tema.t("Del fondo", "Wallpaper")],
                             ["nocturno", Tema.t("Nocturno", "Nocturne")],
-                            ["catppuccin", "Catppuccin"],
-                            ["nord", "Nord"],
-                            ["tokyo", "Tokyo"],
-                            ["gruvbox", "Gruvbox"],
-                            ["everforest", "Everforest"],
-                            ["rose-pine", "Rosé Pine"]
+                            ["musgo", Tema.t("Musgo", "Moss")],
+                            ["glaciar", Tema.t("Glaciar", "Glacier")],
+                            ["tinta", Tema.t("Tinta", "Ink")],
+                            ["ciruela", Tema.t("Ciruela", "Plum")],
+                            ["arena", Tema.t("Arena", "Sand")],
+                            ["coral", Tema.t("Coral", "Coral")]
                         ]
                         Rectangle {
                             id: palChip
