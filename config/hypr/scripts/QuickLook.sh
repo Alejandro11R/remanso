@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck source=/dev/null
-. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/menu.sh"
 # ==================================================
 #  Remanso (2026) - Mac-style Quick Look Viewer
 #  Project: https://github.com/Alejandro11R/remanso
@@ -19,9 +19,9 @@ fi
 if [[ -z "$target_file" || ! -e "$target_file" ]]; then
   # Launch a quick file selector in Rofi
   target_file=$(fd --max-depth 3 --type file . "$HOME" 2>/dev/null | \
-    rofi -dmenu -i -p "$(t "vista previa" "quick look")" \
+    elige -p "$(t "vista previa" "quick look")" \
       -theme-str "entry { placeholder: \"$(t "Elegir un archivo…" "Pick a file…")\"; }" \
-      -config "$HOME/.config/rofi/config-spotlight.rasi")
+      -config "$CFG/rofi/config-spotlight.rasi")
   [[ -z "$target_file" || ! -f "$target_file" ]] && exit 0
 fi
 

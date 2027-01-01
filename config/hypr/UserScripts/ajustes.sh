@@ -44,7 +44,7 @@ if [[ "${1:-}" == --list ]]; then   # para las pruebas: cada opción y qué hace
   exit 0
 fi
 
-if pidof rofi >/dev/null; then pkill rofi; exit 0; fi
+if ! menu_propio && pidof rofi >/dev/null; then pkill rofi; exit 0; fi
 
 i=$(for o in "${opciones[@]}"; do IFS='|' read -r es en _ <<< "$o"; t "$es" "$en"; echo; done |
     menu config-edit "$(t ajustes settings)" "$(t "Buscar ajuste…" "Search settings…")" -format i \

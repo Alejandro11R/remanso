@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
+. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/menu.sh"
 # ==================================================
 #  Remanso (2026) - Audio output switcher
 #  Project: https://github.com/Alejandro11R/remanso
@@ -9,7 +9,7 @@ mapfile -t salidas < <(pactl -f json list sinks | jq -r '.[] | "\(.description)\
 mudo="$(t "Silenciar/activar la ventana enfocada" "Mute/unmute the focused window")"
 vol="$(t "Abrir control de volumen" "Open volume control")"
 i=$({ for s in "${salidas[@]}"; do echo "${s%%$'\t'*}"; done; echo "$mudo"; echo "$vol"; } |
-    rofi -dmenu -i -format i -p "$(t "Salida de audio" "Audio output")" -theme "${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-edit.rasi") || exit 0
+    menu config-edit "$(t "salida de audio" "audio output")" "$(t "¿Por dónde suena?" "Where should it play?")" -format i -no-custom) || exit 0
 [[ "$i" =~ ^[0-9]+$ ]] || exit 0
 n=${#salidas[@]}
 if (( i < n )); then

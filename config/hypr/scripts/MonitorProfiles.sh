@@ -24,7 +24,7 @@ cp "$carpeta/$perfil.lua" "$destino"
 hyprctl reload >/dev/null; sleep 1
 
 si="$(t "Sí, dejarlo así" "Yes, keep it")"
-export -f menu; export CFG
+export -f menu elige menu_propio; export CFG
 respuesta="$(printf '%s\n' "$si" "$(t "No, volver a lo de antes" "No, go back")" |
   timeout 15 bash -c 'menu "$@"' _ config-Monitors "$nombre" "$(t "¿Se ve bien?" "Does it look right?")" -no-custom \
     -mesg "$(t "Sin respuesta, vuelve solo en 15 segundos" "Without an answer, it goes back in 15 seconds")")"

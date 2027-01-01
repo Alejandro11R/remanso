@@ -6,6 +6,9 @@
 
 ### Changed
 
+- Menus of our own. `SUPER + D`, `SUPER + Space` and the bar button open the same launcher, **the shore**: the water rises from below, with the apps you use most first (it carries on from the count rofi kept) and their names in your language; open windows have their own tab. The clipboard, emoji, settings, animations, music, monitors and the other menus open in **the pool**. Search ignores accents and takes words in any order. On the Saver level they stay in rofi, which opens at once.
+- `SUPER + D` no longer carries rofi's file browser: use `SUPER + E`. If you type something that is not an app, it offers to run it.
+- Fixed: with the system in Spanish, the calculator read `3.5` as 35.
 - The desktop overview (`SUPER + A`), made from scratch: each desktop is a pool, yours in the middle and the others around it. Choose with the four arrows, the wheel or its number, each window carries its program's icon, and drag a window to take it to another pool.
 - Six palettes of our own (Moss, Glacier, Ink, Plum, Sand and Coral) instead of the ones from other projects. If you used one, updating moves you to the closest.
 - Five animations of our own in the menu (`SUPER + SHIFT + A`): Brisa, Marea, Chispa, Gota and Quieta. They replace the 19 from other projects; if you used one, yours stays on.

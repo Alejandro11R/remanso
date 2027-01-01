@@ -6,6 +6,9 @@
 
 ### Cambios
 
+- Menús propios. `SUPER + D`, `SUPER + Espacio` y el botón de la barra abren el mismo lanzador, **la orilla**: el agua sube desde abajo, con tus apps más usadas primero (sigue la cuenta que llevaba rofi) y sus nombres en tu idioma; las ventanas abiertas van en su propia pestaña. Portapapeles, emojis, ajustes, animaciones, música, monitores y los demás menús salen en **la poza**. Se busca sin tildes y con las palabras en cualquier orden. En el nivel Ahorro siguen en rofi, que abre al instante.
+- `SUPER + D` ya no trae el explorador de archivos de rofi: para eso está `SUPER + E`. Si escribes algo que no es una app, ofrece ejecutarlo.
+- Arreglado: con el sistema en español, la calculadora leía `3.5` como 35.
 - La vista de escritorios (`SUPER + A`), hecha de cero: cada escritorio es una poza, la tuya al centro y las demás alrededor. Se elige con las cuatro flechas, la rueda o el número, cada ventana lleva el icono de su programa, y una ventana se lleva a otra poza arrastrándola.
 - Seis paletas propias (Musgo, Glaciar, Tinta, Ciruela, Arena y Coral) en vez de las de otros proyectos. Si usabas una, al actualizar pasa a la que más se le parece.
 - Cinco animaciones propias en el menú (`SUPER + SHIFT + A`): Brisa, Marea, Chispa, Gota y Quieta. Reemplazan a las 19 de otros proyectos; si usabas una, la tuya sigue puesta.

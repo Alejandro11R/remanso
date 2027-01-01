@@ -8,7 +8,7 @@ while cuenta="$(menu config-calc "$(t calculadora calculator)" "$(t "Escribe una
   if ! command -v qalc >/dev/null; then
     avisa calculadora dialog-error "$(t "Calculadora" "Calculator")" "$(t "Primero instala qalculate" "Install qalculate first")"; exit 1
   fi
-  resultado="$(qalc -t -- "$cuenta")"
+  resultado="$(qalc -t -set "ignore dot off" -- "$cuenta")"   # en español, 3.5 también es tres y medio
   printf '%s' "$resultado" | wl-copy
   linea="$cuenta = $resultado"
   linea="${linea//&/"&amp;"}"; linea="${linea//</"&lt;"}"   # rofi lee el mensaje como texto con formato

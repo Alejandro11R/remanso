@@ -12,7 +12,6 @@ import "progreso"
 import "isla"
 import "escritorio"
 import "personalizar"
-import "lanzador"
 import "sesion"
 import "cuentagotas"
 import "notas"
@@ -91,10 +90,6 @@ ShellRoot {
     LazyLoader {
         active: raiz.abierta("personalizar")
         Personalizar { monitor: raiz.monitor; onCerrar: raiz.poner("personalizar", false) }
-    }
-    LazyLoader {
-        active: raiz.abierta("lanzador")
-        Lanzador { monitor: raiz.monitor; onCerrar: raiz.poner("lanzador", false) }
     }
     LazyLoader {
         active: raiz.abierta("sesion")

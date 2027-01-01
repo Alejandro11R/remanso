@@ -90,7 +90,7 @@ revisa() {
   # Las piezas a pedido, una por una, y la Isla con cada tipo de aviso
   cp "$REPO/assets/isla_preview.png" "$RUN/remanso-cuentagotas.png"   # la captura que alejo-shell.sh le toma con grim
   arranca alejo ALEJO_ABRIR=fondos ALEJO_MON=HEADLESS-1 ALEJO_FONDOS="$h/fondos"
-  for p in pestana progreso escritorio personalizar lanzador sesion cuentagotas notas; do ipc abrir "$p" HEADLESS-1; done
+  for p in pestana progreso escritorio personalizar sesion cuentagotas notas; do ipc abrir "$p" HEADLESS-1; done
   ipc captura "$REPO/assets/isla_preview.png" HEADLESS-1; ipc ocultarCaptura; ipc captura "$REPO/assets/isla_preview.png" HEADLESS-1
   ipc isla '{"tipo":"volumen","valor":"40"}' HEADLESS-1
   ipc isla '{"tipo":"musica","estado":"Playing","titulo":"Canción","artista":"Alguien","imagen":""}' HEADLESS-1
@@ -98,16 +98,19 @@ revisa() {
   ipc isla '{"tipo":"grabacion","estado":"inicio","archivo":""}' HEADLESS-1
   termina
 
+  # El lanzador va aparte, con los menús: primero solo con ventanas, después entero, y un menú cuyo guion ya no está
+  arranca alejo/agua.qml ALEJO_ABRIR=ventanas ALEJO_MON=HEADLESS-1; sleep 1; ipc menu /no-existe HEADLESS-1; ipc abrir lanzador HEADLESS-1; termina
+
   # El panel y las pozas se cierran solos al perder el foco: pueden irse antes
   arranca panel PANEL_MODO=todo PANEL_MON=HEADLESS-1; sleep 1.5; termina puede-irse
   arranca pozas POZAS_MON=HEADLESS-1; sleep 1.5; termina puede-irse
   printf '%s\n' "${MALAS[@]}" > "$salida"
 }
 arranca() {   # arranca <config> [VAR=valor...]: lo lanza en su propio grupo y espera a que cargue (o falle)
-  PARTE="$1"; shift; FALLO=()
-  setsid "${Q[@]}" "$@" qs -p "$QD/$PARTE" >"$QH/$PARTE.log" 2>&1 &
+  PARTE="$1"; shift; FALLO=(); local reg="$QH/${PARTE//\//-}.log"
+  setsid "${Q[@]}" "$@" qs -p "$QD/$PARTE" >"$reg" 2>&1 &
   QSP+=("$!")
-  local _; for _ in $(seq 1 60); do grep -qE 'Configuration Loaded|Failed to load' "$QH/$PARTE.log" 2>/dev/null && break; sleep 0.25; done
+  local _; for _ in $(seq 1 60); do grep -qE 'Configuration Loaded|Failed to load' "$reg" 2>/dev/null && break; sleep 0.25; done
 }
 ipc() {   # una llamada a la ventana que está corriendo; si no contesta, la parte falla
   local destino="$PARTE"; [[ "$PARTE" == barra ]] || destino=alejo
@@ -115,7 +118,7 @@ ipc() {   # una llamada a la ventana que está corriendo; si no contesta, la par
   sleep 0.8
 }
 termina() {   # sigue vivo hasta el final, sin errores y con cada llamada contestada
-  local pid="${QSP[-1]}" log="$QH/$PARTE.log" vivo=1
+  local pid="${QSP[-1]}" log="$QH/${PARTE//\//-}.log" vivo=1
   kill -0 "$pid" 2>/dev/null || vivo=0
   mata "$pid"; unset 'QSP[-1]'
   if (( ! vivo )) && [[ "${1:-}" != puede-irse ]]; then echo "qs terminó antes de tiempo" >> "$log"; MALAS+=("$PARTE"); return; fi
@@ -136,10 +139,56 @@ fi
 
 echo "Quickshell windows"
 revisa "$REPO/config/quickshell" "$W/h" "$W/malas"
-for parte in barra alejo panel pozas; do
-  if grep -qx "$parte" "$W/malas"; then bad "$parte loads and opens every window without QML errors" "$W/h/$parte.log"
+for parte in barra alejo alejo/agua.qml panel pozas; do
+  if grep -qx "$parte" "$W/malas"; then bad "$parte loads and opens every window without QML errors" "$W/h/${parte//\//-}.log"
   else ok "$parte loads and opens every window without QML errors"; fi
 done
+
+# El menú de elegir, de punta a punta: el puente de verdad le pregunta a un Quickshell de verdad. Una copia con una
+# puerta para las pruebas aprieta las teclas (en un sway sin pantalla no hay teclado)
+echo "Menus in the pool"
+rm -rf "$RUN/quickshell/by-id"   # solo cuentan los registros de esta parte
+MH="$W/h-menu"; mkdir -p "$MH/.config"; cp -a "$REPO/config/quickshell" "$MH/.config/quickshell"
+MQ="$MH/.config/quickshell/alejo"; AG="$MQ/agua.qml"; PUENTE="$REPO/config/hypr/UserScripts/menu-remanso.py"
+sed -i 's|^    Timer { id: reposo;|    IpcHandler { target: "prueba"; function tecla(k: int, m: int): void { menu.tecla({ key: k, modifiers: m, accepted: false }); }\n        function escribe(t: string): void { campo.texto = t; }\n        function mira(): string { return [menu.visibles.length, menu.sel, poza.width, poza.height, ventana.width, ventana.height].join(" "); } }\n&|' "$MQ/menu/Menu.qml"
+M=(env -i HOME="$MH" XDG_CONFIG_HOME="$MH/.config" XDG_RUNTIME_DIR="$RUN" PATH="$W/bin:/usr/bin:/bin" LANG=C.UTF-8
+   WAYLAND_DISPLAY=wayland-1 QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software)
+toca() { timeout 5 "${M[@]}" qs -p "$AG" ipc call prueba "$@" 2>/dev/null; }
+abre_menu() {   # abre_menu FILAS [opciones]: queda abierto, con el puente en $BP y su respuesta en $W/eligio
+  local filas="$1" _; shift
+  printf '%b' "$filas" > "$W/filas"
+  setsid "${M[@]}" timeout 8 "$PUENTE" -i -dmenu "$@" < "$W/filas" > "$W/eligio" 2>/dev/null & BP=$!; QSP+=("$BP")
+  for _ in $(seq 1 60); do [[ "$(toca mira)" == [1-9]*\ * || ( -z "$filas" && "$(toca mira)" == 0\ * ) ]] && break; sleep 0.1; done; sleep 0.3
+}
+eligio() { wait "$BP"; local r=$?; unset 'QSP[-1]'; [[ "$r" == "$1" && "$(cat "$W/eligio")" == "$2" ]]; }   # eligio CÓDIGO TEXTO
+prueba() { local n="$1"; shift; if "$@"; then ok "$n"; else bad "$n"; echo "        $(cat "$W/eligio" 2>/dev/null)"; fi; }
+ESC=16777216; ENTER=16777220; ABAJO=16777237; SUPR=16777223; CTRL=67108864
+F='Canción\0meta\x1fmúsica\nLuna llena\nMar\0meta\x1folas agua\n'
+abre_menu "$F" -p prueba -no-custom; toca tecla $ABAJO 0; toca tecla $ENTER 0
+prueba "arrows and Enter choose a row" eligio 0 "Luna llena"
+abre_menu "$F" -p prueba -no-custom; toca escribe "AGUA ola"; toca tecla $ENTER 0
+prueba "it finds hidden words, in any order and case" eligio 0 "Mar"
+abre_menu "$F" -p prueba -no-custom -format i -kb-custom-1 Control-Delete; toca escribe cancion; toca tecla $SUPR $CTRL
+prueba "accents do not matter, and a menu key answers with the row's real place" eligio 10 0
+abre_menu "$F" -p prueba; toca escribe lun; toca tecla $ENTER $CTRL
+prueba "Ctrl+Enter sends what you typed even if a row matches" eligio 0 lun
+abre_menu "$F" -p prueba -no-custom; toca escribe zzz; toca tecla $ENTER 0; toca tecla $ESC 0
+prueba "with nothing found Enter does nothing, and Esc cancels" eligio 1 ""
+abre_menu "$F" -p prueba; toca tecla $ESC 0; eligio 1 ""; pgrep -f "^qs -p $AG\$" > "$W/antes"
+abre_menu "$F" -p prueba; pgrep -f "^qs -p $AG\$" > "$W/despues"; toca tecla $ENTER 0; eligio 0 Canción
+prueba "asking again right away uses the same process" eval '[[ -s "$W/antes" && "$(<"$W/antes")" == "$(<"$W/despues")" ]]'
+abre_menu "$F" -p prueba; timeout 5 "${M[@]}" qs -p "$AG" ipc call alejo abrir lanzador HEADLESS-1 >/dev/null 2>&1
+prueba "opening the launcher cancels the menu" eligio 1 ""
+timeout 5 "${M[@]}" qs -p "$AG" ipc call alejo cerrar lanzador HEADLESS-1 >/dev/null 2>&1
+SWAYSOCK="$(compgen -G "$RUN/sway-ipc.*.sock")" swaymsg output HEADLESS-1 transform 90 >/dev/null
+abre_menu "$F" -p prueba -theme-str 'element-text { font: "JetBrainsMono 11"; }'
+# shellcheck disable=SC2034  # se usan dentro de eval
+read -r _ _ an al van val <<< "$(toca mira)"; toca tecla $ENTER 0; eligio 0 Canción
+prueba "on an upright screen the pool fits" eval '(( van < val && ${an%.*} + 60 <= van && ${al%.*} < val ))'
+SWAYSOCK="$(compgen -G "$RUN/sway-ipc.*.sock")" swaymsg output HEADLESS-1 transform normal >/dev/null
+sleep 1.6; prueba "a second later nothing is left running" eval '! pgrep -f "^qs -p $AG\$" >/dev/null'
+cat "$RUN"/quickshell/by-id/*/log.log > "$W/menu-qs.log" 2>/dev/null
+prueba "and it leaves no QML errors" eval 'grep -q "Configuration Loaded" "$W/menu-qs.log" && ! errores "$W/menu-qs.log"'
 
 # Lo que la barra cree del sistema (EstadoSistema), leído con "qs ipc call barra estado".
 # /sys y /proc de mentira (REMANSO_SYSFS, REMANSO_PROCFS), sin PipeWire ni el bus del sistema (las piezas que

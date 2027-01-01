@@ -1,5 +1,5 @@
-// Lanzador unificado de Remanso (Spotlight en Quickshell).
-// Modos: Apps + Ventanas abiertas, Portapapeles, Calculadora (`=`) y Acciones Remanso (`>`).
+// La orilla: el lanzador de Remanso. El agua sube desde abajo y abres algo.
+// Modos: Apps, Ventanas abiertas, Portapapeles, Calculadora (`=`) y Acciones Remanso (`>`).
 // Vive bajo demanda en quickshell/alejo: al cerrarse termina (0 MB en reposo).
 import QtQuick
 import QtQuick.Layouts
@@ -7,10 +7,12 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import "../comunes"
+import "../comunes/agua.js" as A
 
 PanelWindow {
     id: lz
     property string monitor: ""
+    property string inicio: "apps"        // "ventanas": abre en esa pestaña
     signal cerrar()
 
     screen: Quickshell.screens.find(s => s.name === monitor) ?? Quickshell.screens[0]
@@ -23,11 +25,12 @@ PanelWindow {
 
     readonly property var c: Tema.c
     readonly property string alejo: Tema.casa + "/.local/bin/remanso"
-    property string modo: "apps"          // apps | clip | calc | acciones
+    property string modo: inicio          // apps | ventanas | clip | calc | acciones
     property string query: ""
     property int sel: 0
     property var ventanas: []
     property var apps: []
+    property bool appsListas: false
     property var clipItems: []
     property bool clipCargado: false
     property string clipFiltro: "todo"    // todo | texto | img | link
@@ -46,7 +49,9 @@ PanelWindow {
         if (query.startsWith("=") || query.startsWith(">")) return query.slice(1).trim();
         return query.trim();
     }
-    readonly property string fLow: filtro.toLowerCase()
+    // Dice si un texto tiene todas las palabras buscadas, sin tildes ni mayúsculas
+    readonly property var palabras: A.llano(filtro).split(/\s+/).filter(p => p !== "")
+    function coincide(t) { const l = A.llano(t); return palabras.every(p => l.includes(p)); }
 
     readonly property var accionesBase: [
         { id: "tema", icono: "\uf186", titulo: Tema.t("Modo claro / oscuro", "Light / dark mode"), sub: "SUPER + SHIFT + T", cmd: [Tema.cfg + "/hypr/UserScripts/wallpaper-theme.py", "--toggle"] },
@@ -67,7 +72,6 @@ PanelWindow {
 
     readonly property var resultados: {
         const m = modoEfectivo;
-        const q = fLow;
         if (m === "calc") {
             if (filtro === "") return [];
             return [{
@@ -85,7 +89,7 @@ PanelWindow {
                 if (clipFiltro === "img" && !it.esImg) continue;
                 if (clipFiltro === "link" && !it.esLink) continue;
                 if (clipFiltro === "texto" && (it.esImg || it.esLink)) continue;
-                if (q === "" || it.texto.toLowerCase().indexOf(q) >= 0) out.push(it);
+                if (coincide(it.texto)) out.push(it);
                 if (out.length >= 24) break;
             }
             return out;
@@ -94,30 +98,25 @@ PanelWindow {
             const out = [];
             for (let i = 0; i < accionesBase.length; i++) {
                 const a = accionesBase[i];
-                if (q === "" || a.titulo.toLowerCase().indexOf(q) >= 0 || a.sub.toLowerCase().indexOf(q) >= 0) {
+                if (coincide(a.titulo + " " + a.sub)) {
                     out.push({ tipo: "accion", titulo: a.titulo, sub: a.sub, icono: a.icono, cmd: a.cmd, badge: "" });
                 }
             }
             return out;
         }
-        // apps + ventanas abiertas primero
-        const out = [];
-        for (let i = 0; i < ventanas.length; i++) {
-            const v = ventanas[i];
-            const hay = (v.titulo + " " + v.clase).toLowerCase();
-            if (q === "" || hay.indexOf(q) >= 0) {
-                out.push({ tipo: "ventana", titulo: v.titulo, sub: v.clase, icono: "\uf2d0", addr: v.addr, badge: v.ws });
-            }
-            if (out.length >= (q === "" ? 5 : 8)) break;
+        if (m === "ventanas")
+            return ventanas.filter(v => coincide(v.titulo + " " + v.clase))
+                .map(v => ({ tipo: "ventana", titulo: v.titulo, sub: v.clase, icono: "\uf2d0", iconName: v.clase, addr: v.addr, badge: v.ws }));
+        // Solo apps: con las ventanas mezcladas, buscar "brave" y dar Enter iba a una pestaña abierta. Antes, las que coinciden por su nombre
+        const out = [], otras = [];
+        for (const ap of apps) {
+            const porNombre = coincide(ap.nombre);
+            if (porNombre || coincide(ap.nombre + " " + ap.busca))
+                (porNombre ? out : otras).push({ tipo: "app", titulo: ap.nombre, sub: ap.desc || ap.exec, icono: "\uf2d2", desktop: ap.id, exec: ap.exec, iconName: ap.icon, badge: "" });
         }
-        for (let j = 0; j < apps.length; j++) {
-            const ap = apps[j];
-            const hay = (ap.nombre + " " + ap.exec + " " + ap.cat).toLowerCase();
-            if (q === "" || hay.indexOf(q) >= 0) {
-                out.push({ tipo: "app", titulo: ap.nombre, sub: ap.desc || ap.exec, icono: "\uf013", desktop: ap.id, exec: ap.exec, iconName: ap.icon, badge: "" });
-            }
-            if (out.length >= 28) break;
-        }
+        out.push(...otras);
+        if (out.length === 0 && filtro !== "" && appsListas)
+            out.push({ tipo: "ejecutar", titulo: Tema.t("Ejecutar «%1»", "Run “%1”").arg(filtro), sub: Tema.t("Como una orden de la terminal", "As a terminal command"), icono: "\uf120", orden: filtro, badge: "" });
         return out;
     }
 
@@ -147,16 +146,21 @@ PanelWindow {
     }
 
     function cambiarModo(nuevo) {
-        if (query.startsWith("=") || query.startsWith(">")) query = "";
+        if (query.startsWith("=") || query.startsWith(">")) campo.texto = "";
         modo = nuevo;
         sel = 0;
         if (nuevo === "clip" && !clipCargado) cargarClip();
-        entrada.forceActiveFocus();
+        campo.enfoca();
     }
     function ciclarModo(dir) {
-        const ms = ["apps", "clip", "calc", "acciones"];
+        const ms = ["apps", "ventanas", "clip", "calc", "acciones"];
         const idx = ms.indexOf(modoEfectivo);
         cambiarModo(ms[(idx + dir + ms.length) % ms.length]);
+    }
+    function mueve(a) {
+        if (resultados.length === 0) return;
+        sel = Math.max(0, a);
+        lista.positionViewAtIndex(sel, ListView.Contain);
     }
     function cargarClip() {
         clipCargado = true;
@@ -165,9 +169,13 @@ PanelWindow {
     function ejecutar(it) {
         if (!it) return;
         if (it.tipo === "ventana") {
-            Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.focus({ window = \"address:" + it.addr + "\" })"]);
+            // Espera a que esto suelte el teclado; si no, Hyprland devuelve el foco a la ventana de antes
+            Quickshell.execDetached(["sh", "-c", "sleep 0.25; exec hyprctl dispatch \"$1\"", "sh", "hl.dsp.focus({ window = \"address:" + it.addr + "\" })"]);
         } else if (it.tipo === "app") {
-            if (it.desktop) Quickshell.execDetached(["gtk-launch", it.desktop]);
+            if (it.desktop) {
+                Quickshell.execDetached(["gtk-launch", it.desktop]);
+                Quickshell.execDetached([Tema.cfg + "/hypr/UserScripts/lanzador-datos.py", "uso", it.desktop]);
+            }
             else if (it.exec) Quickshell.execDetached(["sh", "-c", it.exec]);
         } else if (it.tipo === "clip") {
             Quickshell.execDetached(["sh", "-c", "printf '%s\\n' \"$1\" | cliphist decode | wl-copy", "_", it.raw]);
@@ -176,6 +184,8 @@ PanelWindow {
             if (calcRes === "" || calcRes === "…") return;
             Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | wl-copy", "_", calcRes]);
             Quickshell.execDetached([Tema.cfg + "/hypr/UserScripts/isla.sh", "estado", Tema.t("Resultado copiado", "Result copied"), calcRes, "\uf1ec"]);
+        } else if (it.tipo === "ejecutar") {
+            Quickshell.execDetached(["sh", "-c", it.orden]);
         } else if (it.tipo === "accion") {
             Quickshell.execDetached(it.cmd);
         }
@@ -184,7 +194,8 @@ PanelWindow {
 
     Component.onCompleted: {
         leeApps.running = true;
-        entrada.forceActiveFocus();
+        campo.enfoca();
+        agua.onda();
     }
 
     Timer {
@@ -219,46 +230,7 @@ PanelWindow {
 
     Process {
         id: leeApps
-        command: ["python3", "-c",
-            "import glob,json,os,re,subprocess\n" +
-            "wins=[]\n" +
-            "try:\n" +
-            " r=subprocess.run(['hyprctl','clients','-j'],capture_output=True,text=True,timeout=2)\n" +
-            " for w in json.loads(r.stdout or '[]'):\n" +
-            "  if not w.get('mapped') or not w.get('title'): continue\n" +
-            "  ws_obj=w.get('workspace',{}) or {}\n" +
-            "  ws_name=str(ws_obj.get('name','') or '')\n" +
-            "  ws_id=ws_obj.get('id',0)\n" +
-            "  if ws_name.startswith('special:'):\n" +
-            "   ws_lbl='Scratch' if 'scratch' in ws_name else ws_name.split(':',1)[1][:10]\n" +
-            "  else:\n" +
-            "   ws_lbl='WS '+str(ws_id)\n" +
-            "  wins.append({'addr':w.get('address',''),'titulo':str(w.get('title',''))[:80],'clase':str(w.get('class','')),'ws':ws_lbl})\n" +
-            "except Exception: pass\n" +
-            "dirs=[os.path.expanduser('~/.local/share/applications'),'/usr/local/share/applications','/usr/share/applications']\n" +
-            "apps=[]; seen=set()\n" +
-            "for d in dirs:\n" +
-            " if not os.path.isdir(d): continue\n" +
-            " for p in sorted(glob.glob(os.path.join(d,'*.desktop'))):\n" +
-            "  did=os.path.basename(p)\n" +
-            "  try: txt=open(p,encoding='utf8',errors='replace').read()\n" +
-            "  except OSError: continue\n" +
-            "  if '[Desktop Entry]' not in txt: continue\n" +
-            "  sec=txt.split('[Desktop Entry]',1)[1].split('\\n[',1)[0]\n" +
-            "  kv={}\n" +
-            "  for ln in sec.splitlines():\n" +
-            "   if '=' in ln and not ln.lstrip().startswith('#'):\n" +
-            "    k,v=ln.split('=',1); kv[k.strip()]=v.strip()\n" +
-            "  if kv.get('NoDisplay','').lower()=='true' or kv.get('Hidden','').lower()=='true': continue\n" +
-            "  if kv.get('Type','Application')!='Application': continue\n" +
-            "  nom=kv.get('Name','').strip()\n" +
-            "  ex=re.sub(r'\\s+%[fFuUdDnNickvm]','',kv.get('Exec','')).strip()\n" +
-            "  if not nom or not ex or nom.lower() in seen: continue\n" +
-            "  seen.add(nom.lower())\n" +
-            "  apps.append({'id':did,'nombre':nom,'desc':kv.get('GenericName','') or kv.get('Comment','')[:60],'exec':ex,'icon':kv.get('Icon',''),'cat':kv.get('Categories','')})\n" +
-            "apps.sort(key=lambda x:x['nombre'].lower())\n" +
-            "print(json.dumps({'ventanas':wins,'apps':apps},ensure_ascii=False))"
-        ]
+        command: [Tema.cfg + "/hypr/UserScripts/lanzador-datos.py"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -266,6 +238,7 @@ PanelWindow {
                     lz.ventanas = Array.isArray(d.ventanas) ? d.ventanas : [];
                     lz.apps = Array.isArray(d.apps) ? d.apps : [];
                 } catch (e) {}
+                lz.appsListas = true;
             }
         }
     }
@@ -302,7 +275,7 @@ PanelWindow {
             "ex=sys.argv[1].strip()\n" +
             "if not ex: raise SystemExit\n" +
             "if shutil.which('qalc'):\n" +
-            " r=subprocess.run(['qalc','-t',ex],capture_output=True,text=True,timeout=2)\n" +
+            " r=subprocess.run(['qalc','-t','-set','ignore dot off',ex],capture_output=True,text=True,timeout=2)\n" +
             " out=r.stdout.strip().splitlines()[-1] if r.stdout.strip() else ''\n" +
             " if out: print(out); raise SystemExit\n" +
             "OPS={ast.Add:operator.add,ast.Sub:operator.sub,ast.Mult:operator.mul,ast.Div:operator.truediv,ast.Pow:operator.pow,ast.Mod:operator.mod,ast.USub:operator.neg,ast.UAdd:operator.pos}\n" +
@@ -344,100 +317,50 @@ PanelWindow {
         MouseArea { anchors.fill: parent; onClicked: lz.cerrar() }
     }
 
-    // Tarjeta central Spotlight
-    Rectangle {
+    // El agua
+    Item {
         id: card
-        width: Math.min(600, lz.width - 32)
-        implicitHeight: Math.min(480, col.implicitHeight + 24)
+        width: Math.min(900, lz.width - 40)
+        height: Math.min(520, Math.round(lz.height * 0.72))
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(46, Math.round(lz.height * 0.16))
-        radius: 22
-        color: Tema.vidrioDenso
-        border.width: 1
-        border.color: Tema.bordeVidrio
-        clip: true
+        anchors.bottom: parent.bottom
+        transform: Translate { id: sube }
+        NumberAnimation { target: card; property: "opacity"; running: true; from: 0; to: 1; duration: 200; easing.type: Easing.OutCubic }
+        NumberAnimation { target: sube; property: "y"; running: !Tema.ahorro; from: 40; to: 0; duration: 260; easing.type: Easing.OutCubic }
 
-        // Brillo superior fino (vidrio falso)
-        Rectangle {
-            anchors { top: parent.top; topMargin: 1; left: parent.left; right: parent.right; leftMargin: 22; rightMargin: 22 }
-            height: 1
-            color: Qt.alpha(lz.c.texto, 0.24)
-        }
+        Agua { id: agua; anchors.fill: parent; orilla: true }
+        MouseArea { anchors.fill: parent }   // tocar el agua no cierra
 
         ColumnLayout {
             id: col
-            anchors { top: parent.top; left: parent.left; right: parent.right; margins: 12 }
+            anchors { fill: parent; topMargin: 38; bottomMargin: 14; leftMargin: card.width * 0.15; rightMargin: card.width * 0.15 }
             spacing: 10
 
-            // Barra de búsqueda
-            Rectangle {
+            Campo {
+                id: campo
                 Layout.fillWidth: true
-                implicitHeight: 46
-                radius: 15
-                color: Qt.alpha(lz.c.texto, 0.06)
-                border.width: 1
-                border.color: Qt.alpha(lz.c.acento, 0.42)
-
-                RowLayout {
-                    anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
-                    spacing: 10
-                    Ico {
-                        font.pixelSize: 16
-                        color: lz.c.acento
-                        text: lz.modoEfectivo === "calc" ? "\uf1ec"
-                            : lz.modoEfectivo === "clip" ? "\uf0ea"
-                            : lz.modoEfectivo === "acciones" ? "\uf0e7"
-                            : "\uf002"
-                    }
-                    Item {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        TextInput {
-                            id: entrada
-                            anchors { fill: parent; topMargin: 11; bottomMargin: 11 }
-                            color: lz.c.texto
-                            selectionColor: lz.c.acento
-                            selectedTextColor: lz.c.sobre_acento
-                            font.family: Tema.letra
-                            font.pixelSize: 15
-                            clip: true
-                            text: lz.query
-                            onTextChanged: lz.query = text
-                            Keys.onEscapePressed: lz.cerrar()
-                            Keys.onTabPressed: e => { lz.ciclarModo(1); e.accepted = true; }
-                            Keys.onBacktabPressed: e => { lz.ciclarModo(-1); e.accepted = true; }
-                            Keys.onDownPressed: {
-                                if (lz.resultados.length > 0) {
-                                    lz.sel = (lz.sel + 1) % lz.resultados.length;
-                                    lista.positionViewAtIndex(lz.sel, ListView.Contain);
-                                }
-                            }
-                            Keys.onUpPressed: {
-                                if (lz.resultados.length > 0) {
-                                    lz.sel = (lz.sel - 1 + lz.resultados.length) % lz.resultados.length;
-                                    lista.positionViewAtIndex(lz.sel, ListView.Contain);
-                                }
-                            }
-                            Keys.onReturnPressed: lz.ejecutar(lz.resultados[lz.sel])
-                            Keys.onEnterPressed: lz.ejecutar(lz.resultados[lz.sel])
-                        }
-                        Txt {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: entrada.text === ""
-                            color: lz.c.tenue
-                            font.pixelSize: 15
-                            text: lz.modoEfectivo === "calc" ? Tema.t("Ej: 1280 * 1.19 o 2^10", "Ex: 1280 * 1.19 or 2^10")
-                                : lz.modoEfectivo === "clip" ? Tema.t("Filtrar portapapeles…", "Filter clipboard…")
-                                : lz.modoEfectivo === "acciones" ? Tema.t("Buscar acción de Remanso…", "Search Remanso action…")
-                                : Tema.t("Apps, ventanas, =calc o >acciones…", "Apps, windows, =calc or >actions…")
-                        }
-                    }
-                    Txt {
-                        visible: entrada.text !== ""
-                        text: "ESC"
-                        font.pixelSize: 10
-                        color: lz.c.tenue
-                    }
+                onTextoChanged: lz.query = texto
+                nombre: lz.modoEfectivo === "calc" ? Tema.t("calculadora", "calculator")
+                    : lz.modoEfectivo === "clip" ? Tema.t("portapapeles", "clipboard")
+                    : lz.modoEfectivo === "acciones" ? Tema.t("acciones", "actions")
+                    : lz.modoEfectivo === "ventanas" ? Tema.t("ventanas", "windows") : "apps"
+                pregunta: lz.modoEfectivo === "calc" ? Tema.t("Escribe una cuenta…", "Type a sum…")
+                    : lz.modoEfectivo === "clip" ? Tema.t("Buscar en lo copiado…", "Search what you copied…")
+                    : lz.modoEfectivo === "acciones" ? Tema.t("¿Qué hacemos?", "What shall we do?")
+                    : lz.modoEfectivo === "ventanas" ? Tema.t("Buscar una ventana…", "Search a window…")
+                    : Tema.t("¿Qué abrimos?", "What shall we open?")
+                onTecla: e => {
+                    const n = lz.resultados.length;
+                    e.accepted = true;
+                    if (e.key === Qt.Key_Escape) lz.cerrar();
+                    else if (e.key === Qt.Key_Tab) lz.ciclarModo(1);
+                    else if (e.key === Qt.Key_Backtab) lz.ciclarModo(-1);
+                    else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) lz.ejecutar(lz.resultados[lz.sel]);
+                    else if (e.key === Qt.Key_Down) lz.mueve((lz.sel + 1) % Math.max(1, n));
+                    else if (e.key === Qt.Key_Up) lz.mueve((lz.sel - 1 + n) % Math.max(1, n));
+                    else if (e.key === Qt.Key_PageDown) lz.mueve(Math.min(n - 1, lz.sel + 6));
+                    else if (e.key === Qt.Key_PageUp) lz.mueve(Math.max(0, lz.sel - 6));
+                    else e.accepted = false;
                 }
             }
 
@@ -447,7 +370,8 @@ PanelWindow {
                 spacing: 6
                 Repeater {
                     model: [
-                        ["apps", "\uf002", Tema.t("Apps", "Apps")],
+                        ["apps", "\uf002", "Apps"],
+                        ["ventanas", "\uf2d0", Tema.t("Ventanas", "Windows")],
                         ["clip", "\uf0ea", Tema.t("Portapapeles", "Clipboard")],
                         ["calc", "\uf1ec", Tema.t("Calc", "Calc")],
                         ["acciones", "\uf0e7", Tema.t("Acciones", "Actions")]
@@ -502,11 +426,12 @@ PanelWindow {
             // Lista de resultados o vista de calculadora grande
             Item {
                 Layout.fillWidth: true
-                implicitHeight: lz.modoEfectivo === "calc" ? 96 : Math.min(340, Math.max(64, lz.resultados.length * 46))
+                Layout.fillHeight: true
 
                 // Vista calculadora
                 Rectangle {
-                    anchors.fill: parent
+                    anchors { left: parent.left; right: parent.right; top: parent.top }
+                    height: 110
                     visible: lz.modoEfectivo === "calc"
                     radius: 15
                     color: Qt.alpha(lz.c.texto, 0.05)
@@ -546,74 +471,18 @@ PanelWindow {
                     clip: true
                     spacing: 2
                     model: lz.resultados
-                    delegate: Rectangle {
-                        id: rowItem
+                    delegate: Fila {
                         required property var modelData
                         required property int index
-                        readonly property bool sel: lz.sel === index
                         width: lista.width
-                        height: 44
-                        radius: 12
-                        color: sel ? Qt.alpha(lz.c.acento, 0.22) : (rMa.containsMouse ? Qt.alpha(lz.c.texto, 0.08) : "transparent")
-                        border.width: sel ? 1 : 0
-                        border.color: Qt.alpha(lz.c.acento, 0.45)
-
-                        RowLayout {
-                            anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
-                            spacing: 10
-                            Rectangle {
-                                implicitWidth: 28; implicitHeight: 28; radius: 8
-                                color: rowItem.sel ? lz.c.acento : Qt.alpha(lz.c.texto, 0.07)
-                                Image {
-                                    anchors.centerIn: parent
-                                    width: 18; height: 18
-                                    visible: Boolean(rowItem.modelData.tipo === "app" && rowItem.modelData.iconName) && status === Image.Ready
-                                    source: (rowItem.modelData.tipo === "app" && rowItem.modelData.iconName) ? ("image://icon/" + rowItem.modelData.iconName) : ""
-                                    asynchronous: true
-                                    sourceSize: Qt.size(20, 20)
-                                }
-                                Ico {
-                                    anchors.centerIn: parent
-                                    visible: !(rowItem.modelData.tipo === "app" && rowItem.modelData.iconName) || parent.children[0].status !== Image.Ready
-                                    font.pixelSize: 13
-                                    color: rowItem.sel ? lz.c.sobre_acento : lz.c.acento
-                                    text: rowItem.modelData.icono || "\uf111"
-                                }
-                            }
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 0
-                                Txt {
-                                    Layout.fillWidth: true
-                                    font.pixelSize: 13
-                                    font.bold: rowItem.sel
-                                    text: rowItem.modelData.titulo || ""
-                                }
-                                Txt {
-                                    Layout.fillWidth: true
-                                    visible: text !== ""
-                                    font.pixelSize: 11
-                                    color: lz.c.texto2
-                                    text: rowItem.modelData.sub || ""
-                                }
-                            }
-                            Rectangle {
-                                visible: Boolean(rowItem.modelData.badge)
-                                implicitWidth: bTxt.implicitWidth + 12
-                                implicitHeight: 20
-                                radius: 10
-                                color: Qt.alpha(lz.c.acento, 0.18)
-                                Txt { id: bTxt; anchors.centerIn: parent; font.pixelSize: 10; font.bold: true; color: lz.c.acento; text: rowItem.modelData.badge || "" }
-                            }
-                        }
-                        MouseArea {
-                            id: rMa
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onEntered: lz.sel = rowItem.index
-                            onClicked: lz.ejecutar(rowItem.modelData)
-                        }
+                        titulo: modelData.titulo || ""
+                        sub: modelData.sub || ""
+                        icono: modelData.iconName || ""
+                        glifo: modelData.icono || "\uf111"
+                        insignia: modelData.badge || ""
+                        elegida: lz.sel === index
+                        onSenalada: lz.sel = index
+                        onPulsada: lz.ejecutar(modelData)
                     }
                 }
 
@@ -639,10 +508,10 @@ PanelWindow {
                 // Vacío
                 Txt {
                     anchors.centerIn: parent
-                    visible: lz.modoEfectivo !== "calc" && lz.resultados.length === 0
+                    visible: lz.modoEfectivo !== "calc" && lz.appsListas && lz.resultados.length === 0
                     color: lz.c.tenue
                     font.pixelSize: 13
-                    text: Tema.t("Sin resultados", "No results")
+                    text: Tema.t("Nada con ese nombre", "Nothing by that name")
                 }
             }
         }

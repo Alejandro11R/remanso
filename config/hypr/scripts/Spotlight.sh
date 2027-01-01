@@ -6,10 +6,10 @@ CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 #  Project: https://github.com/Alejandro11R/remanso
 # ==================================================
 
-# Fuera del nivel Ahorro, usa el lanzador unificado nativo en Quickshell
+# Fuera del nivel Ahorro es el mismo lanzador de SUPER + D
 nivel="$(cat "$CFG/alejodots/effects" 2>/dev/null || echo equilibrado)"
 if [[ "$nivel" != ahorro ]] && command -v qs >/dev/null 2>&1 && [[ -f "$CFG/quickshell/alejo/lanzador/Lanzador.qml" ]]; then
-  exec "$CFG/hypr/UserScripts/alejo-shell.sh" lanzador alternar
+  exec "$CFG/hypr/UserScripts/lanzador.sh"
 fi
 
 rofi_theme="$CFG/rofi/config-spotlight.rasi"

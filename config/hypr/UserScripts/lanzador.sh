@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
-# El lanzador de Remanso (SUPER + D): rofi con el tema Remanso, la frase de búsqueda y los nombres de
-# los modos en el idioma de Remanso. Como antes, cierra cualquier menú de rofi abierto y abre el lanzador.
-# Con "ventanas" (SUPER + CTRL + S) abre el selector de ventanas, con su frase en el mismo idioma.
-. "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserScripts/lang.sh"
+# El lanzador de Remanso (SUPER + D): la orilla (quickshell/alejo/lanzador). En el nivel Ahorro, o sin Quickshell,
+# rofi con el tema Remanso, que abre al instante. Con "ventanas" (SUPER + CTRL + S) solo cambia de ventana.
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+. "$CFG/hypr/UserScripts/lang.sh"
 
 pkill rofi || true
+
+if [[ "$(cat "$CFG/alejodots/effects" 2>/dev/null)" != ahorro && -f "$CFG/quickshell/alejo/lanzador/Lanzador.qml" ]] && command -v qs >/dev/null; then
+  pieza=lanzador; [[ "${1:-}" != ventanas ]] || pieza=ventanas
+  exec "$CFG/hypr/UserScripts/alejo-shell.sh" "$pieza" alternar
+fi
 
 if [[ "${1:-}" == ventanas ]]; then
   exec rofi -show window -modi window -display-window "$(t ventanas windows)" -theme-str "entry { placeholder: \"$(t 'Buscar una ventana…' 'Search a window…')\"; }"
