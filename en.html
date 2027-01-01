@@ -34,26 +34,42 @@
 </header>
 
 <main>
+  <div class="viaje">
   <section id="llegada" data-mundo="07-sea">
-    <noscript><img class="llegada__fondo" src="img/fondos/07-sea-1600.webp" srcset="img/fondos/07-sea-480.webp 480w, img/fondos/07-sea.webp 960w, img/fondos/07-sea-1600.webp 1600w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" width="1600" height="900" alt=""></noscript>
+    <div class="llegada__escena">
+    <noscript><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/fondos/07-sea-alto-540.webp 540w, img/fondos/07-sea-alto.webp 1080w" sizes="(max-aspect-ratio: 9/16) 57vh, 100vw"><img class="llegada__fondo" src="img/fondos/07-sea-1600.webp" srcset="img/fondos/07-sea-480.webp 480w, img/fondos/07-sea.webp 960w, img/fondos/07-sea-1600.webp 1600w, img/fondos/07-sea-1920.webp 1920w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" width="1600" height="900" alt=""></picture></noscript>
     <div class="llegada__velo"></div>
     <div class="llegada__niebla" aria-hidden="true"></div>
+    </div>
     <h1 class="oculto">Remanso, a Hyprland desktop for Arch, CachyOS and Fedora</h1>
+    <div class="llegada__texto">
     <p class="llegada__frase">There is always something beyond.</p>
     <p class="llegada__hora"><time class="hora"></time> · <span class="fecha"></span></p>
-    <a class="llegada__baja" href="#prueba" aria-label="Scroll down">⌄</a>
+    <a class="llegada__baja" href="#pozas" aria-label="Scroll down">⌄</a>
+    </div>
+    <div class="pozas__luz" aria-hidden="true"></div>
+    <svg class="pozas__hilos" aria-hidden="true"></svg>
+    <div class="pozas" data-aqui="you are here" data-entra="Dive into">
+      <svg class="pozas__orilla" aria-hidden="true"><path/><path/><path/><path/></svg>
+      <div class="pozas__texto">
+        <h2>Every desktop is a pool.</h2>
+        <p>Touch one and dive in. In Remanso, <kbd>SUPER</kbd> <kbd>A</kbd> opens them.</p>
+      </div>
+    </div>
     <div class="llegada__tapa" aria-hidden="true"></div>
     <script type="application/json" id="mundos">{"01-sunset":{"nombre":"The sunset","frase":"Some lights only exist while they are leaving."},"02-night":{"nombre":"The night","frase":"Silence has its own way of moving."},"03-forest":{"nombre":"The forest","frase":"Some places seem to remember us."},"04-lavender":{"nombre":"The field","frase":"Not every place exists to be found."},"05-sand":{"nombre":"The sand","frase":"Here, time walks a little slower."},"06-city":{"nombre":"The city","frase":"A sleeping city dreams too."},"07-sea":{"nombre":"The sea","frase":"There is always something beyond."},"08-pines":{"nombre":"The pines","frase":"Stay a while. Nothing is going to move."},"09-mountains":{"nombre":"The mountain","frase":"Sometimes the void has answers too."},"10-rain":{"nombre":"The rain","frase":"Rain falls softly outside; inside, everything rests."},"11-eclipse":{"nombre":"The eclipse","frase":"Even the shadow knows how to stay calm."}}</script>
-    <script>(function(){var s=document.getElementById('llegada'),m;try{m=JSON.parse(document.getElementById('mundos').textContent)}catch(e){return}var k=Object.keys(m),id=k[Math.floor(Math.random()*k.length)],i=document.createElement('img'),b='img/fondos/'+id;i.className='llegada__fondo';i.alt='';i.width=1600;i.height=900;i.decoding='async';i.setAttribute('fetchpriority','high');i.sizes="(max-aspect-ratio: 16/9) 178vh, 100vw";i.srcset=b+'-480.webp 480w, '+b+'.webp 960w, '+b+'-1600.webp 1600w';i.src=b+'-1600.webp';s.insertBefore(i,s.firstChild);s.dataset.mundo=id;s.querySelector('.llegada__frase').textContent=m[id].frase})();</script>
+    <script>/* Cada mundo tiene dos dibujos: el ancho y, para una pantalla de pie, el alto */window.fondoDe=function(id){var b='img/fondos/'+id;return matchMedia('(max-aspect-ratio: 1/1)').matches?{alto:true,w:1080,h:1920,src:b+'-alto.webp',srcset:b+'-alto-540.webp 540w, '+b+'-alto.webp 1080w',sizes:'(max-aspect-ratio: 9/16) 57vh, 100vw'}:{alto:false,w:1920,h:1080,src:b+'-1920.webp',srcset:b+'-480.webp 480w, '+b+'.webp 960w, '+b+'-1600.webp 1600w, '+b+'-1920.webp 1920w',sizes:'(max-aspect-ratio: 16/9) 178vh, 100vw'}};(function(){var s=document.getElementById('llegada'),m;try{m=JSON.parse(document.getElementById('mundos').textContent)}catch(e){return}var k=Object.keys(m),id=k[Math.floor(Math.random()*k.length)],i=document.createElement('img'),f=window.fondoDe(id);i.className='llegada__fondo';i.alt='';i.width=f.w;i.height=f.h;i.decoding='async';i.setAttribute('fetchpriority','high');i.sizes=f.sizes;i.srcset=f.srcset;i.src=f.src;var e=s.querySelector('.llegada__escena');e.insertBefore(i,e.firstChild);s.dataset.mundo=id;s.querySelector('.llegada__frase').textContent=m[id].frase})();</script>
   </section>
+  <span id="pozas" aria-hidden="true"></span>
+  </div>
 
   <section id="confianza" class="confianza" aria-label="Why trust it">
     <ul class="franja">
-      <li class="cifra"><b><span class="pulso" aria-hidden="true"></span>750+</b><small>tests pass before every change</small></li>
+      <li class="cifra"><b><span class="pulso" aria-hidden="true"></span>830+</b><small>tests pass before every change</small></li>
       <li class="cifra"><b>Arch · Fedora</b><small>and CachyOS, tested on all three</small></li>
       <li class="cifra"><b>410 MB</b><small>at idle, measured on a Celeron</small></li>
       <li class="cifra"><b><a href="https://github.com/Alejandro11R/remanso">GPL-3.0</a></b><small>free software, the code is on GitHub</small></li>
-      <li class="cifra"><b><time datetime="2026-12-27">December 27, 2026</time></b><small>last update · <a href="https://github.com/Alejandro11R/remanso/blob/main/CHANGELOG.md">see what changed</a></small></li>
+      <li class="cifra"><b><time datetime="2026-12-31">December 31, 2026</time></b><small>last update · <a href="https://github.com/Alejandro11R/remanso/blob/main/CHANGELOG.md">see what changed</a></small></li>
     </ul>
   </section>
 
@@ -69,6 +85,7 @@
         <div class="demo__isla-din" hidden></div>
         <div class="demo__lugar"><p class="demo__lugar-nombre"></p><p class="demo__lugar-frase"></p></div>
         <div class="demo__ventanas" data-n="0"></div>
+        <div class="demo__pozas" hidden></div>
         <div class="demo__panel" hidden></div>
         <div class="demo__bloqueo" hidden></div>
       </div>
@@ -91,12 +108,12 @@
           <div class="demo__paletas" role="group" aria-label="Palettes">
             <button type="button" data-paleta="fondo" aria-pressed="true"><span class="pal-dot pal-dot--auto"></span>Wallpaper</button>
             <button type="button" data-paleta="nocturno" aria-pressed="false"><span class="pal-dot" style="background:#aeb9d6"></span>Nocturne</button>
-            <button type="button" data-paleta="catppuccin" aria-pressed="false"><span class="pal-dot" style="background:#cba6f7"></span>Catppuccin</button>
-            <button type="button" data-paleta="nord" aria-pressed="false"><span class="pal-dot" style="background:#88c0d0"></span>Nord</button>
-            <button type="button" data-paleta="tokyo" aria-pressed="false"><span class="pal-dot" style="background:#7aa2f7"></span>Tokyo</button>
-            <button type="button" data-paleta="gruvbox" aria-pressed="false"><span class="pal-dot" style="background:#fabd2f"></span>Gruvbox</button>
-            <button type="button" data-paleta="everforest" aria-pressed="false"><span class="pal-dot" style="background:#a7c080"></span>Everforest</button>
-            <button type="button" data-paleta="rose-pine" aria-pressed="false"><span class="pal-dot" style="background:#ebbcba"></span>Rose Pine</button>
+            <button type="button" data-paleta="musgo" aria-pressed="false"><span class="pal-dot" style="background:#a0cd91"></span>Moss</button>
+            <button type="button" data-paleta="glaciar" aria-pressed="false"><span class="pal-dot" style="background:#87d6e6"></span>Glacier</button>
+            <button type="button" data-paleta="tinta" aria-pressed="false"><span class="pal-dot" style="background:#7db4fc"></span>Ink</button>
+            <button type="button" data-paleta="ciruela" aria-pressed="false"><span class="pal-dot" style="background:#dca3e5"></span>Plum</button>
+            <button type="button" data-paleta="arena" aria-pressed="false"><span class="pal-dot" style="background:#eac582"></span>Sand</button>
+            <button type="button" data-paleta="coral" aria-pressed="false"><span class="pal-dot" style="background:#fc9d91"></span>Coral</button>
           </div>
           <div class="demo__estilos" role="group" aria-label="Island style">
             <button type="button" data-estilo-isla="notch" aria-pressed="true">Notch</button>
@@ -110,11 +127,12 @@
       <button type="button" class="tecla" data-tecla="w" aria-pressed="false"><span class="tecla__combo"><kbd>SUPER</kbd> + <kbd>W</kbd></span> <span class="tecla__que">Wallpapers</span></button>
       <button type="button" class="tecla" data-tecla="enter"><span class="tecla__combo"><kbd>SUPER</kbd> + <kbd>Enter</kbd></span> <span class="tecla__que">Terminal</span></button>
       <button type="button" class="tecla" data-tecla="x" aria-pressed="false"><span class="tecla__combo"><kbd>SUPER</kbd> + <kbd>X</kbd></span> <span class="tecla__que">Panel</span></button>
+      <button type="button" class="tecla" data-tecla="a" aria-pressed="false"><span class="tecla__combo"><kbd>SUPER</kbd> + <kbd>A</kbd></span> <span class="tecla__que">Pools</span></button>
       <button type="button" class="tecla" data-tecla="l" aria-pressed="false"><span class="tecla__combo"><kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>L</kbd></span> <span class="tecla__que">Lock</span></button>
     </div>
     <div class="pantalla__texto prueba__notas">
       <p class="solo-js">On your desktop you use the full combo; here the last key is enough (and I opens the Island).</p>
-      <p class="sin-js-teclas">SUPER + W opens the wallpapers, SUPER + Enter a terminal, SUPER + X the panel and CTRL + ALT + L locks.</p>
+      <p class="sin-js-teclas">SUPER + W opens the wallpapers, SUPER + Enter a terminal, SUPER + X the panel, SUPER + A the pools and CTRL + ALT + L locks.</p>
       <p>Your own pictures work too: drop any JPG, PNG or WebP into the <code>wallpapers</code> folder in your Pictures, pick it with SUPER + W, and Remanso takes its colors by itself.</p>
     </div>
     <p id="prueba-aviso" class="oculto" aria-live="polite"></p>
@@ -150,11 +168,11 @@
   <section id="ventanas" class="pantalla pantalla--derecha">
     <div class="pantalla__texto">
       <h2>Windows come in slowly.</h2>
-      <p>They settle on their own, with room between them. SUPER + A shows all your desktops at a glance.</p>
+      <p>They settle on their own, with room between them, and bend like jelly when you move them: drag one and see. SUPER + A shows all your desktops at a glance.</p>
     </div>
     <div class="capturas-dos">
       <figure class="captura"><img src="img/portada/ventanas-en.webp" srcset="img/portada/ventanas-en-640.webp 640w, img/portada/ventanas-en.webp 1366w" sizes="(min-width: 900px) 46vw, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="Three tidy windows: Remanso's commands, a note and a calendar."></figure>
-      <figure class="captura"><img src="img/portada/overview-en.webp" srcset="img/portada/overview-en-640.webp 640w, img/portada/overview-en.webp 1366w" sizes="(min-width: 900px) 46vw, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="The overview: the desktops in small over a dark veil."></figure>
+      <figure class="captura"><img src="img/portada/overview-en.webp" srcset="img/portada/overview-en-640.webp 640w, img/portada/overview-en.webp 1366w" sizes="(min-width: 900px) 46vw, 92vw" width="1366" height="768" loading="lazy" decoding="async" alt="The pools: the desktop you are on, large in the middle, and the others around it, each in its own pool of water."></figure>
     </div>
   </section>
 
@@ -267,7 +285,7 @@
 </span><span class="ln">Machine: another PC (adapts itself)
 </span><span class="ln"><span class="o-h">==&gt; Configuration file plan</span>
 </span><span class="ln">  Copy             hypr/hyprland.lua
-</span><span class="ln">  Copy             waybar/configs/Catppuccin-Pills.jsonc
+</span><span class="ln">  Copy             waybar/configs/Remanso.jsonc
 </span><span class="ln">  Copy             quickshell/alejo/shell.qml
 </span><span class="ln"><span class="c">  … and about 300 more files</span>
 </span><span class="ln"><span class="o-h">==&gt; Dry run finished: nothing was changed</span>
@@ -282,7 +300,7 @@
           <li><b>The hour behind the character</b> — On the lock screen, if your wallpaper has a character, it stands in front of the time. Optional: <code>remanso depth on</code> downloads about 640 MB.</li>
           <li><b>A fuller Island</b> — Three shapes, a camera mirror when you ask for it, song lyrics, per-app volume and a tray to drop files in.</li>
           <li><b>Remanso's own windows</b> — Launcher with preview, color picker with a loupe, quick notes and power menu. Closed, they use no memory.</li>
-          <li><b>7 curated palettes + typography</b> — Nocturne, Catppuccin, Nord, Tokyo, Gruvbox, Everforest and Rose Pine, plus Inter, Instrument Serif and JetBrainsMono.</li>
+          <li><b>7 palettes of our own + typography</b> — Nocturne, Moss, Glacier, Ink, Plum, Sand and Coral, plus Inter, Instrument Serif and JetBrainsMono.</li>
           <li><b>Login screen</b> — Matching the desktop. It installs separately and comes off with <code>--quitar</code>.</li>
         </ul>
         <p class="novedades__mas"><a href="https://github.com/Alejandro11R/remanso/blob/main/CHANGELOG.md">See full changelog →</a></p>
@@ -347,10 +365,11 @@
     <a href="https://www.youtube.com/@contentlinux">YouTube</a>
     <a href="./" hreflang="es" lang="es" data-idioma="es">Español</a>
   </nav>
-  <p class="pie__nota">Built on <a href="https://github.com/LinuxBeginnings/Hyprland-Dots">Hyprland-Dots</a>. Free software.</p>
+  <p class="pie__nota">Free software.</p>
 </footer>
 
 <script src="js/paletas.js" defer></script>
 <script src="js/portada.js" defer></script>
+<script src="js/gelatina.js" defer></script>
 </body>
 </html>

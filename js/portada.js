@@ -31,6 +31,7 @@
     '10-rain': 'olas', '11-eclipse': 'pinos' };
   let MUNDOS = {};
   try { MUNDOS = JSON.parse(document.getElementById('mundos').textContent); } catch (_) {}
+  const ponFondo = (i, id) => { if (!i) return; const f = window.fondoDe(id); Object.assign(i, { width: f.w, height: f.h, sizes: f.sizes, srcset: f.srcset, src: f.src }); };
   let alMundo = () => {};   // la demo de Pruébalo aquí se repinta cuando cambia el mundo
   function ponMundo(id) {
     const P = window.REMANSO_PALETAS && window.REMANSO_PALETAS[id];
@@ -44,8 +45,7 @@
     // El inicio también: su imagen y su frase
     if (llegada && llegada.dataset.mundo !== id) {
       llegada.dataset.mundo = id;
-      const f = llegada.querySelector('img.llegada__fondo'), b = 'img/fondos/' + id;
-      if (f) { f.srcset = `${b}-480.webp 480w, ${b}.webp 960w, ${b}-1600.webp 1600w`; f.src = `${b}-1600.webp`; }
+      ponFondo(llegada.querySelector('img.llegada__fondo'), id);
       const fr = llegada.querySelector('.llegada__frase');
       if (fr && MUNDOS[id]) fr.textContent = MUNDOS[id].frase;
     }
@@ -54,6 +54,8 @@
   }
   window.Portada.ponMundo = ponMundo;
   ponMundo(window.Portada.mundo);
+  // Al girar la pantalla, el otro dibujo
+  window.matchMedia('(max-aspect-ratio: 1/1)').addEventListener('change', () => { if (llegada) ponFondo(llegada.querySelector('img.llegada__fondo'), window.Portada.mundo); });
 
   try { sessionStorage.setItem('niebla-vista', '1'); } catch (_) { /* sin almacenamiento la niebla se abre cada vez */ }
 
@@ -85,6 +87,155 @@
 
   const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hayIO = 'IntersectionObserver' in window;
+
+  // ------------------------------------------------------------ Entrar al agua
+  // Al bajar, el paisaje de la llegada se encoge hasta ser una poza (la misma orilla que SUPER + A en el escritorio) y salen
+  // las demás, cada una con un mundo. Al tocar una, crece hasta llenar la pantalla y toda la página toma sus colores.
+  const viaje = document.querySelector('.viaje'), caja = document.querySelector('.pozas');
+  if (viaje && caja && llegada) {
+    const escena = llegada.querySelector('.llegada__escena'), texto = llegada.querySelector('.llegada__texto'), titulo = caja.querySelector('.pozas__texto');
+    const orillas = caja.querySelector('.pozas__orilla'), trazos = [...orillas.children], hilos = llegada.querySelector('.pozas__hilos'), luz = llegada.querySelector('.pozas__luz');
+    const ORDEN = ['07-sea', '01-sunset', '03-forest', '11-eclipse', '05-sand', '02-night', '04-lavender', '06-city', '10-rain'];
+    const entre = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
+    const suave = x => x * x * (3 - 2 * x), sale = x => 1 - Math.pow(1 - x, 3);
+    let W = 0, H = 0, C = null, LUGARES = [], otras = [], tuya = null, antes = -1, dentro = false, pedido = 0;
+
+    // La orilla: con agua = 0 es la pantalla entera, con 1 un óvalo casi rectangular y un poco irregular
+    const orilla = (w, h, agua, semilla, aire = 0) => {
+      const e = Math.max(.004, .6 * agua); let d = '';
+      for (let i = 0; i < 96; i++) {
+        const t = 2 * Math.PI * (i + .5) / 96, co = Math.cos(t), se = Math.sin(t);
+        const r = 1 + agua * (.012 * Math.sin(2 * t + semilla) + .008 * Math.sin(3 * t + 2 * semilla) - .01);
+        d += (i ? 'L' : 'M') + (w / 2 + (w / 2 + aire) * r * Math.sign(co) * Math.pow(Math.abs(co), e)).toFixed(1)
+          + ' ' + (h / 2 + (h / 2 + aire) * r * Math.sign(se) * Math.pow(Math.abs(se), e)).toFixed(1);
+      }
+      return d + 'Z';
+    };
+
+    const hazPoza = (id, clase) => {
+      const b = document.createElement('button'), n = (MUNDOS[id] || {}).nombre || id, mia = clase === 'poza--tuya';
+      b.type = 'button'; b.className = 'poza ' + clase; b.dataset.mundo = id;
+      b.setAttribute('aria-label', mia ? `${n}, ${caja.dataset.aqui}` : `${caja.dataset.entra} ${n}`);
+      b.innerHTML = (mia ? '' : `<svg aria-hidden="true"><path/><path/></svg><span class="poza__agua"><img src="img/fondos/${id}${H > W ? '-alto-540' : ''}.webp" width="${H > W ? 540 : 960}" height="${H > W ? 960 : 540}" alt="" decoding="async"></span>`)
+        + `<span class="poza__nombre">${n}${mia ? ` <small>· ${caja.dataset.aqui}</small>` : ''}</span>`;
+      const P = window.REMANSO_PALETAS && window.REMANSO_PALETAS[id];
+      if (P) b.style.setProperty('--c', P.dark.acento);
+      b.addEventListener('click', () => mia ? window.scrollTo({ top: 0, behavior: quieto ? 'instant' : 'smooth' }) : sumerge(b));
+      if (!mia) for (const [ev, si] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]])
+        b.addEventListener(ev, () => { if (si) luz.style.setProperty('--luz', b.style.getPropertyValue('--c')); luz.classList.toggle('on', si && !dentro); });
+      caja.append(b); return b;
+    };
+    const llena = () => {
+      caja.querySelectorAll('.poza').forEach(b => b.remove());
+      const aqui = window.Portada.mundo;
+      tuya = hazPoza(aqui, 'poza--tuya');
+      otras = ORDEN.filter(id => id !== aqui && MUNDOS[id]).slice(0, 6).map(id => hazPoza(id, ''));
+    };
+    const mide = () => {
+      const giro = H && (H > W) !== (llegada.clientHeight > llegada.clientWidth);
+      W = llegada.clientWidth; H = llegada.clientHeight;
+      if (giro) llena();
+      const ancha = W > H * .9;
+      C = ancha ? { x: .5, y: .565, f: .5 } : { x: .5, y: .585, f: .35 };
+      LUGARES = ancha
+        ? [{ x: .125, y: .225, f: .18 }, { x: .875, y: .215, f: .19 }, { x: .105, y: .54, f: .165 }, { x: .895, y: .53, f: .165 }, { x: .135, y: .845, f: .19 }, { x: .87, y: .84, f: .18 }]
+        : [{ x: .18, y: .295, f: .19 }, { x: .82, y: .285, f: .19 }, { x: .5, y: .28, f: .17 }, { x: .18, y: .86, f: .19 }, { x: .82, y: .865, f: .19 }, { x: .5, y: .88, f: .165 }];
+      if (!ancha && H < 720) LUGARES.slice(0, 3).forEach(l => { l.y += .03; l.f = .155; });   // teléfonos bajos: lugar para el título
+      otras.forEach((b, i) => {
+        const l = LUGARES[i], w = Math.round(W * l.f), h = Math.round(H * l.f), d = orilla(w, h, 1, i + 2);
+        Object.assign(b.style, { width: w + 'px', height: h + 'px' });
+        b.querySelector('.poza__agua').style.clipPath = `path('${d}')`;
+        const [p1, p2] = b.querySelectorAll('path'); p1.setAttribute('d', d); p2.setAttribute('d', orilla(w, h, 1, i + 2, 7));
+      });
+      Object.assign(tuya.style, { width: W * C.f + 'px', height: H * C.f + 'px', transform: `translate(${W * (C.x - C.f / 2)}px, ${H * (C.y - C.f / 2)}px)` });
+      hilos.innerHTML = LUGARES.slice(0, otras.length).map(l => [26, 15, 6].map(g =>
+        `<path stroke-width="${g}" d="M${W * C.x} ${H * C.y}Q${W * (C.x + l.x) / 2} ${H * l.y} ${W * l.x} ${H * l.y}"/>`).join('')).join('');
+      [14, 32, 54].forEach((a, i) => { trazos[i + 1].setAttribute('d', orilla(W, H, 1, 1, a / C.f * (ancha ? 1 : .6))); });
+      antes = -1; pinta();
+    };
+    // Un marco: la pantalla entera encogida a `f` con su centro en (x, y); `agua` es cuánto tiene ya de poza
+    const marco = (x, y, f) => `translate(${(W * (x - .5)).toFixed(2)}px, ${(H * (y - .5)).toFixed(2)}px) scale(${f.toFixed(4)})`;
+    const avance = () => {
+      const p = entre(-viaje.getBoundingClientRect().top, 0, viaje.offsetHeight - H);
+      return quieto ? (p < .3 ? 0 : 1) : p;   // sin movimiento: o el paisaje o las pozas, nada en medio
+    };
+    const pinta = () => {
+      pedido = 0;
+      if (dentro) return;
+      const p = avance();
+      if (p === antes) return;
+      antes = p;
+      llegada.classList.toggle('baja', p > 0);   // mientras bajas la niebla se queda quieta: un movimiento a la vez
+      const a = suave(entre(p, 0, .6));
+      escena.style.transform = a ? marco(.5 + (C.x - .5) * a, .5 + (C.y - .5) * a, 1 + (C.f - 1) * a) : '';
+      const d = a ? orilla(W, H, a, 1) : '';
+      escena.style.clipPath = a ? `path('${d}')` : '';
+      orillas.style.transform = escena.style.transform;
+      if (a) trazos[0].setAttribute('d', d);
+      trazos[0].style.opacity = entre(a, .04, .5);
+      [.3, .18, .09].forEach((o, i) => { trazos[i + 1].style.opacity = o * entre(p, .5 + i * .07, .7 + i * .07); });
+      const t = 1 - entre(p, .02, .2);
+      texto.style.opacity = t === 1 ? '' : t; texto.style.visibility = t ? '' : 'hidden';
+      texto.style.transform = t === 1 ? '' : `translateY(${-40 * (1 - t)}px)`;
+      caja.classList.toggle('hay', p > .02);
+      hilos.style.opacity = entre(p, .5, .8);
+      const q = suave(entre(p, .42, .66));
+      titulo.style.opacity = q; titulo.style.visibility = q ? '' : 'hidden';
+      titulo.style.transform = `translate(-50%, ${14 * (1 - q)}px)`;
+      tuya.style.opacity = entre(p, .5, .66); tuya.style.visibility = p > .5 ? '' : 'hidden';
+      otras.forEach((b, i) => {
+        const e = sale(entre(p, .34 + i * .045, .62 + i * .045)), l = LUGARES[i], k = .5 + .5 * e;
+        b.style.opacity = entre(e, 0, .7); b.style.visibility = e ? '' : 'hidden';
+        b.style.transform = `translate(${(W * (C.x + (l.x - C.x) * k - l.f / 2)).toFixed(1)}px, ${(H * (C.y + (l.y - C.y) * k - l.f / 2)).toFixed(1)}px) scale(${(.6 + .4 * e).toFixed(3)})`;
+      });
+    };
+    const pide = () => { if (!pedido) pedido = requestAnimationFrame(pinta); };
+
+    const espera = (img, ms) => Promise.race([img.decode().catch(() => {}), new Promise(r => setTimeout(r, ms))]);
+    async function sumerge(b) {
+      if (dentro) return;
+      dentro = true;
+      const id = b.dataset.mundo, l = LUGARES[otras.indexOf(b)];
+      const capa = document.createElement('div'), img = new Image();
+      capa.className = 'inmersion'; capa.dataset.mundo = id; capa.setAttribute('aria-hidden', 'true');
+      img.alt = ''; ponFondo(img, id); capa.append(img);
+      await espera(img, 2500);
+      if (!quieto) {
+        const pon = x => { capa.style.setProperty('--velo', x); capa.style.transform = marco(l.x + (.5 - l.x) * x, l.y + (.5 - l.y) * x, l.f + (1 - l.f) * x); capa.style.clipPath = `path('${orilla(W, H, 1 - x, otras.indexOf(b) + 2)}')`; };
+        // Tres ondas salen de donde tocaste
+        for (let i = 0; i < 3; i++) {
+          const o = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), t = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          o.setAttribute('class', 'onda'); t.setAttribute('d', orilla(W, H, 1, otras.indexOf(b) + 2)); o.style.setProperty('--c', b.style.getPropertyValue('--c')); o.append(t); llegada.append(o);
+          o.animate([{ transform: marco(l.x, l.y, l.f), opacity: .8 }, { transform: marco(l.x, l.y, l.f * 3.2), opacity: 0 }], { duration: 1100, delay: i * 170, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'both' }).finished.then(() => o.remove(), () => o.remove());
+        }
+        pon(0); llegada.append(capa); b.style.visibility = 'hidden';
+        await new Promise(fin => {
+          const t0 = performance.now(), DURA = 1150;
+          const paso = t => {
+            const x = Math.max(0, Math.min(1, (t - t0) / DURA)), s = x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+            pon(s); titulo.style.opacity = 1 - entre(x, .1, .5);
+            x < 1 ? requestAnimationFrame(paso) : fin();
+          };
+          requestAnimationFrame(paso);
+        });
+      }
+      // Ya se ve solo el mundo nuevo: debajo, la página cambia de colores y vuelve a la llegada sin que se note
+      ponMundo(id);
+      const f = llegada.querySelector('img.llegada__fondo'); if (f) await espera(f, 2500);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      luz.classList.remove('on'); llena(); dentro = false; mide();
+      if (!quieto) texto.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'ease-out' });
+      capa.remove();
+      const baja = llegada.querySelector('.llegada__baja'); if (baja) baja.focus({ preventScroll: true });
+    }
+
+    W = llegada.clientWidth; H = llegada.clientHeight;
+    llena(); mide();
+    window.addEventListener('scroll', pide, { passive: true });
+    window.addEventListener('resize', () => { if (!dentro && (llegada.clientWidth !== W || llegada.clientHeight !== H)) mide(); });
+    // Si el mundo se cambia en otra parte (Pruébalo aquí), las pozas lo siguen
+    new MutationObserver(() => { if (!dentro && tuya.dataset.mundo !== window.Portada.mundo) { llena(); mide(); } }).observe(raiz, { attributes: true, attributeFilter: ['data-mundo'] });
+  }
 
   // ------------------------------------------------------------ Cada pantalla aparece una vez
   const pantallas = document.querySelectorAll('.pantalla, .final, .confianza');
@@ -134,29 +285,29 @@
       dark: { fondo: '#090b10', fondo2: '#11141c', fondo3: '#1c202d', texto: '#e5e8f0', texto2: '#9ca4b8', tenue: '#5b6275', acento: '#aeb9d6', acento2: '#c79db0', sobre_acento: '#090b10', c1: '#e88b9c', c2: '#92c9a0', c3: '#e2bd86', c4: '#aeb9d6', c5: '#c79db0', c6: '#8aa8b8' },
       light: { fondo: '#f3f4f8', fondo2: '#e6e9f0', fondo3: '#d5dae6', texto: '#151824', texto2: '#4b5166', tenue: '#7d8499', acento: '#46547a', acento2: '#7c4c63', sobre_acento: '#f7f8fb', c1: '#b6384e', c2: '#2f6f44', c3: '#8f6218', c4: '#46547a', c5: '#7c4c63', c6: '#366875' }
     },
-    catppuccin: {
-      dark: { fondo: '#1e1e2e', fondo2: '#28283d', fondo3: '#3b3d54', texto: '#cdd6f4', texto2: '#a6adc8', tenue: '#6c7086', acento: '#cba6f7', acento2: '#89b4fa', sobre_acento: '#1e1e2e', c1: '#f38ba8', c2: '#a6e3a1', c3: '#f9e2af', c4: '#cba6f7', c5: '#89b4fa', c6: '#94e2d5' },
-      light: { fondo: '#eff1f5', fondo2: '#e6e9ef', fondo3: '#ccd0da', texto: '#4c4f69', texto2: '#5c5f77', tenue: '#8c8fa1', acento: '#8839ef', acento2: '#1e66f5', sobre_acento: '#eff1f5', c1: '#d20f39', c2: '#40a02b', c3: '#df8e1d', c4: '#8839ef', c5: '#1e66f5', c6: '#179299' }
+    musgo: {
+      dark: { fondo: '#0e150f', fondo2: '#19221b', fondo3: '#2a352c', texto: '#e3e8e4', texto2: '#a6afa8', tenue: '#68716a', acento: '#a0cd91', acento2: '#b8a868', sobre_acento: '#080f0a', c1: '#ef8891', c2: '#91d099', c3: '#ebc07b', c4: '#a0cd91', c5: '#b8a868', c6: '#76c7d0' },
+      light: { fondo: '#f2f6f3', fondo2: '#e4eae5', fondo3: '#cfd7d0', texto: '#1e2720', texto2: '#49534b', tenue: '#747d75', acento: '#3c642d', acento2: '#6a5a18', sobre_acento: '#f7f9f7', c1: '#ab2f3f', c2: '#306d3c', c3: '#845a0f', c4: '#3c642d', c5: '#6a5a18', c6: '#216970' }
     },
-    nord: {
-      dark: { fondo: '#242933', fondo2: '#2e3440', fondo3: '#3b4252', texto: '#eceff4', texto2: '#d8dee9', tenue: '#7b88a1', acento: '#88c0d0', acento2: '#81a1c1', sobre_acento: '#242933', c1: '#bf616a', c2: '#a3be8c', c3: '#ebcb8b', c4: '#88c0d0', c5: '#81a1c1', c6: '#8fbcbb' },
-      light: { fondo: '#f4f6fa', fondo2: '#e5e9f0', fondo3: '#d8dee9', texto: '#2e3440', texto2: '#4c566a', tenue: '#7b88a1', acento: '#5e81ac', acento2: '#4c6a92', sobre_acento: '#f4f6fa', c1: '#bf616a', c2: '#5f8545', c3: '#b5852f', c4: '#5e81ac', c5: '#4c6a92', c6: '#3f7c82' }
+    glaciar: {
+      dark: { fondo: '#101b21', fondo2: '#1b2930', fondo3: '#2c3c45', texto: '#e1e7eb', texto2: '#a2afb6', tenue: '#647178', acento: '#87d6e6', acento2: '#8ea8d8', sobre_acento: '#050f14', c1: '#ef8891', c2: '#91d099', c3: '#ebc07b', c4: '#87d6e6', c5: '#8ea8d8', c6: '#76c7d0' },
+      light: { fondo: '#f0f6fa', fondo2: '#e1eaef', fondo3: '#cad7de', texto: '#19262d', texto2: '#44525a', tenue: '#6f7d84', acento: '#016372', acento2: '#435b85', sobre_acento: '#f5f9fb', c1: '#ab2f3f', c2: '#306d3c', c3: '#845a0f', c4: '#016372', c5: '#435b85', c6: '#216970' }
     },
-    tokyo: {
-      dark: { fondo: '#1a1b26', fondo2: '#24283b', fondo3: '#343b58', texto: '#c0caf5', texto2: '#9aa5ce', tenue: '#565f89', acento: '#7aa2f7', acento2: '#bb9af7', sobre_acento: '#1a1b26', c1: '#f7768e', c2: '#9ece6a', c3: '#e0af68', c4: '#7aa2f7', c5: '#bb9af7', c6: '#7dcfff' },
-      light: { fondo: '#e6e7ed', fondo2: '#d5d6db', fondo3: '#c4c6cf', texto: '#343b58', texto2: '#4c505e', tenue: '#737aa2', acento: '#34548a', acento2: '#5a4a78', sobre_acento: '#e6e7ed', c1: '#8c4351', c2: '#485e30', c3: '#8f5e15', c4: '#34548a', c5: '#5a4a78', c6: '#166775' }
+    tinta: {
+      dark: { fondo: '#070d1f', fondo2: '#101a30', fondo3: '#202c47', texto: '#e1e6f3', texto2: '#a2acc4', tenue: '#646f87', acento: '#7db4fc', acento2: '#ba97d5', sobre_acento: '#060c1e', c1: '#ef8891', c2: '#91d099', c3: '#ebc07b', c4: '#7db4fc', c5: '#ba97d5', c6: '#76c7d0' },
+      light: { fondo: '#f1f5fe', fondo2: '#e1e9f9', fondo3: '#cad5ec', texto: '#1a2339', texto2: '#444f68', tenue: '#6f7a93', acento: '#30598f', acento2: '#6b4b82', sobre_acento: '#f6f8fd', c1: '#ab2f3f', c2: '#306d3c', c3: '#845a0f', c4: '#30598f', c5: '#6b4b82', c6: '#216970' }
     },
-    gruvbox: {
-      dark: { fondo: '#1d2021', fondo2: '#282828', fondo3: '#3c3836', texto: '#ebdbb2', texto2: '#d5c4a1', tenue: '#928374', acento: '#fabd2f', acento2: '#fe8019', sobre_acento: '#1d2021', c1: '#fb4934', c2: '#b8bb26', c3: '#fabd2f', c4: '#83a598', c5: '#d3869b', c6: '#fe8019' },
-      light: { fondo: '#fbf1c7', fondo2: '#ebdbb2', fondo3: '#d5c4a1', texto: '#3c3836', texto2: '#504945', tenue: '#7c6f64', acento: '#b57614', acento2: '#af3a03', sobre_acento: '#fbf1c7', c1: '#9d0006', c2: '#79740e', c3: '#b57614', c4: '#076678', c5: '#8f3f71', c6: '#af3a03' }
+    ciruela: {
+      dark: { fondo: '#170d1a', fondo2: '#251929', fondo3: '#392a3d', texto: '#eae4ec', texto2: '#b4a7b8', tenue: '#76697a', acento: '#dca3e5', acento2: '#db9190', sobre_acento: '#130916', c1: '#ef8891', c2: '#91d099', c3: '#ebc07b', c4: '#dca3e5', c5: '#db9190', c6: '#76c7d0' },
+      light: { fondo: '#f9f3fa', fondo2: '#eee5f1', fondo3: '#dcd0e0', texto: '#2b1f2e', texto2: '#584a5c', tenue: '#827586', acento: '#724379', acento2: '#864445', sobre_acento: '#fbf7fc', c1: '#ab2f3f', c2: '#306d3c', c3: '#845a0f', c4: '#724379', c5: '#864445', c6: '#216970' }
     },
-    everforest: {
-      dark: { fondo: '#232a2e', fondo2: '#2d353b', fondo3: '#3d484d', texto: '#d3c6aa', texto2: '#a7c080', tenue: '#7a8478', acento: '#a7c080', acento2: '#7fbbb3', sobre_acento: '#232a2e', c1: '#e67e80', c2: '#a7c080', c3: '#dbbc7f', c4: '#7fbbb3', c5: '#d699b6', c6: '#83c092' },
-      light: { fondo: '#fdf6e3', fondo2: '#f4f0d9', fondo3: '#e6e2cc', texto: '#4b565c', texto2: '#5c6a72', tenue: '#829181', acento: '#5a8030', acento2: '#3a94c5', sobre_acento: '#fdf6e3', c1: '#c43e41', c2: '#5a8030', c3: '#b57d15', c4: '#3a94c5', c5: '#8f4f73', c6: '#35a77c' }
+    arena: {
+      dark: { fondo: '#18130d', fondo2: '#251f18', fondo3: '#383229', texto: '#e9e6e2', texto2: '#b1aba4', tenue: '#746e66', acento: '#eac582', acento2: '#dc9372', sobre_acento: '#110c07', c1: '#ef8891', c2: '#91d099', c3: '#ebc07b', c4: '#eac582', c5: '#dc9372', c6: '#76c7d0' },
+      light: { fondo: '#f7f5f1', fondo2: '#ece8e2', fondo3: '#dad4cc', texto: '#28231c', texto2: '#554f47', tenue: '#7f7971', acento: '#725200', acento2: '#884627', sobre_acento: '#faf8f6', c1: '#ab2f3f', c2: '#306d3c', c3: '#845a0f', c4: '#725200', c5: '#884627', c6: '#216970' }
     },
-    'rose-pine': {
-      dark: { fondo: '#191724', fondo2: '#1f1d2e', fondo3: '#312e47', texto: '#e0def4', texto2: '#c4a7e7', tenue: '#6e6a86', acento: '#ebbcba', acento2: '#9ccfd8', sobre_acento: '#191724', c1: '#eb6f92', c2: '#9ccfd8', c3: '#f6c177', c4: '#ebbcba', c5: '#c4a7e7', c6: '#31748f' },
-      light: { fondo: '#faf4ed', fondo2: '#f2e9e1', fondo3: '#dfdad9', texto: '#575279', texto2: '#797593', tenue: '#9893a5', acento: '#b4637a', acento2: '#56949f', sobre_acento: '#faf4ed', c1: '#b4637a', c2: '#286983', c3: '#c47d1e', c4: '#b4637a', c5: '#907aa9', c6: '#56949f' }
+    coral: {
+      dark: { fondo: '#180d0d', fondo2: '#271919', fondo3: '#3b2a2a', texto: '#ece4e4', texto2: '#b8a8a8', tenue: '#7a6a6a', acento: '#fc9d91', acento2: '#cf92b4', sobre_acento: '#150a0a', c1: '#ef8891', c2: '#91d099', c3: '#ebc07b', c4: '#fc9d91', c5: '#cf92b4', c6: '#76c7d0' },
+      light: { fondo: '#faf3f3', fondo2: '#f0e5e5', fondo3: '#e0d1d1', texto: '#2e2020', texto2: '#5b4b4b', tenue: '#867676', acento: '#873f37', acento2: '#7c4666', sobre_acento: '#fcf7f7', c1: '#ab2f3f', c2: '#306d3c', c3: '#845a0f', c4: '#873f37', c5: '#7c4666', c6: '#216970' }
     }
   };
   const demo = document.querySelector('[data-demo]');
@@ -170,13 +321,15 @@
     const botones = demo.querySelectorAll('button[data-fondo]'), modo = $('button[data-modo]');
     const palBtns = demo.querySelectorAll('button[data-paleta]'), estBtns = demo.querySelectorAll('button[data-estilo-isla]');
     const AVISO = {
-      es: { w: ['Fondos abiertos', 'Fondos cerrados'], x: ['Panel abierto', 'Panel cerrado'], l: ['Bloqueado', 'Desbloqueado'],
+      es: { w: ['Fondos abiertos', 'Fondos cerrados'], x: ['Panel abierto', 'Panel cerrado'], a: ['Pozas abiertas: elige con 1, 2 o 3', 'Pozas cerradas'],
+        ws: n => `Escritorio ${n}`, aqui: 'aquí estás', calma: 'en calma', v: n => n === 1 ? '1 ventana' : `${n} ventanas`, l: ['Bloqueado', 'Desbloqueado'],
         t: n => `Terminal ${n} de 3`, t0: 'Terminales cerradas', esc: 'Todo cerrado', modo: ['Modo claro', 'Modo oscuro'], musica: 'Marea lenta · Remanso',
         isla: ['Isla abierta', 'Isla cerrada'], tabs: ['Ahora', 'Bandeja', 'Control', 'Calendario'],
         shelf: ['https://github.com/Alejandro11R/remanso', 'remanso revisar', 'paleta.json'], cal: 'Hoy',
         estilos: [['notch', 'Notch'], ['vidrio', 'Vidrio'], ['pildora', 'Píldora']],
         lyric: '«Quietud en la marea, luz sobre el cristal…»', copiado: '✓ Copiado' },
-      en: { w: ['Wallpapers open', 'Wallpapers closed'], x: ['Panel open', 'Panel closed'], l: ['Locked', 'Unlocked'],
+      en: { w: ['Wallpapers open', 'Wallpapers closed'], x: ['Panel open', 'Panel closed'], a: ['Pools open: choose with 1, 2 or 3', 'Pools closed'],
+        ws: n => `Desktop ${n}`, aqui: 'you are here', calma: 'calm', v: n => n === 1 ? '1 window' : `${n} windows`, l: ['Locked', 'Unlocked'],
         t: n => `Terminal ${n} of 3`, t0: 'Terminals closed', esc: 'Everything closed', modo: ['Light mode', 'Dark mode'], musica: 'Slow tide · Remanso',
         isla: ['Island open', 'Island closed'], tabs: ['Now', 'Shelf', 'Control', 'Calendar'],
         shelf: ['https://github.com/Alejandro11R/remanso', 'remanso check', 'palette.json'], cal: 'Today',
@@ -286,6 +439,40 @@
       ventanas.dataset.n = String(n + 1); avisa(AVISO.t(n + 1));
     };
 
+    // Las pozas (A): tres escritorios de verdad, cada uno con sus ventanas. Tocar una te lleva a ella
+    const pozas = demo.querySelector('.demo__pozas'), puntos = [...demo.querySelectorAll('.demo__isla--ws i')];
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)'), SUAVE = 'cubic-bezier(.2, .8, .2, 1)';
+    const guardadas = [[], plantilla ? [plantilla.content.children[1].cloneNode(true)] : [], []];
+    let ws = 0, zambulle = null;
+    const llenaPozas = () => {
+      const lado = [0, 1, 2].filter(i => i !== ws);
+      pozas.replaceChildren(...[0, 1, 2].map(i => {
+        const suyas = i === ws ? [...ventanas.children] : guardadas[i], p = document.createElement('div');
+        p.className = 'demo__poza' + (i === ws ? ' demo__poza--aqui' : i === lado[0] ? ' demo__poza--izq' : ' demo__poza--der'); p.dataset.ws = i;
+        p.innerHTML = `<div class="demo__agua"><img src="${img.currentSrc || img.src}" alt=""><div class="demo__mini"><div class="demo__ventanas" data-n="${suyas.length}"></div></div></div><p><b>${i + 1}</b> ${i === ws ? AVISO.aqui + ' · ' : ''}${suyas.length ? AVISO.v(suyas.length) : AVISO.calma}</p>`;
+        p.querySelector('.demo__ventanas').append(...suyas.map(v => { const c = v.cloneNode(true); c.removeAttribute('style'); return c; }));
+        return p;
+      }));
+    };
+    const cierraPozas = () => { if (zambulle) { zambulle.cancel(); zambulle = null; } pozas.classList.remove('se-hunde'); pon('a', pozas, false); };
+    const irA = i => {
+      const p = pozas.querySelector(`[data-ws="${i}"]`); if (pozas.hidden || zambulle || !p) return;
+      if (i !== ws) {
+        guardadas[ws] = [...ventanas.children]; ventanas.replaceChildren(...guardadas[i]); guardadas[i] = [];
+        ventanas.dataset.n = String(ventanas.children.length); ws = i; puntos.forEach((x, k) => x.classList.toggle('on', k === ws));
+      }
+      avisa(AVISO.ws(i + 1));
+      if (quieto.matches || !pozas.animate) { cierraPozas(); return; }
+      // Te hundes en la que tocaste: crece hasta llenar la pantalla y deja ver su escritorio
+      const a = p.querySelector('.demo__agua').getBoundingClientRect(), b = pozas.getBoundingClientRect(), s = b.width / a.width;
+      const x = b.left + b.width / 2 - a.left - a.width / 2, y = b.top + b.height / 2 - a.top - a.height / 2;
+      pozas.style.transformOrigin = `${a.left + a.width / 2 - b.left}px ${a.top + a.height / 2 - b.top}px`;
+      pozas.classList.add('se-hunde');
+      zambulle = pozas.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .55 }, { transform: `translate(${x}px, ${y}px) scale(${s})`, opacity: 0 }], { duration: 520, easing: SUAVE });
+      zambulle.onfinish = cierraPozas;
+    };
+    if (pozas) pozas.addEventListener('click', e => { const p = e.target.closest('.demo__poza'); if (p) irA(Number(p.dataset.ws)); else { cierraPozas(); avisa(AVISO.a[1]); } });
+
     function pulsa(k) {
       const t = tecla(k);
       if (t) { t.classList.add('pulsa'); setTimeout(() => t.classList.remove('pulsa'), 140); }
@@ -294,21 +481,23 @@
       else if (k === 'l') abreCierra('l', bloqueo, llenaBloqueo);
       else if (k === 't') { claro = !claro; pinta(); avisa(AVISO.modo[claro ? 0 : 1]); }
       else if (k === 'm' || k === 'i') alternaIsla();
-      else if (k === 'enter') terminal();
+      else if (k === 'enter') { terminal(); if (!pozas.hidden) llenaPozas(); }
+      else if (k === 'a') { if (pozas.hidden) abreCierra('a', pozas, llenaPozas); else if (!zambulle) { cierraPozas(); avisa(AVISO.a[1]); } }
+      else if (k === '1' || k === '2' || k === '3') irA(Number(k) - 1);
       else if (k === 'escape') {
-        clearTimeout(cierraElige); pon('w', elige, false); pon('x', panel, false); pon('l', bloqueo, false);
+        clearTimeout(cierraElige); cierraPozas(); pon('w', elige, false); pon('x', panel, false); pon('l', bloqueo, false);
         if (islaDin) islaDin.hidden = true;
         ventanas.replaceChildren(); ventanas.dataset.n = '0'; avisa(AVISO.esc);
       }
     }
     window.Portada.tecla = pulsa;
-    const hayAbierto = () => !elige.hidden || !panel.hidden || !bloqueo.hidden || (islaDin && !islaDin.hidden) || ventanas.children.length > 0;
+    const hayAbierto = () => !elige.hidden || !pozas.hidden || !panel.hidden || !bloqueo.hidden || (islaDin && !islaDin.hidden) || ventanas.children.length > 0;
     // El teclado de verdad también, pero solo con Pruébalo aquí a la vista y sin pisar nada:
     // ni atajos del navegador (Ctrl/Alt/Meta), ni campos de texto, ni Enter sobre un enlace o un botón
     const seccion = document.getElementById('prueba');
     document.addEventListener('keydown', e => {
       const k = (e.key || '').toLowerCase();
-      if (!['w', 'x', 'l', 't', 'm', 'i', 'enter', 'escape'].includes(k) || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
+      if (!(['w', 'x', 'l', 't', 'm', 'i', 'a', 'enter', 'escape'].includes(k) || (!pozas.hidden && ['1', '2', '3'].includes(k))) || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
       const b = seccion.getBoundingClientRect();
       if (!(b.top < innerHeight && b.bottom > 0)) return;
       const f = document.activeElement;
