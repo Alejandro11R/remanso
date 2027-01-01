@@ -104,4 +104,9 @@
 /* ------------------------------------------------------------ Seguir */
 #seguir { text-align: center; padding: clamp(56px, 10vh, 110px) var(--borde); }
 #seguir p { color: var(--tenue); max-width: 46ch; margin: 14px auto 22px; }
+.seguir__dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 36px 0; max-width: 860px; margin: 38px auto 0; }
+.seguir__lado { display: flex; flex-direction: column; align-items: center; padding: 0 clamp(12px, 3vw, 40px); }
+.seguir__lado .redes { margin-top: auto; }
+#seguir h3 { font: 500 17px var(--sans); color: var(--tinta); margin: 0; }
+@media (min-width: 720px) { .seguir__lado + .seguir__lado { border-left: 1px solid var(--linea); } }
 #seguir .redes { justify-content: center; gap: 22px; font-size: 15px; }
